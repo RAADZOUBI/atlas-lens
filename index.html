@@ -379,8 +379,8 @@ background:linear-gradient(180deg,rgba(95,224,255,.10),rgba(5,10,19,.74) 42%);bo
 body.tfut #tread{color:#c4b5fd}body.tpast #tread{color:#e9c88f}
 #tnowb{height:24px}
 #vin,#vout{transition:filter .6s}
-body.tpast #vin,body.tpast #vout{filter:sepia(.32) saturate(.72) brightness(.95)}
-body.tfut #vin,body.tfut #vout{filter:saturate(1.08) hue-rotate(-10deg) brightness(1.03)}
+body.tpast #vin,body.tpast #vout{filter:sepia(.12) saturate(.92) contrast(1.05) brightness(.99)}
+body.tfut #vin,body.tfut #vout{filter:contrast(1.06) saturate(1.1) hue-rotate(-4deg)}
 #tele{bottom:124px}
 #demob{display:flex;align-items:center;white-space:nowrap;height:34px;padding:0 12px;border:1px solid rgba(244,114,182,.45);font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f472b6;cursor:help}
 #holo{width:268px}
@@ -527,14 +527,13 @@ svg.cx .bar.acc{fill:var(--lock)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---- live 3D: the real city under the lens ---- */
 #mapw{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .45s;pointer-events:none;background:#03060b}
-body.live #mapw{z-index:2;opacity:1}
+body.live #mapw{z-index:2;opacity:1;pointer-events:auto}
 #stage video{transition:filter .6s,opacity .45s}
 body.live #stage video{opacity:0}
-body.live #stage{cursor:grab;touch-action:none}
-body.live.orbit #stage{cursor:grabbing}
-body.live.flying #stage{cursor:default}
-body.tpast #mapw .mapboxgl-canvas{filter:sepia(.32) saturate(.72) brightness(.95)}
-body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.08) hue-rotate(-10deg) brightness(1.03)}
+body.live #stage{touch-action:none}
+body.live:not(.lnav) #mapw .mapboxgl-canvas-container{cursor:default}
+body.tpast #mapw .mapboxgl-canvas{filter:sepia(.12) saturate(.92) brightness(.99)}
+body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.04) hue-rotate(-4deg)}
 #mapw .mapboxgl-ctrl-bottom-left{left:calc(var(--lw) + 26px);bottom:164px}
 #mapw .mapboxgl-ctrl-attrib.mapboxgl-compact{background:rgba(5,10,19,.6);color:var(--mute)}
 #mapw .mapboxgl-ctrl-attrib a{color:var(--mute)}
@@ -548,6 +547,9 @@ body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.08) hue-rotate(-10deg) bright
 #livenote{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);z-index:6;padding:6px 12px;pointer-events:none;white-space:nowrap;
   font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
 #livenote.err{color:var(--neg);border-color:rgba(248,113,113,.45)}
+#livenote button{pointer-events:auto;margin:0;padding:2px 8px;border:1px solid var(--lock);border-radius:3px;background:none;color:var(--lock);cursor:pointer;
+  font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+#livenote button:hover,#livenote button:focus-visible{background:var(--lock);color:#03060b;outline:none}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #world{height:30px;padding:0 2px}#world button{height:24px;padding:0 6px;font-size:8px;letter-spacing:.08em}
   #livenote{bottom:10px;font-size:8px}
@@ -1240,12 +1242,21 @@ function chVerdict(v){
 // The film stays the cinematic flight. Live mode swaps the film for the real city on the aerial layers
 // (Dubai, Creek Harbour, Creek Waters 2); Creekside Park and the inside of the unit stay on film.
 // The map camera follows the film's camera path, and every overlay is projected from the map's own camera,
-// so the lens lands on the real buildings. At rest you can orbit and zoom.
+// so the lens lands on the real buildings. At rest the map is yours, like Google Earth: drag to move,
+// right-drag (or Ctrl+drag) to turn and tilt, scroll to zoom, double-click to zoom in. Pinch and twist on touch.
 const MAPBOX_TOKEN='%%MAPBOX_TOKEN%%';
 const MBV='3.36.0',LTOP=2;
 const MB_JS=window.MB_JS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.js`;
 const MB_CSS=window.MB_CSS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.css`;
-const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0};
+const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0,hands:null};
+const HANDS=['dragPan','scrollZoom','dragRotate','touchZoomRotate','touchPitch','doubleClickZoom'];
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+// Mapbox Standard Satellite: satellite ground under real sun light and sky. Its own labels, roads and
+// boundaries stay off (the lens draws its own); the buildings are ours, lit and casting shadows.
+const LIGHTS=['dawn','day','dusk','night'];
+const lightPreset=()=>{let q='';try{q=new URLSearchParams(location.search).get('light')||''}catch(e){}return LIGHTS.includes(q)?q:'dawn'};
+const BASEMAP=()=>({lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
+  showAdminBoundaries:false,showRoadsAndTransit:false,showPedestrianRoads:false});
 
 function liveToken(){
   let t='';
@@ -1319,31 +1330,31 @@ function liveMake(){
   try{
     mapboxgl.accessToken=liveToken()||'pk.offline';
     const P=livePose(R[Math.min(cur,LTOP)]);
-    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/satellite-v9',interactive:false,
-      attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,maxPitch:85,fadeDuration:0,antialias:true});
+    const STD=!window.MB_STYLE;
+    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/standard-satellite',...(STD?{config:{basemap:BASEMAP()}}:{}),
+      interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
+      attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true});
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
-    LIVE.map=map;
+    LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
+    // the person took the camera: leave the flight path until they re-centre or pick a level
+    map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;stopTour();liveUI()}});
     map.on('error',e=>{
       const m=String(e&&e.error&&(e.error.message||e.error.status)||'');(window.__lensErr=window.__lensErr||[]).push(m.slice(0,200));
       // only a refusal before the map has loaded is fatal; a failed tile later just stays blank
       if(!LIVE.ok&&/401|403|token/i.test(m)){LIVE.err='The Mapbox token was refused';LIVE.on=false;LIVE.loading=false;liveUI()}
     });
     map.on('load',()=>{
-      if(map.getLayer('satellite')){
-        map.setPaintProperty('satellite','raster-saturation',-.18);
-        map.setPaintProperty('satellite','raster-contrast',.06);
-        map.setPaintProperty('satellite','raster-brightness-max',.9);
-      }
-      if(!window.MB_STYLE){
+      if(STD){
+        try{map.setTerrain(null)}catch(e){}   // Dubai is flat; the lens projects onto sea level
         map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
         map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
           filter:['==',['get','extrude'],'true'],
-          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#7fa7c4',90,'#a9d8f2',220,'#dff4ff'],
-            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],
-            'fill-extrusion-opacity':.6,'fill-extrusion-vertical-gradient':true}});
+          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6'],
+            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':1,
+            'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
       }
-      try{map.setFog({range:[1.2,14],color:'#b9c9d8','high-color':'#24467a','horizon-blend':.07,'space-color':'#03060b','star-intensity':0})}catch(e){}
       liveFov();setPose(P);
       LIVE.ok=true;LIVE.loading=false;
       if(LIVE.on&&!flying&&cur<=LTOP)filmToLive(cur);
@@ -1360,6 +1371,7 @@ function filmToLive(j){
   document.body.classList.add('live');RAD.key='';dirty=true;liveUI();
 }
 function liveToFilm(){
+  liveHands(false);
   LIVE.act=false;LIVE.fly=null;LIVE.blend=null;LIVE.off=false;liveGeom();
   token++;V(active).pause();show('in');vin.currentTime=tIn(LIVE.p);vout.currentTime=tOut(LIVE.p);
   document.body.classList.remove('live');RAD.key='';dirty=true;liveUI();
@@ -1379,6 +1391,7 @@ function liveSet(on){
 
 // ---- flying on the live map: the same path as the film, at the same pace ----
 function liveFly(j,o={}){
+  liveHands(false);
   const now=performance.now();
   if(Math.abs(LIVE.p-R[j])<.5&&!LIVE.fly){
     if(LIVE.off){LIVE.blend={from:readPose(),t0:now,dur:900};LIVE.off=false}
@@ -1403,6 +1416,7 @@ function liveStep(now){
     setPose(P);
   }
   if(F&&LIVE.p===R[F.j]&&!LIVE.blend){LIVE.fly=null;liveArrive(F.j)}
+  liveHands(!LIVE.fly&&!LIVE.blend&&!flying&&!scrubbing);
 }
 function liveArrive(j){
   cur=j;target=-1;LIVE.p=R[j];setFlying(false);renderPath(j);stamp(j);buf.hidden=true;
@@ -1412,55 +1426,45 @@ function liveArrive(j){
 }
 function liveRecentre(){
   if(!LIVE.act||flying||!LIVE.off)return;
+  liveHands(false);
   LIVE.blend={from:readPose(),t0:performance.now(),dur:900};LIVE.off=false;liveUI();
 }
 
-// ---- orbit and zoom at rest, around the point on the view axis nearest this layer's subject ----
-function livePivot(){
-  const P=readPose(),f=lfwd(P.brg,P.pit),k=L[cur].focus,q=k&&PI[k];
-  let T=[0,0,0];if(q){const w=q.w||s2w(q.p[0],q.p[1]);T=[w[0],w[1],q.p[2]||0]}
-  const t=Math.max(60,(T[0]-P.e)*f[0]+(T[1]-P.n)*f[1]+(T[2]-P.alt)*f[2]);
-  return {e:P.e+f[0]*t,n:P.n+f[1]*t,alt:Math.max(0,P.alt+f[2]*t),dist:t,brg:P.brg,pit:P.pit};
+// ---- free navigation at rest: Mapbox's own handlers, switched off while a flight drives the camera ----
+function liveHands(on){
+  const m=LIVE.map;if(!m||LIVE.hands===on)return;
+  LIVE.hands=on;
+  if(!on)try{m.stop()}catch(e){}
+  for(const h of HANDS)try{m[h][on?'enable':'disable']()}catch(e){}
+  document.body.classList.toggle('lnav',on);liveUI();
 }
-function orbitTo(v,brg,pit,dist){
-  const f=lfwd(brg,pit);
-  setPose({e:v.e-f[0]*dist,n:v.n-f[1]*dist,alt:Math.max(2,v.alt-f[2]*dist),brg,pit});
-}
-function liveZoom(dy){
-  if(!LIVE.act||flying)return;
-  const v=livePivot();orbitTo(v,v.brg,v.pit,clamp(v.dist*Math.exp(dy*.0022),40,30000));
-  LIVE.off=true;LIVE.blend=null;liveUI();
+// a scroll over a label or box still zooms the map
+function liveWheel(e){
+  const c=LIVE.map&&LIVE.map.getCanvasContainer();if(!c)return;
+  c.dispatchEvent(new WheelEvent('wheel',{clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,
+    deltaX:e.deltaX,deltaY:e.deltaY,deltaZ:e.deltaZ,deltaMode:e.deltaMode,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey,bubbles:true,cancelable:true}));
 }
 function liveBind(){
-  let o=null;
-  stage.addEventListener('pointerdown',e=>{
-    if(!LIVE.act||flying||scrubbing||S.meas.on||e.button!==0)return;
-    if(e.target.closest('.lb,button,a,#holo,#marks [data-id]'))return;
-    o={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,v:null};
-  });
-  stage.addEventListener('pointermove',e=>{
-    if(!o||e.pointerId!==o.id)return;
-    const dx=e.clientX-o.x,dy=e.clientY-o.y;
-    if(!o.mv){if(Math.hypot(dx,dy)<5)return;o.mv=true;o.v=livePivot();LIVE.blend=null;stopTour();document.body.classList.add('orbit');try{stage.setPointerCapture(o.id)}catch(x){}}
-    orbitTo(o.v,o.v.brg-dx*.28,clamp(o.v.pit-dy*.22,8,85),o.v.dist);
-  });
-  const end=()=>{if(!o)return;if(o.mv){LIVE.off=true;LIVE.supp=performance.now();liveUI()}document.body.classList.remove('orbit');o=null};
-  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-  stage.addEventListener('dblclick',e=>{if(LIVE.act){e.preventDefault();liveRecentre()}});
+  // a press that turns into a drag on the map is not a click on the stage
+  let pd=null;
+  stage.addEventListener('pointerdown',e=>{pd=LIVE.act?[e.clientX,e.clientY]:null},true);
+  stage.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])>4)LIVE.supp=performance.now();pd=null},true);
 }
 
 // ---- the switch in the header and the note on the stage ----
 function liveUI(){
   const b=$('#wLive'),f=$('#wFilm'),why=liveWhyNot();
   if(b){
-    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Drag to orbit, pinch or Ctrl+scroll to zoom';
+    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Move around freely, like Google Earth';
     b.setAttribute('aria-pressed',LIVE.on?'true':'false');f.setAttribute('aria-pressed',LIVE.on?'false':'true');
     b.classList.toggle('busy',LIVE.loading);
   }
   const n=$('#livenote');
   if(n){
-    const msg=LIVE.err?LIVE.err:LIVE.loading?'Loading the live city':LIVE.act?(LIVE.off?'Live city · double-click to re-centre':'Live city · drag to orbit'):'';
+    const help=coarse()?'drag to move · pinch to zoom · two fingers to tilt':'drag to move · right-drag to tilt · scroll to zoom';
+    const msg=LIVE.err?LIVE.err:LIVE.loading?'Loading the live city':!LIVE.act?'':LIVE.off?'Live city':LIVE.hands?'Live city · '+help:'Live city';
     n.textContent=msg;n.hidden=!msg;n.classList.toggle('err',!!LIVE.err);
+    if(LIVE.act&&LIVE.off&&!LIVE.err){const r=document.createElement('button');r.type='button';r.dataset.act='recentre';r.textContent='Re-centre';r.title='Back to this level (C)';n.append(' · ',r)}
   }
 }
 function liveInit(){
@@ -1473,10 +1477,10 @@ function liveInit(){
 
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
 const SRC={
-  in:{hi:CDN+'f6a3a945-636b-4998-a176-67d4dbc580e9.mp4',lo:CDN+'e8c0347e-785a-4697-b3a2-2ca839f05dbc.mp4'},
-  out:{hi:CDN+'46fb6469-9be0-4f4d-a73b-81c4c1c04ea5.mp4',lo:CDN+'ba0cdc69-758e-4a76-96e1-6dc18eb34fb6.mp4'},
-  poster:CDN+'7719294f-c13a-47e5-bf9d-c9649d842b6f.jpg',
-  label:'film 1080p (from 4K master)'
+  in:{hi:CDN+'66ff07f5-f21c-4c4c-8cf9-f2d1df34e919.mp4',lo:CDN+'138db797-48e0-4f4c-83e2-0cb3c562e45d.mp4'},
+  out:{hi:CDN+'e3fb4cc9-a81f-4703-acd3-055016edef1e.mp4',lo:CDN+'9c71ffff-bea6-4c97-836d-e9056283e6e8.mp4'},
+  poster:CDN+'84090710-635c-498c-b024-9a79dc36cf3c.jpg',
+  label:'film 1080p (aerial native 1080p, rest from 4K master)'
 };
 const FPS=24,LAST=624;
 // the second take is warped onto the end of the first to hide the seam; projected overlays get the same correction
@@ -2464,7 +2468,7 @@ function panel(on){document.body.classList.toggle('nopanel',!on);pnlB.setAttribu
 let drag=false;
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
-  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
+  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
   if(el=c('[data-tg]')){const id=el.dataset.tg,sc=el.closest('.sc'),op=sc.classList.contains('cl');sc.classList.toggle('cl',!op);el.setAttribute('aria-expanded',op?'true':'false');S.open[id]=op;
     if(op)requestAnimationFrame(()=>sc.querySelectorAll('[data-w]').forEach(x=>{x.style.width=x.dataset.w+'%'}));return}
   if(el=c('[data-si]')){openCard('s',el.dataset.si);return}
@@ -2514,8 +2518,10 @@ rdr.addEventListener('click',e=>{
 });
 let wt=0,armed=true,acc=0;
 function wheel(e){
-  if(isPhone())return;e.preventDefault();if(!ready)return;
-  if(LIVE.act&&(e.ctrlKey||e.altKey)){liveZoom(e.deltaY);return}
+  if(isPhone())return;
+  // at rest on the live map the wheel zooms the map, like Google Earth; the level bar still flies between levels
+  if(LIVE.act&&LIVE.hands&&e.currentTarget===stage){if(!e.target.closest('#mapw')){e.preventDefault();liveWheel(e)}return}
+  e.preventDefault();if(!ready)return;
   clearTimeout(wt);wt=setTimeout(()=>{armed=true;acc=0},180);
   if(!armed)return;acc+=e.deltaY;
   if(Math.abs(acc)>=24){armed=false;stopTour();go(base()+Math.sign(acc))}

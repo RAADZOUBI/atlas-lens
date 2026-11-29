@@ -1,9 +1,9 @@
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
 const SRC={
-  in:{hi:CDN+'f6a3a945-636b-4998-a176-67d4dbc580e9.mp4',lo:CDN+'e8c0347e-785a-4697-b3a2-2ca839f05dbc.mp4'},
-  out:{hi:CDN+'46fb6469-9be0-4f4d-a73b-81c4c1c04ea5.mp4',lo:CDN+'ba0cdc69-758e-4a76-96e1-6dc18eb34fb6.mp4'},
-  poster:CDN+'7719294f-c13a-47e5-bf9d-c9649d842b6f.jpg',
-  label:'film 1080p (from 4K master)'
+  in:{hi:CDN+'66ff07f5-f21c-4c4c-8cf9-f2d1df34e919.mp4',lo:CDN+'138db797-48e0-4f4c-83e2-0cb3c562e45d.mp4'},
+  out:{hi:CDN+'e3fb4cc9-a81f-4703-acd3-055016edef1e.mp4',lo:CDN+'9c71ffff-bea6-4c97-836d-e9056283e6e8.mp4'},
+  poster:CDN+'84090710-635c-498c-b024-9a79dc36cf3c.jpg',
+  label:'film 1080p (aerial native 1080p, rest from 4K master)'
 };
 const FPS=24,LAST=624;
 // the second take is warped onto the end of the first to hide the seam; projected overlays get the same correction
@@ -991,7 +991,7 @@ function panel(on){document.body.classList.toggle('nopanel',!on);pnlB.setAttribu
 let drag=false;
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
-  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
+  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
   if(el=c('[data-tg]')){const id=el.dataset.tg,sc=el.closest('.sc'),op=sc.classList.contains('cl');sc.classList.toggle('cl',!op);el.setAttribute('aria-expanded',op?'true':'false');S.open[id]=op;
     if(op)requestAnimationFrame(()=>sc.querySelectorAll('[data-w]').forEach(x=>{x.style.width=x.dataset.w+'%'}));return}
   if(el=c('[data-si]')){openCard('s',el.dataset.si);return}
@@ -1041,8 +1041,10 @@ rdr.addEventListener('click',e=>{
 });
 let wt=0,armed=true,acc=0;
 function wheel(e){
-  if(isPhone())return;e.preventDefault();if(!ready)return;
-  if(LIVE.act&&(e.ctrlKey||e.altKey)){liveZoom(e.deltaY);return}
+  if(isPhone())return;
+  // at rest on the live map the wheel zooms the map, like Google Earth; the level bar still flies between levels
+  if(LIVE.act&&LIVE.hands&&e.currentTarget===stage){if(!e.target.closest('#mapw')){e.preventDefault();liveWheel(e)}return}
+  e.preventDefault();if(!ready)return;
   clearTimeout(wt);wt=setTimeout(()=>{armed=true;acc=0},180);
   if(!armed)return;acc+=e.deltaY;
   if(Math.abs(acc)>=24){armed=false;stopTour();go(base()+Math.sign(acc))}

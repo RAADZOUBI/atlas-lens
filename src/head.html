@@ -379,8 +379,8 @@ background:linear-gradient(180deg,rgba(95,224,255,.10),rgba(5,10,19,.74) 42%);bo
 body.tfut #tread{color:#c4b5fd}body.tpast #tread{color:#e9c88f}
 #tnowb{height:24px}
 #vin,#vout{transition:filter .6s}
-body.tpast #vin,body.tpast #vout{filter:sepia(.32) saturate(.72) brightness(.95)}
-body.tfut #vin,body.tfut #vout{filter:saturate(1.08) hue-rotate(-10deg) brightness(1.03)}
+body.tpast #vin,body.tpast #vout{filter:sepia(.12) saturate(.92) contrast(1.05) brightness(.99)}
+body.tfut #vin,body.tfut #vout{filter:contrast(1.06) saturate(1.1) hue-rotate(-4deg)}
 #tele{bottom:124px}
 #demob{display:flex;align-items:center;white-space:nowrap;height:34px;padding:0 12px;border:1px solid rgba(244,114,182,.45);font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f472b6;cursor:help}
 #holo{width:268px}
@@ -527,14 +527,13 @@ svg.cx .bar.acc{fill:var(--lock)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---- live 3D: the real city under the lens ---- */
 #mapw{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .45s;pointer-events:none;background:#03060b}
-body.live #mapw{z-index:2;opacity:1}
+body.live #mapw{z-index:2;opacity:1;pointer-events:auto}
 #stage video{transition:filter .6s,opacity .45s}
 body.live #stage video{opacity:0}
-body.live #stage{cursor:grab;touch-action:none}
-body.live.orbit #stage{cursor:grabbing}
-body.live.flying #stage{cursor:default}
-body.tpast #mapw .mapboxgl-canvas{filter:sepia(.32) saturate(.72) brightness(.95)}
-body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.08) hue-rotate(-10deg) brightness(1.03)}
+body.live #stage{touch-action:none}
+body.live:not(.lnav) #mapw .mapboxgl-canvas-container{cursor:default}
+body.tpast #mapw .mapboxgl-canvas{filter:sepia(.12) saturate(.92) brightness(.99)}
+body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.04) hue-rotate(-4deg)}
 #mapw .mapboxgl-ctrl-bottom-left{left:calc(var(--lw) + 26px);bottom:164px}
 #mapw .mapboxgl-ctrl-attrib.mapboxgl-compact{background:rgba(5,10,19,.6);color:var(--mute)}
 #mapw .mapboxgl-ctrl-attrib a{color:var(--mute)}
@@ -548,6 +547,9 @@ body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.08) hue-rotate(-10deg) bright
 #livenote{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);z-index:6;padding:6px 12px;pointer-events:none;white-space:nowrap;
   font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
 #livenote.err{color:var(--neg);border-color:rgba(248,113,113,.45)}
+#livenote button{pointer-events:auto;margin:0;padding:2px 8px;border:1px solid var(--lock);border-radius:3px;background:none;color:var(--lock);cursor:pointer;
+  font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+#livenote button:hover,#livenote button:focus-visible{background:var(--lock);color:#03060b;outline:none}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #world{height:30px;padding:0 2px}#world button{height:24px;padding:0 6px;font-size:8px;letter-spacing:.08em}
   #livenote{bottom:10px;font-size:8px}

@@ -2,12 +2,21 @@
 // The film stays the cinematic flight. Live mode swaps the film for the real city on the aerial layers
 // (Dubai, Creek Harbour, Creek Waters 2); Creekside Park and the inside of the unit stay on film.
 // The map camera follows the film's camera path, and every overlay is projected from the map's own camera,
-// so the lens lands on the real buildings. At rest you can orbit and zoom.
+// so the lens lands on the real buildings. At rest the map is yours, like Google Earth: drag to move,
+// right-drag (or Ctrl+drag) to turn and tilt, scroll to zoom, double-click to zoom in. Pinch and twist on touch.
 const MAPBOX_TOKEN='%%MAPBOX_TOKEN%%';
 const MBV='3.36.0',LTOP=2;
 const MB_JS=window.MB_JS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.js`;
 const MB_CSS=window.MB_CSS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.css`;
-const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0};
+const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0,hands:null};
+const HANDS=['dragPan','scrollZoom','dragRotate','touchZoomRotate','touchPitch','doubleClickZoom'];
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+// Mapbox Standard Satellite: satellite ground under real sun light and sky. Its own labels, roads and
+// boundaries stay off (the lens draws its own); the buildings are ours, lit and casting shadows.
+const LIGHTS=['dawn','day','dusk','night'];
+const lightPreset=()=>{let q='';try{q=new URLSearchParams(location.search).get('light')||''}catch(e){}return LIGHTS.includes(q)?q:'dawn'};
+const BASEMAP=()=>({lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
+  showAdminBoundaries:false,showRoadsAndTransit:false,showPedestrianRoads:false});
 
 function liveToken(){
   let t='';
@@ -81,31 +90,31 @@ function liveMake(){
   try{
     mapboxgl.accessToken=liveToken()||'pk.offline';
     const P=livePose(R[Math.min(cur,LTOP)]);
-    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/satellite-v9',interactive:false,
-      attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,maxPitch:85,fadeDuration:0,antialias:true});
+    const STD=!window.MB_STYLE;
+    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/standard-satellite',...(STD?{config:{basemap:BASEMAP()}}:{}),
+      interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
+      attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true});
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
-    LIVE.map=map;
+    LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
+    // the person took the camera: leave the flight path until they re-centre or pick a level
+    map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;stopTour();liveUI()}});
     map.on('error',e=>{
       const m=String(e&&e.error&&(e.error.message||e.error.status)||'');(window.__lensErr=window.__lensErr||[]).push(m.slice(0,200));
       // only a refusal before the map has loaded is fatal; a failed tile later just stays blank
       if(!LIVE.ok&&/401|403|token/i.test(m)){LIVE.err='The Mapbox token was refused';LIVE.on=false;LIVE.loading=false;liveUI()}
     });
     map.on('load',()=>{
-      if(map.getLayer('satellite')){
-        map.setPaintProperty('satellite','raster-saturation',-.18);
-        map.setPaintProperty('satellite','raster-contrast',.06);
-        map.setPaintProperty('satellite','raster-brightness-max',.9);
-      }
-      if(!window.MB_STYLE){
+      if(STD){
+        try{map.setTerrain(null)}catch(e){}   // Dubai is flat; the lens projects onto sea level
         map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
         map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
           filter:['==',['get','extrude'],'true'],
-          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#7fa7c4',90,'#a9d8f2',220,'#dff4ff'],
-            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],
-            'fill-extrusion-opacity':.6,'fill-extrusion-vertical-gradient':true}});
+          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6'],
+            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':1,
+            'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
       }
-      try{map.setFog({range:[1.2,14],color:'#b9c9d8','high-color':'#24467a','horizon-blend':.07,'space-color':'#03060b','star-intensity':0})}catch(e){}
       liveFov();setPose(P);
       LIVE.ok=true;LIVE.loading=false;
       if(LIVE.on&&!flying&&cur<=LTOP)filmToLive(cur);
@@ -122,6 +131,7 @@ function filmToLive(j){
   document.body.classList.add('live');RAD.key='';dirty=true;liveUI();
 }
 function liveToFilm(){
+  liveHands(false);
   LIVE.act=false;LIVE.fly=null;LIVE.blend=null;LIVE.off=false;liveGeom();
   token++;V(active).pause();show('in');vin.currentTime=tIn(LIVE.p);vout.currentTime=tOut(LIVE.p);
   document.body.classList.remove('live');RAD.key='';dirty=true;liveUI();
@@ -141,6 +151,7 @@ function liveSet(on){
 
 // ---- flying on the live map: the same path as the film, at the same pace ----
 function liveFly(j,o={}){
+  liveHands(false);
   const now=performance.now();
   if(Math.abs(LIVE.p-R[j])<.5&&!LIVE.fly){
     if(LIVE.off){LIVE.blend={from:readPose(),t0:now,dur:900};LIVE.off=false}
@@ -165,6 +176,7 @@ function liveStep(now){
     setPose(P);
   }
   if(F&&LIVE.p===R[F.j]&&!LIVE.blend){LIVE.fly=null;liveArrive(F.j)}
+  liveHands(!LIVE.fly&&!LIVE.blend&&!flying&&!scrubbing);
 }
 function liveArrive(j){
   cur=j;target=-1;LIVE.p=R[j];setFlying(false);renderPath(j);stamp(j);buf.hidden=true;
@@ -174,55 +186,45 @@ function liveArrive(j){
 }
 function liveRecentre(){
   if(!LIVE.act||flying||!LIVE.off)return;
+  liveHands(false);
   LIVE.blend={from:readPose(),t0:performance.now(),dur:900};LIVE.off=false;liveUI();
 }
 
-// ---- orbit and zoom at rest, around the point on the view axis nearest this layer's subject ----
-function livePivot(){
-  const P=readPose(),f=lfwd(P.brg,P.pit),k=L[cur].focus,q=k&&PI[k];
-  let T=[0,0,0];if(q){const w=q.w||s2w(q.p[0],q.p[1]);T=[w[0],w[1],q.p[2]||0]}
-  const t=Math.max(60,(T[0]-P.e)*f[0]+(T[1]-P.n)*f[1]+(T[2]-P.alt)*f[2]);
-  return {e:P.e+f[0]*t,n:P.n+f[1]*t,alt:Math.max(0,P.alt+f[2]*t),dist:t,brg:P.brg,pit:P.pit};
+// ---- free navigation at rest: Mapbox's own handlers, switched off while a flight drives the camera ----
+function liveHands(on){
+  const m=LIVE.map;if(!m||LIVE.hands===on)return;
+  LIVE.hands=on;
+  if(!on)try{m.stop()}catch(e){}
+  for(const h of HANDS)try{m[h][on?'enable':'disable']()}catch(e){}
+  document.body.classList.toggle('lnav',on);liveUI();
 }
-function orbitTo(v,brg,pit,dist){
-  const f=lfwd(brg,pit);
-  setPose({e:v.e-f[0]*dist,n:v.n-f[1]*dist,alt:Math.max(2,v.alt-f[2]*dist),brg,pit});
-}
-function liveZoom(dy){
-  if(!LIVE.act||flying)return;
-  const v=livePivot();orbitTo(v,v.brg,v.pit,clamp(v.dist*Math.exp(dy*.0022),40,30000));
-  LIVE.off=true;LIVE.blend=null;liveUI();
+// a scroll over a label or box still zooms the map
+function liveWheel(e){
+  const c=LIVE.map&&LIVE.map.getCanvasContainer();if(!c)return;
+  c.dispatchEvent(new WheelEvent('wheel',{clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,
+    deltaX:e.deltaX,deltaY:e.deltaY,deltaZ:e.deltaZ,deltaMode:e.deltaMode,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey,bubbles:true,cancelable:true}));
 }
 function liveBind(){
-  let o=null;
-  stage.addEventListener('pointerdown',e=>{
-    if(!LIVE.act||flying||scrubbing||S.meas.on||e.button!==0)return;
-    if(e.target.closest('.lb,button,a,#holo,#marks [data-id]'))return;
-    o={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,v:null};
-  });
-  stage.addEventListener('pointermove',e=>{
-    if(!o||e.pointerId!==o.id)return;
-    const dx=e.clientX-o.x,dy=e.clientY-o.y;
-    if(!o.mv){if(Math.hypot(dx,dy)<5)return;o.mv=true;o.v=livePivot();LIVE.blend=null;stopTour();document.body.classList.add('orbit');try{stage.setPointerCapture(o.id)}catch(x){}}
-    orbitTo(o.v,o.v.brg-dx*.28,clamp(o.v.pit-dy*.22,8,85),o.v.dist);
-  });
-  const end=()=>{if(!o)return;if(o.mv){LIVE.off=true;LIVE.supp=performance.now();liveUI()}document.body.classList.remove('orbit');o=null};
-  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-  stage.addEventListener('dblclick',e=>{if(LIVE.act){e.preventDefault();liveRecentre()}});
+  // a press that turns into a drag on the map is not a click on the stage
+  let pd=null;
+  stage.addEventListener('pointerdown',e=>{pd=LIVE.act?[e.clientX,e.clientY]:null},true);
+  stage.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])>4)LIVE.supp=performance.now();pd=null},true);
 }
 
 // ---- the switch in the header and the note on the stage ----
 function liveUI(){
   const b=$('#wLive'),f=$('#wFilm'),why=liveWhyNot();
   if(b){
-    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Drag to orbit, pinch or Ctrl+scroll to zoom';
+    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Move around freely, like Google Earth';
     b.setAttribute('aria-pressed',LIVE.on?'true':'false');f.setAttribute('aria-pressed',LIVE.on?'false':'true');
     b.classList.toggle('busy',LIVE.loading);
   }
   const n=$('#livenote');
   if(n){
-    const msg=LIVE.err?LIVE.err:LIVE.loading?'Loading the live city':LIVE.act?(LIVE.off?'Live city · double-click to re-centre':'Live city · drag to orbit'):'';
+    const help=coarse()?'drag to move · pinch to zoom · two fingers to tilt':'drag to move · right-drag to tilt · scroll to zoom';
+    const msg=LIVE.err?LIVE.err:LIVE.loading?'Loading the live city':!LIVE.act?'':LIVE.off?'Live city':LIVE.hands?'Live city · '+help:'Live city';
     n.textContent=msg;n.hidden=!msg;n.classList.toggle('err',!!LIVE.err);
+    if(LIVE.act&&LIVE.off&&!LIVE.err){const r=document.createElement('button');r.type='button';r.dataset.act='recentre';r.textContent='Re-centre';r.title='Back to this level (C)';n.append(' · ',r)}
   }
 }
 function liveInit(){
