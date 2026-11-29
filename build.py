@@ -16,7 +16,16 @@ def read(name):
 
 head = read('head.html')
 data = read('data.js')
-js = ''.join(read(n) + '\n' for n in ['intel.js', 'demo.js', 'charts.js', 'app.js'])
+js = ''.join(read(n) + '\n' for n in ['intel.js', 'demo.js', 'charts.js', 'live.js', 'app.js'])
+
+# Mapbox public token for Live 3D: from the MAPBOX_TOKEN environment variable or a local .mapbox_token file
+token = os.environ.get('MAPBOX_TOKEN', '').strip()
+token_file = os.path.join(ROOT, '.mapbox_token')
+if not token and os.path.exists(token_file):
+    with open(token_file, encoding='utf-8') as f:
+        token = f.read().strip()
+if token:
+    js = js.replace('%%MAPBOX_TOKEN%%', token)
 html = head + '<script>\n{\n' + data + js + '\n}\n</script>\n</body>\n</html>\n'
 
 with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:

@@ -525,6 +525,34 @@ svg.cx .bar.acc{fill:var(--lock)}
   #card{position:fixed;left:8px!important;right:8px!important;top:auto;bottom:8px;width:auto;max-height:72svh}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- live 3D: the real city under the lens ---- */
+#mapw{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .45s;pointer-events:none;background:#03060b}
+body.live #mapw{z-index:2;opacity:1}
+#stage video{transition:filter .6s,opacity .45s}
+body.live #stage video{opacity:0}
+body.live #stage{cursor:grab;touch-action:none}
+body.live.orbit #stage{cursor:grabbing}
+body.live.flying #stage{cursor:default}
+body.tpast #mapw .mapboxgl-canvas{filter:sepia(.32) saturate(.72) brightness(.95)}
+body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.08) hue-rotate(-10deg) brightness(1.03)}
+#mapw .mapboxgl-ctrl-bottom-left{left:calc(var(--lw) + 26px);bottom:164px}
+#mapw .mapboxgl-ctrl-attrib.mapboxgl-compact{background:rgba(5,10,19,.6);color:var(--mute)}
+#mapw .mapboxgl-ctrl-attrib a{color:var(--mute)}
+#world{display:flex;align-items:center;gap:2px;height:34px;padding:0 3px;white-space:nowrap}
+#world button{height:26px;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--mute);cursor:pointer;
+  font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+#world button[aria-pressed="true"]{background:var(--lock);color:#03060b}
+#world button:disabled{opacity:.4;cursor:not-allowed}
+#world button.busy{animation:blink 1s infinite}
+#world button:focus-visible{outline:1px solid var(--lock);outline-offset:1px}
+#livenote{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);z-index:6;padding:6px 12px;pointer-events:none;white-space:nowrap;
+  font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
+#livenote.err{color:var(--neg);border-color:rgba(248,113,113,.45)}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  #world{height:30px;padding:0 2px}#world button{height:24px;padding:0 6px;font-size:8px;letter-spacing:.08em}
+  #livenote{bottom:10px;font-size:8px}
+  #mapw .mapboxgl-ctrl-bottom-left{left:6px;bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -532,6 +560,7 @@ svg.cx .bar.acc{fill:var(--lock)}
   <div id="stage">
     <video id="vin" muted playsinline preload="auto" aria-hidden="true"></video>
     <video id="vout" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div id="mapw" aria-hidden="true"></div>
     <div id="tint" aria-hidden="true"></div>
     <svg id="geo" aria-hidden="true">
       <defs><clipPath id="lwc"><rect id="lwr" x="0" y="0" width="10" height="10"/></clipPath></defs>
@@ -551,6 +580,7 @@ svg.cx .bar.acc{fill:var(--lock)}
     <div id="holo" aria-hidden="true"></div>
     <div id="sweep" aria-hidden="true"><i></i><span id="swt"></span></div>
     <div id="buf" class="gl" hidden>Buffering</div>
+    <div id="livenote" class="gl" hidden></div>
     <div id="load"><div class="bx2"><p><b>ATLAS LENS</b> · Creek Waters 2 · B203</p><div class="bar"><i id="bar"></i></div><p id="lmsg">Calibrating the lens</p></div></div>
   </div>
   <header id="top">
@@ -558,6 +588,7 @@ svg.cx .bar.acc{fill:var(--lock)}
     <nav id="crumbs" class="gl" aria-label="Layer path"></nav>
     <span id="demob" class="gl" title="Numbers tagged Demo are placeholders for the design pass, not engine output">Demo data</span>
     <span id="modeb" class="gl" hidden></span>
+    <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false">Live 3D</button></div>
     <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b> GST</span>
       <button class="btn" id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
       <button class="btn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>

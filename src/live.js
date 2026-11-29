@@ -1,0 +1,234 @@
+// ---------- live 3D: the real city under the lens (Mapbox satellite + 3D buildings) ----------
+// The film stays the cinematic flight. Live mode swaps the film for the real city on the aerial layers
+// (Dubai, Creek Harbour, Creek Waters 2); Creekside Park and the inside of the unit stay on film.
+// The map camera follows the film's camera path, and every overlay is projected from the map's own camera,
+// so the lens lands on the real buildings. At rest you can orbit and zoom.
+const MAPBOX_TOKEN='%%MAPBOX_TOKEN%%';
+const MBV='3.36.0',LTOP=2;
+const MB_JS=window.MB_JS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.js`;
+const MB_CSS=window.MB_CSS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.css`;
+const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0};
+
+function liveToken(){
+  let t='';
+  try{t=new URLSearchParams(location.search).get('mbt')||localStorage.getItem('atlas.mbt')||''}catch(e){}
+  if(/^pk\./.test(t)){try{localStorage.setItem('atlas.mbt',t)}catch(e){}return t}
+  return /^pk\./.test(MAPBOX_TOKEN)?MAPBOX_TOKEN:'';
+}
+function liveWhyNot(){
+  if(location.protocol==='file:'&&!window.LIVE_FORCE)return 'Live 3D needs the web link: open the lens from its web address, not as a file';
+  if(!liveToken()&&!window.MB_STYLE)return 'Live 3D needs a Mapbox token';
+  return '';
+}
+const liveWanted=()=>LIVE.on&&LIVE.ok;
+
+// ---- poses: where the camera is, in metres east/north of unit B203, and which way it looks ----
+function camPose(C){
+  const [E,N]=s2w(C.x,C.y),M=C.M,f0=-M[2],f1=-M[5],f2=-M[8];
+  const fe=f0*CT-f1*ST,fn=f0*ST+f1*CT;
+  return {e:E,n:N,alt:C.z,brg:Math.atan2(fe,fn)*R2D,pit:clamp(90+Math.asin(clamp(f2,-1,1))*R2D,0,85)};
+}
+const livePose=p=>camPose(camAt(p));
+const poseLL=P=>[LON0+P.e/MLON,LAT0+P.n/MLAT];
+function setPose(P){
+  const m=LIVE.map;if(!m)return;
+  const fc=m.getFreeCameraOptions();
+  fc.position=mapboxgl.MercatorCoordinate.fromLngLat(poseLL(P),Math.max(1.5,P.alt));
+  fc.setPitchBearing(clamp(P.pit,0,85),P.brg);
+  m.setFreeCameraOptions(fc);
+}
+function readPose(){
+  const m=LIVE.map,fc=m.getFreeCameraOptions(),ll=fc.position.toLngLat();
+  return {e:(ll.lng-LON0)*MLON,n:(ll.lat-LAT0)*MLAT,alt:fc.position.toAltitude(),brg:m.getBearing(),pit:m.getPitch()};
+}
+function mixPose(a,b,w){
+  let d=((b.brg-a.brg)%360+540)%360-180;
+  return {e:lerp(a.e,b.e,w),n:lerp(a.n,b.n,w),alt:lerp(a.alt,b.alt,w),brg:a.brg+d*w,pit:lerp(a.pit,b.pit,w)};
+}
+const lfwd=(brg,pit)=>{const b=brg*D2R,p=pit*D2R;return [Math.sin(b)*Math.sin(p),Math.cos(b)*Math.sin(p),-Math.cos(p)]};
+// the lens camera rebuilt from the live map, so every overlay is drawn from what the map shows
+function camLive(p){
+  const P=readPose(),f=lfwd(P.brg,P.pit),b=P.brg*D2R,ph=P.pit*D2R;
+  const r=[Math.cos(b),-Math.sin(b)],u=[Math.sin(b)*Math.cos(ph),Math.cos(b)*Math.cos(ph),Math.sin(ph)];
+  const [fx,fy]=dirS(f[0],f[1]),[rx,ry]=dirS(r[0],r[1]),[ux,uy]=dirS(u[0],u[1]),[x,y]=dirS(P.e/SCL,P.n/SCL);
+  return {x,y,z:P.alt,M:[rx,ux,-fx,ry,uy,-fy,0,u[2],-f[2]],p,hd:norm(P.brg),pitch:P.pit-90,live:true};
+}
+
+// ---- geometry: in live mode the overlays project with the map's lens over the whole stage ----
+function liveFov(){
+  const m=LIVE.map;if(!m||!m.transform)return;
+  // match the film's lens over the part of the 16:9 frame that is on screen
+  try{m.transform.fov=2*Math.atan(.421875*G0.H/G0.dh)*R2D;m.triggerRepaint()}catch(e){}
+}
+function liveGeom(){
+  if(LIVE.act&&LIVE.map){
+    const W=G0.W,H=G0.H,fov=(LIVE.map.transform&&LIVE.map.transform.fov)||36.87;
+    KY=.5/Math.tan(fov*D2R/2);KX=KY*H/W;G={W,H,dw:W,dh:H,ox:0,oy:0};
+  }else{KX=KX0;KY=KY0;G=G0}
+}
+
+// ---- loading ----
+function liveLoad(){
+  if(LIVE.loading||LIVE.map)return;
+  LIVE.loading=true;LIVE.err='';liveUI();
+  const css=document.createElement('link');css.rel='stylesheet';css.href=MB_CSS;document.head.appendChild(css);
+  const s=document.createElement('script');s.src=MB_JS;
+  s.onload=liveMake;
+  s.onerror=()=>{LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not load';liveUI()};
+  document.head.appendChild(s);
+}
+function liveMake(){
+  try{
+    mapboxgl.accessToken=liveToken()||'pk.offline';
+    const P=livePose(R[Math.min(cur,LTOP)]);
+    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/satellite-v9',interactive:false,
+      attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,maxPitch:85,fadeDuration:0,antialias:true});
+    map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
+    LIVE.map=map;
+    map.on('move',()=>{dirty=true});
+    map.on('error',e=>{
+      const m=String(e&&e.error&&(e.error.message||e.error.status)||'');(window.__lensErr=window.__lensErr||[]).push(m.slice(0,200));
+      // only a refusal before the map has loaded is fatal; a failed tile later just stays blank
+      if(!LIVE.ok&&/401|403|token/i.test(m)){LIVE.err='The Mapbox token was refused';LIVE.on=false;LIVE.loading=false;liveUI()}
+    });
+    map.on('load',()=>{
+      if(map.getLayer('satellite')){
+        map.setPaintProperty('satellite','raster-saturation',-.18);
+        map.setPaintProperty('satellite','raster-contrast',.06);
+        map.setPaintProperty('satellite','raster-brightness-max',.9);
+      }
+      if(!window.MB_STYLE){
+        map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
+        map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
+          filter:['==',['get','extrude'],'true'],
+          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#7fa7c4',90,'#a9d8f2',220,'#dff4ff'],
+            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],
+            'fill-extrusion-opacity':.6,'fill-extrusion-vertical-gradient':true}});
+      }
+      try{map.setFog({range:[1.2,14],color:'#b9c9d8','high-color':'#24467a','horizon-blend':.07,'space-color':'#03060b','star-intensity':0})}catch(e){}
+      liveFov();setPose(P);
+      LIVE.ok=true;LIVE.loading=false;
+      if(LIVE.on&&!flying&&cur<=LTOP)filmToLive(cur);
+      liveUI();dirty=true;
+    });
+  }catch(e){LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not start';liveUI()}
+}
+
+// ---- switching worlds ----
+function filmToLive(j){
+  LIVE.act=true;LIVE.p=R[j];LIVE.fly=null;LIVE.blend=null;LIVE.off=false;LIVE.pend=-1;
+  token++;V(active).pause();
+  liveFov();setPose(livePose(R[j]));liveGeom();
+  document.body.classList.add('live');RAD.key='';dirty=true;liveUI();
+}
+function liveToFilm(){
+  LIVE.act=false;LIVE.fly=null;LIVE.blend=null;LIVE.off=false;liveGeom();
+  token++;V(active).pause();show('in');vin.currentTime=tIn(LIVE.p);vout.currentTime=tOut(LIVE.p);
+  document.body.classList.remove('live');RAD.key='';dirty=true;liveUI();
+}
+function liveLeave(){
+  if(!LIVE.act)return;
+  const j=clamp(Math.round(lf(LIVE.p)),0,TOP);liveToFilm();
+  cur=j;target=-1;setFlying(false);renderPath(j);stamp(j);
+}
+function liveSet(on){
+  if(on&&liveWhyNot())return;
+  LIVE.on=on;try{localStorage.setItem('atlas.live',on?'1':'0')}catch(e){}
+  if(on){if(!LIVE.map)liveLoad();else if(LIVE.ok&&!flying&&cur<=LTOP)filmToLive(cur)}
+  else liveLeave();
+  liveUI();
+}
+
+// ---- flying on the live map: the same path as the film, at the same pace ----
+function liveFly(j,o={}){
+  const now=performance.now();
+  if(Math.abs(LIVE.p-R[j])<.5&&!LIVE.fly){
+    if(LIVE.off){LIVE.blend={from:readPose(),t0:now,dur:900};LIVE.off=false}
+    if(j!==cur)liveArrive(j);
+    return;
+  }
+  const hops=Math.abs(j-lf(LIVE.p)),rate=o.rate||Math.min(1.75,1+.25*Math.max(0,Math.ceil(hops-.05)-1));
+  if(LIVE.off){LIVE.blend={from:readPose(),t0:now,dur:900};LIVE.off=false}
+  target=j;fdir=R[j]>LIVE.p?'in':'out';LIVE.fly={j,rate};LIVE.last=now;setFlying(true);renderPath(j);
+}
+function liveStep(now){
+  const dt=Math.min(.1,Math.max(0,(now-(LIVE.last||now))/1000));LIVE.last=now;
+  const F=LIVE.fly;
+  if(F){
+    const to=R[F.j],d=to-LIVE.p,stepp=dt*FPS*F.rate;
+    LIVE.p=Math.abs(d)<=stepp?to:LIVE.p+Math.sign(d)*stepp;
+    wind(Math.min(1,.6+.35*(F.rate-1)),lf(LIVE.p)/TOP);
+  }
+  if(F||LIVE.blend){
+    let P=livePose(LIVE.p);
+    if(LIVE.blend){const k=clamp((now-LIVE.blend.t0)/LIVE.blend.dur,0,1);P=mixPose(LIVE.blend.from,P,ease(k));if(k>=1)LIVE.blend=null}
+    setPose(P);
+  }
+  if(F&&LIVE.p===R[F.j]&&!LIVE.blend){LIVE.fly=null;liveArrive(F.j)}
+}
+function liveArrive(j){
+  cur=j;target=-1;LIVE.p=R[j];setFlying(false);renderPath(j);stamp(j);buf.hidden=true;
+  if(LIVE.pend>LTOP&&j===LTOP){const t=LIVE.pend;LIVE.pend=-1;liveToFilm();filmGo(t,{});return}
+  LIVE.pend=-1;arriveFx(j);say(`${L[j].name}. ${L[j].sub}.`);
+  if(touring){clearTimeout(tourT);tourT=setTimeout(tourNext,3600)}
+}
+function liveRecentre(){
+  if(!LIVE.act||flying||!LIVE.off)return;
+  LIVE.blend={from:readPose(),t0:performance.now(),dur:900};LIVE.off=false;liveUI();
+}
+
+// ---- orbit and zoom at rest, around the point on the view axis nearest this layer's subject ----
+function livePivot(){
+  const P=readPose(),f=lfwd(P.brg,P.pit),k=L[cur].focus,q=k&&PI[k];
+  let T=[0,0,0];if(q){const w=q.w||s2w(q.p[0],q.p[1]);T=[w[0],w[1],q.p[2]||0]}
+  const t=Math.max(60,(T[0]-P.e)*f[0]+(T[1]-P.n)*f[1]+(T[2]-P.alt)*f[2]);
+  return {e:P.e+f[0]*t,n:P.n+f[1]*t,alt:Math.max(0,P.alt+f[2]*t),dist:t,brg:P.brg,pit:P.pit};
+}
+function orbitTo(v,brg,pit,dist){
+  const f=lfwd(brg,pit);
+  setPose({e:v.e-f[0]*dist,n:v.n-f[1]*dist,alt:Math.max(2,v.alt-f[2]*dist),brg,pit});
+}
+function liveZoom(dy){
+  if(!LIVE.act||flying)return;
+  const v=livePivot();orbitTo(v,v.brg,v.pit,clamp(v.dist*Math.exp(dy*.0022),40,30000));
+  LIVE.off=true;LIVE.blend=null;liveUI();
+}
+function liveBind(){
+  let o=null;
+  stage.addEventListener('pointerdown',e=>{
+    if(!LIVE.act||flying||scrubbing||S.meas.on||e.button!==0)return;
+    if(e.target.closest('.lb,button,a,#holo,#marks [data-id]'))return;
+    o={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false,v:null};
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!o||e.pointerId!==o.id)return;
+    const dx=e.clientX-o.x,dy=e.clientY-o.y;
+    if(!o.mv){if(Math.hypot(dx,dy)<5)return;o.mv=true;o.v=livePivot();LIVE.blend=null;stopTour();document.body.classList.add('orbit');try{stage.setPointerCapture(o.id)}catch(x){}}
+    orbitTo(o.v,o.v.brg-dx*.28,clamp(o.v.pit-dy*.22,8,85),o.v.dist);
+  });
+  const end=()=>{if(!o)return;if(o.mv){LIVE.off=true;LIVE.supp=performance.now();liveUI()}document.body.classList.remove('orbit');o=null};
+  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+  stage.addEventListener('dblclick',e=>{if(LIVE.act){e.preventDefault();liveRecentre()}});
+}
+
+// ---- the switch in the header and the note on the stage ----
+function liveUI(){
+  const b=$('#wLive'),f=$('#wFilm'),why=liveWhyNot();
+  if(b){
+    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Drag to orbit, pinch or Ctrl+scroll to zoom';
+    b.setAttribute('aria-pressed',LIVE.on?'true':'false');f.setAttribute('aria-pressed',LIVE.on?'false':'true');
+    b.classList.toggle('busy',LIVE.loading);
+  }
+  const n=$('#livenote');
+  if(n){
+    const msg=LIVE.err?LIVE.err:LIVE.loading?'Loading the live city':LIVE.act?(LIVE.off?'Live city · double-click to re-centre':'Live city · drag to orbit'):'';
+    n.textContent=msg;n.hidden=!msg;n.classList.toggle('err',!!LIVE.err);
+  }
+}
+function liveInit(){
+  liveBind();
+  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose()};
+  try{LIVE.on=localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
+  liveUI();
+  if(LIVE.on)liveLoad();
+}

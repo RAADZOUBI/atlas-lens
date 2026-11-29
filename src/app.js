@@ -112,15 +112,16 @@ function camAt(p){
   const fz=-M[8];
   return {x:v[0],y:v[1],z:v[2],M,p,hd:norm(Math.atan2(-M[2],-M[5])*R2D+HROT),pitch:Math.asin(clamp(fz,-1,1))*R2D};
 }
-const KX=1/1.5,KY=1/(2*.421875),NEAR=.08;
+const KX0=1/1.5,KY0=1/(2*.421875),NEAR=.08;let KX=KX0,KY=KY0;
 function toCam(C,P){const dx=P[0]-C.x,dy=P[1]-C.y,dz=P[2]-C.z,M=C.M;return [dx*M[0]+dy*M[3]+dz*M[6],dx*M[1]+dy*M[4]+dz*M[7],-(dx*M[2]+dy*M[5]+dz*M[8])]}
 function corr(p,x,y){
+  if(LIVE.act)return [x,y];
   const J=JOIN;let w=0;
   if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
   if(w<=0)return [x,y];
   const s=1+(J.s-1)*w;return [50+(x-50)*s+J.dx*w,50+(y-50)*s+J.dy*w];
 }
-let G={W:1,H:1,dw:1,dh:1,ox:0,oy:0},LW={l:0,t:0,r:1,b:1};
+let G={W:1,H:1,dw:1,dh:1,ox:0,oy:0},G0=G,LW={l:0,t:0,r:1,b:1};
 const fx=x=>G.ox+x/100*G.dw,fy=y=>G.oy+y/100*G.dh;
 function scr(C,q){const [u,v]=corr(C.p,(.5+q[0]/q[2]*KX)*100,(.5-q[1]/q[2]*KY)*100);return [fx(u),fy(v)]}
 function prj(C,P){const q=toCam(C,P);if(q[2]<NEAR)return {front:false,q};const s=scr(C,q);return {front:true,q,X:s[0],Y:s[1]}}
@@ -186,7 +187,7 @@ let cur=Math.max(0,hashIdx());
 // ---------- layout ----------
 function measure(){
   const r=stage.getBoundingClientRect(),W=r.width,H=r.height,sc=Math.max(W/16,H/9);
-  G={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};
+  G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
   if(isPhone())LW={l:8,t:104,r:W-8,b:H-10};
   else{
     const a=layersEl.getBoundingClientRect(),b=intel.getBoundingClientRect(),pn=!document.body.classList.contains('nopanel');
@@ -553,7 +554,7 @@ function updTele(C){
 
 // ---------- the frame: everything the lens draws for film position p ----------
 function render(p){
-  const C=camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
+  const C=LIVE.act?camLive(p):camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
   placeHolo(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
@@ -562,9 +563,9 @@ function render(p){
 function main(ts){
   requestAnimationFrame(main);
   timeTick(ts);
-  if(flying)flightStep();
+  if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
-  const p=ready&&(flying||scrubbing)?pos():R[cur];
+  const p=ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];
   if(dirty||Math.abs(p-lastP)>.002){render(p);lastP=p;dirty=false}
   drawRadar(ts);
 }
@@ -831,7 +832,7 @@ function groundAt(X,Y){
   let u=(X-G.ox)/G.dw*100,v=(Y-G.oy)/G.dh*100;
   const J=JOIN,p=C.p;let w=0;
   if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
-  if(w>0){const s=1+(J.s-1)*w;u=50+(u-50-J.dx*w)/s;v=50+(v-50-J.dy*w)/s}
+  if(w>0&&!LIVE.act){const s=1+(J.s-1)*w;u=50+(u-50-J.dx*w)/s;v=50+(v-50-J.dy*w)/s}
   const xs=(u/100-.5)/KX,ys=(.5-v/100)/KY,M=C.M;
   const dx=M[0]*xs+M[1]*ys-M[2],dy=M[3]*xs+M[4]*ys-M[5],dz=M[6]*xs+M[7]*ys-M[8];
   if(dz>=-1e-6)return null;const t=-C.z/dz;if(!(t>0)||t*Math.hypot(dx,dy,dz)>60000)return null;
@@ -866,7 +867,7 @@ function arriveFx(j){
 
 // ---------- flight engine: two films, the zoom-in and its exact reverse ----------
 const tIn=p=>(p+.5)/FPS,tOut=p=>(LAST-p+.5)/FPS;
-const pos=()=>active==='in'?vin.currentTime*FPS-.5:LAST-(vout.currentTime*FPS-.5);
+const pos=()=>LIVE.act?LIVE.p:(active==='in'?vin.currentTime*FPS-.5:LAST-(vout.currentTime*FPS-.5));
 const base=()=>flying&&target>=0?target:cur;
 function show(d){active=d;vin.classList.toggle('on',d==='in');vout.classList.toggle('on',d==='out')}
 function tourLabel(){tourB.textContent=touring||flying?'Stop':cur<TOP?'Descend':'Fly out'}
@@ -878,6 +879,17 @@ function go(j,o={}){
   if(!ready)return;
   j=clamp(j,0,TOP);
   if(reduce||o.jump)return jump(j);
+  if(LIVE.act){
+    if(j<=LTOP){liveFly(j,o);return}
+    LIVE.pend=j;
+    if(!LIVE.fly&&!LIVE.blend&&Math.abs(LIVE.p-R[LTOP])<.5){LIVE.pend=-1;liveToFilm();filmGo(j,o)}
+    else liveFly(LTOP,o);
+    return;
+  }
+  if(liveWanted()&&j<=LTOP){LIVE.pend=j;filmGo(LTOP,o);return}
+  filmGo(j,o);
+}
+function filmGo(j,o={}){
   const p=pos();
   if(!flying&&Math.abs(p-R[j])<1){if(j!==cur)arrive(j);return}
   const dir=R[j]>p?'in':'out',hops=Math.abs(j-lf(p));
@@ -894,16 +906,22 @@ function go(j,o={}){
   }
 }
 function arrive(j){
+  if(LIVE.act){liveArrive(j);return}
   token++;const v=V(active);v.pause();
   const t=active==='in'?tIn(R[j]):tOut(R[j]);
   if(Math.abs(v.currentTime-t)>.3/FPS)v.currentTime=t;
-  cur=j;target=-1;setFlying(false);renderPath(j);preseek();stamp(j);buf.hidden=true;arriveFx(j);
+  cur=j;target=-1;setFlying(false);renderPath(j);preseek();stamp(j);buf.hidden=true;
+  if(liveWanted()&&j<=LTOP){const t2=LIVE.pend;filmToLive(j);if(t2>=0&&t2!==j){liveFly(t2,{});return}}
+  arriveFx(j);
   say(`${L[j].name}. ${L[j].sub}.`);
   if(touring){clearTimeout(tourT);tourT=setTimeout(tourNext,3600)}
 }
 function jump(j){
+  LIVE.fly=null;LIVE.blend=null;LIVE.pend=-1;
   token++;V(active).pause();show('in');vin.currentTime=tIn(R[j]);vout.currentTime=tOut(R[j]);
-  cur=j;target=-1;setFlying(false);renderPath(j);stamp(j);arriveFx(j);
+  cur=j;target=-1;setFlying(false);renderPath(j);stamp(j);
+  if(liveWanted()&&j<=LTOP)filmToLive(j);else if(LIVE.act){LIVE.act=false;liveGeom();document.body.classList.remove('live');liveUI()}
+  arriveFx(j);
 }
 function flightStep(){
   const p=pos();
@@ -927,10 +945,15 @@ function stopTour(){if(!touring)return;touring=false;clearTimeout(tourT);tourLab
 function seekWant(){if(!vin.seeking&&Math.abs(vin.currentTime-tIn(want))>.4/FPS)vin.currentTime=tIn(want)}
 vin.addEventListener('seeked',()=>{if(scrubbing)seekWant()});
 (function(el){
-  const at=e=>{const r=el.getBoundingClientRect();want=pf(clamp((e.clientX-r.left)/r.width,0,1)*TOP);seekWant()};
+  const at=e=>{const r=el.getBoundingClientRect();want=pf(clamp((e.clientX-r.left)/r.width,0,1)*TOP);
+    if(liveWanted()){
+      if(want<=R[LTOP]){if(!LIVE.act){LIVE.act=true;liveGeom();document.body.classList.add('live');liveUI()}LIVE.p=want;LIVE.off=false;setPose(livePose(want));dirty=true;return}
+      if(LIVE.act){LIVE.act=false;liveGeom();document.body.classList.remove('live');show('in');liveUI()}
+    }
+    seekWant()};
   el.addEventListener('pointerdown',e=>{
     if(!ready)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
-    stopTour();const q=pos();token++;target=-1;setFlying(false);V(active).pause();
+    stopTour();const q=pos();LIVE.fly=null;LIVE.blend=null;LIVE.pend=-1;token++;target=-1;setFlying(false);V(active).pause();
     if(active!=='in'){vin.currentTime=tIn(q);show('in')}
     scrubbing=true;document.body.classList.add('scrub');at(e);dirty=true;
   });
@@ -990,7 +1013,8 @@ document.addEventListener('click',e=>{
   else if(id==='measB')measToggle();
   else if(id==='tplay')togglePlay();
   else if(id==='tnowb'){S.play=false;setT(NOWT)}
-  else if(c('#stage')){if(S.meas.on)measPick(groundAt(e.clientX,e.clientY));else if(!dcard.hidden)closeCard()}
+  else if(id==='wLive'){liveSet(true)}else if(id==='wFilm'){liveSet(false)}
+  else if(c('#stage')){if(performance.now()-LIVE.supp<300)return;if(S.meas.on)measPick(groundAt(e.clientX,e.clientY));else if(!dcard.hidden)closeCard()}
   if(!c('.srch'))qres.hidden=true;
 });
 document.addEventListener('input',e=>{if(e.target.id==='sunin'){S.sunMin=+e.target.value;drag=true;sunRefresh()}else if(e.target===qIn)search(qIn.value)});
@@ -1018,6 +1042,7 @@ rdr.addEventListener('click',e=>{
 let wt=0,armed=true,acc=0;
 function wheel(e){
   if(isPhone())return;e.preventDefault();if(!ready)return;
+  if(LIVE.act&&(e.ctrlKey||e.altKey)){liveZoom(e.deltaY);return}
   clearTimeout(wt);wt=setTimeout(()=>{armed=true;acc=0},180);
   if(!armed)return;acc+=e.deltaY;
   if(Math.abs(acc)>=24){armed=false;stopTour();go(base()+Math.sign(acc))}
@@ -1026,7 +1051,7 @@ stage.addEventListener('wheel',wheel,{passive:false});depthEl.addEventListener('
 let sy=null,sx=0;
 stage.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
 stage.addEventListener('touchend',e=>{
-  if(sy===null)return;const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
+  if(sy===null)return;if(LIVE.act){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}
 },{passive:true});
 addEventListener('keydown',e=>{
@@ -1043,6 +1068,8 @@ addEventListener('keydown',e=>{
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
   else if(k==='Escape'){if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
   else if(k==='r'){measToggle();return}
+  else if(k==='c'&&LIVE.act){liveRecentre();return}
+  else if(k==='l'){liveSet(!LIVE.on);return}
   else if(k==='['){S.play=false;setT(S.t-1);return}
   else if(k===']'){S.play=false;setT(S.t+1);return}
   else if(k==='0'){S.play=false;setT(NOWT);return}
@@ -1278,7 +1305,7 @@ vin.addEventListener('loadedmetadata',()=>{vin.currentTime=tIn(R[cur]);setTimeou
 vin.addEventListener('seeked',()=>{if(!ready&&atRest())markReady()});
 vin.addEventListener('canplay',()=>{if(!ready&&atRest())markReady()});
 vout.addEventListener('loadedmetadata',()=>{prime(vout,()=>tOut(R[cur]))},{once:true});
-buildDepth();buildLayers();buildTime();buyerUI();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
+buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});
 vin.poster=SRC.poster;vin.src=hi?SRC.in.hi:SRC.in.lo;vout.src=hi?SRC.out.hi:SRC.out.lo;
