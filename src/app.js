@@ -567,7 +567,7 @@ function main(ts){
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
   const p=ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];
   if(dirty||Math.abs(p-lastP)>.002){render(p);lastP=p;dirty=false}
-  drawRadar(ts);
+  drawRadar(ts);twCTA();
 }
 
 // ---------- intel panel: expandable sections, every number clickable ----------
@@ -1015,6 +1015,7 @@ document.addEventListener('click',e=>{
   else if(id==='tplay')togglePlay();
   else if(id==='tnowb'){S.play=false;setT(NOWT)}
   else if(id==='wLive'){liveSet(true)}else if(id==='wFilm'){liveSet(false)}
+  else if(c('#twinB')){twinOpen()}
   else if(c('#stage')){if(performance.now()-LIVE.supp<300)return;if(S.meas.on)measPick(groundAt(e.clientX,e.clientY));else if(!dcard.hidden)closeCard()}
   if(!c('.srch'))qres.hidden=true;
 });
@@ -1058,6 +1059,7 @@ stage.addEventListener('touchend',e=>{
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}
 },{passive:true});
 addEventListener('keydown',e=>{
+  if(TW.on){if(!e.metaKey&&!e.ctrlKey&&!e.altKey)twKey(e);return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches('input'))return;
   const k=e.key;if((k===' '||k==='Enter')&&e.target.closest('button'))return;
   if((k===' '||k==='Enter')&&e.target.closest('[role="button"]')){e.preventDefault();e.target.closest('[role="button"]').click();return}
