@@ -613,12 +613,13 @@ function twStep(now){
   }
 }
 function twAnim(now){
-  const dt=Math.min(.1,Math.max(0,(now-(TW.la||now))/1000)),cur=twT();TW.la=now;
+  const cur=twT();
   for(const t of TWT){
     // the stack above the open floor rises and fades away; a tower left behind settles and closes
     let L=TW.lift;
     if(t!==cur){
-      if(t.lift>0)t.lift=Math.max(0,t.lift-dt*1.5);
+      // settles over 0.9 s by the clock, whatever the frame rate
+      if(t.lift>0)t.lift=t.l0*(1-ease(Math.min(1,(now-t.t0)/900)));
       L=t.lift;
       if(L<=0&&t.open&&(!TW.tr||TW.tr.k>.7)){t.open=false;twTowerFill(t)}
     }
@@ -701,7 +702,7 @@ function twBind(){
 function twTower(id,o={}){
   const i=TWT.findIndex(t=>t.id===id);if(i<0||!TW.built)return;
   if(i===TW.ti){twShot(o.shot||'tower',o.mv||{});return}
-  const old=twT();old.k=TW.floor;old.u=TW.unit;old.lift=TW.lift;
+  const old=twT();old.k=TW.floor;old.u=TW.unit;old.lift=old.l0=TW.lift;old.t0=performance.now();
   TW.ti=i;const t=twT();TW.floor=t.k;TW.unit=t.u;TW.lift=0;TW.hover='';TW.pend=true;
   if(!old.open)twTowerFill(old);
   twSelBox(t);twTowerFill(t);twLabelsPlace();
@@ -776,7 +777,7 @@ function twCard(){
   const c=$('#twCard');if(!c)return;
   const t=twT(),no=TW.hover||TW.unit,u=twUnit(no),st=twStatus(t,TW.floor,no),pr=twPrice(t,TW.floor,u);
   const sel=no===TW.unit;
-  c.innerHTML=`<p class="k">${sel?'Selected home':'Home'} · ${t.name} · Level ${TW.floor}</p>
+  c.innerHTML=`<p class="k">${sel?'Selected home':'Home'} · ${t.short} · Level ${TW.floor}</p>
     <div class="no"><b>${twNo(TW.floor,no)}</b><span>${u.type}<br>${u.ft.toLocaleString('en-US')} ft²</span></div>
     <p class="f">${twFace(t,u)}</p>
     <div class="px"><b>${fmAED(pr.aed)}</b><span>AED ${pr.ft.toLocaleString('en-US')}/ft² · <em class="${st}">${TWST[st]}</em></span></div>

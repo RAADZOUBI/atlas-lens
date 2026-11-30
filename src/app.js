@@ -75,7 +75,8 @@ const SCENEP=new Set(['harbour','cw2','unit','creek','canal','park','pool','gym'
 const RL={burj:'BURJ',dxb:'DXB',sea:'GULF',frame:'FRAME',difc:'DIFC',etowers:'E.TOWERS',ctower:'C.TOWER',festival:'FESTIVAL',dcc:'CITY CTR',lamer:'LA MER',mamzar:'MAMZAR',creek:'CREEK',canal:'CANAL',rak:'RAS AL KHOR',metro:'METRO',sisd:'SISD',uas:'UAS',dis:'DIS',medi:'MEDICLINIC',park:'PROMENADE',pool:'POOLS',gym:'GYM',dwc:'DWC',marina:'MARINA'};
 const MKT={m_dch:[2238,-6.4],m_dt:[2363,-9],m_bb:[1715,-7.3],m_jd:[1585,null]};
 // the second tower of the complex, Creek Waters (phase one); position from the map, approximate
-POIS.push({id:'cw1',n:'Creek Waters',s:'CREEK WATERS',c:'land',p:[31.07,-108.58,104],w:[-69.1,-89.4],d:113.0,b:217.7,ll:[25.20904,55.34756],ax:0});
+// the tag sits on the tower's south-east side, the part that shows beside Creek Waters 2 from the lens
+POIS.push({id:'cw1',n:'Creek Waters',s:'CREEK WATERS',c:'land',p:[50,-104,72],w:[-69.1,-89.4],d:113.0,b:217.7,ll:[25.20904,55.34756],ax:0});
 const PI={};POIS.forEach(q=>{PI[q.id]=q});
 const RM=PLAN.rooms.map((r,i)=>{const [a,b]=r.d.split('×').map(Number);const x=r.r;return {id:'r'+i,n:r.n,s:r.n,c:'land',p:[r.c[0],r.c[1],1.2],dims:r.d,area:a*b,room:r}});
 RM.forEach(r=>{PI[r.id]=r});
@@ -312,6 +313,7 @@ function setEdge(el,X,Y,ang,side){
 
 // ---------- hero tag: one big answer per layer (built in the v4 section) ----------
 function renderHolo(j){
+  if(holo._j!==j)holo._opt=null;
   holo.innerHTML=heroHTML(j);
   holo._w=holo.offsetWidth;holo._h=holo.offsetHeight;holo._j=j;holo._t=S.t;
 }
@@ -321,22 +323,31 @@ function placeHolo(C,j){
   if(holo._j!==j||holo._t!==S.t)renderHolo(j);
   const w=holo._w||268,h=holo._h||150;let x,y,ax=null,ay=null;
   const foc=L[j].focus;
+  // keep clear of the Enter-3D button and of the towers' tags (other than the one this tag is about)
+  const cb=twCTABox(),avoid=cb?[cb]:[];
+  for(const id in TW3){if(id===foc)continue;const r=prj(C,PI[id].p);if(r.front&&inLW(r.X,r.Y,0))avoid.push({x:r.X-40,y:r.Y-30,w:80,h:60})}
+  const free=([a,b])=>a>=LW.l+8&&a+w<=LW.r-8&&b>=LW.t+8&&b+h<=LW.b-8&&!avoid.some(q=>a<q.x+q.w&&a+w>q.x&&b<q.y+q.h&&b+h>q.y);
   if(foc){
     const r=prj(C,PI[foc].p);
     if(!r.front||!inLW(r.X,r.Y,4)){holo.classList.remove('on');holo._box=null;return}
     ax=r.X;ay=r.Y;
-    x=ax+48;y=ay-h-38;
-    if(x+w>LW.r-8)x=ax-48-w;
-    if(x<LW.l+8)x=LW.l+8;
-    if(y<LW.t+8)y=Math.min(ay+40,LW.b-h-8);
-    if(y+h>LW.b-8)y=LW.b-h-8;
+    // beside the subject first, then the window's corners; the last good choice wins ties so the tag does not hop
+    const opts=[[ax+48,ay-h-38],[ax-48-w,ay-h-38],[ax+48,ay+40],[ax-48-w,ay+40],[LW.l+18,LW.t+18],[LW.r-w-18,LW.t+18],[LW.l+18,LW.b-h-18],[LW.r-w-18,LW.b-h-18]];
+    let k=holo._opt!=null&&free(opts[holo._opt])?holo._opt:opts.findIndex(free);
+    if(k>=0){[x,y]=opts[k];holo._opt=k}
+    else{
+      holo._opt=null;
+      x=ax+48;y=ay-h-38;
+      if(x+w>LW.r-8)x=ax-48-w;
+      if(x<LW.l+8)x=LW.l+8;
+      if(y<LW.t+8)y=Math.min(ay+40,LW.b-h-8);
+      if(y+h>LW.b-8)y=LW.b-h-8;
+      if(cb&&x<cb.x+cb.w&&x+w>cb.x&&y<cb.y+cb.h&&y+h>cb.y){
+        if(cb.y-h-8>=LW.t+8)y=cb.y-h-8;
+        else x=ax<cb.x+cb.w/2?Math.max(LW.l+8,cb.x-w-12):Math.min(LW.r-w-8,cb.x+cb.w+12);
+      }
+    }
   }else{x=LW.l+18;y=LW.t+18}
-  // keep clear of the Enter-3D button: above it if there is room, else beside it
-  const cb=twCTABox();
-  if(cb&&x<cb.x+cb.w&&x+w>cb.x&&y<cb.y+cb.h&&y+h>cb.y){
-    if(cb.y-h-8>=LW.t+8)y=cb.y-h-8;
-    else x=ax!=null&&ax<cb.x+cb.w/2?Math.max(LW.l+8,cb.x-w-12):Math.min(LW.r-w-8,cb.x+cb.w+12);
-  }
   holo.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   holo._box={x,y,w,h};
   if(ax!=null){const tx=ax<x?x:x+w,ty=clamp(ay,y+12,y+h-12);hl.setAttribute('x1',ax);hl.setAttribute('y1',ay);hl.setAttribute('x2',tx);hl.setAttribute('y2',ty)}
