@@ -1708,7 +1708,8 @@ function twBuild(){
   TW.built=true;window.__tw=TW;
 }
 // the sun: early afternoon, high in the south-south-east, so both towers' faces and the plate are lit
-const TWSUN=(()=>{const az=158*D2R,el=52*D2R;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
+// (plain radians: this runs before app.js defines D2R)
+const TWSUN=(()=>{const r=Math.PI/180,az=158*r,el=52*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
 function twSky(){
   const T=TW.T,tex=twCanvas(1024,512,(x,w,h)=>{
     // clear Gulf sky, a pale haze band at the horizon, warm dust below it
