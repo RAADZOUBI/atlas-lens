@@ -49,6 +49,14 @@ const CW2MIX=[['1 BR',28],['2 BR',42],['3 BR',22],['4 BR +',8]];
 const SCORE=[['Asset',7.6,.35],['Pulse',6.8,.25],['Alpha',7.2,.2],['Life',7.6,.2]];
 const ATLAS=SCORE.reduce((s,a)=>s+a[1]*a[2],0);
 const cw2Prog=t=>t<BUILD0?0:Math.round(t<=NOWT?sAt(CW2PH,t):sAt(CW2PF,t));
+// Creek Waters (phase one): a demo build curve, a little ahead of CW2, with handover in Q3 2027
+const CW1PH=[[2023.6,0],[2024.4,21],[2025.2,48],[2025.7,63],[2026.29,76],[Math.max(2026.55,NOWT),84]];
+const CW1PF=[[Math.max(2026.55,NOWT),84],[2027.2,96],[2027.6,100]];
+const HANDOVER1=2027.67,BUILD1=2023.6;
+const cw1Prog=t=>t<BUILD1?0:Math.round(t<=NOWT?sAt(CW1PH,t):sAt(CW1PF,t));
+// a tower's share built at time t, 0 to 1 (1 from handover on)
+const towerProg=(id,t)=>id==='cw1'?(t>=HANDOVER1?1:cw1Prog(t)/100):(t>=HANDOVER?1:cw2Prog(t)/100);
+const progTxt=(id,t)=>t<LAUNCH?'not launched':t<(id==='cw1'?BUILD1:BUILD0)?'not started':t>=(id==='cw1'?HANDOVER1:HANDOVER)?'handed over':`${Math.round(towerProg(id,t)*100)}% built`;
 const cw2Sold=t=>t<LAUNCH?0:Math.round(sAt(CW2S,t));
 const cw2Px=t=>t<LAUNCH?null:t<=NOWT?sAt(CW2X,t):sAt(CW2F,t);
 

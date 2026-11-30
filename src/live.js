@@ -31,23 +31,48 @@ const BASEMAP=()=>{
 
 // ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
 // Footprints, floors and heights come from the 3D world's towers (TWT), so the cut into 3D lands on the same shapes.
-const CWL=['cw-glass','cw-band','cw-crown'];
-function towerRect(t,hl,hd,ox=0,oz=0){
-  // x runs along the tower (to the south-east), z across it (to the south-west face)
+const CWL=['cw-glass','cw-band','cw-crown','cw-front','cw-ghost'];
+// the corners of a tower's footprint in east/north metres; x runs along the tower (to the south-east), z across it (to the south-west face)
+function towerEN(t,hl,hd,ox=0,oz=0){
   const a=(t.brg-90)*D2R,b=t.brg*D2R,A=[Math.sin(a),Math.cos(a)],B=[Math.sin(b),Math.cos(b)];
-  const P=(x,z)=>poseLL({e:t.e+A[0]*(ox+x)+B[0]*(oz+z),n:t.n+A[1]*(ox+x)+B[1]*(oz+z)});
-  return [[P(hl,hd),P(hl,-hd),P(-hl,-hd),P(-hl,hd),P(hl,hd)]];
+  const P=(x,z)=>[t.e+A[0]*(ox+x)+B[0]*(oz+z),t.n+A[1]*(ox+x)+B[1]*(oz+z)];
+  return [P(hl,hd),P(hl,-hd),P(-hl,-hd),P(-hl,hd)];
 }
+function towerRect(t,hl,hd,ox=0,oz=0){
+  const c=towerEN(t,hl,hd,ox,oz).map(([e,n])=>poseLL({e,n}));
+  return [[...c,c[0]]];
+}
+// where each tower stands on the time rail: floors built, the height they reach, the finished height.
+// CW2 follows the DLD inspections (74% Apr, 82% Jul 2026) and the forecast; CW1 is a demo curve.
+function towerState(t){
+  const full=twY(t,t.floors)+t.ftf,pr=towerProg(t.id,S.t);
+  const n=pr>=1?t.floors:Math.max(0,Math.floor(pr*t.floors+1e-6)),hb=pr>=1?full:pr>0?twY(t,1)+n*t.ftf:0;
+  return {full,pr,n,hb};
+}
+let TWKEY='';
+const towerKey=()=>TWT.map(t=>{const st=towerState(t);return st.pr>=1?'F':st.n+(st.pr>0?'b':'p')}).join('|');
+// built floors are solid glass with their white plates; the floors still to come are a pale ghost of the finished
+// tower, with an amber band on the working floor; the crown goes on at completion
 function towerData(){
   const F=[],f=(t,kind,g,base,top,x={})=>F.push({type:'Feature',properties:{tw:t.id,kind,base,top,...x},geometry:{type:'Polygon',coordinates:g}});
   for(const t of TWT){
-    const top=twY(t,t.floors)+t.ftf;
-    f(t,'glass',towerRect(t,t.len/2,t.dep/2),0,top);
-    for(let k=1;k<=t.floors;k++){const y=twY(t,k);f(t,'band',towerRect(t,t.len/2+.55,t.dep/2+.55),y,y+.45)}
-    for(const sx of [-1,1])for(const sz of [-1,1])f(t,'band',towerRect(t,.6,.6,sx*(t.len/2+.25),sz*(t.dep/2+.25)),0,top);
-    f(t,'crown',towerRect(t,t.len/2+.75,t.dep/2+.75),top,top+8.5,{color:t.id==='cw2'?'#a8957c':'#8a939c'});
+    const {full,pr,n,hb}=towerState(t);
+    if(hb>0)f(t,'glass',towerRect(t,t.len/2,t.dep/2),0,hb);
+    for(let k=1;k<=t.floors;k++){const y=twY(t,k);f(t,k<=n?'band':'gband',towerRect(t,t.len/2+.55,t.dep/2+.55),y,y+.45)}
+    if(hb>0)for(const sx of [-1,1])for(const sz of [-1,1])f(t,'band',towerRect(t,.6,.6,sx*(t.len/2+.25),sz*(t.dep/2+.25)),0,hb);
+    if(pr>=1)f(t,'crown',towerRect(t,t.len/2+.75,t.dep/2+.75),full,full+8.5,{color:t.id==='cw2'?'#a8957c':'#8a939c'});
+    else{
+      f(t,'ghost',towerRect(t,t.len/2,t.dep/2),hb,full+8.5);
+      if(pr>0)f(t,'front',towerRect(t,t.len/2+.95,t.dep/2+.95),Math.max(0,hb-1),hb+.15);
+    }
   }
+  TWKEY=towerKey();
   return {type:'FeatureCollection',features:F};
+}
+// called on every lens render: new data only when a tower gains or loses a floor
+function liveTowerSync(){
+  const m=LIVE.map;if(!m||!LIVE.act||!m.getSource('cw')||towerKey()===TWKEY)return;
+  try{m.getSource('cw').setData(towerData())}catch(e){}
 }
 function liveTowers(m){
   const fc=fs=>({type:'FeatureCollection',features:fs});
@@ -65,6 +90,11 @@ function liveTowers(m){
   X('cw-glass','glass',{'fill-extrusion-color':'#4d88b6','fill-extrusion-emissive-strength':.2,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.2});
   X('cw-band','band',{'fill-extrusion-color':'#e3ebf2','fill-extrusion-emissive-strength':.22,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
   X('cw-crown','crown',{'fill-extrusion-color':['get','color'],'fill-extrusion-emissive-strength':.1,'fill-extrusion-vertical-gradient':false,'fill-extrusion-cast-shadows':true});
+  X('cw-front','front',{'fill-extrusion-color':'#f5a524','fill-extrusion-emissive-strength':.65,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
+  // the floors still to come: one pale, see-through layer drawn last, so the solid towers show through it
+  m.addLayer({id:'cw-ghost',type:'fill-extrusion',source:'cw',filter:['match',['get','kind'],['ghost','gband'],true,false],
+    paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],'fill-extrusion-color':['match',['get','kind'],'gband','#ffffff','#cfe2f0'],
+      'fill-extrusion-opacity':.34,'fill-extrusion-emissive-strength':.6,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false}});
   // a tap on either tower opens it in the 3D world
   for(const id of CWL){
     m.on('mouseenter',id,()=>{if(LIVE.hands)m.getCanvas().style.cursor='pointer'});
@@ -350,7 +380,7 @@ function liveUI(){
 }
 function liveInit(){
   liveBind();
-  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose()};
+  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t}};
   try{LIVE.on=localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
   liveUI();
   if(LIVE.on)liveLoad();
