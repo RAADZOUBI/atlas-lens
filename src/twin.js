@@ -5,7 +5,7 @@
 // Three.js loads only when the twin is first opened. Positions are approximate; all figures are DEMO.
 const TW={on:false,ok:false,built:false,loading:false,err:'',T:null,X:null,ren:null,scene:null,cam:null,comp:null,bloom:null,ctl:null,
   shot:'',tr:null,ti:0,floor:45,unit:'03',lift:0,hover:'',raf:0,la:0,labs:[],picks:[],phone:false,idle:0,M:null,MI:null,ptr:null,user:false,rooms:[],wash:{},
-  plate:null,plateT:null,pend:false};
+  plate:null,plateT:null,pend:false,mode:'status',sun:null,sunDir:null,vc:{},tip:null};
 // k/u: the home the visitor last chose in each tower; home: the story home, listed for resale
 const TWT=[
   {id:'cw2',name:'Creek Waters 2',short:'CW2',e:-31.6,n:-29.3,brg:234,floors:54,ftf:3.35,len:46,dep:24,hand:'Dec 2027',built:74,sold:98,crown:0x8b7a66,
@@ -46,8 +46,10 @@ function twStatus(t,k,no){
   const r=twHash(t.id+'|'+k+'|'+no),a=(100-t.sold)/100;
   return r<a?'avail':r<a+.08?'resale':'sold';
 }
+const TWPREM={'03':1,'01':.99,'02':.99,'08':.985,'04':.975,'05':.965,'06':.965,'07':.955};
 function twPrice(t,k,u){
-  const b=u.type==='3 Bed'?2250:u.type==='2 Bed'?2180:2120,ft=Math.round(b*(1+Math.max(0,k-10)*.005)*(t.id==='cw1'?.97:1));
+  const b=u.type==='3 Bed'?2250:u.type==='2 Bed'?2180:2120,nb=t.id==='cw1'&&(u.no==='05'||u.no==='06')?.97:1;   // CW1's north-east homes look at Creek Waters 2
+  const ft=Math.round(b*(1+Math.max(0,k-10)*.005)*(t.id==='cw1'?.97:1)*TWPREM[u.no]*nb);
   return {ft,aed:Math.round(ft*u.ft/1e4)*1e4,launch:Math.round(ft*u.ft*.82/1e4)*1e4};
 }
 const twUnit=no=>TWU.find(u=>u.no===no);
@@ -115,16 +117,19 @@ function twBuild(){
 // the sun: early afternoon, high in the south-south-east, so both towers' faces and the plate are lit
 // (plain radians: this runs before app.js defines D2R)
 const TWSUN=(()=>{const r=Math.PI/180,az=158*r,el=52*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
-function twSky(){
-  const T=TW.T,tex=twCanvas(1024,512,(x,w,h)=>{
+function twSky(dir){
+  const T=TW.T,S=dir||TWSUN,low=Math.max(0,1-Math.asin(S[1])*180/Math.PI/18),tex=twCanvas(1024,512,(x,w,h)=>{
     // clear Gulf sky, a pale haze band at the horizon, warm dust below it
     const g=x.createLinearGradient(0,0,0,h);
     g.addColorStop(0,'#3f7fc4');g.addColorStop(.22,'#6aa0d6');g.addColorStop(.4,'#a9c9e6');g.addColorStop(.48,'#d3e0ea');g.addColorStop(.5,'#e4e8e8');
     g.addColorStop(.53,'#d8d2c6');g.addColorStop(1,'#b6ab98');
     x.fillStyle=g;x.fillRect(0,0,w,h);
     // the sun's glow
-    const u=(Math.atan2(TWSUN[2],TWSUN[0])/(2*Math.PI)+.5)*w,v=(.5-Math.asin(TWSUN[1])/Math.PI)*h;
+    const u=(Math.atan2(S[2],S[0])/(2*Math.PI)+.5)*w,v=(.5-Math.asin(S[1])/Math.PI)*h;
     for(const off of [0,-w,w]){
+      // a low sun warms its side of the sky
+      if(low>0){const r2=x.createRadialGradient(u+off,h*.5,0,u+off,h*.5,w*.3);r2.addColorStop(0,`rgba(255,176,104,${.55*low})`);r2.addColorStop(1,'rgba(255,176,104,0)');
+        x.save();x.translate(u+off,h*.5);x.scale(1,.45);x.translate(-(u+off),-h*.5);x.fillStyle=r2;x.fillRect(0,0,w,h);x.restore()}
       const r=x.createRadialGradient(u+off,v,0,u+off,v,w*.16);
       r.addColorStop(0,'rgba(255,252,240,1)');r.addColorStop(.06,'rgba(255,248,228,.85)');r.addColorStop(.3,'rgba(255,244,222,.22)');r.addColorStop(1,'rgba(255,244,222,0)');
       x.fillStyle=r;x.fillRect(0,0,w,h);
@@ -136,8 +141,10 @@ function twSky(){
       x.save();x.translate(cx,cy);x.scale(1,ch/cw);x.translate(-cx,-cy);x.fillStyle=c;x.fillRect(cx-cw,cy-cw,cw*2,cw*2);x.restore()}
     x.globalAlpha=1;
   });
-  tex.mapping=T.EquirectangularReflectionMapping;TW.scene.background=tex;
+  tex.mapping=T.EquirectangularReflectionMapping;
+  const old=[TW.scene.background,TW.scene.environment];TW.scene.background=tex;
   const pm=new T.PMREMGenerator(TW.ren);TW.scene.environment=pm.fromEquirectangular(tex).texture;pm.dispose();
+  for(const o of old)if(o&&o.dispose)o.dispose();
   TW.scene.environmentIntensity=.62;
 }
 function twMaterials(){
@@ -290,7 +297,7 @@ function twSelBox(t){
 // one tower's floors and lit windows; an open tower leaves its chosen floor empty for the plate
 function twTowerFill(t){
   const T=TW.T,m=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),c=new T.Color(),cur=t===twT(),k0=cur?TW.floor:t.k,cut=t.open?k0:t.floors+1;
-  let ib=0,ig=0,ibu=0,igu=0,ip=0,ipu=0;
+  let ib=0,ig=0,ibu=0,igu=0,ip=0,ipu=0;t.pi=[];t.piU=[];
   for(let k=1;k<=t.floors;k++){
     const y=twY(t,k);
     m.makeTranslation(0,y+.225,0);
@@ -299,13 +306,13 @@ function twTowerFill(t){
     if(k<cut)t.glass.setMatrixAt(ig++,m);else if(k>cut)t.glassU.setMatrixAt(igu++,m);
   }
   t.band.count=ib;t.glass.count=ig;t.bandU.count=ibu;t.glassU.count=igu;
-  for(const P of t.P){
-    if(P.k===cut)continue;
+  for(let i=0;i<t.P.length;i++){
+    const P=t.P[i];if(P.k===cut)continue;
     const hero=cur&&P.k===TW.floor&&P.no===TW.unit;
-    if(P.st==='sold'&&!hero)continue;
+    if(TW.mode==='status'&&P.st==='sold'&&!hero)continue;
     p.set(P.x,twY(t,P.k)+.45+1.3,P.z);q.setFromAxisAngle(new T.Vector3(0,1,0),P.ry);s.set(P.w,2.25,1);m.compose(p,q,s);
-    const C=hero?TWC.hero:TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b);
-    if(P.k<cut){t.pane.setMatrixAt(ip,m);t.pane.setColorAt(ip++,c)}else{t.paneU.setMatrixAt(ipu,m);t.paneU.setColorAt(ipu++,c)}
+    if(hero)c.setRGB(1,1,1);else if(TW.mode==='status'){const C=TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b)}else c.copy(twRampC(TW.mode,twLayerN(t,P.k,P.no)));
+    if(P.k<cut){t.pi[ip]=i;t.pane.setMatrixAt(ip,m);t.pane.setColorAt(ip++,c)}else{t.piU[ipu]=i;t.paneU.setMatrixAt(ipu,m);t.paneU.setColorAt(ipu++,c)}
   }
   t.pane.count=ip;t.paneU.count=ipu;
   // counts change with the open floor: let three re-measure the bounds it culls and picks with
@@ -420,9 +427,11 @@ function twKeyAim(mode){
   let ctr;
   if(mode==='plate'){TW.plateT.g.updateMatrixWorld(true);ctr=TW.plate.localToWorld(new T.Vector3(0,0,0))}
   else ctr=twW((TWT[0].e+TWT[1].e)/2,(TWT[0].n+TWT[1].n)/2,0).setY(30);
-  const R=mode==='plate'?30:250,D=mode==='plate'?160:700;
+  // a low sun throws long shadows: widen the frame to keep them whole
+  const S0=TW.sunDir||TWSUN,low=Math.min(700,190/Math.max(.15,S0[1]/Math.hypot(S0[0],S0[2]))*.6+120);
+  const R=mode==='plate'?30:Math.max(250,low),D=mode==='plate'?160:Math.max(700,R*1.6);
   c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=D*2.2;c.updateProjectionMatrix();
-  k.target.position.copy(ctr);k.position.set(ctr.x+TWSUN[0]*D,ctr.y+TWSUN[1]*D,ctr.z+TWSUN[2]*D);k.target.updateMatrixWorld();
+  const S=TW.sunDir||TWSUN;k.target.position.copy(ctr);k.position.set(ctr.x+S[0]*D,ctr.y+S[1]*D,ctr.z+S[2]*D);k.target.updateMatrixWorld();
 }
 // carry the open floor (walls, furniture, lights) into another tower
 function twMovePlate(t){
@@ -437,6 +446,8 @@ function twRoomLights(g,lay){
 }
 function twWash(){
   const t=twT();
+  if(TW.mode!=='status'){for(const U of TWU){const w=TW.wash[U.no],sel=U.no===TW.unit;w.userData.on=true;w.visible=TW.shot==='floor';
+    if(sel)w.material.color.setRGB(.55,.93,1);else w.material.color.copy(twRampC(TW.mode,twLayerN(t,TW.floor,U.no)));w.material.opacity=sel?.42:.55}return}
   for(const U of TWU){const st=twStatus(t,TW.floor,U.no),w=TW.wash[U.no],sel=U.no===TW.unit,C=sel?TWC.hero:TWC[st];
     w.userData.on=sel||st!=='sold';w.visible=w.userData.on&&TW.shot==='floor';
     if(sel)w.material.color.setRGB(.55,.93,1);else w.material.color.setRGB(C[0],C[1],C[2]);w.material.opacity=sel?.42:.34}
@@ -496,9 +507,10 @@ function twLabelsBuild(){
   const top=k=>twY(k,k.floors)+k.ftf+14;
   twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big tap',twW(t.e,t.n,top(t)+18),{street:'cw2'},'cw2');
   twLab('cw1',`<b>CREEK WATERS</b><i>50 floors · ${t1.sold}% sold · handover ${t1.hand}</i>`,['project','street'],'big tap',twW(t1.e,t1.n,top(t1)),{street:'cw1'},'cw1');
-  twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view'],'',twW(-7467,-1405,860));
+  twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view','cone'],'',twW(-7467,-1405,860));
+  twLab('cone','',['cone'],'big',new T.Vector3());
   twLab('difc','<b>DIFC</b><i>6.6 km</i>',['view'],'',twW(-6602,182,330));
-  twLab('creek','<b>DUBAI CREEK</b>',['project','view'],'w',twW(-885,-200,30));
+  twLab('creek','<b>DUBAI CREEK</b>',['project','view','cone'],'w',twW(-885,-200,30));
   twLab('canal','<b>CANAL</b><i>120 m from B203</i>',['project','street'],'w',twW(130,92,6),{street:'cw2'});
   twLab('cw1v','<b>CREEK WATERS</b><i>73 m · blocks 181°–215°</i>',['view'],'',twW(t1.e,t1.n,170),{view:'cw2'});
   twLab('cw2v','<b>CREEK WATERS 2</b><i>71 m · blocks 12°–52°</i>',['view'],'',twW(t.e,t.n,170),{view:'cw1'});
@@ -521,7 +533,7 @@ function twLabelsPlace(){
       L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} · LEVEL ${TW.floor}</b><i>${u.type} · ${u.ft.toLocaleString('en-US')} ft² · ${TWST[st]} · ${fmAED(pr.aed)}</i>`}
     else if(L.id[0]==='u'&&L.id.length===3){const U=twUnit(L.id.slice(1)),st=twStatus(t,TW.floor,U.no);
       L.P.copy(at((U.r[0]+U.r[1])/2,(U.r[2]+U.r[3])/2,y+3.2));L.el.className='twlb badge '+(U.no===TW.unit?'hero':st);
-      L.in.innerHTML=`<b>${twNo(TW.floor,U.no)}</b><i>${U.type} · ${st==='sold'?'Sold':st==='resale'?'Resale':'Available'}</i>`}
+      L.in.innerHTML=`<b>${twNo(TW.floor,U.no)}</b><i>${twLayerTxt(t,TW.floor,U.no,1)}</i>`}
     else if(L.id[0]==='r'){const r=TW.rooms.find(q=>'r'+q.label===L.id);if(r)L.P.copy(at(r.x,r.z,y+1.2))}
   }
 }
@@ -562,7 +574,8 @@ function twStations(){
     floor:{tg:at(-4,1,y),az:t.brg+16,el:58,dist:94,fov:40},
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
-    street:{pos:street,look:stLook,fov:64}
+    street:{pos:street,look:stLook,fov:64},
+    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*1100,v.n+Math.cos(fa*D2R)*1100,0),az:(fa+160)%360,el:46,dist:2100*ph,fov:42}})()
   };
 }
 function twOrbitOf(S){
@@ -630,7 +643,7 @@ function twAnim(now){
     t.up.position.y=L*L*46;
     const op=Math.max(0,1-L*1.25);for(const k in t.Mu)t.Mu[k].opacity=op;
     t.up.visible=op>.01;
-    t.selBox.visible=t===cur&&(TW.shot==='tower'||(TW.shot==='project'&&!TW.tr));
+    t.selBox.visible=t===cur&&(TW.shot==='tower'||TW.shot==='cone'||(TW.shot==='project'&&!TW.tr));
   }
   // once the old tower has closed, the open floor moves into the new one
   if(TW.pend&&!TWT.some(t=>t!==cur&&t.open))twSettle();
@@ -641,6 +654,167 @@ function twAnim(now){
   if(!TW.tr&&TW.shot==='project'&&!TW.user&&now-TW.idle>2500){TW.ctl.autoRotate=true;TW.ctl.autoRotateSpeed=.32}
 }
 
+// ---- graphic layers: every window coloured by price, direct sun or view; the sun moves; a home's view is drawn ----
+const TWMODES=[['status','Status'],['price','Price'],['sun','Sun'],['view','View']];
+// one hue per layer, dark for low and light for high: the glass is dark, so the best homes stand out
+const TWRAMP={price:['#6e2a0d','#ad4618','#f47230','#f9a46e','#fde0cc'],sun:['#5f4300','#a07000','#f2a600','#ffd25c','#fff3c4'],view:['#003f35','#00775f','#00b894','#6fdcc0','#d2f6ec']};
+function twRampC(m,v){
+  const T=TW.T;TW.rc=TW.rc||{};TW.cT=TW.cT||new T.Color();
+  const S=TW.rc[m]||(TW.rc[m]=TWRAMP[m].map(h=>new T.Color(h)));
+  v=Math.max(0,Math.min(1,v||0))*(S.length-1);const i=Math.min(S.length-2,Math.floor(v));
+  return TW.cT.copy(S[i]).lerp(S[i+1],v-i);
+}
+function twPriceRange(){
+  if(TW.pr)return TW.pr;let lo=1e9,hi=0;
+  for(const t of TWT)for(let k=1;k<=t.floors;k++)for(const u of TWU){const f=twPrice(t,k,u).ft;lo=Math.min(lo,f);hi=Math.max(hi,f)}
+  return TW.pr={lo,hi};
+}
+// a home's value in the active layer, as 0..1 for colour and in words for tags
+function twLayerN(t,k,no){
+  const m=TW.mode;
+  if(m==='price'){const R=twPriceRange();return (twPrice(t,k,twUnit(no)).ft-R.lo)/(R.hi-R.lo)}
+  if(m==='sun'){const D=twSunDayOf();return twSunH(t,k,no)/((D.set-D.rise)/60)}
+  if(m==='view')return twViewOf(t,k,no).score/10;
+  return 0;
+}
+function twLayerTxt(t,k,no,short){
+  const m=TW.mode,u=twUnit(no);
+  if(m==='price'){const pr=twPrice(t,k,u);return short?`AED ${pr.ft.toLocaleString('en-US')}/ft²`:`AED ${pr.ft.toLocaleString('en-US')}/ft² · ${fmAED(pr.aed)}`}
+  if(m==='sun'){const h=twSunH(t,k,no).toFixed(1);return short?`${h} h sun`:`${h} h direct sun · ${twSunLbl()}`}
+  if(m==='view'){const v=twViewOf(t,k,no);return short?`View ${v.score.toFixed(1)}`:`View ${v.score.toFixed(1)} · ${v.open.length*2}° open${v.burj?' · Burj in view':''}`}
+  const st=twStatus(t,k,no);return short?`${u.type} · ${st==='sold'?'Sold':st==='resale'?'Resale':'Available'}`:`${u.type} · ${TWST[st]}`;
+}
+// the middle of a home's glass, on the plate's 46 × 24 m drawing
+function twGlassXZ(u){const [x0,x1,z0,z1]=u.r;let x=(x0+x1)/2,z=(z0+z1)/2;if(z1>=11.99)z=12;else if(z0<=-11.99)z=-12;if(x0<=-22.99)x=-23;else if(x1>=22.99)x=23;return [x,z]}
+const twBrg=(e,n,E,N)=>(Math.atan2(E-e,N-n)*R2D+360)%360;
+// does a ray from (e,n,h), toward bearing az and rising at el degrees, pass through tower o?
+function twHitTower(o,e,n,h,az,el){
+  const [X,Z]=twLocal(o,e,n),a=(az-o.brg)*D2R,dx=-Math.sin(a),dz=Math.cos(a),hx=o.len/2+.5,hz=o.dep/2+.5;
+  let t0=0,t1=1e9;
+  for(const [p,d,hw] of [[X,dx,hx],[Z,dz,hz]]){
+    if(Math.abs(d)<1e-9){if(Math.abs(p)>hw)return false;continue}
+    let a1=(-hw-p)/d,a2=(hw-p)/d;if(a1>a2)[a1,a2]=[a2,a1];t0=Math.max(t0,a1);t1=Math.min(t1,a2);if(t0>t1)return false;
+  }
+  return h+t0*Math.tan(el*D2R)<twY(o,o.floors)+o.ftf+8.5;
+}
+// runs of bearings (2° steps) as arcs, joined across north
+function twArcs(L){
+  if(!L.length)return [];const r=[];let a=L[0],p=L[0];
+  for(let i=1;i<L.length;i++){if(L[i]-p>2){r.push([a,p+2]);a=L[i]}p=L[i]}r.push([a,p+2]);
+  if(r.length>1&&r[0][0]===0&&r[r.length-1][1]===360){const z=r.pop();r[0][0]=z[0]-360}
+  return r;
+}
+const twArcTxt=A=>A.map(([a,b])=>`${(a+360)%360}°–${b%360}°`).join(', ');
+
+// -- sun: the real sun over Dubai on a chosen day; hours of direct sun on every home's glass --
+const TWSUND={jun:[6,21],dec:[12,21]};
+const twSunLbl=()=>TW.sun&&TW.sun.pre==='jun'?'21 Jun':TW.sun&&TW.sun.pre==='dec'?'21 Dec':'today';
+function twSunDayOf(pre){pre=pre||(TW.sun?TW.sun.pre:'today');const n=dxbNow();if(pre==='today')return dayOf(n.y,n.m,n.d);const [m,d]=TWSUND[pre];return dayOf(n.y,m,d)}
+function twSunTable(D){
+  D=D||twSunDayOf();TW.sunTs=TW.sunTs||{};if(TW.sunTs[D.key])return TW.sunTs[D.key];
+  const H={};
+  for(const t of TWT){const o=TWT.find(x=>x!==t);
+    for(const u of TWU){const fz=twFacing(t,u),[gx,gz]=twGlassXZ(u),[e,n]=twWorld(t,gx*t.len/46,gz*t.dep/24);
+      const pts=D.path.filter(p=>p.el>2&&fz.some(f=>Math.abs(rel(p.az-f))<85));
+      for(let k=1;k<=t.floors;k++){const h=twY(t,k)+1.5;let c=0;for(const p of pts)if(!twHitTower(o,e,n,h,p.az,p.el))c++;H[t.id+k+u.no]=c/6}}}
+  return TW.sunTs[D.key]=H;
+}
+const twSunH=(t,k,no,D)=>twSunTable(D)[t.id+k+no]||0;
+function twSunInit(){if(!TW.sun){const n=dxbNow();TW.sun={pre:'today',min:Math.round(n.min/5)*5}}}
+function twSunLight(el){const f=Math.max(0,Math.min(1,(el-3)/28)),k=TW.key;k.intensity=1+1.35*f;k.color.setRGB(1,.55+.32*f,.28+.42*f)}
+// put the sun where it is at the chosen minute; the sky follows once the slider rests
+function twSunApply(skyNow){
+  const D=twSunDayOf(),lo=Math.ceil((D.rise+25)/5)*5,hi=Math.floor((D.set-25)/5)*5;
+  TW.sun.min=Math.max(lo,Math.min(hi,TW.sun.min));
+  const p=D.at(TW.sun.min),az=p.az*D2R,el=Math.max(3,p.el)*D2R;
+  TW.sunDir=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)];
+  twSunLight(p.el);twKeyAim();
+  clearTimeout(TW.skyT);if(skyNow)twSky(TW.sunDir);else TW.skyT=setTimeout(()=>{if(TW.mode==='sun')twSky(TW.sunDir)},220);
+  const P=$('#twSunP');if(!P)return;
+  if(!P.dataset.key||P.dataset.key!==D.key+TW.sun.pre){
+    P.dataset.key=D.key+TW.sun.pre;
+    P.innerHTML=`<div class="dd">${[['jun','21 Jun'],['today','Today'],['dec','21 Dec']].map(([k,l])=>`<button type="button" data-twsd="${k}" aria-pressed="${TW.sun.pre===k}">${l}</button>`).join('')}</div>
+      <input id="twSunR" type="range" min="${lo}" max="${hi}" step="5" value="${TW.sun.min}" aria-label="Time of day">
+      <p id="twSunTx"></p>`;
+  }
+  $('#twSunTx').innerHTML=`<b>${fmT(TW.sun.min)}</b> · sun at ${Math.round(p.az)}° and ${Math.round(p.el)}° high · rises ${fmT(D.rise)}, sets ${fmT(D.set)}`;
+}
+function twSunReset(){clearTimeout(TW.skyT);TW.sunDir=null;if(!TW.key)return;TW.key.intensity=2.35;TW.key.color.setHex(0xfff0da);twKeyAim();twSky()}
+
+// -- view: open bearings within 60° of each glass wall, minus the other tower where it stands taller --
+function twViewOf(t,k,no){
+  const key=t.id+k+no;if(TW.vc[key])return TW.vc[key];
+  const u=twUnit(no),o=TWT.find(x=>x!==t),fz=twFacing(t,u),[gx,gz]=twGlassXZ(u),[e,n]=twWorld(t,gx*t.len/46,gz*t.dep/24),h=twY(t,k)+1.5;
+  const open=[],blk=[];
+  for(let b=0;b<360;b+=2){if(!fz.some(f=>Math.abs(rel(b-f))<=60))continue;(twHitTower(o,e,n,h,b,0)?blk:open).push(b)}
+  const near=(b,w)=>open.some(x=>Math.abs(rel(x-b))<=w);
+  const burj=near(twBrg(e,n,-7467,-1405),2),creek=open.some(b=>b>=232&&b<=308),canal=near(54,30);
+  const score=Math.min(10,open.length*2/240*4+(burj?3:0)+(creek?1.2:0)+(canal?.7:0)+k/t.floors*1.6);
+  return TW.vc[key]={open,blk,burj,creek,canal,score:Math.round(score*10)/10,e,n,h};
+}
+// the cone: a sheet at the home's height fanning out across the city, fading with distance
+function twCone(){
+  const T=TW.T;
+  if(TW.cone){TW.scene.remove(TW.cone);TW.cone.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}TW.cone=null;
+  const L=TW.labs.find(q=>q.id==='cone');
+  if(TW.mode!=='view'){return}
+  const t=twT(),v=twViewOf(t,TW.floor,TW.unit),g=new T.Group(),y=v.h;
+  const pt=(b,r)=>[v.e+Math.sin(b*D2R)*r,y,-(v.n+Math.cos(b*D2R)*r)];
+  const fan=(arcs,col,a0,R1,R2)=>{
+    const pos=[],cols=[],c=new T.Color(col),A=[v.e,y,-v.n];
+    const C=a=>cols.push(c.r,c.g,c.b,a);
+    for(const [b0,b1] of arcs){const n=Math.max(2,Math.round((b1-b0)/2));
+      for(let i=0;i<n;i++){const a=b0+(b1-b0)*i/n,b=b0+(b1-b0)*(i+1)/n,p1=pt(a,R1),q1=pt(b,R1),p2=pt(a,R2),q2=pt(b,R2);
+        pos.push(...A,...p1,...q1);C(a0);C(a0*.55);C(a0*.55);
+        pos.push(...p1,...p2,...q2);C(a0*.55);C(0);C(0);
+        pos.push(...p1,...q2,...q1);C(a0*.55);C(0);C(a0*.55)}}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,4));
+    const m=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.renderOrder=3;return m};
+  const line=(pts,col,op)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));l.renderOrder=4;return l};
+  const open=twArcs(v.open),blk=twArcs(v.blk);
+  if(open.length)g.add(fan(open,'#00b894',.55,650,7800));
+  if(blk.length)g.add(fan(blk,'#3d4650',.6,110,380));
+  for(const [b0,b1] of open)for(const b of [b0,b1])g.add(line([new T.Vector3(...pt(b,0)),new T.Vector3(...pt(b,3400))],'#00b894',.9));
+  g.add(line([new T.Vector3(...pt(0,0)),twW(-7467,-1405,560)],v.burj?'#6fdcc0':'#8a929c',v.burj?.95:.45));
+  TW.scene.add(g);TW.cone=g;
+  if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`}
+}
+// switch layer: recolour both towers, move the sun, draw or clear the cone
+function twMode(m){
+  if(m!=='status'&&!TWRAMP[m])return;
+  const was=TW.mode;if(m===was&&m!=='view')return;TW.mode=m;
+  if(m==='sun'){twSunInit();twSunApply(true)}else if(was==='sun')twSunReset();
+  for(const t of TWT)twTowerFill(t);
+  twWash();twCone();twLabelsPlace();twUI();
+  if(m==='view')twShot('cone',{dur:3400});
+}
+function twLegendHTML(){
+  const m=TW.mode,ramp=`<span class="ramp" style="background:linear-gradient(90deg,${(TWRAMP[m]||[]).join(',')})"></span>`;
+  if(m==='price'){const R=twPriceRange();return `Price per ft² <i>AED ${R.lo.toLocaleString('en-US')}</i>${ramp}<i>AED ${R.hi.toLocaleString('en-US')}</i>`}
+  if(m==='sun'){const D=twSunDayOf();return `Direct sun, ${twSunLbl()} <i>0 h</i>${ramp}<i>${Math.round((D.set-D.rise)/60)} h</i>`}
+  if(m==='view')return `View score <i>0</i>${ramp}<i>10</i>`;
+  return '<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
+}
+// tap any window in the wide shots: see its home, then select it
+function twPickPane(e){
+  if(!['project','tower','cone'].includes(TW.shot)||TW.tr)return null;
+  const objs=[];for(const t of TWT)objs.push(t.pane,t.paneU);
+  const h=twRay(e).intersectObjects(objs,false)[0];if(!h||h.instanceId==null)return null;
+  const t=TWT.find(q=>q.pane===h.object||q.paneU===h.object),i=(h.object===t.pane?t.pi:t.piU)[h.instanceId];if(i==null)return null;
+  const P=t.P[i];return {t,k:P.k,no:P.no};
+}
+function twTip(e,hit){
+  let el=$('#twTip');
+  if(!hit){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#twin').appendChild(el)}
+  el.hidden=false;el.innerHTML=`<b>${hit.t.short} · ${twNo(hit.k,hit.no)}</b><span>Level ${hit.k} · ${twUnit(hit.no).type}</span><i>${twLayerTxt(hit.t,hit.k,hit.no)}</i><em>Tap to select</em>`;
+  el.style.transform=`translate(${Math.min(e.clientX+16,innerWidth-250)}px,${Math.min(e.clientY+16,innerHeight-110)}px)`;
+}
+function twPickHome(hit){
+  if(hit.t===twT()){twSelect(hit.no,hit.k);if(TW.shot==='cone')twShot('cone',{dur:2400})}
+  else{hit.t.k=hit.k;hit.t.u=hit.no;twTower(hit.t.id)}
+}
+
 // ---- the loop, sizes, input ----
 function twSize(){
   if(!TW.built)return;
@@ -648,7 +822,7 @@ function twSize(){
   TW.cam.aspect=w/h;
   twOffset(twOffFor(TW.shot));
 }
-const TWINTEL={tower:1,floor:1,home:1};
+const TWINTEL={tower:1,floor:1,home:1,cone:1};
 const twOffFor=shot=>innerWidth>1180&&TWINTEL[shot]?Math.round(Math.min(220,innerWidth*.11)):0;
 function twOffset(off){
   const w=innerWidth,h=innerHeight;TW.vo=off;
@@ -681,22 +855,28 @@ function twBind(){
   const cv=$('#twc');
   cv.addEventListener('pointerdown',e=>{TW.ptr=[e.clientX,e.clientY]});
   cv.addEventListener('pointermove',e=>{
-    if(e.buttons)return;
+    if(e.buttons){twTip(null,null);return}
+    const hp=twPickPane(e);twTip(e,hp);if(hp){cv.style.cursor='pointer';return}
     const tw=twPickTower(e);if(tw){cv.style.cursor=tw!==twT().id||TW.shot==='project'?'pointer':'';return}
     const no=twPick(e);if(no!==TW.hover){TW.hover=no;cv.style.cursor=no?'pointer':'';twCard()}else if(!no)cv.style.cursor='';
   });
   cv.addEventListener('pointerup',e=>{
     if(!TW.ptr||Math.hypot(e.clientX-TW.ptr[0],e.clientY-TW.ptr[1])>5)return;TW.ptr=null;
+    const hp=twPickPane(e);if(hp){twTip(null,null);twPickHome(hp);return}
     const tw=twPickTower(e);if(tw){if(tw!==twT().id||TW.shot==='project')twTower(tw);return}
     const no=twPick(e);if(!no)return;
     if(no===TW.unit&&TW.shot==='floor'){twShot('home');return}
     twSelect(no);
   });
+  cv.addEventListener('pointerleave',()=>twTip(null,null));
   addEventListener('resize',()=>{if(TW.on)twSize()});
+  $('#twin').addEventListener('input',e=>{if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}});
   $('#twin').addEventListener('click',e=>{
     const w=e.target.closest('[data-twt]');if(w){twTower(w.dataset.twt);return}
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='twBack'){twinClose();return}
+    if(b.dataset.twm){twMode(b.dataset.twm);return}
+    if(b.dataset.twsd){TW.sun.pre=b.dataset.twsd;twSunApply(true);for(const t of TWT)twTowerFill(t);twWash();twLabelsPlace();twUI();return}
     if(b.dataset.tw){twShot(b.dataset.tw);return}
     if(b.dataset.twf){twFloorTo(+b.dataset.twf);return}
     if(b.dataset.twu){twSelect(b.dataset.twu);twShot('home')}
@@ -705,26 +885,26 @@ function twBind(){
 // switch towers: the old one closes as the camera sweeps across, the open floor follows once it has
 function twTower(id,o={}){
   const i=TWT.findIndex(t=>t.id===id);if(i<0||!TW.built)return;
-  if(i===TW.ti){twShot(o.shot||'tower',o.mv||{});return}
+  if(i===TW.ti){twShot(o.shot||(TW.mode==='view'?'cone':'tower'),o.mv||{});return}
   const old=twT();old.k=TW.floor;old.u=TW.unit;old.lift=old.l0=TW.lift;old.t0=performance.now();
   TW.ti=i;const t=twT();TW.floor=t.k;TW.unit=t.u;TW.lift=0;TW.hover='';TW.pend=true;
   if(!old.open)twTowerFill(old);
-  twSelBox(t);twTowerFill(t);twLabelsPlace();
-  twShot(o.shot||'tower',o.mv||{});
+  twSelBox(t);twTowerFill(t);twLabelsPlace();twCone();
+  twShot(o.shot||(TW.mode==='view'?'cone':'tower'),o.mv||{});
 }
 function twSettle(){
   const cur=twT();
   for(const t of TWT)if(t!==cur){t.lift=0;if(t.open){t.open=false;twTowerFill(t)}}
   TW.pend=false;cur.open=true;
   if(TW.plateT!==cur)twMovePlate(cur);
-  twTowerFill(cur);
+  twTowerFill(cur);twCone();
 }
 function twSelect(no,k){
   if(TW.pend)twSettle();
   if(k&&k!==TW.floor){TW.floor=k}
   TW.unit=no;
   const t=twT();
-  twRebuildPlateLights();twWash();twSelBox(t);twTowerFill(t);twLabelsPlace();twUI();
+  twRebuildPlateLights();twWash();twSelBox(t);twTowerFill(t);twLabelsPlace();twCone();twUI();
 }
 function twRebuildPlateLights(){
   // the chosen home is lit room by room; rebuild the plate's lights and room labels
@@ -770,11 +950,15 @@ function twUI(){
   }
   twCard();twIntel();
   $('#twIntel').hidden=!TWINTEL[TW.shot];
-  const lg=$('#twLegend');lg.hidden=!(TW.phone?TW.shot==='floor':['project','tower','floor'].includes(TW.shot));
-  lg.innerHTML='<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
-  const hint={project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
+  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('');
+  const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
+  lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
+  lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
+  $('#twSunP').hidden=TW.mode!=='sun';
+  const vw=TW.mode==='view'?twViewOf(t,TW.floor,TW.unit):null;
+  const hint=TW.mode==='sun'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
-    street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'';
+    street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'');
   $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr;
 }
 function twCard(){
@@ -792,17 +976,15 @@ function twIntel(){
   const el=$('#twIntel');if(!el)return;
   const t=twT(),o=TWT[1-TW.ti],u=twUnit(TW.unit),st=twStatus(t,TW.floor,TW.unit),pr=twPrice(t,TW.floor,u),up=Math.round((pr.aed/pr.launch-1)*100);
   const big=u.type==='3 Bed',one=u.type==='1 Bed',yl=one?.066:big?.057:.061,rent=Math.round(pr.aed*yl/1e3)*1e3;
-  // what the glass walls face: the Burj, the sun, the other tower
-  const fz=twFacing(t,u),near=(b,w)=>fz.some(f=>Math.abs(rel(f-b))<=w),ob=(Math.atan2(o.e-t.e,o.n-t.n)*R2D+360)%360;
-  const burj=TW.unit==='03'?'7.6 km, in full view':near(259,30)?'7.6 km, angled':near(259,70)?'7.6 km, side view':'Not in view';
-  const sun=near(250,60)?'Afternoon and sunset':near(125,50)?'Morning to midday':'Early morning';
+  // what the glass walls see and how much sun they get, worked out from the two towers' shapes
+  const vw=twViewOf(t,TW.floor,TW.unit),sj=twSunH(t,TW.floor,TW.unit,twSunDayOf('jun')),sd=twSunH(t,TW.floor,TW.unit,twSunDayOf('dec'));
   const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`;
   el.innerHTML=`<p class="k">Atlas read · ${t.short} · ${twNo(TW.floor,TW.unit)}</p>
     <div class="score"><b>${big?'8.4':one?'7.9':'7.6'}</b><span>Atlas Score<br><i>demo</i></span></div>
     <h4>Price</h4>${row('Asking',fmAED(pr.aed))}${row('Per ft²','AED '+pr.ft.toLocaleString('en-US'))}${row('At launch',fmAED(pr.launch))}${row('Since launch','+'+up+'%')}${row('Status',TWST[st])}
     <h4>Payment</h4>${row('Plan','90 / 10')}${row('Paid to Emaar so far','40%')}${row('Due at handover, '+t.hand,'60%')}
     <h4>Rent and yield</h4>${row('Expected rent',fmAED(rent)+' a year')}${row('Gross yield',(yl*100).toFixed(1)+'%')}
-    <h4>View and light</h4>${row('Faces',twFace(t,u).split(' · ')[0])}${row('Burj Khalifa',burj)}${row('Sun on the glass',sun)}${near(ob,80)?row('Blocked by '+t.blk[0],t.blk[1]):row('In front','Open view')}
+    <h4>View and light</h4>${row('View score',vw.score.toFixed(1)+' / 10')}${row('Open view',vw.open.length*2+'°, '+twFace(t,u).split(' · ')[0].toLowerCase())}${row('Burj Khalifa',vw.burj?'7.6 km, in view':'Not in view')}${row('Direct sun, 21 Jun',sj.toFixed(1)+' h')}${row('Direct sun, 21 Dec',sd.toFixed(1)+' h')}${vw.blk.length?row('Blocked by '+o.name,twArcTxt(twArcs(vw.blk))):row('In front','Nothing taller')}
     <h4>Who it suits</h4>${row('View buyer',big?'9.2':one?'6.8':'7.1')}${row('Family',big?'8.0':one?'3.9':'5.2')}${row('Investor',big?'7.4':one?'8.6':'8.3')}
     <p class="dm">DEMO DATA · positions approximate</p>`;
 }
@@ -841,6 +1023,7 @@ async function twinOpen(id){
   twCTA(true);
 }
 function twinClose(){
+  twTip(null,null);
   if(!TW.on)return;
   TW.on=false;cancelAnimationFrame(TW.raf);
   const box=$('#twin');box.classList.remove('on');setTimeout(()=>{if(!TW.on)box.hidden=true},600);

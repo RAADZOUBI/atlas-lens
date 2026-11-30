@@ -642,6 +642,23 @@ body.twnarrow #twIntel{display:none}
   font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 #twLegend span{width:10px;height:10px;border-radius:2px;margin-left:8px}#twLegend span:first-child{margin-left:0}
 #twLegend .s{background:#6e8c9e}#twLegend .r{background:#f5a524}#twLegend .a{background:#22c4f0}#twLegend .h{background:#fff;box-shadow:0 0 0 1px #12b8ff,0 0 8px #12b8ff}
+/* graphic layers: the switch, the ramps, the sun's clock, the window tooltip */
+#twLayers{position:absolute;left:16px;top:64px;display:grid;gap:2px;padding:4px;z-index:2;width:132px}
+#twLayers>span{padding:5px 8px 3px;font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+#twLayers button{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--mute);cursor:pointer;text-align:left;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+#twLayers button i{width:12px;height:12px;border-radius:3px;flex:none}
+#twLayers button:hover{color:var(--ink)}
+#twLayers button[aria-pressed="true"]{background:rgba(95,224,255,.16);color:var(--lock);box-shadow:inset 0 0 0 1px rgba(95,224,255,.6)}
+#twLegend.ramped{gap:8px}#twLegend .ramp{width:130px;height:8px;margin:0;border-radius:2px}#twLegend i{font-style:normal;color:var(--ink);letter-spacing:.06em}
+#twSunP{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:min(470px,calc(100% - 720px));min-width:300px;padding:10px 14px 9px;z-index:2}
+#twSunP .dd{display:flex;gap:4px;margin-bottom:8px}
+#twSunP .dd button{flex:1;height:26px;border:0;border-radius:4px;background:rgba(150,205,255,.08);color:var(--mute);cursor:pointer;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+#twSunP .dd button[aria-pressed="true"]{background:rgba(242,166,0,.22);color:#ffd25c;box-shadow:inset 0 0 0 1px rgba(242,166,0,.6)}
+#twSunP input{width:100%;margin:0;accent-color:#f2a600}
+#twSunP p{margin:6px 0 0;font:500 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:.04em;color:var(--mute)}#twSunP p b{color:var(--ink)}
+#twTip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:grid;gap:2px;padding:8px 11px;min-width:190px;font:500 10.5px/1.35 "IBM Plex Mono",monospace}
+#twTip b{font-size:11.5px;color:var(--ink);letter-spacing:.06em}#twTip span{color:var(--mute)}#twTip i{font-style:normal;color:var(--lock)}
+#twTip em{font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
 #twHint{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);margin:0;padding:6px 12px;z-index:2;pointer-events:none;white-space:nowrap;
   font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
 @media (max-width:1180px){#twIntel{display:none}#twCrumb{display:none}}
@@ -653,7 +670,11 @@ body.twnarrow #twIntel{display:none}
   #twFloors{right:8px;top:auto;bottom:228px;transform:none;width:88px}#twFloors button{padding:4px 6px}#twFloors button i{display:none}
   #twCard{left:8px;right:8px;bottom:8px;width:auto;padding:9px 12px}#twCard .no b{font-size:26px}#twCard .f,#twCard .dm,#twCard .k{display:none}
   #twCard .px{margin-top:6px}#twCard .px b{display:inline;font-size:16px;margin-right:8px}#twCard .bt{margin-top:8px}#twCard .bt button{height:30px}
-  #twLegend{bottom:auto;top:96px;font-size:8px;padding:6px 10px}#twHint{display:none}
+  #twLegend{bottom:auto;top:124px;font-size:8px;padding:6px 10px;max-width:calc(100% - 16px)}#twHint{display:none}
+  #twLegend .ramp{width:70px}
+  #twLayers{left:8px;right:8px;top:86px;width:auto;display:flex;gap:2px;padding:3px}
+  #twLayers>span{display:none}#twLayers button{flex:1;justify-content:center;gap:6px;height:28px;padding:0 4px;font-size:9px;letter-spacing:.08em}
+  #twSunP{left:8px;right:8px;bottom:auto;top:158px;transform:none;width:auto;min-width:0;padding:8px 10px}
   #twinB,body.live #twinB{top:calc(var(--sh) - 78px);bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;font-size:11px;letter-spacing:.14em}
   #twinB i{font-size:8.5px}
 }
@@ -745,6 +766,8 @@ body.twnarrow #twIntel{display:none}
   <div id="twFloors" class="gl" hidden aria-label="Floors"></div>
   <div id="twCard" class="gl br"></div>
   <aside id="twIntel" class="gl br" aria-label="Atlas read of the selected home"></aside>
+  <nav id="twLayers" class="gl" aria-label="Layers"></nav>
+  <div id="twSunP" class="gl" hidden></div>
   <div id="twLegend" class="gl" hidden></div>
   <p id="twHint" class="gl" hidden></p>
 </div>
