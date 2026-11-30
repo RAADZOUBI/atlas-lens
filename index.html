@@ -1820,7 +1820,11 @@ function twTowerBuild(t){
       }
     }
   }
-  t.band=new T.InstancedMesh(new T.BoxGeometry(t.len+1.1,.36,t.dep+1.1),M.band,t.floors);
+  const fh=t.ftf-.36,hx=t.len/2+.3,hz=t.dep/2+.3,fr=[twBox(t.len+1.1,.36,t.dep+1.1,0,0,0)];
+  for(const sx of [-1,1])for(const sz of [-1,1])fr.push(twBox(1.1,fh,1.1,sx*hx,.18+fh/2,sz*hz));
+  for(let i=1;i<8;i++){const x=-t.len/2+t.len*i/8;fr.push(twBox(.28,fh,.7,x,.18+fh/2,hz),twBox(.28,fh,.7,x,.18+fh/2,-hz))}
+  for(let i=1;i<4;i++){const z=-t.dep/2+t.dep*i/4;fr.push(twBox(.7,fh,.28,hx,.18+fh/2,z),twBox(.7,fh,.28,-hx,.18+fh/2,z))}
+  t.band=new T.InstancedMesh(TW.X.merge(fr,false),M.band,t.floors);
   t.glass=new T.InstancedMesh(new T.BoxGeometry(t.len,t.ftf-.45,t.dep),M.glass,t.floors);
   t.pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),M.pane,t.P.length);
   t.up=new T.Group();
@@ -1980,7 +1984,7 @@ function twRoomLights(g,lay){
 function twWash(){
   const t=TWT[0],T=TW.T;
   for(const U of TWU){const st=twStatus(t,TW.floor,U.no),w=TW.wash[U.no],sel=U.no===TW.unit,C=sel?TWC.hero:TWC[st];
-    w.visible=sel||st!=='sold';w.material.color.setRGB(C[0]*.5,C[1]*.5,C[2]*.5);w.material.opacity=sel?.16:.22}
+    w.userData.on=sel||st!=='sold';w.visible=w.userData.on&&TW.shot==='floor';w.material.color.setRGB(C[0]*.5,C[1]*.5,C[2]*.5);w.material.opacity=sel?.16:.22}
 }
 // furniture by room, facing the window where there is one
 function twFurn(kind,x0,x1,z0,z1,put){
@@ -2119,7 +2123,7 @@ function twShot(name,o={}){
   const crane=o.crane??Math.min(26,7+10*span);
   const dur=o.dur??Math.max(2100,Math.min(4300,1900+700*span+6*Math.abs(dAz)));
   const l1=TWOPEN[name]?1:0;
-  TW.tr={from,to,dAz,sweep,crane,dur,t0:performance.now(),k:0,l0:TW.lift,l1,name};
+  TW.tr={from,to,dAz,sweep,crane,dur,t0:performance.now(),k:0,l0:TW.lift,l1,name,v0:TW.vo||0,v1:twOffFor(name)};
   TW.shot=name;TW.ctl.enabled=false;TW.ctl.autoRotate=false;TW.user=false;
   twUI();
 }
@@ -2129,6 +2133,7 @@ function twStep(now){
   const o={tg:R.from.tg.clone().lerp(R.to.tg,e),az:R.from.az+R.dAz*e+R.sweep*s,
     el:R.from.el+(R.to.el-R.from.el)*e+R.crane*s,dist:Math.exp(Math.log(R.from.dist)+(Math.log(R.to.dist)-Math.log(R.from.dist))*e),fov:R.from.fov+(R.to.fov-R.from.fov)*e};
   o.el=Math.max(-70,Math.min(86,o.el));
+  twOffset(R.v0+(R.v1-R.v0)*e);
   twPlace(o);
   // the floors above lift first when the floor opens, and settle last when the camera goes inside
   const [a,b]=R.l1>R.l0?[0,.45]:[.62,1],q=Math.max(0,Math.min(1,(k-a)/(b-a)));
@@ -2149,6 +2154,7 @@ function twAnim(now){
   const op=Math.max(0,1-L*1.25);for(const k in t.Mu)t.Mu[k].opacity=op;
   t.up.visible=op>.01;
   t.selBox.visible=TW.shot==='tower'||(TW.shot==='project'&&!TW.tr);
+  if(TW.wash)for(const k in TW.wash){const w=TW.wash[k];w.visible=!!w.userData.on&&TW.shot==='floor'&&(!TW.tr||TW.tr.k>.6)}
   t.selBox.material.opacity=.55+.45*Math.sin(now/260);
   if(TW.rl){const dim=TW.shot==='view'&&!TW.tr?.35:1;for(const Lr of TW.rl)if(Lr.userData.base)Lr.intensity+=(Lr.userData.base*dim-Lr.intensity)*.08}
   // in the project view, drift slowly when nobody is steering
@@ -2160,8 +2166,13 @@ function twSize(){
   if(!TW.built)return;
   const w=innerWidth,h=innerHeight;TW.ren.setSize(w,h,false);TW.comp.setSize(w,h);TW.bloom.setSize(w/2,h/2);
   TW.cam.aspect=w/h;
-  const off=w>1180?Math.round(Math.min(220,w*.11)):0;
-  if(off)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
+  twOffset(twOffFor(TW.shot));
+}
+const TWINTEL={tower:1,floor:1,home:1};
+const twOffFor=shot=>innerWidth>1180&&TWINTEL[shot]?Math.round(Math.min(220,innerWidth*.11)):0;
+function twOffset(off){
+  const w=innerWidth,h=innerHeight;TW.vo=off;
+  if(off>.5)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
   TW.cam.updateProjectionMatrix();
 }
 function twLoop(now){
@@ -2242,6 +2253,7 @@ function twUI(){
     F.innerHTML=`<button type="button" data-twf="${TW.floor+1}" aria-label="Up a floor">▲</button>${rows.join('')}<button type="button" data-twf="${TW.floor-1}" aria-label="Down a floor">▼</button>`;
   }
   twCard();twIntel();
+  $('#twIntel').hidden=!TWINTEL[TW.shot];
   const lg=$('#twLegend');lg.hidden=!['project','tower','floor'].includes(TW.shot);
   lg.innerHTML='<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
   const hint={project:'Drag to orbit · scroll to zoom · pick a shot above',tower:'Each lit window is a home: warm sold, amber resale, cyan available',
