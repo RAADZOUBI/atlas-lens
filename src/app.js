@@ -742,7 +742,8 @@ function placeHTML(id){
   const rows=id==='unit'?[['Position','25.2099° N, 55.3483° E'],['Reference','DC Creek Waters 2-B2-B203'],['Facade direction','54° NE']]:
     [['From','B203 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
   if(MKT[id])rows.unshift(['Median, ready apartments',`AED ${fmI(MKT[id][0])}/ft²`+(MKT[id][1]!=null?` · ${pct(MKT[id][1])} since spring`:'')]);
-  return `${tagH(g)}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${id==='unit'?'Target':`${fmD(q.d)} · ${fmB(q.b)}`}</p>${px[0]?`<p class="cw">${px[0]}</p>`:''}<h4>The numbers behind it</h4><table>${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`+
+  const fly=LIVE.act&&id!=='unit'&&!TW3[id]&&q.ll?`<button class="lk" data-act="visit" data-id="${id}">Fly there on the live map →</button>`:'';
+  return `${tagH(g)}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${id==='unit'?'Target':`${fmD(q.d)} · ${fmB(q.b)}`}</p>${px[0]?`<p class="cw">${px[0]}</p>`:''}${fly}<h4>The numbers behind it</h4><table>${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`+
     (id==='unit'?'':`<h4>How it was produced</h4><p>East and north metres from the two coordinates (111,320 m × cos(latitude) per degree of longitude, 110,540 m per degree of latitude), then the straight-line distance and the bearing from true north. Accurate to a few metres at these distances; the position itself carries the uncertainty shown.</p>`)+
     (PMET[id]?`<button class="lk" data-m="${PMET[id]}">Open the full data card →</button>`:'')+(TW3[id]?`<button class="lk" data-tw3="${id}">Open ${esc(q.n)} in 3D →</button>`:'')+`<h4>Sources</h4>${srcList([cs&&cs[1],px[1],'geo'])}`;
 }
@@ -1024,7 +1025,7 @@ function panel(on){document.body.classList.toggle('nopanel',!on);pnlB.setAttribu
 let drag=false;
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
-  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
+  if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='visit')liveVisit(el.dataset.id);else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
   if(el=c('[data-tg]')){const id=el.dataset.tg,sc=el.closest('.sc'),op=sc.classList.contains('cl');sc.classList.toggle('cl',!op);el.setAttribute('aria-expanded',op?'true':'false');S.open[id]=op;
     if(op)requestAnimationFrame(()=>sc.querySelectorAll('[data-w]').forEach(x=>{x.style.width=x.dataset.w+'%'}));return}
   if(el=c('[data-si]')){openCard('s',el.dataset.si);return}
