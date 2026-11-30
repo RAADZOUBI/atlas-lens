@@ -31,8 +31,8 @@ python3 build.py
 | `src/intel.js` | Layers, sources, presets |
 | `src/demo.js` | Demo data (tagged DEMO) |
 | `src/charts.js` | Chart kit |
-| `src/live.js` | Live 3D: Mapbox Standard in daylight (Dubai's landmarks in 3D) with Creek Waters 1 and 2 in blue glass; add `?map=sat` for the satellite city |
-| `src/twin.js` | The 3D world: both towers, every floor, homes, graphic layers |
+| `src/live.js` | Live 3D: Mapbox satellite at dawn with the lens's full HUD, and Creek Waters 1 and 2 as the 3D world's tower models growing on the time rail; add `?map=std` for the bright Mapbox Standard city with 3D landmarks |
+| `src/twin.js` | The 3D world: both towers, every floor, homes, graphic layers, the Build layer, and Photo mode (AI renders of the model at Jan 2025, Nov 2026 and handover, laid exactly over it; hosted on the Higgsfield CDN) |
 | `src/app.js` | Lens engine: film, overlays, time rail, buyer lenses |
 
 The film streams from the Higgsfield CDN: 1080p on desktop, 540p on phones.
