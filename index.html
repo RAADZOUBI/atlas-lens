@@ -1450,8 +1450,10 @@ const BASEMAP=()=>{
     showAdminBoundaries:false,showPedestrianRoads:false};
   if(MAPSAT)return {...b,showRoadsAndTransit:false};
   const th=LQ.get('theme');
+  // desert-sand land and a deeper creek, close to the 3D world's ground and water; facade detail has no Dubai tiles
   return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:true,show3dLandmarks:true,
-    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
+    show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,colorLand:'#ebe4d6',colorWater:'#6fb5d6',
+    colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
 };
 
 // ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
@@ -1487,8 +1489,8 @@ function liveTowers(m){
     'circle-color':'#38bdf8','circle-opacity':.45,'circle-blur':1,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
   const X=(id,kind,paint)=>m.addLayer({id,type:'fill-extrusion',source:'cw',filter:['==',['get','kind'],kind],
     paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],...paint}});
-  X('cw-glass','glass',{'fill-extrusion-color':'#5a93bd','fill-extrusion-emissive-strength':.2,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.2});
-  X('cw-band','band',{'fill-extrusion-color':'#f2f0eb','fill-extrusion-emissive-strength':.35,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
+  X('cw-glass','glass',{'fill-extrusion-color':'#4d88b6','fill-extrusion-emissive-strength':.2,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.2});
+  X('cw-band','band',{'fill-extrusion-color':'#e3ebf2','fill-extrusion-emissive-strength':.22,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
   X('cw-crown','crown',{'fill-extrusion-color':['get','color'],'fill-extrusion-emissive-strength':.1,'fill-extrusion-vertical-gradient':false,'fill-extrusion-cast-shadows':true});
   // a tap on either tower opens it in the 3D world
   for(const id of CWL){
