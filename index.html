@@ -2490,7 +2490,7 @@ function twRoomLights(g,lay){
 }
 function twWash(){
   const t=twT();
-  if(TW.mode!=='status'){for(const U of TWU){const w=TW.wash[U.no],sel=U.no===TW.unit;w.userData.on=true;w.visible=TW.shot==='floor';
+  if(TW.mode!=='status'&&TW.mode!=='build'){for(const U of TWU){const w=TW.wash[U.no],sel=U.no===TW.unit;w.userData.on=true;w.visible=TW.shot==='floor';
     if(sel)w.material.color.setRGB(.55,.93,1);else w.material.color.copy(twRampC(TW.mode,twLayerN(t,TW.floor,U.no)));w.material.opacity=sel?.42:.55}return}
   for(const U of TWU){const st=twStatus(t,TW.floor,U.no),w=TW.wash[U.no],sel=U.no===TW.unit,C=sel?TWC.hero:TWC[st];
     w.userData.on=sel||st!=='sold';w.visible=w.userData.on&&TW.shot==='floor';
