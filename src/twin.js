@@ -8,9 +8,9 @@ const TW={on:false,ok:false,built:false,loading:false,err:'',T:null,X:null,ren:n
   plate:null,plateT:null,pend:false};
 // k/u: the home the visitor last chose in each tower; home: the story home, listed for resale
 const TWT=[
-  {id:'cw2',name:'Creek Waters 2',short:'CW2',e:-31.6,n:-29.3,brg:234,floors:54,ftf:3.35,len:46,dep:24,hand:'Dec 2027',built:74,sold:98,crown:0x3d2c20,
+  {id:'cw2',name:'Creek Waters 2',short:'CW2',e:-31.6,n:-29.3,brg:234,floors:54,ftf:3.35,len:46,dep:24,hand:'Dec 2027',built:74,sold:98,crown:0x8b7a66,
     home:[45,'03'],k:45,u:'03',street:[[12,-112],[-2,4,72]],blk:['Creek Waters','181°–215°']},
-  {id:'cw1',name:'Creek Waters',short:'CW1',e:-69.1,n:-89.4,brg:234,floors:50,ftf:3.35,len:44,dep:23,hand:'Q3 2027',built:72,sold:99,crown:0x2a2f38,
+  {id:'cw1',name:'Creek Waters',short:'CW1',e:-69.1,n:-89.4,brg:234,floors:50,ftf:3.35,len:44,dep:23,hand:'Q3 2027',built:72,sold:99,crown:0x6d7680,
     home:[38,'02'],k:38,u:'02',street:[[34,40],[-4,2,64]],blk:['Creek Waters 2','12°–52°'],
     face:{'01':'South-west · the Creek','02':'South-west · the Creek and Downtown','05':'North-east · Creek Waters 2','06':'North-east · Creek Waters 2'}}
 ];
@@ -36,7 +36,7 @@ const TWD3=[[-9,2.6,1,'z'],[-12,4.6,.9,'z'],[-10.5,5.5,.8,'x'],[-15.5,7,1.8,'z']
 const TWR1=[['living','Living',-9,-3,7.5,12],['bed','Bedroom',-3,0,7.5,12],['kitchen','Kitchen',-9,-5.5,4,7.5],['entry','Entry',-5.5,-3,4,7.5],['bath','Bathroom',-3,0,4,7.5]];
 const TWD1=[[-4.2,4,1,'x'],[-4.2,7.5,.9,'x'],[-7.2,7.5,2.4,'x'],[-3,8.4,.9,'z'],[-3,5.6,.8,'z']];
 const TWRL=['living','master','bed','kitchen','study'];
-const TWC={sold:[1,.72,.42],resale:[2.6,1.15,.12],avail:[.25,1.9,2.8],hero:[1.7,2.8,3.4]};
+const TWC={sold:[.43,.55,.62],resale:[1,.62,.1],avail:[.12,.78,.96],hero:[1,1,1]};
 const TWST={sold:'Sold',resale:'Resale listing',avail:'Available from Emaar'};
 
 function twHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)/4294967296}
@@ -80,11 +80,8 @@ function twLoad(){
 async function twLoadNow(){
   TW.loading=true;TW.err='';twCTA(true);
   try{
-    const [T,OC,EC,RP,UB,OP,BU]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),
-      import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
-      import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),
-      import('three/addons/utils/BufferGeometryUtils.js')]);
-    TW.T=T;TW.X={OC:OC.OrbitControls,EC:EC.EffectComposer,RP:RP.RenderPass,UB:UB.UnrealBloomPass,OP:OP.OutputPass,merge:BU.mergeGeometries};
+    const [T,OC,BU]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/utils/BufferGeometryUtils.js')]);
+    TW.T=T;TW.X={OC:OC.OrbitControls,merge:BU.mergeGeometries};
     TW.ok=true;
   }catch(e){TW.err='The 3D world needs a newer browser';TW.loadP=null;(window.__lensErr=window.__lensErr||[]).push('twin '+String(e).slice(0,180))}
   TW.loading=false;twCTA(true);
@@ -94,20 +91,16 @@ async function twLoadNow(){
 function twBuild(){
   const T=TW.T,X=TW.X,cv=$('#twc');
   TW.phone=isPhone()||matchMedia('(pointer:coarse)').matches||/[?&]twq=lo/.test(location.search);
-  const ren=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
-  ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?1.5:1.75));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.95;
-  ren.shadowMap.enabled=!TW.phone;ren.shadowMap.type=T.PCFSoftShadowMap;
-  const scene=new T.Scene();scene.fog=new T.FogExp2(0x0b1424,.000105);
+  // daylight: smooth edges and sun shadows on phones too
+  const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
+  ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?2:1.75));
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
+  ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene();scene.fog=new T.FogExp2(0xdce3e7,.000105);
   const cam=new T.PerspectiveCamera(40,1,.1,40000);
   TW.ren=ren;TW.scene=scene;TW.cam=cam;
   twSky();
-  const comp=new X.EC(ren,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:TW.phone?0:4}));
-  comp.addPass(new X.RP(scene,cam));
-  TW.bloom=new X.UB(new T.Vector2(256,256),.55,.45,1.05);comp.addPass(TW.bloom);
-  comp.addPass(new X.OP());TW.comp=comp;
-  scene.add(new T.HemisphereLight(0x6a86bd,0x0a0d14,.42));
-  const moon=new T.DirectionalLight(0xb2c6ff,.45);moon.position.set(700,1100,-500);scene.add(moon);
+  scene.add(new T.HemisphereLight(0xdbe9f6,0xbcae96,.42));
   twMaterials();twGround();twCity();twBurj();twLights();
   twT().open=true;
   for(const t of TWT)twTowerBuild(t);
@@ -119,45 +112,52 @@ function twBuild(){
   twLabelsBuild();twBind();
   TW.built=true;window.__tw=TW;
 }
+// the sun: early afternoon, high in the south-south-east, so both towers' faces and the plate are lit
+const TWSUN=(()=>{const az=158*D2R,el=52*D2R;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
 function twSky(){
   const T=TW.T,tex=twCanvas(1024,512,(x,w,h)=>{
+    // clear Gulf sky, a pale haze band at the horizon, warm dust below it
     const g=x.createLinearGradient(0,0,0,h);
-    g.addColorStop(0,'#02050d');g.addColorStop(.28,'#071023');g.addColorStop(.43,'#13223f');g.addColorStop(.5,'#2a3550');g.addColorStop(.515,'#0b1220');g.addColorStop(1,'#03060b');
+    g.addColorStop(0,'#3f7fc4');g.addColorStop(.22,'#6aa0d6');g.addColorStop(.4,'#a9c9e6');g.addColorStop(.48,'#d3e0ea');g.addColorStop(.5,'#e4e8e8');
+    g.addColorStop(.53,'#d8d2c6');g.addColorStop(1,'#b6ab98');
     x.fillStyle=g;x.fillRect(0,0,w,h);
-    // the afterglow where the sun set, west-south-west
-    const u=(Math.atan2(.423,-.906)/(2*Math.PI)+.5)*w;
+    // the sun's glow
+    const u=(Math.atan2(TWSUN[2],TWSUN[0])/(2*Math.PI)+.5)*w,v=(.5-Math.asin(TWSUN[1])/Math.PI)*h;
     for(const off of [0,-w,w]){
-      const r=x.createRadialGradient(u+off,h*.5,0,u+off,h*.5,w*.2);
-      r.addColorStop(0,'rgba(255,150,80,.85)');r.addColorStop(.25,'rgba(230,110,70,.42)');r.addColorStop(.6,'rgba(120,70,90,.14)');r.addColorStop(1,'rgba(0,0,0,0)');
-      x.save();x.translate(u+off,h*.5);x.scale(1,.42);x.translate(-(u+off),-h*.5);x.fillStyle=r;x.fillRect(0,0,w,h);x.restore();
+      const r=x.createRadialGradient(u+off,v,0,u+off,v,w*.16);
+      r.addColorStop(0,'rgba(255,252,240,1)');r.addColorStop(.06,'rgba(255,248,228,.85)');r.addColorStop(.3,'rgba(255,244,222,.22)');r.addColorStop(1,'rgba(255,244,222,0)');
+      x.fillStyle=r;x.fillRect(0,0,w,h);
     }
-    // stars
-    const rnd=twRng(3);for(let i=0;i<260;i++){const sy=rnd()*h*.4;x.fillStyle=`rgba(220,230,255,${.25+rnd()*.5})`;x.fillRect(rnd()*w,sy,1,1)}
+    // a few high streaks of cloud
+    const rnd=twRng(3);x.globalAlpha=.16;
+    for(let i=0;i<22;i++){const cx=rnd()*w,cy=h*(.12+rnd()*.3),cw=60+rnd()*180,ch=3+rnd()*6;
+      const c=x.createRadialGradient(cx,cy,0,cx,cy,cw/2);c.addColorStop(0,'#fff');c.addColorStop(1,'rgba(255,255,255,0)');
+      x.save();x.translate(cx,cy);x.scale(1,ch/cw);x.translate(-cx,-cy);x.fillStyle=c;x.fillRect(cx-cw,cy-cw,cw*2,cw*2);x.restore()}
+    x.globalAlpha=1;
   });
   tex.mapping=T.EquirectangularReflectionMapping;TW.scene.background=tex;
   const pm=new T.PMREMGenerator(TW.ren);TW.scene.environment=pm.fromEquirectangular(tex).texture;pm.dispose();
-  TW.scene.environmentIntensity=.9;
+  TW.scene.environmentIntensity=.85;
 }
 function twMaterials(){
   const T=TW.T,S=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
-  const pane=twCanvas(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff');g.addColorStop(.75,'#e9e2d8');g.addColorStop(1,'#bdb3a6');
-    x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<5;i++)x.fillRect(4+i*13,0,2,h)});
-  const pool=twCanvas(128,128,(x,w,h)=>{const r=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(255,214,160,.9)');r.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=r;x.fillRect(0,0,w,h)});
+  // a window panel: the status colour, with thin mullions
+  const pane=twCanvas(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff');g.addColorStop(1,'#d9d9d9');
+    x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<5;i++)x.fillRect(4+i*13,0,2,h)});
   TW.M={
-    band:S(0xe6e2db,{roughness:.6,emissive:0x2c2823,emissiveIntensity:.35}),
-    glass:S(0x0a1520,{roughness:.08,metalness:.92,envMapIntensity:1.5}),
-    pane:new T.MeshBasicMaterial({map:pane,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),
-    crown:S(0x3d2c20,{roughness:.35,metalness:.75,emissive:0x1a1209}),
-    crownLit:new T.MeshBasicMaterial({color:new T.Color(2.2,1.45,.75)}),
-    land:S(0x0b0f15,{roughness:.96}),water:S(0x02101c,{roughness:.05,metalness:.96,envMapIntensity:1.7}),
-    stone:S(0xcfc7bb,{roughness:.75,emissive:0x15120e}),stoneD:S(0x34363b,{roughness:.85}),lawn:S(0x14261a,{roughness:1}),
-    trunk:S(0x6b5440,{roughness:1}),frond:S(0x24452a,{roughness:.9,side:T.DoubleSide}),post:S(0x202328,{roughness:.6,metalness:.5}),
-    bulb:new T.MeshBasicMaterial({color:new T.Color(3,2.3,1.4)}),
-    poolW:S(0x0d4d6b,{roughness:.1,emissive:0x0b6f99,emissiveIntensity:1.4}),
-    led:new T.MeshBasicMaterial({color:new T.Color(1.2,2.2,2.6)}),
-    lightPool:new T.MeshBasicMaterial({map:pool,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.55}),
-    sel:new T.LineBasicMaterial({color:new T.Color(1.4,3,3.6),transparent:true}),
-    stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,vertexColors:false})
+    band:S(0xf2f0eb,{roughness:.55}),
+    glass:S(0x3d6178,{roughness:.05,metalness:.88,envMapIntensity:1.25}),
+    pane:new T.MeshBasicMaterial({map:pane,transparent:true,opacity:.9,depthWrite:false}),
+    crown:S(0x8b7a66,{roughness:.35,metalness:.7}),
+    crownLit:S(0xe7e3dc,{roughness:.4}),
+    land:S(0xd9d1c2,{roughness:.95}),water:S(0x2f7e9c,{roughness:.12,metalness:.55,envMapIntensity:1.1}),
+    stone:S(0xece6dc,{roughness:.7}),stoneD:S(0xb9b1a3,{roughness:.85}),lawn:S(0x6f9b4c,{roughness:1}),
+    trunk:S(0x8a6b4f,{roughness:1}),frond:S(0x4c7d3a,{roughness:.9,side:T.DoubleSide}),post:S(0x5d6168,{roughness:.5,metalness:.6}),
+    bulb:S(0xf1efe8,{roughness:.3}),
+    poolW:S(0x45b8d6,{roughness:.06,metalness:.2,emissive:0x0c6f8f,emissiveIntensity:.3}),
+    led:S(0x9aa3ad,{roughness:.35,metalness:.7}),
+    sel:new T.LineBasicMaterial({color:new T.Color(.05,.72,1),transparent:true}),
+    stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false})
   };
   TW.MI={
     oak:S(0x9a7352,{roughness:.55}),floorS:S(0xd2cabd,{roughness:.4}),wall:S(0xe9e5de,{roughness:.95}),core:S(0x7f848c,{roughness:.9}),
@@ -167,7 +167,7 @@ function twMaterials(){
     green:S(0x3c6a3b,{roughness:.9}),pot:S(0x8a6c54,{roughness:.9}),mull:S(0x2a2d33,{roughness:.5,metalness:.6}),
     glassF:new T.MeshBasicMaterial({color:0xbfe3ff,transparent:true,opacity:.05,depthWrite:false}),
     glassI:new T.MeshStandardMaterial({color:0xcfe9ff,roughness:.05,metalness:.2,transparent:true,opacity:.22,depthWrite:false}),
-    lamp:new T.MeshBasicMaterial({color:new T.Color(1.35,1.05,.7)})
+    lamp:S(0xf4efe6,{roughness:.5})
   };
 }
 function twGround(){
@@ -176,23 +176,15 @@ function twGround(){
   // land on both sides of the canal (a straight band 100–160 m north-east of B203), with Dubai Creek cut out further west
   const slab=(d0,d1)=>{const g=new T.PlaneGeometry(9000,d1-d0);g.rotateX(-Math.PI/2);g.translate(0,0,-(d0+d1)/2);g.rotateY(-b);return g};
   const land=new T.Mesh(TW.X.merge([slab(-6000,100),slab(160,6000)],false),M.land);land.receiveShadow=true;TW.scene.add(land);
-  const creek=new T.Mesh(new T.PlaneGeometry(530,14000),M.water);creek.rotation.x=-Math.PI/2;creek.position.set(-885,.05,0);TW.scene.add(creek);
-  // city lights on the ground: a loose grid of streets
-  const pts=[],col=[],rnd=twRng(9);
-  for(let i=0;i<9000;i++){
-    const r=250+Math.pow(rnd(),.6)*5200,a=rnd()*Math.PI*2,e=-400+Math.cos(a)*r,n=Math.sin(a)*r,g=60;
-    const se=Math.round(e/g)*g+(rnd()<.5?(rnd()-.5)*g:0),sn=Math.round(n/g)*g+(rnd()<.5?0:(rnd()-.5)*g);
-    if(!twLand(se,sn)||Math.hypot(se+40,sn+50)<260)continue;
-    pts.push(se,1.2,-sn);const w=rnd();col.push(w<.7?2.2:1.4,w<.7?1.6:1.8,w<.7?1:2.4);
-  }
-  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pts,3));gg.setAttribute('color',new T.Float32BufferAttribute(col,3));
-  TW.scene.add(new T.Points(gg,new T.PointsMaterial({size:3.2,vertexColors:true,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false})));
+  const creek=new T.Mesh(new T.PlaneGeometry(530,14000),M.water);creek.rotation.x=-Math.PI/2;creek.position.set(-885,.05,0);creek.receiveShadow=true;TW.scene.add(creek);
 }
-function twWinTex(lit,seed){
+// a daylight facade: pale cladding with bands of glass, eight floors to a tile
+function twWinTex(base,glass,seed){
   const rnd=twRng(seed);
-  return twCanvas(256,256,(x)=>{x.fillStyle='#000';x.fillRect(0,0,256,256);
-    for(let r=0;r<8;r++)for(let k=0;k<8;k++){if(rnd()>lit)continue;const a=.35+rnd()*.65,warm=rnd()<.8;
-      x.fillStyle=warm?`rgba(255,${200+rnd()*30|0},${130+rnd()*50|0},${a})`:`rgba(180,220,255,${a})`;x.fillRect(k*32+4,r*32+6,24,20)}});
+  return twCanvas(256,256,(x)=>{x.fillStyle=base;x.fillRect(0,0,256,256);
+    for(let r=0;r<8;r++){x.fillStyle=glass;x.globalAlpha=.78+rnd()*.22;x.fillRect(0,r*32+7,256,19);
+      x.globalAlpha=1;x.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<8;k++)x.fillRect(k*32,r*32+7,2,19)}
+    x.globalAlpha=1;});
 }
 function twRepeat(t){t.wrapS=t.wrapT=TW.T.RepeatWrapping;t.anisotropy=4;return t}
 function twTowerGeo(w,h,d,x,z,ry){
@@ -218,8 +210,11 @@ function twCity(){
     const a=rnd()*Math.PI*2,r=110+Math.pow(rnd(),.8)*1700,e=-7467+Math.cos(a)*r,n=-1405+Math.sin(a)*r;
     const h=70+Math.pow(rnd(),1.25)*340,w=22+rnd()*30,d=20+rnd()*28;(i%2?A:B).push(twTowerGeo(w,h,d,e,-n,rnd()*Math.PI));
   }
-  const mk=(tex)=>new T.MeshStandardMaterial({color:0x0c121c,roughness:.3,metalness:.6,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:1.6,map:tex,envMapIntensity:.8});
-  TW.scene.add(new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex(.36,11)))),new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex(.24,23)))));
+  // the city as a light architectural model: pale cladding, blue-grey glass, soft shadows
+  const mk=(tex)=>new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:.15,envMapIntensity:.7});
+  const a=new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex('#ece8e1','#6f8696',11)))),b=new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex('#dcdcd8','#56707f',23))));
+  for(const m of [a,b]){m.castShadow=true;m.receiveShadow=true}
+  TW.scene.add(a,b);
 }
 function twBurj(){
   const T=TW.T,g=new T.Group(),gs=[],leds=[];g.position.copy(twW(-7467,-1405,0));
@@ -227,17 +222,15 @@ function twBurj(){
   for(const [r,h] of segs){const c=new T.CylinderGeometry(r*.9,r,h,6);c.translate(0,y+h/2,0);gs.push(c);
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6,l=new T.BoxGeometry(.8,h*.96,.8);l.translate(Math.cos(a)*r*.93,y+h/2,Math.sin(a)*r*.93);leds.push(l)}y+=h}
   const sp=new T.CylinderGeometry(.5,3,828-y,6);sp.translate(0,y+(828-y)/2,0);gs.push(sp);
-  g.add(new T.Mesh(TW.X.merge(gs,false),new T.MeshStandardMaterial({color:0x8e9cb0,roughness:.18,metalness:.92,envMapIntensity:1.4,emissive:0x0c1422})));
-  g.add(new T.Mesh(TW.X.merge(leds,false),new T.MeshBasicMaterial({color:new T.Color(.9,1.5,2.2)})));
-  const tip=new T.Mesh(new T.SphereGeometry(3.2,8,6),new T.MeshBasicMaterial({color:new T.Color(4,.3,.25)}));tip.position.y=829;g.add(tip);
+  g.add(new T.Mesh(TW.X.merge(gs,false),new T.MeshStandardMaterial({color:0xc9d2dc,roughness:.16,metalness:.9,envMapIntensity:1.3})));
+  g.add(new T.Mesh(TW.X.merge(leds,false),new T.MeshStandardMaterial({color:0xe9edf1,roughness:.3,metalness:.6})));
   TW.scene.add(g);TW.burj=g;
 }
 function twLights(){
-  // a soft warm key over the open floor, for furniture shadows in the doll's-house view
-  const T=TW.T,k=new T.DirectionalLight(0xffe6c7,.5);k.castShadow=!TW.phone;
-  k.shadow.mapSize.set(2048,2048);k.shadow.bias=-.0004;k.shadow.normalBias=.03;
-  const c=k.shadow.camera;c.left=-30;c.right=30;c.top=30;c.bottom=-30;c.near=1;c.far=160;
-  TW.key=k;TW.scene.add(k,k.target);
+  // the sun; its shadows are fitted to the shot (see twKeyAim)
+  const T=TW.T,k=new T.DirectionalLight(0xfff2df,2.5),n=TW.phone?1024:2048;k.castShadow=true;
+  k.shadow.mapSize.set(n,n);k.shadow.bias=-.0003;k.shadow.normalBias=.05;
+  TW.key=k;TW.scene.add(k,k.target);TW.sunMode='site';
 }
 
 // ---- the two towers: one instance per floor, one lit pane per window bay (the living skyline) ----
@@ -259,7 +252,7 @@ function twTowerBuild(t){
       const nx=Math.round(Math.sin(ed.ry)*1e3)/1e3,nz=Math.round(Math.cos(ed.ry)*1e3)/1e3;
       for(let i=0;i<n;i++){
         const f=(i+.5)/n,x=ed.a[0]+(ed.b[0]-ed.a[0])*f+nx*.05,z=ed.a[1]+(ed.b[1]-ed.a[1])*f+nz*.05;
-        const v=twHash(t.id+k+u.no+i),b=st==='sold'?(v<.45?.015:.05+v*.26):st==='resale'?.85+v*.25:.9+v*.2;
+        const v=twHash(t.id+k+u.no+i),b=st==='sold'?1:.88+v*.12;
         t.P.push({k,no:u.no,x,z,ry:ed.ry,w:pw,st,b,hero});
       }
     }
@@ -271,15 +264,17 @@ function twTowerBuild(t){
   t.band=new T.InstancedMesh(TW.X.merge(fr,false),M.band,t.floors);
   t.glass=new T.InstancedMesh(new T.BoxGeometry(t.len,t.ftf-.45,t.dep),M.glass,t.floors);
   t.pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),M.pane,t.P.length);
+  for(const x of [t.band,t.glass])x.castShadow=true;t.band.receiveShadow=true;
   t.up=new T.Group();
   t.Mu={band:M.band.clone(),glass:M.glass.clone(),pane:M.pane.clone(),crown:M.crown.clone(),crownLit:M.crownLit.clone()};
   for(const k in t.Mu){t.Mu[k].transparent=true}
   t.bandU=new T.InstancedMesh(t.band.geometry,t.Mu.band,t.floors);
   t.glassU=new T.InstancedMesh(t.glass.geometry,t.Mu.glass,t.floors);
   t.paneU=new T.InstancedMesh(t.pane.geometry,t.Mu.pane,t.P.length);
+  for(const x of [t.bandU,t.glassU])x.castShadow=true;t.bandU.receiveShadow=true;
   const top=twY(t,t.floors)+t.ftf,cr=new T.Mesh(new T.BoxGeometry(t.len+1.5,8.5,t.dep+1.5),t.Mu.crown);cr.position.y=top+4.25;
   const lit=new T.Mesh(new T.BoxGeometry(t.len+1.62,.5,t.dep+1.62),t.Mu.crownLit);lit.position.y=top+1.6;
-  t.Mu.crown.color.setHex(t.crown);
+  t.Mu.crown.color.setHex(t.crown);cr.castShadow=true;
   t.up.add(t.bandU,t.glassU,t.paneU,cr,lit);
   // the selected home, outlined in the facade (shown on the current tower only)
   t.selBox=new T.LineSegments(new T.BoxGeometry(1,1,1),M.sel);twSelBox(t);
@@ -306,6 +301,7 @@ function twTowerFill(t){
   for(const P of t.P){
     if(P.k===cut)continue;
     const hero=cur&&P.k===TW.floor&&P.no===TW.unit;
+    if(P.st==='sold'&&!hero)continue;
     p.set(P.x,twY(t,P.k)+.45+1.3,P.z);q.setFromAxisAngle(new T.Vector3(0,1,0),P.ry);s.set(P.w,2.25,1);m.compose(p,q,s);
     const C=hero?TWC.hero:TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b);
     if(P.k<cut){t.pane.setMatrixAt(ip,m);t.pane.setColorAt(ip++,c)}else{t.paneU.setMatrixAt(ipu,m);t.paneU.setColorAt(ipu++,c)}
@@ -348,14 +344,13 @@ function twSite(t,full){
   }
   g.add(new T.Mesh(TW.X.merge(trunks,false),M.trunk),new T.Mesh(TW.X.merge(fronds,false),M.frond));
   // lamps with pools of light
-  const posts=[],bulbs=[],pools=[];
+  const posts=[],bulbs=[];
   for(let x=-44;x<=136;x+=18)for(const z of [-52,-98,-141]){
     const p=new T.CylinderGeometry(.06,.09,4.2,6);p.translate(x,2.1,z);posts.push(p);
     const b=new T.SphereGeometry(.22,8,6);b.translate(x,4.3,z);bulbs.push(b);
-    const l=new T.PlaneGeometry(9,9);l.rotateX(-Math.PI/2);l.translate(x,.42,z);pools.push(l);
   }
-  g.add(new T.Mesh(TW.X.merge(posts,false),M.post),new T.Mesh(TW.X.merge(bulbs,false),M.bulb),new T.Mesh(TW.X.merge(pools,false),M.lightPool));
-  for(const [x,z] of [[-8,-98],[28,-98]]){const L=new T.PointLight(0xffc98c,70,28,2);L.position.set(x,4.2,z);g.add(L)}
+  g.add(new T.Mesh(TW.X.merge(posts,false),M.post),new T.Mesh(TW.X.merge(bulbs,false),M.bulb));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
   TW.site=g;
 }
 
@@ -419,10 +414,14 @@ function twPlate(t){
     w.rotation.x=-Math.PI/2;w.position.set((x0+x1)/2,.09,(z0+z1)/2);w.renderOrder=2;g.add(w);TW.wash[U.no]=w}
   twWash();twKeyAim();
 }
-function twKeyAim(){
-  const T=TW.T;TW.plateT.g.updateMatrixWorld(true);
-  const c=TW.plate.localToWorld(new T.Vector3(-4,0,1));
-  TW.key.target.position.copy(c);TW.key.position.copy(c).add(new T.Vector3(-18,62,26));TW.key.target.updateMatrixWorld();
+function twKeyAim(mode){
+  const T=TW.T,k=TW.key,c=k.shadow.camera;mode=TW.sunMode=mode||TW.sunMode||'site';
+  let ctr;
+  if(mode==='plate'){TW.plateT.g.updateMatrixWorld(true);ctr=TW.plate.localToWorld(new T.Vector3(0,0,0))}
+  else ctr=twW((TWT[0].e+TWT[1].e)/2,(TWT[0].n+TWT[1].n)/2,0).setY(30);
+  const R=mode==='plate'?30:250,D=mode==='plate'?160:700;
+  c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=D*2.2;c.updateProjectionMatrix();
+  k.target.position.copy(ctr);k.position.set(ctr.x+TWSUN[0]*D,ctr.y+TWSUN[1]*D,ctr.z+TWSUN[2]*D);k.target.updateMatrixWorld();
 }
 // carry the open floor (walls, furniture, lights) into another tower
 function twMovePlate(t){
@@ -433,12 +432,13 @@ function twRoomLights(g,lay){
   // a fixed set of five lights follows the chosen home, so changing homes never recompiles the shaders
   const T=TW.T,keep=lay.rooms.filter(r=>['living','master','bed','kitchen','study'].includes(r[0])).slice(0,5);
   if(!TW.rl){TW.rl=[];for(let i=0;i<5;i++){const L=new T.PointLight(0xffd3a0,0,10,2);TW.rl.push(L)}}
-  TW.rl.forEach((L,i)=>{const r=keep[i];g.add(L);if(!r){L.intensity=0;return}L.intensity=r[0]==='living'?16:9;L.userData.base=L.intensity;L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2)});
+  TW.rl.forEach((L,i)=>{const r=keep[i];g.add(L);if(!r){L.intensity=0;return}L.intensity=r[0]==='living'?5:3;L.userData.base=L.intensity;L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2)});
 }
 function twWash(){
   const t=twT();
   for(const U of TWU){const st=twStatus(t,TW.floor,U.no),w=TW.wash[U.no],sel=U.no===TW.unit,C=sel?TWC.hero:TWC[st];
-    w.userData.on=sel||st!=='sold';w.visible=w.userData.on&&TW.shot==='floor';w.material.color.setRGB(C[0]*.5,C[1]*.5,C[2]*.5);w.material.opacity=sel?.16:.22}
+    w.userData.on=sel||st!=='sold';w.visible=w.userData.on&&TW.shot==='floor';
+    if(sel)w.material.color.setRGB(.55,.93,1);else w.material.color.setRGB(C[0],C[1],C[2]);w.material.opacity=sel?.42:.34}
 }
 // furniture by room, facing the window where there is one
 function twFurn(kind,x0,x1,z0,z1,put){
@@ -601,6 +601,7 @@ function twStep(now){
   twOffset(R.v0+(R.v1-R.v0)*e);
   twPlace(o);
   // the floors above lift first when the floor opens, and settle last when the camera goes inside
+  if(!R.sun&&k>=.5){R.sun=1;twKeyAim(['floor','home','view'].includes(R.name)?'plate':'site')}
   const [a,b]=R.l1>R.l0?[0,.45]:[.62,1],q=Math.max(0,Math.min(1,(k-a)/(b-a)));
   TW.lift=R.l0+(R.l1-R.l0)*(q*q*(3-2*q));
   if(k>=1){
@@ -640,7 +641,7 @@ function twAnim(now){
 // ---- the loop, sizes, input ----
 function twSize(){
   if(!TW.built)return;
-  const w=innerWidth,h=innerHeight;TW.ren.setSize(w,h,false);TW.comp.setSize(w,h);TW.bloom.setSize(w/2,h/2);
+  const w=innerWidth,h=innerHeight;TW.ren.setSize(w,h,false);
   TW.cam.aspect=w/h;
   twOffset(twOffFor(TW.shot));
 }
@@ -655,7 +656,7 @@ function twLoop(now){
   if(!TW.on)return;
   TW.raf=requestAnimationFrame(twLoop);
   twStep(now);if(!TW.tr)TW.ctl.update();
-  twAnim(now);TW.comp.render();twLabels();
+  twAnim(now);TW.ren.render(TW.scene,TW.cam);twLabels();
 }
 function twRay(e){
   const T=TW.T,r=TW.ren.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -768,7 +769,7 @@ function twUI(){
   $('#twIntel').hidden=!TWINTEL[TW.shot];
   const lg=$('#twLegend');lg.hidden=!(TW.phone?TW.shot==='floor':['project','tower','floor'].includes(TW.shot));
   lg.innerHTML='<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
-  const hint={project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Each lit window is a home: warm sold, amber resale, cyan available',
+  const hint={project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
     street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'';
   $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr;
@@ -804,7 +805,7 @@ function twIntel(){
 }
 function twCTA(force){
   const b=$('#twinB');if(!b)return;
-  const near=()=>cur===1||cur===2,show=ready&&near()&&!flying&&!scrubbing&&!TW.on;
+  const near=()=>cur<=2,show=ready&&near()&&!flying&&!scrubbing&&!TW.on;
   if(b.hidden===!show&&!force)return;
   b.hidden=!show;b.disabled=!!TW.err;b.classList.toggle('busy',TW.loading||!!TW.opening);
   b.innerHTML=TW.err?TW.err:TW.loading?'Loading the 3D world':'<b>Enter Creek Waters in 3D</b><i>Both towers · every floor · homes · the view</i>';
@@ -831,7 +832,7 @@ async function twinOpen(id){
   const p0=twW(P.e,P.n,P.alt),tg=p0.clone().add(new T.Vector3(f[0]*300,f[2]*300,-f[1]*300));
   TW.cam.fov=2*Math.atan(.421875*G0.H/G0.dh)*R2D;TW.cam.position.copy(p0);TW.ctl.target.copy(tg);TW.cam.lookAt(tg);TW.cam.updateProjectionMatrix();
   TW.shot='';
-  if(id)twTower(id,{shot:'tower',mv:{dur:4600,sweep:-30,crane:16}});else twShot('project',{dur:4200,sweep:-38,crane:14});
+  if(id&&TWT.some(t=>t.id===id))twTower(id,{shot:'tower',mv:{dur:4600,sweep:-30,crane:16}});else twShot('project',{dur:4200,sweep:-38,crane:14});
   requestAnimationFrame(()=>box.classList.add('on'));
   TW.raf=requestAnimationFrame(twLoop);
   twCTA(true);

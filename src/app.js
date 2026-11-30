@@ -28,7 +28,7 @@ const L=[
 const R=L.map(l=>l.f),TOP=L.length-1;
 // what each layer locks on screen (priority order) and what it points to at the window edge
 const LV=[
-  {m:['unit','burj','rak','festival','ctower','marina','dwc','m_dt','m_bb','m_jd'],e:['dxb','sea','frame','difc','mamzar']},
+  {m:['unit','cwx','burj','rak','festival','ctower','marina','dwc','m_dt','m_bb','m_jd'],e:['dxb','sea','frame','difc','mamzar']},
   {m:['harbour','cw2','cw1','canal','rak','marina','dwc','m_dch','m_bb','m_dt'],e:['dxb','sea','burj','metro','festival','ctower','sisd','medi','uas','dis']},
   {m:['cw2','cw1','unit','pool','gym','harbour'],e:['dxb','sea','burj','metro','festival','ctower','rak','canal']},
   {m:['unit','harbour'],e:['dxb','sea','burj','canal','metro','ctower','festival']},
@@ -41,7 +41,7 @@ const TOWER=[-17.8,-64.3,0,29.2,-34.1,196.5],PODIUM=[-54,-72.4,0,100.6,1.6,17],U
 const TOWER1=[8.6,-122.6,0,53.6,-94.6,182];
 const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNITB,TOWER1],[UNITB],[],[SLIDER]];
 // the two towers of the complex: their tags open the 3D world on that tower
-const TW3={cw2:1,cw1:1};
+const TW3={cw2:1,cw1:1,cwx:1};
 
 // ---------- categories and place notes (sources live in intel.js) ----------
 const CAT={land:'Landmarks',water:'Water',move:'Transport',life:'Daily life',sun:'Sun & light',mkt:'Market'};
@@ -54,6 +54,7 @@ const PX={
   harbour:['Emaar master community on Dubai Creek, next to the Ras Al Khor sanctuary.','emaar'],
   cw2:['54 floors, 82% built at the July 2026 DLD inspection, handover December 2027.','dub1'],
   cw1:['Creek Waters, phase one: the twin tower 70 m south-west of Creek Waters 2. 50 floors, handover Q3 2027 (demo).','baycw'],
+  cwx:['Creek Waters, phases one and two: two Emaar towers on Creek Island, 50 and 54 floors (demo).','baycw'],
   unit:['DC Creek Waters 2-B2-B203. Balcony faces 54° north-east.','geo'],
   sea:['Nearest open sea: where Dubai Creek meets the Arabian Gulf at Shindagha.','geo'],
   lamer:['Public beach in Jumeirah 1.','geo'],mamzar:['Beach park on the Gulf, Al Mamzar.','geo'],
@@ -77,6 +78,8 @@ const MKT={m_dch:[2238,-6.4],m_dt:[2363,-9],m_bb:[1715,-7.3],m_jd:[1585,null]};
 // the second tower of the complex, Creek Waters (phase one); position from the map, approximate
 // the tag sits on the tower's south-east side, the part that shows beside Creek Waters 2 from the lens
 POIS.push({id:'cw1',n:'Creek Waters',s:'CREEK WATERS',c:'land',p:[50,-104,72],w:[-69.1,-89.4],d:113.0,b:217.7,ll:[25.20904,55.34756],ax:0});
+// both towers as one tag on the city view, where they are a few pixels apart
+POIS.push({id:'cwx',n:'Creek Waters, both towers',s:'CREEK WATERS 1 + 2',c:'land',p:[17.97,-75.69,95],w:[-50.35,-59.35],d:77.8,b:220.3,ll:[25.20931,55.34775],ax:0});
 const PI={};POIS.forEach(q=>{PI[q.id]=q});
 const RM=PLAN.rooms.map((r,i)=>{const [a,b]=r.d.split('×').map(Number);const x=r.r;return {id:'r'+i,n:r.n,s:r.n,c:'land',p:[r.c[0],r.c[1],1.2],dims:r.d,area:a*b,room:r}});
 RM.forEach(r=>{PI[r.id]=r});
@@ -221,6 +224,7 @@ function line2(q){
   if(q.id==='harbour')return 'District · Emaar';
   if(q.id==='cw2')return '54 floors · 82% built';
   if(q.id==='cw1')return '50 floors · the twin tower';
+  if(q.id==='cwx')return '2 towers · 104 floors';
   return `${fmD(q.d)} · ${fmB(q.b)}${q.ax?' ≈':''}`;
 }
 function mkEl(q){
