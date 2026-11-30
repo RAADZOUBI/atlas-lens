@@ -720,6 +720,23 @@ body.twnarrow #twIntel{display:none}
 #twTip em{font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
 #twHint{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);margin:0;padding:6px 12px;z-index:2;pointer-events:none;white-space:nowrap;
   font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
+/* Photo: the AI render laid exactly over the 3D world */
+#twLayers button.ph i{background:linear-gradient(135deg,#fff 0%,#ffd25c 55%,#b06a00 100%)}
+#twLayers button.ph[aria-pressed="true"]{background:rgba(255,210,92,.16);color:#ffd25c;box-shadow:inset 0 0 0 1px rgba(255,210,92,.6)}
+#twPhotoP{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:min(560px,calc(100% - 720px));min-width:340px;padding:10px 14px 9px;z-index:2}
+#twPhotoP .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#twPhotoP .hd b{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#ffd25c}
+#twPhotoP .hd span{font:500 10px "IBM Plex Sans",sans-serif;color:var(--mute)}
+#twPhotoP .dt{display:flex;gap:6px;margin-top:8px}
+#twPhotoP .dt button{flex:1;height:30px;border:1px solid var(--edge2);border-radius:4px;background:rgba(95,224,255,.06);color:var(--mute);cursor:pointer;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+#twPhotoP .dt button:hover{color:var(--ink)}
+#twPhotoP .dt button[aria-pressed="true"]{background:rgba(255,210,92,.18);color:#ffd25c;border-color:rgba(255,210,92,.7)}
+#twPhotoP p{margin:7px 0 0;font:500 10px "IBM Plex Sans",sans-serif;color:var(--dim)}
+#twWipe{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;pointer-events:none}
+#twWipe::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+#twWipe::after{content:'\25C2\00A0\25B8';position:absolute;left:-17px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:rgba(8,14,24,.85);border:1px solid rgba(255,255,255,.8);color:#fff;font:600 10px/32px "IBM Plex Mono",monospace;text-align:center}
+#twWipe span{position:absolute;top:50%;margin-top:26px;padding:3px 7px;border-radius:3px;background:rgba(8,14,24,.8);font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff;white-space:nowrap}
+#twWipe .l{right:10px}#twWipe .r{left:10px;color:#ffd25c}
 @media (max-width:1180px){#twIntel{display:none}#twCrumb{display:none}}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #twTop{left:8px;right:8px;top:8px;height:auto;flex-wrap:wrap;gap:6px}
@@ -736,6 +753,7 @@ body.twnarrow #twIntel{display:none}
   #twSunP{left:8px;right:8px;bottom:auto;top:158px;transform:none;width:auto;min-width:0;padding:8px 10px}
   #twBuildP{left:8px;right:8px;bottom:auto;top:158px;transform:none;width:auto;min-width:0;padding:8px 10px}#twBuildP p{font-size:10px}
   #twin.bm #twBuildP{top:auto;bottom:8px}#twin.bm #twCard,#twin.bm #twLegend{display:none}#twBuildP .lg{display:flex}
+  #twPhotoP{left:8px;right:8px;bottom:8px;transform:none;width:auto;min-width:0;padding:8px 10px}#twPhotoP .hd span{font-size:9px}#twin.pm #twCard{display:none}
   #twinB,body.live #twinB{top:calc(var(--sh) - 78px);bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;font-size:11px;letter-spacing:.14em}
   #twinB i{font-size:8.5px}
 }
@@ -831,6 +849,8 @@ body.twnarrow #twIntel{display:none}
   <nav id="twLayers" class="gl" aria-label="Layers"></nav>
   <div id="twSunP" class="gl" hidden></div>
   <div id="twBuildP" class="gl" hidden></div>
+  <div id="twPhotoP" class="gl" hidden></div>
+  <div id="twWipe" hidden><span class="l">3D model</span><span class="r">AI render</span></div>
   <div id="twLegend" class="gl" hidden></div>
   <p id="twHint" class="gl" hidden></p>
 </div>

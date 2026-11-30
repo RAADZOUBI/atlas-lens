@@ -678,7 +678,9 @@ function twLabels(){
 
 // ---- camera stations and the sweeping moves between them ----
 function twStations(){
-  const t=twT(),o=TWT[1-TW.ti],T=TW.T,y=twY(t,TW.floor)+.45,u=twUnit(TW.unit);
+  // in photo mode the cameras are exactly those the photos were rendered from: Creek Waters 2 with its story home, no phone stand-off
+  const pmo=!!(TW.pm&&TW.pm.on);
+  const t=pmo?TWT[0]:twT(),o=pmo?TWT[1]:TWT[1-TW.ti],T=TW.T,y=twY(t,TW.floor)+.45,u=twUnit(pmo?'03':TW.unit);
   const at=(X,Z,h)=>twAt(t,X,Z,h);
   const ux=(u.r[0]+u.r[1])/2,uz=(u.r[2]+u.r[3])/2,face=u.r[3]>=11.99?1:-1;
   // eye positions: in the living room looking at the view, and at the tower's foot looking up
@@ -693,9 +695,9 @@ function twStations(){
   const fa=twFaceAz(t,u),ob=(Math.atan2(o.e-t.e,o.n-t.n)*R2D+360)%360;
   let az=fa+23;for(const c of [fa+23,fa-23,fa+50,fa-50,fa+80,fa-80])if(Math.abs(rel(c-ob))>42){az=c;break}
   // a phone held upright has less room between its bars: stand further back in the wide shots
-  const ph=TW.phone&&innerWidth<innerHeight?1.3:1;
+  const ph=TW.phone&&innerWidth<innerHeight&&!pmo?1.3:1;
   return {
-    project:{tg:mid.setY(92),az:100,el:15,dist:600*ph,fov:36},
+    project:{tg:mid.setY(92),az:100+(pmo?TWPH_DAZ[TW.pm.d]||0:0),el:15,dist:600*ph,fov:36},
     tower:{tg:twW(t.e,t.n,0).setY(Math.round((twY(t,t.floors)+8)*.53)),az:(az+360)%360,el:6,dist:400*ph,fov:34},
     floor:{tg:at(-4,1,y),az:t.brg+16,el:58,dist:94,fov:40},
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
@@ -721,6 +723,7 @@ function twPlace(o){
 const TWOPEN={floor:1,home:1};
 function twShot(name,o={}){
   if(!TW.built)return;
+  if(TW.pm&&TW.pm.on&&!o.ph){if(TWPH_SHOTS.includes(name)){twPhShot(name);return}twPhOff()}
   if(TW.mode==='build'&&!['project','tower','street'].includes(name))twMode('status');
   if(TW.pend&&name!=='project'&&name!=='tower')twSettle();
   const S=twStations()[name];if(!S)return;
@@ -781,7 +784,7 @@ function twAnim(now){
   if(TW.bplay){const B=TW.bplay,k=Math.min(1,(now-B.t0)/B.dur);setT(B.a+(TWB1-B.a)*k);dirty=true;twBuildApply();if(k>=1){TW.bplay=null;twBuildP()}}
   if(TW.mode==='build'&&TW.cm)for(const id in TW.cm){const c=TW.cm[id];if(c.crane.visible)c.sl.rotation.y=c.yaw0+.55*Math.sin(now/5600+c.ph)}
   // in the project view, drift slowly when nobody is steering
-  if(!TW.tr&&TW.shot==='project'&&!TW.user&&now-TW.idle>2500){TW.ctl.autoRotate=true;TW.ctl.autoRotateSpeed=.32}
+  if(!TW.tr&&TW.shot==='project'&&!TW.user&&!(TW.pm&&TW.pm.on)&&now-TW.idle>2500){TW.ctl.autoRotate=true;TW.ctl.autoRotateSpeed=.32}
 }
 
 // ---- graphic layers: every window coloured by price, direct sun or view; the sun moves; a home's view is drawn ----
@@ -916,6 +919,7 @@ function twCone(){
 // switch layer: recolour both towers, move the sun, draw or clear the cone
 function twMode(m){
   if(m!=='status'&&m!=='build'&&!TWRAMP[m])return;
+  if(TW.pm&&TW.pm.on){twPhOff();if(m==='build'){twUI();return}}
   const was=TW.mode;if(m===was&&m!=='view')return;TW.mode=m;
   if(m==='sun'){twSunInit();twSunApply(true)}else if(was==='sun')twSunReset();
   if(was==='build')twBuildOff();
@@ -971,6 +975,174 @@ function twBuildPlay(){
   if(TW.bplay){TW.bplay=null;twBuildP();return}
   const a=S.t>=TWB1-.05||S.t<TWB0?TWB0:S.t;TW.bplay={a,t0:performance.now(),dur:Math.max(1500,(TWB1-a)/(TWB1-TWB0)*14000)};twBuildP();
 }
+// ---- Photo: AI renders of this 3D world, from the same cameras, laid exactly over it ----
+// Each photo was rendered (GPT Image 2.6) from a clean frame of the Build layer at a fixed date and camera, so it lines
+// up with the model. In photo mode the camera sits on that station, the photo fills the frame and the hidden model stays
+// live: floors glow on the photo under the pointer, a tap selects one, the chosen home lights up. Drag sideways to wipe
+// between the 3D model and the render. The renders are illustrations of the demo model, not photographs.
+const TWPH_CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
+const TWPH_ID={project_2025:'38e3c38c-c24b-4c1e-b5b1-d1c733e03573',project_now:'c8634292-a17c-411d-a6f0-ceb5159550b1',project_done:'2cb67166-f1d9-4321-a177-2510414772da',
+  tower_2025:'10a530cc-374f-4c83-823a-6e2fc067fe26',tower_now:'9a0b17e1-57f4-45e4-a340-53339bb3be38',tower_done:'4707e5dc-00f7-4083-8d40-73842a15ee9c',
+  street_2025:'a1d5f588-e5de-4677-869e-7abd77a36b67',street_now:'6e6487e8-2633-4656-84e8-ee78bc364523',street_done:'5a7df008-c0ff-4744-8a76-1c4248ce0202'};
+const TWPH_D=[['2025','Jan 2025',2025],['now','Nov 2026',2026.914],['done','Handover',2028.2]];
+const TWPH_SHOTS=['project','tower','street'];
+const TWPH_OC={tower:211};              // the view offset when the frame was taken (1920 px wide: room for the intel panel)
+const TWPH_DAZ={};                       // per-date nudge of the wide shot's camera (degrees), if a frame was taken off its station
+const twPhNear=t=>TWPH_D.reduce((b,d)=>Math.abs(d[2]-t)<Math.abs(b[2]-t)?d:b,TWPH_D[0]);
+function twPhTex(shot,d){
+  const pm=TW.pm,k=shot+'_'+d;if(pm.tex[k])return pm.tex[k];
+  const T=TW.T,tex=new T.TextureLoader().load(TWPH_CDN+TWPH_ID[k]+'.jpg',()=>{tex.ok=true},undefined,()=>{tex.err=true;(window.__lensErr=window.__lensErr||[]).push('photo '+k)});
+  tex.colorSpace=T.SRGBColorSpace;pm.tex[k]=tex;return tex;
+}
+function twPhInit(){
+  const T=TW.T,pm={on:false,tex:{},xd:0,k:1,ta:null,tb:null,hov:null,dn:null,drag:false,pend:false,anim:null,fade:0};
+  // the photo: a full-frame quad drawn only in the photo pass (layer 4), cross-fading between two dates
+  const qm=new T.ShaderMaterial({uniforms:{ta:{value:null},tb:{value:null},k:{value:1},r:{value:new T.Vector4(1,1,0,0)}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'uniform sampler2D ta,tb;uniform float k;uniform vec4 r;varying vec2 vUv;void main(){vec2 p=vUv*r.xy+r.zw;gl_FragColor=mix(texture2D(ta,p),texture2D(tb,p),k);\n#include <colorspace_fragment>\n}',
+    depthTest:false,depthWrite:false,toneMapped:false});
+  const q=new T.Mesh(new T.PlaneGeometry(2,2),qm);q.frustumCulled=false;q.renderOrder=-1e6;q.layers.set(4);TW.scene.add(q);pm.q=q;
+  // the live layer over it: glowing floor bands and the chosen home (layer 2, also over the 3D); each tower and podium hides what is
+  // behind it on the photo (layer 5, depth only, photo pass only)
+  const g=new T.Group();g.visible=false;TW.scene.add(g);pm.g=g;pm.tw={};
+  const occ=new T.MeshBasicMaterial({colorWrite:false});
+  const fill=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+  const line=c=>new T.LineBasicMaterial({color:c,transparent:true,opacity:.95,depthWrite:false,fog:false});
+  const lay=(o,n)=>{o.traverse(x=>x.layers.set(n));return o};
+  const band=(t,c,o,inf)=>{
+    const b=new T.Group(),geo=new T.BoxGeometry(t.len+inf,t.ftf,t.dep+inf),f=new T.Mesh(geo,fill(c,o)),hl=new T.Mesh(new T.BoxGeometry(t.len+inf+1.6,t.ftf+1.2,t.dep+inf+1.6),fill(c,o*.35));
+    const e=new T.LineSegments(new T.EdgesGeometry(geo),line(c));f.renderOrder=hl.renderOrder=e.renderOrder=10;b.add(hl,f,e);b.visible=false;return lay(b,2);
+  };
+  for(const t of TWT){
+    const tg=new T.Group();tg.position.copy(twW(t.e,t.n,0));tg.rotation.y=(180-t.brg)*D2R;g.add(tg);
+    const P=t.id==='cw2'?[105,16,60,22.5,-16]:[70,14,48,6,-6];
+    const to=lay(new T.Mesh(new T.BoxGeometry(t.len,1,t.dep),occ),5),po=lay(new T.Mesh(new T.BoxGeometry(P[0],1,P[2]),occ),5);
+    to.renderOrder=po.renderOrder=-10;po.position.set(P[3],.5,P[4]);tg.add(to,po);
+    const top=twY(t,t.floors)+t.ftf+6,pick=new T.Mesh(new T.BoxGeometry(t.len+.8,top,t.dep+.8),new T.MeshBasicMaterial());pick.position.y=top/2;pick.layers.set(3);tg.add(pick);
+    const hov=band(t,0xdff6ff,.22,.8),sel=band(t,0xffc94d,.34,1),home=new T.Group();
+    tg.add(hov,sel,home);
+    pm.tw[t.id]={t,tg,to,po,P,pick,hov,sel,home};
+  }
+  pm.homeMat=[fill(0xfff1c4,.55),line(0xffffff)];
+  TW.pm=pm;
+}
+// the occluders follow the build on the photo's date
+function twPhOcc(){
+  const pm=TW.pm;
+  for(const id in pm.tw){const o=pm.tw[id],t=o.t,st=towerBuild(t.id,S.t),[nF]=twBuildN(t,st);
+    const h=st.done||st.crown?twY(t,t.floors)+t.ftf+4:nF>0?twY(t,nF)+t.ftf:.1;o.to.scale.y=h;o.to.position.y=h/2;
+    const ph=Math.max(.1,o.P[1]*Math.max(0,Math.min(1,(st.p-.02)/.16)));o.po.scale.y=ph;o.po.position.y=ph/2}
+}
+function twPhBand(b,t,k){if(!k){b.visible=false;return}b.visible=true;b.position.y=twY(t,k)+t.ftf/2}
+// the selected floor in gold, and the chosen home on it brighter still
+function twPhSel(){
+  const pm=TW.pm,t=twT();
+  for(const id in pm.tw){const o=pm.tw[id];twPhBand(o.sel,o.t,o.t===t?TW.floor:0);o.home.clear()}
+  const o=pm.tw[t.id],u=twUnit(TW.unit),T=TW.T;if(!o||!u)return;
+  const [x0,x1,z0,z1]=u.r,sx=t.len/46,sz=t.dep/24,w=(x1-x0)*sx+1.4,d=(z1-z0)*sz+1.4,geo=new T.BoxGeometry(w,t.ftf+.4,d);
+  const m=new T.Mesh(geo,pm.homeMat[0]),e=new T.LineSegments(new T.EdgesGeometry(geo),pm.homeMat[1]);m.renderOrder=e.renderOrder=11;
+  for(const x of [m,e]){x.position.set((x0+x1)/2*sx,twY(t,TW.floor)+t.ftf/2,(z0+z1)/2*sz);x.layers.set(2);o.home.add(x)}
+}
+function twPhOn(){
+  if(!TW.built)return;
+  if(!TW.pm)twPhInit();
+  const pm=TW.pm,shot=TWPH_SHOTS.includes(TW.shot)?TW.shot:'project',d=twPhNear(S.t);
+  TW.bplay=null;
+  if(TW.mode!=='build'){const was=TW.mode;TW.mode='build';if(was==='sun')twSunReset();for(const t of TWT)twTowerFill(t);twWash();twCone();twLabelsPlace();twBuildOn()}
+  // the photos were taken from Creek Waters 2 with its story home chosen
+  if(TW.ti!==0||TW.unit!=='03'){const old=twT();old.k=TW.floor;old.u=TW.unit;TW.ti=0;const t=twT();TW.floor=t.home[0];TW.unit=t.home[1];TW.pend=true;twSettle();twSelBox(t)}
+  pm.on=true;pm.shot=shot;pm.d=d[0];pm.pend=true;pm.xd=innerWidth;pm.anim=null;pm.k=1;pm.hov=null;pm.drag=false;
+  setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();twPhSel();
+  for(const k in pm.tex)if(!k.startsWith(shot+'_')){pm.tex[k].dispose();delete pm.tex[k]}
+  pm.ta=pm.tb=twPhTex(shot,d[0]);for(const x of TWPH_D)twPhTex(shot,x[0]);
+  pm.g.visible=true;$('#twin').classList.add('pm');
+  twShot(shot,{dur:1500,sweep:0,crane:0,ph:1});
+  twUI();
+}
+function twPhOff(){
+  const pm=TW.pm;if(!pm||!pm.on)return;
+  pm.on=false;pm.g.visible=false;pm.hov=null;pm.anim=null;
+  $('#twin').classList.remove('pm');$('#twWipe').hidden=true;twTip(null,null);
+  if(!TW.tr)TW.ctl.enabled=true;
+  twUI();
+}
+// another station or date while the photo is up
+function twPhShot(name){
+  const pm=TW.pm;if(name===pm.shot&&!TW.tr)return;
+  for(const k in pm.tex)if(!k.startsWith(name+'_')){pm.tex[k].dispose();delete pm.tex[k]}
+  pm.shot=name;pm.ta=pm.tb=twPhTex(name,pm.d);for(const x of TWPH_D)twPhTex(name,x[0]);pm.pend=true;pm.xd=innerWidth;pm.k=1;pm.hov=null;
+  twShot(name,{ph:1});twUI();
+}
+function twPhDate(id){
+  const pm=TW.pm,d=TWPH_D.find(x=>x[0]===id);if(!pm||!pm.on||!d||id===pm.d)return;
+  pm.d=id;setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();
+  pm.ta=pm.k>=.5?pm.tb:pm.ta;pm.tb=twPhTex(pm.shot,id);pm.k=0;pm.fade=performance.now();
+  if(TWPH_DAZ[id])twShot(pm.shot,{dur:650,sweep:0,crane:0,ph:1});
+  twUI();
+}
+// which floor of which tower is under the pointer: the ray against each tower's full height
+function twPhPick(e){
+  const pm=TW.pm,ray=twRay(e);ray.layers.set(3);
+  const objs=Object.values(pm.tw).map(o=>o.pick),h=ray.intersectObjects(objs,false)[0];if(!h)return null;
+  const o=Object.values(pm.tw).find(x=>x.pick===h.object),p=o.tg.worldToLocal(h.point.clone()),t=o.t;
+  const k=Math.floor((p.y-TWG0)/t.ftf)+1;if(k<1||k>t.floors)return null;
+  return {t,k};
+}
+function twPhTip(e,h){
+  if(!h){twTip(null,null);return}
+  let el=$('#twTip');if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#twin').appendChild(el)}
+  const t=h.t,k=h.k,st=towerBuild(t.id,S.t),[nF,nG]=twBuildN(t,st),sts=TWU.map(U=>twStatus(t,k,U.no));
+  const av=sts.filter(x=>x==='avail').length,rs=sts.filter(x=>x==='resale').length,fts=TWU.map(U=>twPrice(t,k,U).ft);
+  const lo=Math.min(...fts).toLocaleString('en-US'),hi=Math.max(...fts).toLocaleString('en-US'),d=TWPH_D.find(x=>x[0]===TW.pm.d)[1];
+  const now=st.done?'Handed over':k>nF?`Not built yet in ${d} · frame at L${nF}`:k>nG?`Concrete frame in ${d}, no glass yet`:`Glass on in ${d}`;
+  el.hidden=false;el.innerHTML=`<b>${t.short} · Level ${k}</b><span>8 homes · ${av} available · ${rs} resale</span><i>AED ${lo}–${hi} /ft²</i><em>${now} · tap to select</em>`;
+  el.style.transform=`translate(${Math.min(e.clientX+16,innerWidth-260)}px,${Math.min(e.clientY+16,innerHeight-120)}px)`;
+}
+function twPhPtr(e,ty){
+  const pm=TW.pm,cv=$('#twc');
+  if(ty==='down'){pm.dn=[e.clientX,e.clientY];pm.drag=false;return}
+  if(ty==='leave'){pm.hov=null;for(const id in pm.tw)twPhBand(pm.tw[id].hov,pm.tw[id].t,0);twTip(null,null);return}
+  if(ty==='move'){
+    if(e.buttons&&pm.dn){if(pm.drag||Math.abs(e.clientX-pm.dn[0])>6){pm.drag=true;pm.anim=null;pm.xd=Math.max(0,Math.min(innerWidth,e.clientX));twTip(null,null)}return}
+    if(pm.pend||TW.tr)return;
+    const h=twPhPick(e),key=h?h.t.id+h.k:'';
+    if(key!==pm.hov){pm.hov=key;for(const id in pm.tw){const o=pm.tw[id];twPhBand(o.hov,o.t,h&&h.t===o.t&&!(o.t===twT()&&h.k===TW.floor)?h.k:0)}}
+    cv.style.cursor=h?'pointer':'ew-resize';twPhTip(e,h);return;
+  }
+  if(ty==='up'){
+    const dn=pm.dn;pm.dn=null;if(pm.drag||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+    const h=twPhPick(e);if(!h)return;
+    const i=TWT.indexOf(h.t);
+    if(i!==TW.ti){const old=twT();old.k=TW.floor;old.u=TW.unit;TW.ti=i;TW.unit=h.t.u;TW.pend=true}
+    TW.floor=h.k;pm.hov=null;for(const id in pm.tw)twPhBand(pm.tw[id].hov,pm.tw[id].t,0);
+    twPhSel();twLabelsPlace();twUI();twPhTip(e,h);
+  }
+}
+// the frame: the 3D model where the photo is not (left of the divider, and past the photo's edges), the photo and its live layer elsewhere
+function twRender(){
+  const r=TW.ren,sc=TW.scene,c=TW.cam,pm=TW.pm;
+  if(!pm||!pm.on){c.layers.mask=1;r.render(sc,c);return}
+  const now=performance.now(),cw=r.domElement.clientWidth||innerWidth,ch=r.domElement.clientHeight||innerHeight;
+  if(!TW.tr)TW.ctl.enabled=false;TW.ctl.autoRotate=false;
+  // the photo sweeps in once the camera has landed on its station and the image is in
+  if(pm.pend&&!TW.tr&&pm.tb&&(pm.tb.ok||pm.tb.err)){pm.pend=false;pm.anim={t0:now,from:cw,to:0,dur:1200}}
+  if(pm.anim){const k=Math.min(1,(now-pm.anim.t0)/pm.anim.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pm.xd=pm.anim.from+(pm.anim.to-pm.anim.from)*e;if(k>=1)pm.anim=null}
+  if(pm.k<1){pm.k=Math.min(1,(now-pm.fade)/650);if(pm.k>=1)pm.ta=pm.tb}
+  const W=$('#twWipe'),show=!pm.pend&&pm.xd>1&&pm.xd<cw-1;
+  if(W){if(W.hidden===show)W.hidden=!show;if(show)W.style.transform=`translate3d(${pm.xd.toFixed(1)}px,0,0)`}
+  const ok=!pm.pend&&pm.tb&&pm.tb.ok&&pm.ta&&pm.ta.ok;
+  if(!ok){c.layers.mask=1|4;r.render(sc,c);return}
+  const kk=ch/1080,o=TW.vo||0,pw=1920*kk,xl=(cw/2-o)-kk*(960-(TWPH_OC[pm.shot]||0));
+  const U=pm.q.material.uniforms;U.ta.value=pm.ta;U.tb.value=pm.tb;U.k.value=pm.k;U.r.value.set(cw/pw,1,-xl/pw,0);
+  const a=Math.max(0,Math.min(cw,Math.max(xl,pm.xd))),b=Math.max(a,Math.min(cw,xl+pw));
+  if(a>.5||b<cw-.5){c.layers.mask=1|4;r.render(sc,c)}
+  if(b-a>.5){
+    r.setScissorTest(true);r.setScissor(a,0,b-a,ch);c.layers.mask=4|16|32;
+    const bg=sc.background;sc.background=null;r.render(sc,c);sc.background=bg;
+    r.setScissorTest(false);
+  }
+  c.layers.mask=1|4;
+}
 function twLegendHTML(){
   const m=TW.mode,ramp=`<span class="ramp" style="background:linear-gradient(90deg,${(TWRAMP[m]||[]).join(',')})"></span>`;
   if(m==='price'){const R=twPriceRange();return `Price per ft² <i>AED ${R.lo.toLocaleString('en-US')}</i>${ramp}<i>AED ${R.hi.toLocaleString('en-US')}</i>`}
@@ -1017,7 +1189,7 @@ function twLoop(now){
   if(!TW.on)return;
   TW.raf=requestAnimationFrame(twLoop);
   twStep(now);if(!TW.tr)TW.ctl.update();
-  twAnim(now);TW.ren.render(TW.scene,TW.cam);twLabels();
+  twAnim(now);twRender();twLabels();
 }
 function twRay(e){
   const T=TW.T,r=TW.ren.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -1037,14 +1209,17 @@ function twPickTower(e){
 }
 function twBind(){
   const cv=$('#twc');
-  cv.addEventListener('pointerdown',e=>{TW.ptr=[e.clientX,e.clientY]});
+  const pmo=()=>TW.pm&&TW.pm.on;
+  cv.addEventListener('pointerdown',e=>{TW.ptr=[e.clientX,e.clientY];if(pmo())twPhPtr(e,'down')});
   cv.addEventListener('pointermove',e=>{
+    if(pmo()){twPhPtr(e,'move');return}
     if(e.buttons){twTip(null,null);return}
     const hp=twPickPane(e);twTip(e,hp);if(hp){cv.style.cursor='pointer';return}
     const tw=twPickTower(e);if(tw){cv.style.cursor=tw!==twT().id||TW.shot==='project'?'pointer':'';return}
     const no=twPick(e);if(no!==TW.hover){TW.hover=no;cv.style.cursor=no?'pointer':'';twCard()}else if(!no)cv.style.cursor='';
   });
   cv.addEventListener('pointerup',e=>{
+    if(pmo()){TW.ptr=null;twPhPtr(e,'up');return}
     if(!TW.ptr||Math.hypot(e.clientX-TW.ptr[0],e.clientY-TW.ptr[1])>5)return;TW.ptr=null;
     const hp=twPickPane(e);if(hp){twTip(null,null);twPickHome(hp);return}
     const tw=twPickTower(e);if(tw){if(tw!==twT().id||TW.shot==='project')twTower(tw);return}
@@ -1052,15 +1227,17 @@ function twBind(){
     if(no===TW.unit&&TW.shot==='floor'){twShot('home');return}
     twSelect(no);
   });
-  cv.addEventListener('pointerleave',()=>twTip(null,null));
+  cv.addEventListener('pointerleave',e=>{if(pmo())twPhPtr(e,'leave');else twTip(null,null)});
   addEventListener('resize',()=>{if(TW.on)twSize()});
   $('#twin').addEventListener('input',e=>{if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}
-    if(e.target.id==='twBR'){TW.bplay=null;setT(+e.target.value);dirty=true;twBuildApply()}});
+    if(e.target.id==='twBR'){twPhOff();TW.bplay=null;setT(+e.target.value);dirty=true;twBuildApply()}});
   $('#twin').addEventListener('click',e=>{
     const w=e.target.closest('[data-twt]');if(w){twTower(w.dataset.twt);return}
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='twBack'){twinClose();return}
     if(b.id==='twBPlay'){twBuildPlay();return}
+    if(b.dataset.twp){if(TW.pm&&TW.pm.on)twPhOff();else twPhOn();return}
+    if(b.dataset.twpd){twPhDate(b.dataset.twpd);return}
     if(b.dataset.twm){twMode(b.dataset.twm);return}
     if(b.dataset.twsd){TW.sun.pre=b.dataset.twsd;twSunApply(true);for(const t of TWT)twTowerFill(t);twWash();twLabelsPlace();twUI();return}
     if(b.dataset.tw){twShot(b.dataset.tw);return}
@@ -1071,6 +1248,7 @@ function twBind(){
 // switch towers: the old one closes as the camera sweeps across, the open floor follows once it has
 function twTower(id,o={}){
   const i=TWT.findIndex(t=>t.id===id);if(i<0||!TW.built)return;
+  twPhOff();
   if(i===TW.ti){twShot(o.shot||(TW.mode==='view'?'cone':'tower'),o.mv||{});return}
   const old=twT();old.k=TW.floor;old.u=TW.unit;old.lift=old.l0=TW.lift;old.t0=performance.now();
   TW.ti=i;const t=twT();TW.floor=t.k;TW.unit=t.u;TW.lift=0;TW.hover='';TW.pend=true;
@@ -1103,6 +1281,7 @@ function twRebuildPlateLights(){
 function twFloorTo(k){
   if(TW.pend)twSettle();
   const t=twT();k=Math.max(5,Math.min(t.floors-1,k));if(k===TW.floor)return;
+  if(TW.pm&&TW.pm.on){TW.floor=k;twPhSel();twLabelsPlace();twUI();return}
   TW.floor=k;
   twTowerFill(t);twWash();twKeyAim();twLabelsPlace();
   if(!['tower','floor','home'].includes(TW.shot)||TW.shot==='home')twShot('floor');else if(TW.shot==='floor')twShot('floor',{sweep:12,crane:6,dur:1500});
@@ -1136,16 +1315,23 @@ function twUI(){
   }
   twCard();twIntel();
   $('#twIntel').hidden=!TWINTEL[TW.shot];
-  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':id==='build'?'linear-gradient(90deg,#b3ada3 50%,#f2b705 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('');
+  const pmo=!!(TW.pm&&TW.pm.on);
+  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id&&!pmo}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':id==='build'?'linear-gradient(90deg,#b3ada3 50%,#f2b705 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('')
+    +`<button type="button" class="ph" data-twp="1" aria-pressed="${pmo}" title="AI render of this 3D model, from the same camera"><i></i>Photo</button>`;
+  const PP=$('#twPhotoP');PP.hidden=!pmo;
+  if(pmo)PP.innerHTML=`<div class="hd"><b>AI render</b><span>of this 3D model, from the same camera · not a photograph</span></div>
+    <div class="dt">${TWPH_D.map(([id,l])=>`<button type="button" data-twpd="${id}" aria-pressed="${TW.pm.d===id}">${l}</button>`).join('')}</div>
+    <p>${TW.phone?'Drag sideways to compare with the 3D model · tap a floor':'Drag sideways to compare with the 3D model · point at a floor, tap to select it'}</p>`;
   const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
   lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
   lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
-  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build';$('#twin').classList.toggle('bm',TW.mode==='build');
+  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build'||pmo;$('#twin').classList.toggle('bm',TW.mode==='build');
+  if(pmo)lg.hidden=true;
   const vw=TW.mode==='view'?twViewOf(t,TW.floor,TW.unit):null;
   const hint=TW.mode==='sun'||TW.mode==='build'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
     street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'');
-  $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr;
+  $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr||pmo;
 }
 function twCard(){
   const c=$('#twCard');if(!c)return;
@@ -1210,7 +1396,7 @@ async function twinOpen(id){
   twCTA(true);
 }
 function twinClose(){
-  twTip(null,null);
+  twTip(null,null);twPhOff();
   if(!TW.on)return;
   TW.on=false;cancelAnimationFrame(TW.raf);
   const box=$('#twin');box.classList.remove('on');setTimeout(()=>{if(!TW.on)box.hidden=true},600);
