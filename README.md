@@ -31,7 +31,8 @@ python3 build.py
 | `src/intel.js` | Layers, sources, presets |
 | `src/demo.js` | Demo data (tagged DEMO) |
 | `src/charts.js` | Chart kit |
-| `src/live.js` | Live 3D: Mapbox satellite and 3D buildings under the lens |
+| `src/live.js` | Live 3D: Mapbox Standard in daylight (Dubai's landmarks in 3D) with Creek Waters 1 and 2 in blue glass; add `?map=sat` for the satellite city |
+| `src/twin.js` | The 3D world: both towers, every floor, homes, graphic layers |
 | `src/app.js` | Lens engine: film, overlays, time rail, buyer lenses |
 
 The film streams from the Higgsfield CDN: 1080p on desktop, 540p on phones.

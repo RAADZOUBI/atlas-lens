@@ -24,7 +24,7 @@ const BASEMAP=()=>{
   if(MAPSAT)return {...b,showRoadsAndTransit:false};
   const th=LQ.get('theme');
   return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:true,show3dLandmarks:true,
-    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#cdeeff',colorBuildingSelect:'#7fd6ff'};
+    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
 };
 
 // ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
@@ -89,8 +89,9 @@ function bselSet(f,pt){
   if(mid){const de=(mid[0]-LON0)*MLON-t.e,dn=(mid[1]-LAT0)*MLAT-t.n;where=`${fmD(Math.hypot(de,dn))} from Creek Waters 2 · ${fmB(norm(Math.atan2(de,dn)*R2D))}`}
   c.innerHTML=`<b>${h?`${h} m tall${h>=24?` · ≈${Math.max(1,Math.round((h-4)/3.35))} floors`:''}`:'Building'}</b>${where?`<span>${where}</span>`:''}`;
   c.hidden=false;
-  const W=stage.clientWidth,w=c.offsetWidth,hh=c.offsetHeight;
-  const x=clamp(pt.x+14,8,W-w-8),y=clamp(pt.y-hh-12,8,stage.clientHeight-hh-8);
+  // beside the tap, inside the lens window (clear of the panels)
+  const w=c.offsetWidth,hh=c.offsetHeight;
+  const x=clamp(pt.x+14>LW.r-w-6?pt.x-w-14:pt.x+14,LW.l+6,LW.r-w-6),y=clamp(pt.y-hh-12,LW.t+6,LW.b-hh-6);
   c.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
 }
 function liveBuildings(m){

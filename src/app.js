@@ -237,7 +237,8 @@ function mkEl(q){
 POIS.forEach(mkEl);RM.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
 function updMarks(C,j){
-  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,maxLab=isPhone()?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):dn[1];
+  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&S.dens==='mid';   // the bright live map reads better with fewer tags
+  const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
   const foc=L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
   const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);

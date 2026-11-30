@@ -576,7 +576,10 @@ body.live:not(.lyopen) #layers{bottom:auto}
 body.live:not(.lyopen) #layers>:not(.lh){display:none}
 body.live:not(.lyopen) #layers .lh{margin:0}
 /* tags: dark solid cards, sans numbers; colour only on the project (the towers and the home) */
-body.live #geo,body.live #marks{--land:#163049;--water:#0a7ea8;--move:#6a3fd1;--life:#08875b;--sun:#c2740a;--mkt:#2b5bd3}
+body.live #geo,body.live #marks{--land:#163049;--water:#0a7ea8;--move:#6a3fd1;--life:#08875b;--sun:#c2740a;--mkt:#2b5bd3;--grav:#4f8a0c}
+body.live #ggrav .gt{stroke:rgba(255,255,255,.92)}
+body.live .cfill,body.live .clvl{display:none}
+body.live .clt{fill:#8a4f00;stroke:rgba(255,255,255,.92)}
 body.live .mk:not(.pj){--c:#163049!important}
 body.live .mk.pj{--c:#0a9fdc!important}
 body.live .mk .lb{background:rgba(9,16,27,.93);border-left-color:rgba(255,255,255,.28);padding:5px 10px 6px 9px;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.2)}
@@ -1448,7 +1451,7 @@ const BASEMAP=()=>{
   if(MAPSAT)return {...b,showRoadsAndTransit:false};
   const th=LQ.get('theme');
   return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:true,show3dLandmarks:true,
-    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#cdeeff',colorBuildingSelect:'#7fd6ff'};
+    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
 };
 
 // ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
@@ -1513,8 +1516,9 @@ function bselSet(f,pt){
   if(mid){const de=(mid[0]-LON0)*MLON-t.e,dn=(mid[1]-LAT0)*MLAT-t.n;where=`${fmD(Math.hypot(de,dn))} from Creek Waters 2 · ${fmB(norm(Math.atan2(de,dn)*R2D))}`}
   c.innerHTML=`<b>${h?`${h} m tall${h>=24?` · ≈${Math.max(1,Math.round((h-4)/3.35))} floors`:''}`:'Building'}</b>${where?`<span>${where}</span>`:''}`;
   c.hidden=false;
-  const W=stage.clientWidth,w=c.offsetWidth,hh=c.offsetHeight;
-  const x=clamp(pt.x+14,8,W-w-8),y=clamp(pt.y-hh-12,8,stage.clientHeight-hh-8);
+  // beside the tap, inside the lens window (clear of the panels)
+  const w=c.offsetWidth,hh=c.offsetHeight;
+  const x=clamp(pt.x+14>LW.r-w-6?pt.x-w-14:pt.x+14,LW.l+6,LW.r-w-6),y=clamp(pt.y-hh-12,LW.t+6,LW.b-hh-6);
   c.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
 }
 function liveBuildings(m){
@@ -3043,7 +3047,8 @@ function mkEl(q){
 POIS.forEach(mkEl);RM.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
 function updMarks(C,j){
-  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,maxLab=isPhone()?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):dn[1];
+  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&S.dens==='mid';   // the bright live map reads better with fewer tags
+  const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
   const foc=L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
   const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);
