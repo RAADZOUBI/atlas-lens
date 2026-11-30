@@ -960,7 +960,7 @@ function twBuildP(){
   const P=$('#twBuildP');if(!P)return;
   if(!P.dataset.on){
     P.dataset.on='1';
-    P.innerHTML=`<div class="bt"><button type="button" id="twBPlay" aria-label="Play the build">▶</button><input id="twBR" type="range" min="${TWB0}" max="${TWB1}" step=".01" aria-label="Time"></div>
+    P.innerHTML=`<div class="lg"><span class="bg"></span>Glass<span class="bf"></span>Frame<span class="bc"></span>Crane<span class="bo"></span>Finished</div><div class="bt"><button type="button" id="twBPlay" aria-label="Play the build">▶</button><input id="twBR" type="range" min="${TWB0}" max="${TWB1}" step=".01" aria-label="Time"></div>
       <div class="yr">${[2024,2025,2026,2027,2028].map(y=>`<span style="left:${((y-TWB0)/(TWB1-TWB0)*100).toFixed(1)}%">${y}</span>`).join('')}</div><p id="twBTx"></p>`;
   }
   const r=$('#twBR');if(document.activeElement!==r||TW.bplay)r.value=Math.max(TWB0,Math.min(TWB1,S.t));
@@ -1140,7 +1140,7 @@ function twUI(){
   const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
   lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
   lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
-  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build';
+  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build';$('#twin').classList.toggle('bm',TW.mode==='build');
   const vw=TW.mode==='view'?twViewOf(t,TW.floor,TW.unit):null;
   const hint=TW.mode==='sun'||TW.mode==='build'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
