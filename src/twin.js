@@ -130,8 +130,8 @@ function twSky(){
       x.fillStyle=r;x.fillRect(0,0,w,h);
     }
     // a few high streaks of cloud
-    const rnd=twRng(3);x.globalAlpha=.16;
-    for(let i=0;i<22;i++){const cx=rnd()*w,cy=h*(.12+rnd()*.3),cw=60+rnd()*180,ch=3+rnd()*6;
+    const rnd=twRng(3);x.globalAlpha=.12;
+    for(let i=0;i<22;i++){const cx=rnd()*w,cy=h*(.3+rnd()*.14),cw=60+rnd()*180,ch=3+rnd()*6;
       const c=x.createRadialGradient(cx,cy,0,cx,cy,cw/2);c.addColorStop(0,'#fff');c.addColorStop(1,'rgba(255,255,255,0)');
       x.save();x.translate(cx,cy);x.scale(1,ch/cw);x.translate(-cx,-cy);x.fillStyle=c;x.fillRect(cx-cw,cy-cw,cw*2,cw*2);x.restore()}
     x.globalAlpha=1;
