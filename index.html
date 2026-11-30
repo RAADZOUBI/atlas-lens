@@ -2196,7 +2196,7 @@ function twStations(){
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
     street:{pos:street,look:stLook,fov:64},
-    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*2500,v.n+Math.cos(fa*D2R)*2500,v.h),az:(fa+166)%360,el:6,dist:3700*ph,fov:44}})()
+    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*700,v.n+Math.cos(fa*D2R)*700,0),az:(fa+180)%360,el:65,dist:2600*ph,fov:46}})()
   };
 }
 function twOrbitOf(S){
@@ -2391,17 +2391,17 @@ function twCone(){
         pos.push(...p1,...q2,...q1);C(a0*.55);C(0);C(a0*.55)}}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,4));
     const m=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.renderOrder=3;return m};
-  const line=(pts,col,op)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));l.renderOrder=4;return l};
-  const open=twArcs(v.open),blk=twArcs(v.blk);
+  const wide=A=>A.filter(([a,b])=>b-a>=6),open=wide(twArcs(v.open)),blk=wide(twArcs(v.blk));
   if(open.length)g.add(fan(open,'#00b894',.34,650,4500));
   if(blk.length)g.add(fan(blk,'#3d4650',.6,110,380));
   const rib=new T.MeshBasicMaterial({color:'#00b894',transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide});
   for(const [b0,b1] of open)for(const b of [b0,b1]){const r=new T.Mesh(new T.PlaneGeometry(7,3400),rib);r.rotation.order='YXZ';r.rotation.set(-Math.PI/2,-b*D2R,0);
     const [x,,z]=pt(b,1700);r.position.set(x,y+.5,z);r.renderOrder=4;g.add(r)}
-  g.add(line([new T.Vector3(...pt(0,0)),twW(-7467,-1405,560)],v.burj?'#6fdcc0':'#8a929c',v.burj?.95:.45));
+  const bb=twBrg(v.e,v.n,-7467,-1405),sl=new T.Mesh(new T.PlaneGeometry(10,7600),new T.MeshBasicMaterial({color:v.burj?'#d2f6ec':'#8a929c',transparent:true,opacity:v.burj?.9:.5,depthWrite:false,side:T.DoubleSide}));
+  sl.rotation.order='YXZ';sl.rotation.set(-Math.PI/2,-bb*D2R,0);{const [x,,z]=pt(bb,3800);sl.position.set(x,y+1,z)}sl.renderOrder=5;g.add(sl);
   TW.scene.add(g);TW.cone=g;
-  const LB=TW.labs.find(q=>q.id==='coneb'),bb=twBrg(v.e,v.n,-7467,-1405);
-  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*2200,v.n+Math.cos(bb*D2R)*2200,y+(560-y)*2200/7600+12));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'hidden by Creek Waters'}</i>`}
+  const LB=TW.labs.find(q=>q.id==='coneb');
+  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*2200,v.n+Math.cos(bb*D2R)*2200,y+14));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'not in view'}</i>`}
   if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`}
 }
 // switch layer: recolour both towers, move the sun, draw or clear the cone
@@ -2566,7 +2566,7 @@ function twUI(){
   $('#twTw').innerHTML='<span>Creek Waters</span>'+[TWT[1],TWT[0]].map(x=>`<button type="button" data-twt="${x.id}" aria-pressed="${x===t}" title="${x.name}, ${x.floors} floors"><b>${x.short}</b><i>${x.floors} fl</i></button>`).join('');
   for(const L of TW.labs)if(L.twt)L.el.classList.toggle('cur',L.twt===t.id);
   // floors
-  const F=$('#twFloors');F.hidden=!['tower','floor','home'].includes(TW.shot);
+  const F=$('#twFloors');F.hidden=!['tower','floor','home'].includes(TW.shot)||(TW.phone&&TW.mode==='sun');
   if(!F.hidden){
     const rows=[];for(let k=Math.min(t.floors-1,TW.floor+4);k>=Math.max(5,TW.floor-4);k--){
       const av=TWU.filter(U=>twStatus(t,k,U.no)!=='sold').length;
