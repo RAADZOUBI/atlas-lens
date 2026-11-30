@@ -1537,12 +1537,12 @@ function liveBuildings(m){
   }});
 }
 // ---- a place's card can fly the live map there: Dubai's landmarks are real 3D models (Burj Khalifa, Dubai Frame...) ----
-// zoom and pitch per place, so the whole landmark sits in the frame; Re-centre brings the lens back to its level
-const VISIT={burj:[14.7,58],frame:[16.2,60],etowers:[15.6,60],difc:[15.4,60],festival:[15.4,58],dcc:[15.8,58],marina:[14.6,60],dxb:[13.9,52],lamer:[15.4,58],mamzar:[15,58],ctower:[16,58],rak:[14.6,50],metro:[16,58]};
+// zoom and pitch per place: 15.4 and closer, where the base map draws its 3D buildings and landmarks; Re-centre brings the lens back
+const VISIT={burj:[15.45,55],frame:[15.9,58],etowers:[15.6,58],difc:[15.5,58],festival:[15.5,56],dcc:[15.6,56],marina:[15.4,58],dxb:[15.4,50],lamer:[15.5,56],mamzar:[15.4,56],ctower:[15.8,56],rak:[15,45],metro:[15.8,56]};
 function liveVisit(id){
   const m=LIVE.map,q=PI[id];if(!m||!LIVE.act||!q||!q.ll)return;
   stopTour();bselClear();closeCard();
-  const [z,p]=VISIT[id]||[15.6,58];
+  const [z,p]=VISIT[id]||[15.6,56];
   LIVE.off=true;LIVE.blend=null;liveUI();
   m.flyTo({center:[q.ll[1],q.ll[0]],zoom:z,pitch:p,bearing:m.getBearing(),duration:reduce?0:4200,essential:true});
 }
