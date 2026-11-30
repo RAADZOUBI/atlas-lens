@@ -684,7 +684,7 @@ function twUI(){
   }
   twCard();twIntel();
   $('#twIntel').hidden=!TWINTEL[TW.shot];
-  const lg=$('#twLegend');lg.hidden=!['project','tower','floor'].includes(TW.shot);
+  const lg=$('#twLegend');lg.hidden=!(TW.phone?TW.shot==='floor':['project','tower','floor'].includes(TW.shot));
   lg.innerHTML='<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
   const hint={project:'Drag to orbit · scroll to zoom · pick a shot above',tower:'Each lit window is a home: warm sold, amber resale, cyan available',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',street:'Eye level on the promenade'}[TW.shot]||'';
