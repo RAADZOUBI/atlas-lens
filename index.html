@@ -1603,7 +1603,7 @@ const TWD3=[[-9,2.6,1,'z'],[-12,4.6,.9,'z'],[-10.5,5.5,.8,'x'],[-15.5,7,1.8,'z']
 const TWR1=[['living','Living',-9,-3,7.5,12],['bed','Bedroom',-3,0,7.5,12],['kitchen','Kitchen',-9,-5.5,4,7.5],['entry','Entry',-5.5,-3,4,7.5],['bath','Bathroom',-3,0,4,7.5]];
 const TWD1=[[-4.2,4,1,'x'],[-4.2,7.5,.9,'x'],[-7.2,7.5,2.4,'x'],[-3,8.4,.9,'z'],[-3,5.6,.8,'z']];
 const TWRL=['living','master','bed','kitchen','study'];
-const TWC={sold:[1,.7,.4],resale:[2.4,1.3,.22],avail:[.3,1.8,2.6],hero:[1.7,2.8,3.4]};
+const TWC={sold:[1,.72,.42],resale:[2.6,1.15,.12],avail:[.25,1.9,2.8],hero:[1.7,2.8,3.4]};
 const TWST={sold:'Sold',resale:'Resale listing',avail:'Available from Emaar'};
 
 function twHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)/4294967296}
@@ -1653,7 +1653,7 @@ function twBuild(){
   TW.phone=isPhone()||matchMedia('(pointer:coarse)').matches||/[?&]twq=lo/.test(location.search);
   const ren=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
   ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?1.5:1.75));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.95;
   ren.shadowMap.enabled=!TW.phone;ren.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene();scene.fog=new T.FogExp2(0x0b1424,.000105);
   const cam=new T.PerspectiveCamera(40,1,.1,40000);
@@ -1661,9 +1661,9 @@ function twBuild(){
   twSky();
   const comp=new X.EC(ren,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:TW.phone?0:4}));
   comp.addPass(new X.RP(scene,cam));
-  TW.bloom=new X.UB(new T.Vector2(256,256),.62,.5,.92);comp.addPass(TW.bloom);
+  TW.bloom=new X.UB(new T.Vector2(256,256),.55,.45,1.05);comp.addPass(TW.bloom);
   comp.addPass(new X.OP());TW.comp=comp;
-  scene.add(new T.HemisphereLight(0x6a86bd,0x0a0d14,.65));
+  scene.add(new T.HemisphereLight(0x6a86bd,0x0a0d14,.42));
   const moon=new T.DirectionalLight(0xb2c6ff,.45);moon.position.set(700,1100,-500);scene.add(moon);
   twMaterials();twGround();twCity();twBurj();twLights();
   for(const t of TWT)twTowerBuild(t);
@@ -1700,7 +1700,7 @@ function twMaterials(){
     x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<5;i++)x.fillRect(4+i*13,0,2,h)});
   const pool=twCanvas(128,128,(x,w,h)=>{const r=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(255,214,160,.9)');r.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=r;x.fillRect(0,0,w,h)});
   TW.M={
-    band:S(0xeeebe5,{roughness:.55,emissive:0x2c2823,emissiveIntensity:.7}),
+    band:S(0xe6e2db,{roughness:.6,emissive:0x2c2823,emissiveIntensity:.35}),
     glass:S(0x0a1520,{roughness:.08,metalness:.92,envMapIntensity:1.5}),
     pane:new T.MeshBasicMaterial({map:pane,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),
     crown:S(0x3d2c20,{roughness:.35,metalness:.75,emissive:0x1a1209}),
@@ -1716,14 +1716,14 @@ function twMaterials(){
     stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,vertexColors:false})
   };
   TW.MI={
-    oak:S(0x9a7352,{roughness:.55}),floorS:S(0xd2cabd,{roughness:.4}),wall:S(0xf3f0ea,{roughness:.92}),core:S(0x7f848c,{roughness:.9}),
+    oak:S(0x9a7352,{roughness:.55}),floorS:S(0xd2cabd,{roughness:.4}),wall:S(0xe9e5de,{roughness:.95}),core:S(0x7f848c,{roughness:.9}),
     fabric:S(0xcdc5b8,{roughness:1}),fabric2:S(0x8e8275,{roughness:1}),cream:S(0xe4ddd1,{roughness:1}),throw:S(0xb99f80,{roughness:1}),
     white:S(0xf2f0eb,{roughness:.6}),wood:S(0x6c4a33,{roughness:.6}),dark:S(0x22252b,{roughness:.55}),brass:S(0xb48a52,{roughness:.35,metalness:.85}),
     rug:S(0x887c6f,{roughness:1}),rug2:S(0x5c636d,{roughness:1}),top:S(0xddd6cb,{roughness:.3}),screen:S(0x090b0f,{roughness:.15,metalness:.4}),
     green:S(0x3c6a3b,{roughness:.9}),pot:S(0x8a6c54,{roughness:.9}),mull:S(0x2a2d33,{roughness:.5,metalness:.6}),
-    glassF:new T.MeshStandardMaterial({color:0x9fd6ff,roughness:.05,metalness:.3,transparent:true,opacity:.14,depthWrite:false}),
+    glassF:new T.MeshBasicMaterial({color:0xbfe3ff,transparent:true,opacity:.05,depthWrite:false}),
     glassI:new T.MeshStandardMaterial({color:0xcfe9ff,roughness:.05,metalness:.2,transparent:true,opacity:.22,depthWrite:false}),
-    lamp:new T.MeshBasicMaterial({color:new T.Color(2.6,2.0,1.25)})
+    lamp:new T.MeshBasicMaterial({color:new T.Color(1.35,1.05,.7)})
   };
 }
 function twGround(){
@@ -1790,7 +1790,7 @@ function twBurj(){
 }
 function twLights(){
   // a soft warm key over the open floor, for furniture shadows in the doll's-house view
-  const T=TW.T,k=new T.DirectionalLight(0xffe6c7,1.1);k.castShadow=!TW.phone;
+  const T=TW.T,k=new T.DirectionalLight(0xffe6c7,.5);k.castShadow=!TW.phone;
   k.shadow.mapSize.set(2048,2048);k.shadow.bias=-.0004;k.shadow.normalBias=.03;
   const c=k.shadow.camera;c.left=-30;c.right=30;c.top=30;c.bottom=-30;c.near=1;c.far=160;
   TW.key=k;TW.scene.add(k,k.target);
@@ -1815,12 +1815,12 @@ function twTowerBuild(t){
       const nx=Math.round(Math.sin(ed.ry)*1e3)/1e3,nz=Math.round(Math.cos(ed.ry)*1e3)/1e3;
       for(let i=0;i<n;i++){
         const f=(i+.5)/n,x=ed.a[0]+(ed.b[0]-ed.a[0])*f+nx*.05,z=ed.a[1]+(ed.b[1]-ed.a[1])*f+nz*.05;
-        const v=twHash(t.id+k+u.no+i),b=st==='sold'?(v<.35?.03:.1+v*.42):st==='resale'?.85+v*.25:.9+v*.2;
+        const v=twHash(t.id+k+u.no+i),b=st==='sold'?(v<.45?.015:.05+v*.26):st==='resale'?.85+v*.25:.9+v*.2;
         t.P.push({k,no:u.no,x,z,ry:ed.ry,w:pw,st,b,hero});
       }
     }
   }
-  t.band=new T.InstancedMesh(new T.BoxGeometry(t.len+1.3,.45,t.dep+1.3),M.band,t.floors);
+  t.band=new T.InstancedMesh(new T.BoxGeometry(t.len+1.1,.36,t.dep+1.1),M.band,t.floors);
   t.glass=new T.InstancedMesh(new T.BoxGeometry(t.len,t.ftf-.45,t.dep),M.glass,t.floors);
   t.pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),M.pane,t.P.length);
   t.up=new T.Group();
@@ -1854,7 +1854,7 @@ function twTowerFill(t){
   for(const P of t.P){
     if(P.k===cut)continue;
     const hero=t.id==='cw2'&&P.k===TW.floor&&P.no===TW.unit;
-    p.set(P.x,twY(t,P.k)+.45+1.38,P.z);q.setFromAxisAngle(new T.Vector3(0,1,0),P.ry);s.set(P.w,2.5,1);m.compose(p,q,s);
+    p.set(P.x,twY(t,P.k)+.45+1.3,P.z);q.setFromAxisAngle(new T.Vector3(0,1,0),P.ry);s.set(P.w,2.25,1);m.compose(p,q,s);
     const C=hero?TWC.hero:TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b);
     if(P.k<cut){t.pane.setMatrixAt(ip,m);t.pane.setColorAt(ip++,c)}else{t.paneU.setMatrixAt(ipu,m);t.paneU.setColorAt(ipu++,c)}
   }
@@ -1975,7 +1975,7 @@ function twRoomLights(g,lay){
   // a fixed set of five lights follows the chosen home, so changing homes never recompiles the shaders
   const T=TW.T,keep=lay.rooms.filter(r=>['living','master','bed','kitchen','study'].includes(r[0])).slice(0,5);
   if(!TW.rl){TW.rl=[];for(let i=0;i<5;i++){const L=new T.PointLight(0xffd3a0,0,10,2);TW.rl.push(L)}}
-  TW.rl.forEach((L,i)=>{const r=keep[i];g.add(L);if(!r){L.intensity=0;return}L.intensity=r[0]==='living'?60:32;L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2)});
+  TW.rl.forEach((L,i)=>{const r=keep[i];g.add(L);if(!r){L.intensity=0;return}L.intensity=r[0]==='living'?16:9;L.userData.base=L.intensity;L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2)});
 }
 function twWash(){
   const t=TWT[0],T=TW.T;
@@ -2030,7 +2030,7 @@ function twLabelsBuild(){
   const t=TWT[0],t1=TWT[1],T=TW.T;
   $('#twl').textContent='';TW.labs=[];
   const top=k=>twY(k,k.floors)+k.ftf+14;
-  twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big',twW(t.e,t.n,top(t)));
+  twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big',twW(t.e,t.n,top(t)+34));
   twLab('cw1',`<b>CREEK WATERS</b><i>50 floors · ${t1.sold}% sold · handover ${t1.hand}</i>`,['project'],'big',twW(t1.e,t1.n,top(t1)));
   twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view'],'',twW(-7467,-1405,860));
   twLab('difc','<b>DIFC</b><i>6.6 km</i>',['view'],'',twW(-6602,182,330));
@@ -2087,9 +2087,9 @@ function twStations(){
   const mid=twW(t.e,t.n,0).lerp(twW(t1.e,t1.n,0),.45);
   return {
     project:{tg:mid.setY(80),az:100,el:15,dist:600,fov:36},
-    tower:{tg:twW(t.e,t.n,0).setY(98),az:t.brg+28,el:7,dist:310,fov:34},
-    floor:{tg:at(-4,1,y),az:t.brg+16,el:56,dist:80,fov:40},
-    home:{tg:at(ux,uz,y),az:t.brg-6,el:50,dist:27,fov:42},
+    tower:{tg:twW(t.e,t.n,0).setY(100),az:302,el:6,dist:400,fov:34},
+    floor:{tg:at(-4,1,y),az:t.brg+16,el:58,dist:94,fov:40},
+    home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
     street:{pos:street,look:stLook,fov:64}
   };
@@ -2128,7 +2128,7 @@ function twStep(now){
   const k=Math.min(1,(now-R.t0)/R.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,s=Math.sin(Math.PI*k);R.k=k;
   const o={tg:R.from.tg.clone().lerp(R.to.tg,e),az:R.from.az+R.dAz*e+R.sweep*s,
     el:R.from.el+(R.to.el-R.from.el)*e+R.crane*s,dist:Math.exp(Math.log(R.from.dist)+(Math.log(R.to.dist)-Math.log(R.from.dist))*e),fov:R.from.fov+(R.to.fov-R.from.fov)*e};
-  o.el=Math.max(-20,Math.min(86,o.el));
+  o.el=Math.max(-70,Math.min(86,o.el));
   twPlace(o);
   // the floors above lift first when the floor opens, and settle last when the camera goes inside
   const [a,b]=R.l1>R.l0?[0,.45]:[.62,1],q=Math.max(0,Math.min(1,(k-a)/(b-a)));
@@ -2150,6 +2150,7 @@ function twAnim(now){
   t.up.visible=op>.01;
   t.selBox.visible=TW.shot==='tower'||(TW.shot==='project'&&!TW.tr);
   t.selBox.material.opacity=.55+.45*Math.sin(now/260);
+  if(TW.rl){const dim=TW.shot==='view'&&!TW.tr?.35:1;for(const Lr of TW.rl)if(Lr.userData.base)Lr.intensity+=(Lr.userData.base*dim-Lr.intensity)*.08}
   // in the project view, drift slowly when nobody is steering
   if(!TW.tr&&TW.shot==='project'&&!TW.user&&now-TW.idle>2500){TW.ctl.autoRotate=true;TW.ctl.autoRotateSpeed=.32}
 }
@@ -2158,7 +2159,10 @@ function twAnim(now){
 function twSize(){
   if(!TW.built)return;
   const w=innerWidth,h=innerHeight;TW.ren.setSize(w,h,false);TW.comp.setSize(w,h);TW.bloom.setSize(w/2,h/2);
-  TW.cam.aspect=w/h;TW.cam.updateProjectionMatrix();
+  TW.cam.aspect=w/h;
+  const off=w>1180?Math.round(Math.min(220,w*.11)):0;
+  if(off)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
+  TW.cam.updateProjectionMatrix();
 }
 function twLoop(now){
   if(!TW.on)return;
