@@ -59,8 +59,12 @@ function twMeshes(bag,mats,parent,cast,recv){
 function twCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new TW.T.CanvasTexture(c);t.colorSpace=TW.T.SRGBColorSpace;return t}
 
 // ---- loading ----
-async function twLoad(){
-  if(TW.ok||TW.loading)return;
+function twLoad(){
+  // one shared promise: a tap while the world is still loading simply waits for it
+  if(!TW.loadP)TW.loadP=twLoadNow();
+  return TW.loadP;
+}
+async function twLoadNow(){
   TW.loading=true;TW.err='';twCTA(true);
   try{
     const [T,OC,EC,RP,UB,OP,BU]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),
@@ -69,7 +73,7 @@ async function twLoad(){
       import('three/addons/utils/BufferGeometryUtils.js')]);
     TW.T=T;TW.X={OC:OC.OrbitControls,EC:EC.EffectComposer,RP:RP.RenderPass,UB:UB.UnrealBloomPass,OP:OP.OutputPass,merge:BU.mergeGeometries};
     TW.ok=true;
-  }catch(e){TW.err='The 3D world needs a newer browser';(window.__lensErr=window.__lensErr||[]).push('twin '+String(e).slice(0,180))}
+  }catch(e){TW.err='The 3D world needs a newer browser';TW.loadP=null;(window.__lensErr=window.__lensErr||[]).push('twin '+String(e).slice(0,180))}
   TW.loading=false;twCTA(true);
 }
 
@@ -460,7 +464,7 @@ function twLabelsBuild(){
   const t=TWT[0],t1=TWT[1],T=TW.T;
   $('#twl').textContent='';TW.labs=[];
   const top=k=>twY(k,k.floors)+k.ftf+14;
-  twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big',twW(t.e,t.n,top(t)+34));
+  twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big',twW(t.e,t.n,top(t)+18));
   twLab('cw1',`<b>CREEK WATERS</b><i>50 floors · ${t1.sold}% sold · handover ${t1.hand}</i>`,['project'],'big',twW(t1.e,t1.n,top(t1)));
   twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view'],'',twW(-7467,-1405,860));
   twLab('difc','<b>DIFC</b><i>6.6 km</i>',['view'],'',twW(-6602,182,330));
@@ -516,7 +520,7 @@ function twStations(){
   const street=at(12,-112,1.7),stLook=at(-2,4,72);
   const mid=twW(t.e,t.n,0).lerp(twW(t1.e,t1.n,0),.45);
   return {
-    project:{tg:mid.setY(80),az:100,el:15,dist:600,fov:36},
+    project:{tg:mid.setY(92),az:100,el:15,dist:600,fov:36},
     tower:{tg:twW(t.e,t.n,0).setY(100),az:302,el:6,dist:400,fov:34},
     floor:{tg:at(-4,1,y),az:t.brg+16,el:58,dist:94,fov:40},
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
@@ -715,15 +719,15 @@ function twCTA(force){
   const b=$('#twinB');if(!b)return;
   const show=ready&&cur===2&&!flying&&!scrubbing&&!TW.on;
   if(b.hidden===!show&&!force)return;
-  b.hidden=!show;b.disabled=!!TW.err||TW.loading;b.classList.toggle('busy',TW.loading);
+  b.hidden=!show;b.disabled=!!TW.err;b.classList.toggle('busy',TW.loading||!!TW.opening);
   b.innerHTML=TW.err?TW.err:TW.loading?'Loading the 3D world':'<b>Enter Creek Waters in 3D</b><i>Towers, floors, homes and the view</i>';
   // load the 3D world quietly while the visitor looks at the project
   if(show&&!TW.ok&&!TW.loading&&!TW.err)setTimeout(()=>{if(cur===2&&!TW.ok&&!TW.loading)twLoad()},1200);
 }
 async function twinOpen(){
-  if(TW.on)return;
+  if(TW.on||TW.opening)return;
   stopTour();
-  if(!TW.ok){await twLoad();if(!TW.ok)return}
+  if(!TW.ok){TW.opening=true;twCTA(true);await twLoad();TW.opening=false;if(!TW.ok){twCTA(true);return}}
   const box=$('#twin');box.hidden=false;
   if(!TW.built){try{twBuild()}catch(e){TW.err='The 3D world could not start';(window.__lensErr=window.__lensErr||[]).push('twin build '+String(e).slice(0,200));box.hidden=true;twCTA(true);return}}
   TW.on=true;document.body.classList.add('twin');twSize();
