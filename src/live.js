@@ -1,4 +1,4 @@
-// ---------- live 3D: the real city under the lens (Mapbox satellite + 3D buildings) ----------
+// ---------- live 3D: the real city under the lens (Mapbox Standard, with our two towers in it) ----------
 // The film stays the cinematic flight. Live mode swaps the film for the real city on the aerial layers
 // (Dubai, Creek Harbour, Creek Waters 2); Creekside Park and the inside of the unit stay on film.
 // The map camera follows the film's camera path, and every overlay is projected from the map's own camera,
@@ -11,12 +11,112 @@ const MB_CSS=window.MB_CSS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-
 const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0,hands:null};
 const HANDS=['dragPan','scrollZoom','dragRotate','touchZoomRotate','touchPitch','doubleClickZoom'];
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
-// Mapbox Standard Satellite: satellite ground under real sun light and sky. Its own labels, roads and
-// boundaries stay off (the lens draws its own); the buildings are ours, lit and casting shadows.
+const LQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams('')}})();
+// Mapbox Standard in daylight: a bright, clean city where Dubai's landmarks are real 3D models (Burj Khalifa,
+// Dubai Mall, Address Downtown). Its labels, POIs and boundaries stay off: the lens draws its own.
+// Creek Waters 1 and 2 are ours, in blue glass. ?map=sat brings back the satellite city with our own extrusions.
+const MAPSAT=LQ.get('map')==='sat';
 const LIGHTS=['dawn','day','dusk','night'];
-const lightPreset=()=>{let q='';try{q=new URLSearchParams(location.search).get('light')||''}catch(e){}return LIGHTS.includes(q)?q:'dawn'};
-const BASEMAP=()=>({lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
-  showAdminBoundaries:false,showRoadsAndTransit:false,showPedestrianRoads:false});
+const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:'day'};
+const BASEMAP=()=>{
+  const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
+    showAdminBoundaries:false,showPedestrianRoads:false};
+  if(MAPSAT)return {...b,showRoadsAndTransit:false};
+  const th=LQ.get('theme');
+  return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:true,show3dLandmarks:true,
+    show3dTrees:true,show3dFacades:true,showLandmarkIcons:false,colorBuildingHighlight:'#cdeeff',colorBuildingSelect:'#7fd6ff'};
+};
+
+// ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
+// Footprints, floors and heights come from the 3D world's towers (TWT), so the cut into 3D lands on the same shapes.
+const CWL=['cw-glass','cw-band','cw-crown'];
+function towerRect(t,hl,hd,ox=0,oz=0){
+  // x runs along the tower (to the south-east), z across it (to the south-west face)
+  const a=(t.brg-90)*D2R,b=t.brg*D2R,A=[Math.sin(a),Math.cos(a)],B=[Math.sin(b),Math.cos(b)];
+  const P=(x,z)=>poseLL({e:t.e+A[0]*(ox+x)+B[0]*(oz+z),n:t.n+A[1]*(ox+x)+B[1]*(oz+z)});
+  return [[P(hl,hd),P(hl,-hd),P(-hl,-hd),P(-hl,hd),P(hl,hd)]];
+}
+function towerData(){
+  const F=[],f=(t,kind,g,base,top,x={})=>F.push({type:'Feature',properties:{tw:t.id,kind,base,top,...x},geometry:{type:'Polygon',coordinates:g}});
+  for(const t of TWT){
+    const top=twY(t,t.floors)+t.ftf;
+    f(t,'glass',towerRect(t,t.len/2,t.dep/2),0,top);
+    for(let k=1;k<=t.floors;k++){const y=twY(t,k);f(t,'band',towerRect(t,t.len/2+.55,t.dep/2+.55),y,y+.45)}
+    for(const sx of [-1,1])for(const sz of [-1,1])f(t,'band',towerRect(t,.6,.6,sx*(t.len/2+.25),sz*(t.dep/2+.25)),0,top);
+    f(t,'crown',towerRect(t,t.len/2+.75,t.dep/2+.75),top,top+8.5,{color:t.id==='cw2'?'#a8957c':'#8a939c'});
+  }
+  return {type:'FeatureCollection',features:F};
+}
+function liveTowers(m){
+  const fc=fs=>({type:'FeatureCollection',features:fs});
+  m.addSource('cw',{type:'geojson',data:towerData()});
+  m.addSource('cwc',{type:'geojson',data:fc(TWT.map(t=>({type:'Feature',properties:{tw:t.id},geometry:{type:'Point',coordinates:poseLL(t)}})))});
+  m.addSource('cwclip',{type:'geojson',data:fc(TWT.map(t=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:towerRect(t,t.len/2+6,t.dep/2+6)}})))});
+  // nothing of the base map stands inside our towers
+  m.addLayer({id:'cw-clip',type:'clip',source:'cwclip',layout:{'clip-layer-types':['model'],'clip-layer-scope':['basemap']}});
+  // a soft glow on the ground round each tower: the project is the one lit thing in the city
+  const mpp=z=>40075016.686*Math.cos(LAT0*D2R)/(512*2**z),R=80;
+  m.addLayer({id:'cw-halo',type:'circle',source:'cwc',slot:'middle',paint:{'circle-radius':['interpolate',['exponential',2],['zoom'],10,R/mpp(10),22,R/mpp(22)],
+    'circle-color':'#38bdf8','circle-opacity':.45,'circle-blur':1,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
+  const X=(id,kind,paint)=>m.addLayer({id,type:'fill-extrusion',source:'cw',filter:['==',['get','kind'],kind],
+    paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],...paint}});
+  X('cw-glass','glass',{'fill-extrusion-color':'#5a93bd','fill-extrusion-emissive-strength':.2,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.2});
+  X('cw-band','band',{'fill-extrusion-color':'#f2f0eb','fill-extrusion-emissive-strength':.35,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
+  X('cw-crown','crown',{'fill-extrusion-color':['get','color'],'fill-extrusion-emissive-strength':.1,'fill-extrusion-vertical-gradient':false,'fill-extrusion-cast-shadows':true});
+  // a tap on either tower opens it in the 3D world
+  for(const id of CWL){
+    m.on('mouseenter',id,()=>{if(LIVE.hands)m.getCanvas().style.cursor='pointer'});
+    m.on('mouseleave',id,()=>{m.getCanvas().style.cursor=''});
+  }
+}
+
+// ---- any other building: hover to light it, tap to pick it and read its height and distance from the project ----
+let BSEL=null,BHOV=null;
+const BTARGET={featuresetId:'buildings',importId:'basemap'};
+function geoMid(g){
+  const r=g&&(g.type==='Polygon'?g.coordinates[0]:g.type==='MultiPolygon'?g.coordinates[0][0]:null);
+  if(!r||!r.length)return null;let x=0,y=0;for(const p of r){x+=p[0];y+=p[1]}return [x/r.length,y/r.length];
+}
+function bselClear(){
+  const m=LIVE.map;if(BSEL&&m){try{m.setFeatureState(BSEL,{select:false})}catch(e){}}BSEL=null;
+  const c=$('#bchip');if(c)c.hidden=true;
+}
+function bselSet(f,pt){
+  const m=LIVE.map;bselClear();BSEL=f;try{m.setFeatureState(f,{select:true})}catch(e){}
+  const c=$('#bchip');if(!c)return;
+  const h=Math.round(+(f.properties&&f.properties.height)||0),mid=geoMid(f.geometry),t=TWT[0];
+  let where='';
+  if(mid){const de=(mid[0]-LON0)*MLON-t.e,dn=(mid[1]-LAT0)*MLAT-t.n;where=`${fmD(Math.hypot(de,dn))} from Creek Waters 2 · ${fmB(norm(Math.atan2(de,dn)*R2D))}`}
+  c.innerHTML=`<b>${h?`${h} m tall${h>=24?` · ≈${Math.max(1,Math.round((h-4)/3.35))} floors`:''}`:'Building'}</b>${where?`<span>${where}</span>`:''}`;
+  c.hidden=false;
+  const W=stage.clientWidth,w=c.offsetWidth,hh=c.offsetHeight;
+  const x=clamp(pt.x+14,8,W-w-8),y=clamp(pt.y-hh-12,8,stage.clientHeight-hh-8);
+  c.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+}
+function liveBuildings(m){
+  m.addInteraction('b-on',{type:'mouseenter',target:BTARGET,handler:e=>{
+    if(coarse()||!LIVE.hands)return false;
+    if(BHOV)try{m.setFeatureState(BHOV,{highlight:false})}catch(x){}
+    BHOV=e.feature;try{m.setFeatureState(BHOV,{highlight:true})}catch(x){}
+    return true;
+  }});
+  m.addInteraction('b-off',{type:'mouseleave',target:BTARGET,handler:()=>{
+    if(BHOV)try{m.setFeatureState(BHOV,{highlight:false})}catch(x){}
+    BHOV=null;return true;
+  }});
+}
+// one click handler for the map: our towers first (they open in 3D), then any building of the base map
+function liveClick(m){
+  m.on('click',e=>{
+    if(!LIVE.act||!LIVE.hands||S.meas.on)return;
+    let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
+    if(hit.length){bselClear();closeCard();twinOpen(hit[0].properties.tw);return}
+    if(MAPSAT)return;
+    let f=null;try{f=m.queryRenderedFeatures(e.point,{target:BTARGET})[0]||null}catch(x){}
+    if(f&&f.properties&&f.properties.group!=='building-2d')bselSet(f,e.point);else bselClear();
+  });
+  m.on('movestart',e=>{if(e&&e.originalEvent)bselClear()});
+}
 
 function liveToken(){
   let t='';
@@ -91,7 +191,7 @@ function liveMake(){
     mapboxgl.accessToken=liveToken()||'pk.offline';
     const P=livePose(R[Math.min(cur,LTOP)]);
     const STD=!window.MB_STYLE;
-    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||'mapbox://styles/mapbox/standard-satellite',...(STD?{config:{basemap:BASEMAP()}}:{}),
+    const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
       minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true});
@@ -108,12 +208,19 @@ function liveMake(){
     map.on('load',()=>{
       if(STD){
         try{map.setTerrain(null)}catch(e){}   // Dubai is flat; the lens projects onto sea level
-        map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
-        map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
-          filter:['==',['get','extrude'],'true'],
-          paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6'],
-            'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':1,
-            'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+        if(MAPSAT){
+          // the satellite style has no buildings of its own: ours, lit and casting shadows
+          map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
+          map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
+            filter:['==',['get','extrude'],'true'],
+            paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6'],
+              'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':1,
+              'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+        }
+        const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
+        try{liveTowers(map)}catch(e){fail('towers',e)}
+        if(!MAPSAT)try{liveBuildings(map)}catch(e){fail('buildings',e)}
+        try{liveClick(map)}catch(e){fail('click',e)}
       }
       liveFov();setPose(P);
       LIVE.ok=true;LIVE.loading=false;
@@ -132,7 +239,7 @@ function filmToLive(j){
   document.body.classList.add('live');RAD.key='';dirty=true;liveUI();
 }
 function liveToFilm(){
-  liveHands(false);
+  liveHands(false);bselClear();
   LIVE.act=false;LIVE.fly=null;LIVE.blend=null;LIVE.off=false;liveGeom();
   token++;V(active).pause();show('in');vin.currentTime=tIn(LIVE.p);vout.currentTime=tOut(LIVE.p);
   document.body.classList.remove('live');RAD.key='';dirty=true;liveUI();
@@ -152,7 +259,7 @@ function liveSet(on){
 
 // ---- flying on the live map: the same path as the film, at the same pace ----
 function liveFly(j,o={}){
-  liveHands(false);
+  liveHands(false);bselClear();
   const now=performance.now();
   if(Math.abs(LIVE.p-R[j])<.5&&!LIVE.fly){
     if(LIVE.off){LIVE.blend={from:readPose(),t0:now,dur:900};LIVE.off=false}
@@ -216,7 +323,7 @@ function liveBind(){
 function liveUI(){
   const b=$('#wLive'),f=$('#wFilm'),why=liveWhyNot();
   if(b){
-    b.disabled=!!why;b.title=why||'The real city under the lens: satellite and 3D buildings for Dubai, Creek Harbour and Creek Waters 2. Move around freely, like Google Earth';
+    b.disabled=!!why;b.title=why||'The real city under the lens: Dubai in 3D with its landmarks, Creek Harbour and Creek Waters 2. Move around freely, like Google Earth; tap a building for its height and distance';
     b.setAttribute('aria-pressed',LIVE.on?'true':'false');f.setAttribute('aria-pressed',LIVE.on?'false':'true');
     b.classList.toggle('busy',LIVE.loading);
   }

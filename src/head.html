@@ -559,6 +559,47 @@ body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.04) hue-rotate(-4deg)}
   #livenote{bottom:10px;font-size:8px}
   #mapw .mapboxgl-ctrl-bottom-left{left:6px;bottom:6px}
 }
+/* ---- Live 3D is a bright city: solid panels, calm tags with one accent, ink that reads on white ---- */
+body.live #tint{display:none}
+body.live .gl{background:rgba(8,14,24,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.live #layers{background:rgba(8,14,24,.92)}
+body.live #compass{background:rgba(8,14,24,.84);border:1px solid var(--edge);border-radius:6px}
+body.live #tele .pill{background:rgba(8,14,24,.88);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.live #win i{border-color:rgba(10,34,52,.38)}
+body.live #win .ch{opacity:.35;filter:invert(1)}
+/* the layer list folds away on the map; the header stays */
+#lyB{display:none;width:24px;height:22px;margin:0 auto 0 4px;place-items:center;border-radius:3px}
+#lyB .chev{transform:rotate(45deg)}#lyB:hover{background:rgba(150,205,255,.1)}
+body.live #lyB{display:grid}
+body.live.lyopen #lyB .chev{transform:rotate(-135deg)}
+body.live:not(.lyopen) #layers{bottom:auto}
+body.live:not(.lyopen) #layers>:not(.lh){display:none}
+body.live:not(.lyopen) #layers .lh{margin:0}
+/* tags: dark solid cards, sans numbers; colour only on the project (the towers and the home) */
+body.live #geo,body.live #marks{--land:#163049;--water:#0a7ea8;--move:#6a3fd1;--life:#08875b;--sun:#c2740a;--mkt:#2b5bd3}
+body.live .mk:not(.pj){--c:#163049!important}
+body.live .mk.pj{--c:#0a9fdc!important}
+body.live .mk .lb{background:rgba(9,16,27,.93);border-left-color:rgba(255,255,255,.28);padding:5px 10px 6px 9px;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.2)}
+body.live .mk.pj .lb{border-left-color:#3ec7ff}
+body.live .mk.e .lb{background:rgba(9,16,27,.88)}
+body.live .mk .lb b{font:600 11px/1.25 "IBM Plex Sans",sans-serif;letter-spacing:.07em}
+body.live .mk .lb span{font:500 11px/1.35 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#b6c2d2}
+body.live .mk .rt svg,body.live .mk .ar svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+body.live .mk .rt::after{box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+body.live .mk .ld{box-shadow:0 0 0 .5px rgba(255,255,255,.7)}
+body.live .rg{stroke:rgba(14,48,74,.5)}
+body.live .rgt,body.live .wkt,body.live .dlt{stroke:rgba(255,255,255,.92)}
+body.live .rgt{fill:#123552}
+body.live .wk{stroke:rgba(5,128,92,.8)}body.live .wkt{fill:#05714f}
+body.live .bx{stroke:#0a9fdc;opacity:.95;stroke-width:1.5}
+body.live #sunm span{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.9);color:#a85f00}
+body.live #holo{background:rgba(9,16,27,.95);border-color:rgba(62,199,255,.6);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 28px rgba(8,30,50,.25)}
+body.live #holo dl{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+/* a picked building: its height and distance from the project */
+#bchip{position:absolute;left:0;top:0;z-index:6;padding:6px 11px 7px 10px;pointer-events:none;white-space:nowrap;background:rgba(9,16,27,.94);border-left:2px solid #7fd6ff;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.22)}
+#bchip b{display:block;font:600 12px/1.25 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+#bchip span{display:block;font:500 11px/1.35 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#b6c2d2}
+body:not(.live) #bchip{display:none}
 
 /* ---- the twin: our own 3D world for the Creek Waters complex ---- */
 #twinB{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);z-index:9;display:grid;gap:4px;min-width:310px;padding:13px 28px 12px;cursor:pointer;text-align:center;
@@ -706,6 +747,7 @@ body.twnarrow #twIntel{display:none}
     <div id="sweep" aria-hidden="true"><i></i><span id="swt"></span></div>
     <div id="buf" class="gl" hidden>Buffering</div>
     <div id="livenote" class="gl" hidden></div>
+    <div id="bchip" hidden></div>
     <div id="load"><div class="bx2"><p><b>ATLAS LENS</b> · Creek Waters 2 · B203</p><div class="bar"><i id="bar"></i></div><p id="lmsg">Calibrating the lens</p></div></div>
   </div>
   <header id="top">
@@ -722,7 +764,7 @@ body.twnarrow #twIntel{display:none}
   </header>
   <div id="compass" aria-hidden="true"><canvas id="cmp"></canvas><div id="hdg"><b id="hdgv">---°</b><span id="hdgc">--</span></div></div>
   <aside id="layers" class="gl br" aria-label="Layer manager">
-    <div class="lh"><span class="k">Layers</span><div class="seg" role="group" aria-label="Label density"><button data-dens="low" title="Label density: low">Low</button><button data-dens="mid" title="Label density: medium">Mid</button><button data-dens="high" title="Label density: high">High</button></div></div>
+    <div class="lh"><span class="k">Layers</span><button id="lyB" type="button" aria-expanded="false" aria-controls="lg" title="Show the layers"><i class="chev"></i></button><div class="seg" role="group" aria-label="Label density"><button data-dens="low" title="Label density: low">Low</button><button data-dens="mid" title="Label density: medium">Mid</button><button data-dens="high" title="Label density: high">High</button></div></div>
     <div class="pre" role="group" aria-label="Presets"></div>
     <div class="srch"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><input id="q" type="search" placeholder="Search a place or room" autocomplete="off" aria-label="Search a place or room"><div id="qres" hidden></div></div>
     <div class="tools"><button class="btn sm" id="measB" aria-pressed="false">Measure</button><span id="measR"></span></div>

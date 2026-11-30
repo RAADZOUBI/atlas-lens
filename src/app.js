@@ -229,7 +229,7 @@ function line2(q){
 }
 function mkEl(q){
   const el=document.createElement('div');
-  el.className='mk'+(q.ax?' ax':'')+(q.c==='mkt'?' mkt':'');el.style.setProperty('--c',`var(--${q.c})`);
+  el.className='mk'+(q.ax?' ax':'')+(q.c==='mkt'?' mkt':'')+(TW3[q.id]||q.id==='unit'?' pj':'');el.style.setProperty('--c',`var(--${q.c})`);
   el.innerHTML=`<i class="rt"><svg viewBox="0 0 16 16"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></i><i class="ld"></i><div class="ar">${ARR}</div><div class="lb" data-id="${q.id}"${TW3[q.id]?` title="Open ${esc(q.n)} in 3D"`:''}><b>${esc(q.s)}</b><span>${line2(q)}</span>${TW3[q.id]?'<u class="t3">Open in 3D ›</u>':''}</div>`;
   el._lb=el.querySelector('.lb');el._ld=el.querySelector('.ld');el._ar=el.querySelector('.ar');el._on=false;el._w=0;
   marksEl.appendChild(el);MK[q.id]=el;return el;
@@ -396,8 +396,8 @@ function ringSet(C,els,rs){
 function updGeo(C,j){
   ringSet(C,RINGS,fxOn('rings')?L[j].rings:[]);
   ringSet(C,WRING,fxOn('walk')&&j>=1&&j<=2?[[400,'5 min walk'],[800,'10 min walk']]:[]);
-  // wireframes on real geometry
-  const bs=fxOn('wire')?BOX[j]:[];
+  // wireframes on real geometry; on the live map the towers are solid glass of their own, so only the rest is drawn
+  const bs=fxOn('wire')?BOX[j].filter(b=>!LIVE.act||(b!==TOWER&&b!==TOWER1&&b!==PODIUM)):[];
   BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(b===TOWER1?' t2':i?' f':''))});
   conFill(C,j);gravGeo(C,j);
   // data lines from the unit to the reference landmarks
@@ -1043,6 +1043,7 @@ document.addEventListener('click',e=>{
   const id=c('button')?.id;
   if(id==='up'){stopTour();go(base()-1)}else if(id==='down'){stopTour();go(base()+1)}else if(id==='tour')tour();else if(id==='fs')fs();else if(id==='snd')sound();
   else if(id==='pnl')panel(document.body.classList.contains('nopanel'));
+  else if(id==='lyB'){const o=document.body.classList.toggle('lyopen');$('#lyB').setAttribute('aria-expanded',o?'true':'false');$('#lyB').title=o?'Fold the layers':'Show the layers';dirty=true}
   else if(id==='measB')measToggle();
   else if(id==='tplay')togglePlay();
   else if(id==='tnowb'){S.play=false;setT(NOWT)}
