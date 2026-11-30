@@ -237,7 +237,7 @@ function mkEl(q){
 POIS.forEach(mkEl);RM.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
 function updMarks(C,j){
-  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&S.dens==='mid';   // the bright live map reads better with fewer tags
+  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
   const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
   const foc=L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
@@ -397,8 +397,8 @@ function ringSet(C,els,rs){
 function updGeo(C,j){
   ringSet(C,RINGS,fxOn('rings')?L[j].rings:[]);
   ringSet(C,WRING,fxOn('walk')&&j>=1&&j<=2?[[400,'5 min walk'],[800,'10 min walk']]:[]);
-  // wireframes on real geometry; on the live map the towers are solid glass of their own, so only the rest is drawn
-  const bs=fxOn('wire')?BOX[j].filter(b=>!LIVE.act||(b!==TOWER&&b!==TOWER1&&b!==PODIUM)):[];
+  // wireframes on real geometry; on the bright live map the towers are solid glass of their own, so only the rest is drawn
+  const bs=fxOn('wire')?BOX[j].filter(b=>!LIVE.act||MAPSAT||(b!==TOWER&&b!==TOWER1&&b!==PODIUM)):[];
   BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(b===TOWER1?' t2':i?' f':''))});
   conFill(C,j);gravGeo(C,j);progTags();if(LIVE.act)liveTowerSync();
   // data lines from the unit to the reference landmarks

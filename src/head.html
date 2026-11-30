@@ -559,46 +559,46 @@ body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.04) hue-rotate(-4deg)}
   #livenote{bottom:10px;font-size:8px}
   #mapw .mapboxgl-ctrl-bottom-left{left:6px;bottom:6px}
 }
-/* ---- Live 3D is a bright city: solid panels, calm tags with one accent, ink that reads on white ---- */
-body.live #tint{display:none}
-body.live .gl{background:rgba(8,14,24,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
-body.live #layers{background:rgba(8,14,24,.92)}
-body.live #compass{background:rgba(8,14,24,.84);border:1px solid var(--edge);border-radius:6px}
-body.live #tele .pill{background:rgba(8,14,24,.88);-webkit-backdrop-filter:none;backdrop-filter:none}
-body.live #win i{border-color:rgba(10,34,52,.38)}
-body.live #win .ch{opacity:.35;filter:invert(1)}
+/* ---- Live 3D on the bright map (?map=std): solid panels, calm tags with one accent, ink that reads on white ---- */
+body.live.std #tint{display:none}
+body.live.std .gl{background:rgba(8,14,24,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.live.std #layers{background:rgba(8,14,24,.92)}
+body.live.std #compass{background:rgba(8,14,24,.84);border:1px solid var(--edge);border-radius:6px}
+body.live.std #tele .pill{background:rgba(8,14,24,.88);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.live.std #win i{border-color:rgba(10,34,52,.38)}
+body.live.std #win .ch{opacity:.35;filter:invert(1)}
 /* the layer list folds away on the map; the header stays */
 #lyB{display:none;width:24px;height:22px;margin:0 auto 0 4px;place-items:center;border-radius:3px}
 #lyB .chev{transform:rotate(45deg)}#lyB:hover{background:rgba(150,205,255,.1)}
-body.live #lyB{display:grid}
-body.live.lyopen #lyB .chev{transform:rotate(-135deg)}
-body.live:not(.lyopen) #layers{bottom:auto}
-body.live:not(.lyopen) #layers>:not(.lh){display:none}
-body.live:not(.lyopen) #layers .lh{margin:0}
+body.live.std #lyB{display:grid}
+body.live.std.lyopen #lyB .chev{transform:rotate(-135deg)}
+body.live.std:not(.lyopen) #layers{bottom:auto}
+body.live.std:not(.lyopen) #layers>:not(.lh){display:none}
+body.live.std:not(.lyopen) #layers .lh{margin:0}
 /* tags: dark solid cards, sans numbers; colour only on the project (the towers and the home) */
-body.live #geo,body.live #marks{--land:#163049;--water:#0a7ea8;--move:#6a3fd1;--life:#08875b;--sun:#c2740a;--mkt:#2b5bd3;--grav:#4f8a0c}
-body.live #ggrav .gt{stroke:rgba(255,255,255,.92)}
-body.live .cfill,body.live .clvl{display:none}
-body.live .clt{fill:#8a4f00;stroke:rgba(255,255,255,.92)}
-body.live .mk:not(.pj){--c:#163049!important}
-body.live .mk.pj{--c:#0a9fdc!important}
-body.live .mk .lb{background:rgba(9,16,27,.93);border-left-color:rgba(255,255,255,.28);padding:5px 10px 6px 9px;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.2)}
-body.live .mk.pj .lb{border-left-color:#3ec7ff}
-body.live .mk.e .lb{background:rgba(9,16,27,.88)}
-body.live .mk .lb b{font:600 11px/1.25 "IBM Plex Sans",sans-serif;letter-spacing:.07em}
-body.live .mk .lb span{font:500 11px/1.35 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#b6c2d2}
-body.live .mk .rt svg,body.live .mk .ar svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
-body.live .mk .rt::after{box-shadow:0 0 0 1px rgba(255,255,255,.85)}
-body.live .mk .ld{box-shadow:0 0 0 .5px rgba(255,255,255,.7)}
-body.live .rg{stroke:rgba(14,48,74,.5)}
-body.live .rgt,body.live .wkt,body.live .dlt{stroke:rgba(255,255,255,.92)}
-body.live .rgt{fill:#123552}
-body.live .wk{stroke:rgba(5,128,92,.8)}body.live .wkt{fill:#05714f}
-body.live .bx{stroke:#0a9fdc;opacity:.95;stroke-width:1.5}
-body.live #sunm span{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.9);color:#a85f00}
-body.live #holo{background:rgba(9,16,27,.95);border-color:rgba(62,199,255,.6);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 28px rgba(8,30,50,.25)}
-body.live #holo dl{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
-body.live .kp .v{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+body.live.std #geo,body.live.std #marks{--land:#163049;--water:#0a7ea8;--move:#6a3fd1;--life:#08875b;--sun:#c2740a;--mkt:#2b5bd3;--grav:#4f8a0c}
+body.live.std #ggrav .gt{stroke:rgba(255,255,255,.92)}
+body.live.std .cfill,body.live.std .clvl{display:none}
+body.live.std .clt{fill:#8a4f00;stroke:rgba(255,255,255,.92)}
+body.live.std .mk:not(.pj){--c:#163049!important}
+body.live.std .mk.pj{--c:#0a9fdc!important}
+body.live.std .mk .lb{background:rgba(9,16,27,.93);border-left-color:rgba(255,255,255,.28);padding:5px 10px 6px 9px;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.2)}
+body.live.std .mk.pj .lb{border-left-color:#3ec7ff}
+body.live.std .mk.e .lb{background:rgba(9,16,27,.88)}
+body.live.std .mk .lb b{font:600 11px/1.25 "IBM Plex Sans",sans-serif;letter-spacing:.07em}
+body.live.std .mk .lb span{font:500 11px/1.35 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#b6c2d2}
+body.live.std .mk .rt svg,body.live.std .mk .ar svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+body.live.std .mk .rt::after{box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+body.live.std .mk .ld{box-shadow:0 0 0 .5px rgba(255,255,255,.7)}
+body.live.std .rg{stroke:rgba(14,48,74,.5)}
+body.live.std .rgt,body.live.std .wkt,body.live.std .dlt{stroke:rgba(255,255,255,.92)}
+body.live.std .rgt{fill:#123552}
+body.live.std .wk{stroke:rgba(5,128,92,.8)}body.live.std .wkt{fill:#05714f}
+body.live.std .bx{stroke:#0a9fdc;opacity:.95;stroke-width:1.5}
+body.live.std #sunm span{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.9);color:#a85f00}
+body.live.std #holo{background:rgba(9,16,27,.95);border-color:rgba(62,199,255,.6);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 28px rgba(8,30,50,.25)}
+body.live.std #holo dl{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+body.live.std .kp .v{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
 /* a picked building: its height and distance from the project */
 #bchip{position:absolute;left:0;top:0;z-index:6;padding:6px 11px 7px 10px;pointer-events:none;white-space:nowrap;background:rgba(9,16,27,.94);border-left:2px solid #7fd6ff;border-radius:0 6px 6px 0;box-shadow:0 3px 12px rgba(8,30,50,.22)}
 #bchip b{display:block;font:600 12px/1.25 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}

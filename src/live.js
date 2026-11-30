@@ -1,4 +1,4 @@
-// ---------- live 3D: the real city under the lens (Mapbox Standard, with our two towers in it) ----------
+// ---------- live 3D: the real city under the lens (Mapbox satellite at dawn, with our two towers in it) ----------
 // The film stays the cinematic flight. Live mode swaps the film for the real city on the aerial layers
 // (Dubai, Creek Harbour, Creek Waters 2); Creekside Park and the inside of the unit stay on film.
 // The map camera follows the film's camera path, and every overlay is projected from the map's own camera,
@@ -12,12 +12,14 @@ const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:n
 const HANDS=['dragPan','scrollZoom','dragRotate','touchZoomRotate','touchPitch','doubleClickZoom'];
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const LQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams('')}})();
-// Mapbox Standard in daylight: a bright, clean city where Dubai's landmarks are real 3D models (Burj Khalifa,
-// Dubai Mall, Address Downtown). Its labels, POIs and boundaries stay off: the lens draws its own.
-// Creek Waters 1 and 2 are ours, in blue glass. ?map=sat brings back the satellite city with our own extrusions.
-const MAPSAT=LQ.get('map')==='sat';
+// Mapbox Standard Satellite at dawn: satellite ground under real sun light and sky, the lens's own look. Its labels,
+// roads and boundaries stay off (the lens draws its own); the city's buildings are ours, lit and casting shadows, and
+// Creek Waters 1 and 2 are the 3D world's tower models. ?map=std is the bright daylight city of Mapbox Standard,
+// where Dubai's landmarks are 3D models (Burj Khalifa, Dubai Mall), with a calmer lens drawn for a white map.
+const MAPSTD=LQ.get('map')==='std',MAPSAT=!MAPSTD;
+if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
-const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:'day'};
+const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'day'};
 const BASEMAP=()=>{
   const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
     showAdminBoundaries:false,showPedestrianRoads:false};
@@ -228,8 +230,9 @@ function liveClick(m){
     if(!LIVE.act||!LIVE.hands||S.meas.on)return;
     let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
     if(hit.length){bselClear();closeCard();twinOpen(hit[0].properties.tw);return}
-    if(MAPSAT)return;
-    let f=null;try{f=m.queryRenderedFeatures(e.point,{target:BTARGET})[0]||null}catch(x){}
+    let f=null;
+    if(MAPSAT){try{f=m.queryRenderedFeatures(e.point,{layers:['bld']})[0]||null}catch(x){}if(f)bselSet(f,e.point);else bselClear();return}
+    try{f=m.queryRenderedFeatures(e.point,{target:BTARGET})[0]||null}catch(x){}
     if(f&&f.properties&&f.properties.group!=='building-2d')bselSet(f,e.point);else bselClear();
   });
   m.on('movestart',e=>{if(e&&e.originalEvent)bselClear()});
@@ -330,7 +333,8 @@ function liveMake(){
           map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
           map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
             filter:['==',['get','extrude'],'true'],
-            paint:{'fill-extrusion-color':['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6'],
+            paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#f2bd55',
+                ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['get','height'],'fill-extrusion-base':['get','min_height'],'fill-extrusion-opacity':1,
               'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
         }
