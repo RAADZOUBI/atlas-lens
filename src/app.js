@@ -29,15 +29,19 @@ const R=L.map(l=>l.f),TOP=L.length-1;
 // what each layer locks on screen (priority order) and what it points to at the window edge
 const LV=[
   {m:['unit','burj','rak','festival','ctower','marina','dwc','m_dt','m_bb','m_jd'],e:['dxb','sea','frame','difc','mamzar']},
-  {m:['harbour','cw2','canal','rak','marina','dwc','m_dch','m_bb','m_dt'],e:['dxb','sea','burj','metro','festival','ctower','sisd','medi','uas','dis']},
-  {m:['cw2','unit','pool','gym','harbour'],e:['dxb','sea','burj','metro','festival','ctower','rak','canal']},
+  {m:['harbour','cw2','cw1','canal','rak','marina','dwc','m_dch','m_bb','m_dt'],e:['dxb','sea','burj','metro','festival','ctower','sisd','medi','uas','dis']},
+  {m:['cw2','cw1','unit','pool','gym','harbour'],e:['dxb','sea','burj','metro','festival','ctower','rak','canal']},
   {m:['unit','harbour'],e:['dxb','sea','burj','canal','metro','ctower','festival']},
   {m:['@rooms'],e:['canal']},
   {m:['canal','park','@rooms'],e:['dxb','festival','uas','dis','mamzar']}
 ];
 // wireframes the scanner draws on the real geometry
 const TOWER=[-17.8,-64.3,0,29.2,-34.1,196.5],PODIUM=[-54,-72.4,0,100.6,1.6,17],UNITB=[-6.04,-4.31,0,6.04,5.73,3],SLIDER=[2.11,4.2,0,5.66,4.24,2.75];
-const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM],[TOWER,UNITB],[UNITB],[],[SLIDER]];
+// the twin tower, Creek Waters (phase one): footprint and height from the map, approximate
+const TOWER1=[8.6,-122.6,0,53.6,-94.6,182];
+const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNITB,TOWER1],[UNITB],[],[SLIDER]];
+// the two towers of the complex: their tags open the 3D world on that tower
+const TW3={cw2:1,cw1:1};
 
 // ---------- categories and place notes (sources live in intel.js) ----------
 const CAT={land:'Landmarks',water:'Water',move:'Transport',life:'Daily life',sun:'Sun & light',mkt:'Market'};
@@ -49,6 +53,7 @@ const PX={
   festival:['Festival City Mall and waterfront, north across the water.','geo'],dcc:['Deira City Centre mall.','geo'],
   harbour:['Emaar master community on Dubai Creek, next to the Ras Al Khor sanctuary.','emaar'],
   cw2:['54 floors, 82% built at the July 2026 DLD inspection, handover December 2027.','dub1'],
+  cw1:['Creek Waters, phase one: the twin tower 70 m south-west of Creek Waters 2. 50 floors, handover Q3 2027 (demo).','baycw'],
   unit:['DC Creek Waters 2-B2-B203. Balcony faces 54° north-east.','geo'],
   sea:['Nearest open sea: where Dubai Creek meets the Arabian Gulf at Shindagha.','geo'],
   lamer:['Public beach in Jumeirah 1.','geo'],mamzar:['Beach park on the Gulf, Al Mamzar.','geo'],
@@ -69,6 +74,8 @@ const PMET={rak:'rakM',dxb:'dxb2025',metro:'blue',sisd:'sisd',uas:'uas',dis:'dis
 const SCENEP=new Set(['harbour','cw2','unit','creek','canal','park','pool','gym','m_dch']);
 const RL={burj:'BURJ',dxb:'DXB',sea:'GULF',frame:'FRAME',difc:'DIFC',etowers:'E.TOWERS',ctower:'C.TOWER',festival:'FESTIVAL',dcc:'CITY CTR',lamer:'LA MER',mamzar:'MAMZAR',creek:'CREEK',canal:'CANAL',rak:'RAS AL KHOR',metro:'METRO',sisd:'SISD',uas:'UAS',dis:'DIS',medi:'MEDICLINIC',park:'PROMENADE',pool:'POOLS',gym:'GYM',dwc:'DWC',marina:'MARINA'};
 const MKT={m_dch:[2238,-6.4],m_dt:[2363,-9],m_bb:[1715,-7.3],m_jd:[1585,null]};
+// the second tower of the complex, Creek Waters (phase one); position from the map, approximate
+POIS.push({id:'cw1',n:'Creek Waters',s:'CREEK WATERS',c:'land',p:[31.07,-108.58,104],w:[-69.1,-89.4],d:113.0,b:217.7,ll:[25.20904,55.34756],ax:0});
 const PI={};POIS.forEach(q=>{PI[q.id]=q});
 const RM=PLAN.rooms.map((r,i)=>{const [a,b]=r.d.split('×').map(Number);const x=r.r;return {id:'r'+i,n:r.n,s:r.n,c:'land',p:[r.c[0],r.c[1],1.2],dims:r.d,area:a*b,room:r}});
 RM.forEach(r=>{PI[r.id]=r});
@@ -211,13 +218,14 @@ function line2(q){
   if(q.room)return `${q.dims} m · ${q.area.toFixed(1)} m²`;
   if(q.id==='unit')return 'Target';
   if(q.id==='harbour')return 'District · Emaar';
-  if(q.id==='cw2')return '54 floors · 74% built';
+  if(q.id==='cw2')return '54 floors · 82% built';
+  if(q.id==='cw1')return '50 floors · the twin tower';
   return `${fmD(q.d)} · ${fmB(q.b)}${q.ax?' ≈':''}`;
 }
 function mkEl(q){
   const el=document.createElement('div');
   el.className='mk'+(q.ax?' ax':'')+(q.c==='mkt'?' mkt':'');el.style.setProperty('--c',`var(--${q.c})`);
-  el.innerHTML=`<i class="rt"><svg viewBox="0 0 16 16"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></i><i class="ld"></i><div class="ar">${ARR}</div><div class="lb" data-id="${q.id}"><b>${esc(q.s)}</b><span>${line2(q)}</span></div>`;
+  el.innerHTML=`<i class="rt"><svg viewBox="0 0 16 16"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></i><i class="ld"></i><div class="ar">${ARR}</div><div class="lb" data-id="${q.id}"${TW3[q.id]?` title="Open ${esc(q.n)} in 3D"`:''}><b>${esc(q.s)}</b><span>${line2(q)}</span>${TW3[q.id]?'<u class="t3">Open in 3D ›</u>':''}</div>`;
   el._lb=el.querySelector('.lb');el._ld=el.querySelector('.ld');el._ar=el.querySelector('.ar');el._on=false;el._w=0;
   marksEl.appendChild(el);MK[q.id]=el;return el;
 }
@@ -228,6 +236,7 @@ function updMarks(C,j){
   const foc=L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
   const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);
+  const cb=twCTABox();if(cb)placed.push(cb);
   let nl=0,ne=0;const edges=[],marks=[];
   const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge
@@ -322,6 +331,12 @@ function placeHolo(C,j){
     if(y<LW.t+8)y=Math.min(ay+40,LW.b-h-8);
     if(y+h>LW.b-8)y=LW.b-h-8;
   }else{x=LW.l+18;y=LW.t+18}
+  // keep clear of the Enter-3D button: above it if there is room, else beside it
+  const cb=twCTABox();
+  if(cb&&x<cb.x+cb.w&&x+w>cb.x&&y<cb.y+cb.h&&y+h>cb.y){
+    if(cb.y-h-8>=LW.t+8)y=cb.y-h-8;
+    else x=ax!=null&&ax<cb.x+cb.w/2?Math.max(LW.l+8,cb.x-w-12):Math.min(LW.r-w-8,cb.x+cb.w+12);
+  }
   holo.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   holo._box={x,y,w,h};
   if(ax!=null){const tx=ax<x?x:x+w,ty=clamp(ay,y+12,y+h-12);hl.setAttribute('x1',ax);hl.setAttribute('y1',ay);hl.setAttribute('x2',tx);hl.setAttribute('y2',ty)}
@@ -331,7 +346,7 @@ function placeHolo(C,j){
 
 // ---------- projected geometry: rings, wireframes, data lines, sun ----------
 const RINGS=[0,1,2].map(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','rg');grings.appendChild(p);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','rgt');grings.appendChild(t);return [p,t]});
-const BXP=[0,1].map(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('pathLength','1');gbox.appendChild(p);return p});
+const BXP=[0,1,2].map(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('pathLength','1');gbox.appendChild(p);return p});
 const DLN=[0,1,2,3,4].map(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','dl');glines.appendChild(p);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','dlt');glines.appendChild(t);return [p,t]});
 function pathFrom(C,pts){
   let d='',pen=false,best=null;
@@ -367,7 +382,7 @@ function updGeo(C,j){
   ringSet(C,WRING,fxOn('walk')&&j>=1&&j<=2?[[400,'5 min walk'],[800,'10 min walk']]:[]);
   // wireframes on real geometry
   const bs=fxOn('wire')?BOX[j]:[];
-  BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(i?' f':''))});
+  BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(b===TOWER1?' t2':i?' f':''))});
   conFill(C,j);gravGeo(C,j);
   // data lines from the unit to the reference landmarks
   const u=SPOT.unit,pairs=fxOn('lines')&&j<=2?[['burj','land','icons'],['dxb','move','air'],['sea','water','sea']]:[];
@@ -712,7 +727,7 @@ function placeHTML(id){
   if(MKT[id])rows.unshift(['Median, ready apartments',`AED ${fmI(MKT[id][0])}/ft²`+(MKT[id][1]!=null?` · ${pct(MKT[id][1])} since spring`:'')]);
   return `${tagH(g)}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${id==='unit'?'Target':`${fmD(q.d)} · ${fmB(q.b)}`}</p>${px[0]?`<p class="cw">${px[0]}</p>`:''}<h4>The numbers behind it</h4><table>${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`+
     (id==='unit'?'':`<h4>How it was produced</h4><p>East and north metres from the two coordinates (111,320 m × cos(latitude) per degree of longitude, 110,540 m per degree of latitude), then the straight-line distance and the bearing from true north. Accurate to a few metres at these distances; the position itself carries the uncertainty shown.</p>`)+
-    (PMET[id]?`<button class="lk" data-m="${PMET[id]}">Open the full data card →</button>`:'')+`<h4>Sources</h4>${srcList([cs&&cs[1],px[1],'geo'])}`;
+    (PMET[id]?`<button class="lk" data-m="${PMET[id]}">Open the full data card →</button>`:'')+(TW3[id]?`<button class="lk" data-tw3="${id}">Open ${esc(q.n)} in 3D →</button>`:'')+`<h4>Sources</h4>${srcList([cs&&cs[1],px[1],'geo'])}`;
 }
 function secHTML(id){
   const m=SECMETA[id];if(!m)return '';
@@ -1005,7 +1020,8 @@ document.addEventListener('click',e=>{
   if(el=c('[data-fp]')){focusPOI(el.dataset.fp);return}
   if(el=c('[data-m]')){openCard('m',el.dataset.m);if(el.closest('#qres')){closeSearch();qIn.blur()}return}
   if(el=c('[data-p]')){openCard('p',el.dataset.p);return}
-  if(el=c('.lb')){if(S.meas.on)measPick(poiPt(el.dataset.id));else openCard('p',el.dataset.id);return}
+  if(el=c('[data-tw3]')){closeCard();twinOpen(el.dataset.tw3);return}
+  if(el=c('.lb')){const id=el.dataset.id;if(S.meas.on)measPick(poiPt(id));else if(TW3[id])twinOpen(id);else openCard('p',id);return}
   if(el=c('[data-ev]')){const e=EVT[+el.dataset.ev];S.play=false;setT(e.t);if(e.j!=null&&e.j!==base()){stopTour();go(e.j)}return}
   if(el=c('[data-i]')){stopTour();go(+el.dataset.i);return}
   const id=c('button')?.id;

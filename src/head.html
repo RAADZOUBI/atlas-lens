@@ -561,12 +561,21 @@ body.tfut #mapw .mapboxgl-canvas{filter:saturate(1.04) hue-rotate(-4deg)}
 }
 
 /* ---- the twin: our own 3D world for the Creek Waters complex ---- */
-#twinB{position:absolute;left:50%;bottom:176px;transform:translateX(-50%);z-index:9;display:grid;gap:2px;padding:10px 18px;cursor:pointer;text-align:center;
-  color:var(--lock);font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;border:1px solid rgba(95,224,255,.55);border-radius:6px;
-  background:linear-gradient(180deg,rgba(8,30,44,.82),rgba(5,12,22,.82));box-shadow:0 0 24px rgba(95,224,255,.22),inset 0 0 18px rgba(95,224,255,.08)}
-#twinB i{font:500 9px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--mute);font-style:normal}
-#twinB:hover{background:linear-gradient(180deg,rgba(14,48,66,.9),rgba(6,16,28,.9))}
+#twinB{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);z-index:9;display:grid;gap:4px;min-width:310px;padding:13px 28px 12px;cursor:pointer;text-align:center;
+  color:var(--lock);font:600 12.5px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(95,224,255,.75);border-radius:8px;
+  background:linear-gradient(180deg,rgba(8,36,52,.92),rgba(5,12,22,.9));box-shadow:0 0 26px rgba(95,224,255,.28),inset 0 0 20px rgba(95,224,255,.1);animation:twpulse 2.6s ease-in-out infinite}
+#twinB b{display:flex;align-items:center;justify-content:center;gap:11px;font-weight:600}
+#twinB b::before{content:"";width:8px;height:8px;border:1.5px solid var(--lock);transform:rotate(45deg);box-shadow:0 0 8px rgba(95,224,255,.6)}
+#twinB i{font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--hud);font-style:normal}
+#twinB:hover{background:linear-gradient(180deg,rgba(14,56,76,.95),rgba(6,18,30,.92));border-color:var(--lock)}
+@keyframes twpulse{0%,100%{box-shadow:0 0 22px rgba(95,224,255,.24),inset 0 0 18px rgba(95,224,255,.08)}50%{box-shadow:0 0 44px rgba(95,224,255,.5),inset 0 0 24px rgba(95,224,255,.16)}}
+body.live #twinB{bottom:214px}
 #twinB:disabled{cursor:default;opacity:.7}#twinB.busy{animation:blink 1.2s infinite}
+@media (prefers-reduced-motion:reduce){#twinB{animation:none}}
+/* the two towers' tags on the lens: a tap opens that tower in 3D */
+.mk .lb u.t3{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:2px;background:var(--lock);color:#03060b;text-decoration:none;font:600 8.5px/1.6 "IBM Plex Mono",monospace;letter-spacing:.16em}
+.mk .lb:hover u.t3{box-shadow:0 0 10px rgba(95,224,255,.7)}
+.bx.t2{stroke:var(--hud);opacity:.75}
 body.twin #twinB{display:none}
 #twin{position:fixed;inset:0;z-index:60;background:#03060b;opacity:0;transition:opacity .7s;overflow:hidden}
 #twin.on{opacity:1}
@@ -586,6 +595,14 @@ body.twin #twinB{display:none}
 .twlb.badge.avail .in{border-color:rgba(95,224,255,.7)}.twlb.badge.avail b{color:var(--lock)}
 .twlb.badge.hero .in{border-color:var(--lock);background:rgba(8,40,56,.75);box-shadow:0 0 16px rgba(95,224,255,.35)}.twlb.badge.hero b{color:#dffbff}
 .twlb.room .in{background:rgba(4,9,17,.5)}.twlb.room b{font-size:9px}
+.twlb.tap.on{pointer-events:auto;cursor:pointer}.twlb.tap .in{transition:border-color .2s,box-shadow .2s}.twlb.tap:hover .in{border-color:var(--lock)}
+.twlb.cur .in{border-color:var(--lock);box-shadow:0 0 16px rgba(95,224,255,.25)}.twlb.big.cur b{color:var(--lock)}
+#twTw{height:38px;display:flex;align-items:center;gap:2px;padding:3px 3px 3px 12px}
+#twTw>span{margin-right:6px;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+#twTw button{height:30px;display:flex;align-items:baseline;gap:6px;padding:0 12px;border:0;border-radius:4px;background:none;color:var(--mute);cursor:pointer;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.14em}
+#twTw button i{font:500 8.5px "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.06em;color:var(--dim)}
+#twTw button:hover{color:var(--ink)}
+#twTw button[aria-pressed="true"]{background:rgba(95,224,255,.16);color:var(--lock);box-shadow:inset 0 0 0 1px rgba(95,224,255,.6)}#twTw button[aria-pressed="true"] i{color:var(--hud)}
 #twTop{position:absolute;left:16px;right:16px;top:12px;height:38px;display:flex;align-items:center;gap:10px;pointer-events:none;z-index:2}
 #twTop>*{pointer-events:auto}
 #twBack{height:38px;padding:0 14px;border:0;cursor:pointer;color:var(--ink);font:600 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
@@ -625,16 +642,18 @@ body.twnarrow #twIntel{display:none}
 #twLegend .s{background:#ffc98a;opacity:.6}#twLegend .r{background:#f5a524}#twLegend .a{background:#5fe0ff}#twLegend .h{background:#dffbff;box-shadow:0 0 8px #5fe0ff}
 #twHint{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);margin:0;padding:6px 12px;z-index:2;pointer-events:none;white-space:nowrap;
   font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lock)}
-@media (max-width:1180px){#twIntel{display:none}}
+@media (max-width:1180px){#twIntel{display:none}#twCrumb{display:none}}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #twTop{left:8px;right:8px;top:8px;height:auto;flex-wrap:wrap;gap:6px}
   #twCrumb{display:none}#twDemo{height:30px;padding:0 8px;font-size:8px;margin-left:auto}#twBack{height:30px;padding:0 10px}
+  #twTw{height:30px;padding:2px}#twTw>span,#twTw button i{display:none}#twTw button{height:26px;padding:0 11px;font-size:10px}
   #twTabs{order:3;width:100%;height:34px;overflow-x:auto;justify-content:space-between;margin:0}#twTabs button{padding:0 8px;font-size:9px;letter-spacing:.08em;flex:1 0 auto}
   #twFloors{right:8px;top:auto;bottom:228px;transform:none;width:88px}#twFloors button{padding:4px 6px}#twFloors button i{display:none}
   #twCard{left:8px;right:8px;bottom:8px;width:auto;padding:9px 12px}#twCard .no b{font-size:26px}#twCard .f,#twCard .dm,#twCard .k{display:none}
   #twCard .px{margin-top:6px}#twCard .px b{display:inline;font-size:16px;margin-right:8px}#twCard .bt{margin-top:8px}#twCard .bt button{height:30px}
   #twLegend{bottom:auto;top:96px;font-size:8px;padding:6px 10px}#twHint{display:none}
-  #twinB{top:calc(var(--sh) - 70px);bottom:auto;padding:8px 14px}
+  #twinB,body.live #twinB{top:calc(var(--sh) - 78px);bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;font-size:11px;letter-spacing:.14em}
+  #twinB i{font-size:8.5px}
 }
 </style>
 </head>
@@ -716,6 +735,7 @@ body.twnarrow #twIntel{display:none}
   <div id="twl" aria-hidden="true"></div>
   <header id="twTop">
     <button id="twBack" class="gl" type="button">&#9666; Lens</button>
+    <nav id="twTw" class="gl" aria-label="Tower"></nav>
     <div id="twCrumb" class="gl"></div>
     <nav id="twTabs" class="gl" aria-label="Camera shots"></nav>
     <span id="twDemo" class="gl">DEMO DATA</span>
