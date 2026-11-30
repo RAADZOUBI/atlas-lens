@@ -76,7 +76,7 @@ async function twLoad(){
 // ---- building the world ----
 function twBuild(){
   const T=TW.T,X=TW.X,cv=$('#twc');
-  TW.phone=isPhone()||matchMedia('(pointer:coarse)').matches;
+  TW.phone=isPhone()||matchMedia('(pointer:coarse)').matches||/[?&]twq=lo/.test(location.search);
   const ren=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
   ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?1.5:1.75));
   ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;
@@ -176,6 +176,7 @@ function twWinTex(lit,seed){
     for(let r=0;r<8;r++)for(let k=0;k<8;k++){if(rnd()>lit)continue;const a=.35+rnd()*.65,warm=rnd()<.8;
       x.fillStyle=warm?`rgba(255,${200+rnd()*30|0},${130+rnd()*50|0},${a})`:`rgba(180,220,255,${a})`;x.fillRect(k*32+4,r*32+6,24,20)}});
 }
+function twRepeat(t){t.wrapS=t.wrapT=TW.T.RepeatWrapping;t.anisotropy=4;return t}
 function twTowerGeo(w,h,d,x,z,ry){
   const T=TW.T,g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,nn=g.attributes.normal;
   for(let i=0;i<uv.count;i++){let u=uv.getX(i),v=uv.getY(i);if(Math.abs(nn.getY(i))>.5){u=0;v=0}else{u*=(Math.abs(nn.getX(i))>.5?d:w)/24;v*=h/27.2}uv.setXY(i,u,v)}
@@ -184,12 +185,14 @@ function twTowerGeo(w,h,d,x,z,ry){
 function twCity(){
   const T=TW.T,rnd=twRng(7),A=[],B=[];
   const far=(e,n)=>Math.hypot(e-TWT[0].e,n-TWT[0].n)>190&&Math.hypot(e-TWT[1].e,n-TWT[1].n)>150;
+  const c0=[(TWT[0].e+TWT[1].e)/2,(TWT[0].n+TWT[1].n)/2],lanes=[[100,640],[262,420],[52,380],[300,300]].map(([az,d])=>[c0[0]+Math.sin(az*D2R)*d,c0[1]+Math.cos(az*D2R)*d]);
+  const clear=(e,n)=>lanes.every(([le,ln])=>{const vx=le-c0[0],vy=ln-c0[1],t=Math.max(0,Math.min(1,((e-c0[0])*vx+(n-c0[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(e-c0[0]-vx*t,n-c0[1]-vy*t)>150});
   // the rest of Creek Harbour and the island, and the far shores
   for(let i=0;i<420;i++){
     const a=rnd()*Math.PI*2,r=200+Math.pow(rnd(),.75)*2600,e=-60+Math.cos(a)*r,n=-60+Math.sin(a)*r;
-    if(!twLand(e,n)||!twLand(e+30,n+30)||!far(e,n))continue;
+    if(!twLand(e,n)||!twLand(e+30,n+30)||!far(e,n)||!clear(e,n))continue;
     const [lx,lz]=twLocal(TWT[0],e,n);if(lz<-40&&lz>-215&&lx>-160&&lx<240)continue;   // keep the park and the canal clear
-    const h=r<900?40+Math.pow(rnd(),1.4)*200:18+Math.pow(rnd(),2)*140,w=16+rnd()*28,d=14+rnd()*24;
+    const near=r<700,h=near?30+Math.pow(rnd(),1.6)*150:18+Math.pow(rnd(),2)*150,w=16+rnd()*28,d=14+rnd()*24;
     (i%2?A:B).push(twTowerGeo(w,h,d,e,-n,rnd()*Math.PI));
   }
   // Downtown around Burj Khalifa
@@ -198,7 +201,7 @@ function twCity(){
     const h=70+Math.pow(rnd(),1.25)*340,w=22+rnd()*30,d=20+rnd()*28;(i%2?A:B).push(twTowerGeo(w,h,d,e,-n,rnd()*Math.PI));
   }
   const mk=(tex)=>new T.MeshStandardMaterial({color:0x0c121c,roughness:.3,metalness:.6,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:1.6,map:tex,envMapIntensity:.8});
-  TW.scene.add(new T.Mesh(TW.X.merge(A,false),mk(twWinTex(.36,11))),new T.Mesh(TW.X.merge(B,false),mk(twWinTex(.24,23))));
+  TW.scene.add(new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex(.36,11)))),new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex(.24,23)))));
 }
 function twBurj(){
   const T=TW.T,g=new T.Group(),gs=[],leds=[];g.position.copy(twW(-7467,-1405,0));
@@ -238,7 +241,7 @@ function twTowerBuild(t){
       const nx=Math.round(Math.sin(ed.ry)*1e3)/1e3,nz=Math.round(Math.cos(ed.ry)*1e3)/1e3;
       for(let i=0;i<n;i++){
         const f=(i+.5)/n,x=ed.a[0]+(ed.b[0]-ed.a[0])*f+nx*.05,z=ed.a[1]+(ed.b[1]-ed.a[1])*f+nz*.05;
-        const v=twHash(t.id+k+u.no+i),b=st==='sold'?(v<.3?.05:.18+v*.75):st==='resale'?.85+v*.25:.9+v*.2;
+        const v=twHash(t.id+k+u.no+i),b=st==='sold'?(v<.35?.03:.1+v*.42):st==='resale'?.85+v*.25:.9+v*.2;
         t.P.push({k,no:u.no,x,z,ry:ed.ry,w:pw,st,b,hero});
       }
     }
@@ -325,7 +328,7 @@ function twSite(t,full){
     const l=new T.PlaneGeometry(9,9);l.rotateX(-Math.PI/2);l.translate(x,.42,z);pools.push(l);
   }
   g.add(new T.Mesh(TW.X.merge(posts,false),M.post),new T.Mesh(TW.X.merge(bulbs,false),M.bulb),new T.Mesh(TW.X.merge(pools,false),M.lightPool));
-  for(const [x,z] of [[-8,-98],[10,-141],[28,-98],[-26,-141]]){const L=new T.PointLight(0xffc98c,60,26,2);L.position.set(x,4.2,z);g.add(L)}
+  for(const [x,z] of [[-8,-98],[28,-98]]){const L=new T.PointLight(0xffc98c,70,28,2);L.position.set(x,4.2,z);g.add(L)}
   TW.site=g;
 }
 
@@ -377,8 +380,7 @@ function twPlate(t){
       if(hero&&TWRL.includes(kind))TW.rooms.push({label,kind,x:cx,z:cz,a:(x1-x0)*(z1-z0)});
     }
     // light: warm, one per room in the chosen home, one per home elsewhere
-    const lights=hero?lay.rooms.filter(r=>!['wardrobe','entry','laundry'].includes(r[0])):TW.phone?[]:[lay.rooms[0]];
-    for(const r of lights){const L=new T.PointLight(0xffd3a0,hero?(r[0]==='living'?55:30):26,hero?10:12,2);L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2);g.add(L)}
+    if(hero)twRoomLights(g,lay);
     // the picking surface and the status wash
     const [x0,x1,z0,z1]=U.r,pk=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),new T.MeshBasicMaterial());
     pk.rotation.x=-Math.PI/2;pk.position.set((x0+x1)/2,.12,(z0+z1)/2);pk.visible=false;pk.userData.no=U.no;g.add(pk);TW.picks.push(pk);
@@ -394,6 +396,12 @@ function twKeyAim(){
   const t=TWT[0],T=TW.T;t.g.updateMatrixWorld(true);
   const c=t.g.localToWorld(new T.Vector3(-4,twY(t,TW.floor)+.45,1));
   TW.key.target.position.copy(c);TW.key.position.copy(c).add(new T.Vector3(-18,62,26));TW.key.target.updateMatrixWorld();
+}
+function twRoomLights(g,lay){
+  // a fixed set of five lights follows the chosen home, so changing homes never recompiles the shaders
+  const T=TW.T,keep=lay.rooms.filter(r=>['living','master','bed','kitchen','study'].includes(r[0])).slice(0,5);
+  if(!TW.rl){TW.rl=[];for(let i=0;i<5;i++){const L=new T.PointLight(0xffd3a0,0,10,2);TW.rl.push(L)}}
+  TW.rl.forEach((L,i)=>{const r=keep[i];g.add(L);if(!r){L.intensity=0;return}L.intensity=r[0]==='living'?60:32;L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2)});
 }
 function twWash(){
   const t=TWT[0],T=TW.T;
@@ -504,7 +512,7 @@ function twStations(){
   const street=at(12,-112,1.7),stLook=at(-2,4,72);
   const mid=twW(t.e,t.n,0).lerp(twW(t1.e,t1.n,0),.45);
   return {
-    project:{tg:mid.setY(72),az:52,el:19,dist:520,fov:38},
+    project:{tg:mid.setY(80),az:100,el:15,dist:600,fov:36},
     tower:{tg:twW(t.e,t.n,0).setY(98),az:t.brg+28,el:7,dist:310,fov:34},
     floor:{tg:at(-4,1,y),az:t.brg+16,el:56,dist:80,fov:40},
     home:{tg:at(ux,uz,y),az:t.brg-6,el:50,dist:27,fov:42},
@@ -621,10 +629,7 @@ function twSelect(no,k){
 function twRebuildPlateLights(){
   // the chosen home is lit room by room; rebuild the plate's lights and room labels
   const t=TWT[0],g=t.plate,T=TW.T;
-  for(const c of [...g.children])if(c.isPointLight)g.remove(c);
-  for(const U of TWU){const lay=twLayout(U.no),hero=U.no===TW.unit;
-    const lights=hero?lay.rooms.filter(r=>!['wardrobe','entry','laundry'].includes(r[0])):TW.phone?[]:[lay.rooms[0]];
-    for(const r of lights){const L=new T.PointLight(0xffd3a0,hero?(r[0]==='living'?55:30):26,hero?10:12,2);L.position.set((r[2]+r[3])/2,2.6,(r[4]+r[5])/2);g.add(L)}}
+  twRoomLights(g,twLayout(TW.unit));
   TW.rooms=twLayout(TW.unit).rooms.filter(r=>TWRL.includes(r[0])).map(r=>({label:r[1],kind:r[0],x:(r[2]+r[3])/2,z:(r[4]+r[5])/2,a:(r[3]-r[2])*(r[5]-r[4])}));
   TW.labs=TW.labs.filter(L=>{if(L.id[0]==='r'){L.el.remove();return false}return true});
   for(const r of TW.rooms)twLab('r'+r.label,`<b>${r.label.toUpperCase()}</b><i>${Math.round(r.a)} m²</i>`,['home'],'room',new T.Vector3());
