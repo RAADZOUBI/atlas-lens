@@ -2151,9 +2151,11 @@ function twStations(){
   // the tower shot looks at the chosen home's side, swung clear of the other tower
   const fa=twFaceAz(t,u),ob=(Math.atan2(o.e-t.e,o.n-t.n)*R2D+360)%360;
   let az=fa+23;for(const c of [fa+23,fa-23,fa+50,fa-50,fa+80,fa-80])if(Math.abs(rel(c-ob))>42){az=c;break}
+  // a phone held upright has less room between its bars: stand further back in the wide shots
+  const ph=TW.phone&&innerWidth<innerHeight?1.3:1;
   return {
-    project:{tg:mid.setY(92),az:100,el:15,dist:600,fov:36},
-    tower:{tg:twW(t.e,t.n,0).setY(Math.round((twY(t,t.floors)+8)*.53)),az:(az+360)%360,el:6,dist:400,fov:34},
+    project:{tg:mid.setY(92),az:100,el:15,dist:600*ph,fov:36},
+    tower:{tg:twW(t.e,t.n,0).setY(Math.round((twY(t,t.floors)+8)*.53)),az:(az+360)%360,el:6,dist:400*ph,fov:34},
     floor:{tg:at(-4,1,y),az:t.brg+16,el:58,dist:94,fov:40},
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
