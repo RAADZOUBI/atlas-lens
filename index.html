@@ -112,6 +112,8 @@ background:linear-gradient(180deg,rgba(95,224,255,.10),rgba(5,10,19,.74) 42%);bo
 #load .bar{height:2px;background:rgba(150,205,255,.15);margin:14px 0 12px;overflow:hidden}
 #load .bar i{display:block;height:100%;width:4%;background:var(--lock);transition:width .3s}
 #load p{margin:0;color:var(--dim)}
+#load.tap{cursor:pointer}
+#load.tap #lmsg{color:var(--lock);animation:blink 1.4s infinite}
 #load b{color:var(--ink);font-weight:500}
 #buf{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 12px;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.14em}
 
@@ -1358,6 +1360,7 @@ function liveMake(){
       liveFov();setPose(P);
       LIVE.ok=true;LIVE.loading=false;
       if(LIVE.on&&!flying&&cur<=LTOP)filmToLive(cur);
+      if(LIVE.act&&!ready)markReady();   // the live city needs no film to open
       liveUI();dirty=true;
     });
   }catch(e){LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not start';liveUI()}
@@ -2350,7 +2353,8 @@ function show(d){active=d;vin.classList.toggle('on',d==='in');vout.classList.tog
 function tourLabel(){tourB.textContent=touring||flying?'Stop':cur<TOP?'Descend':'Fly out'}
 function setFlying(b){flying=b;document.body.classList.toggle('flying',b);if(!b)wind(0);tourLabel();dirty=true}
 function preseek(){const o=active==='in'?vout:vin;if(o.readyState>=1)o.currentTime=active==='in'?tOut(R[cur]):tIn(R[cur])}
-function start(v){const p=v.play();if(p)p.catch(()=>{})}
+// if the phone refuses to play without a tap, a flight already under way cuts straight to its level
+function start(v){const p=v.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&flying&&target>=0)jump(target)})}
 function stamp(j){try{history.replaceState(null,'','#'+L[j].id)}catch(e){}}
 function go(j,o={}){
   if(!ready)return;
@@ -2784,6 +2788,16 @@ vin.addEventListener('loadedmetadata',()=>{vin.currentTime=tIn(R[cur]);setTimeou
 vin.addEventListener('seeked',()=>{if(!ready&&atRest())markReady()});
 vin.addEventListener('canplay',()=>{if(!ready&&atRest())markReady()});
 vout.addEventListener('loadedmetadata',()=>{prime(vout,()=>tOut(R[cur]))},{once:true});
+// A phone may refuse to start the film on its own (iPhone Low Power Mode, data saver, a film hidden under the
+// live map). After a few seconds the loading screen asks for a tap, which may always start it; if the film still
+// will not settle, the lens opens on the poster and the film starts with the first flight.
+setTimeout(()=>{if(!ready){lmsg.textContent='Tap to start';load.classList.add('tap')}},6000);
+load.addEventListener('click',()=>{
+  if(ready||!load.classList.contains('tap'))return;
+  lmsg.textContent='Starting the film';load.classList.remove('tap');
+  prime(vin,()=>tIn(R[cur]));prime(vout,()=>tOut(R[cur]));
+  setTimeout(()=>{if(!ready)markReady()},3000);
+});
 buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});

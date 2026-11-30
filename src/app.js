@@ -873,7 +873,8 @@ function show(d){active=d;vin.classList.toggle('on',d==='in');vout.classList.tog
 function tourLabel(){tourB.textContent=touring||flying?'Stop':cur<TOP?'Descend':'Fly out'}
 function setFlying(b){flying=b;document.body.classList.toggle('flying',b);if(!b)wind(0);tourLabel();dirty=true}
 function preseek(){const o=active==='in'?vout:vin;if(o.readyState>=1)o.currentTime=active==='in'?tOut(R[cur]):tIn(R[cur])}
-function start(v){const p=v.play();if(p)p.catch(()=>{})}
+// if the phone refuses to play without a tap, a flight already under way cuts straight to its level
+function start(v){const p=v.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&flying&&target>=0)jump(target)})}
 function stamp(j){try{history.replaceState(null,'','#'+L[j].id)}catch(e){}}
 function go(j,o={}){
   if(!ready)return;
@@ -1307,6 +1308,16 @@ vin.addEventListener('loadedmetadata',()=>{vin.currentTime=tIn(R[cur]);setTimeou
 vin.addEventListener('seeked',()=>{if(!ready&&atRest())markReady()});
 vin.addEventListener('canplay',()=>{if(!ready&&atRest())markReady()});
 vout.addEventListener('loadedmetadata',()=>{prime(vout,()=>tOut(R[cur]))},{once:true});
+// A phone may refuse to start the film on its own (iPhone Low Power Mode, data saver, a film hidden under the
+// live map). After a few seconds the loading screen asks for a tap, which may always start it; if the film still
+// will not settle, the lens opens on the poster and the film starts with the first flight.
+setTimeout(()=>{if(!ready){lmsg.textContent='Tap to start';load.classList.add('tap')}},6000);
+load.addEventListener('click',()=>{
+  if(ready||!load.classList.contains('tap'))return;
+  lmsg.textContent='Starting the film';load.classList.remove('tap');
+  prime(vin,()=>tIn(R[cur]));prime(vout,()=>tOut(R[cur]));
+  setTimeout(()=>{if(!ready)markReady()},3000);
+});
 buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});

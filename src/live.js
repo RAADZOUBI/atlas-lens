@@ -118,6 +118,7 @@ function liveMake(){
       liveFov();setPose(P);
       LIVE.ok=true;LIVE.loading=false;
       if(LIVE.on&&!flying&&cur<=LTOP)filmToLive(cur);
+      if(LIVE.act&&!ready)markReady();   // the live city needs no film to open
       liveUI();dirty=true;
     });
   }catch(e){LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not start';liveUI()}
