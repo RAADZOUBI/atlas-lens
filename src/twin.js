@@ -280,6 +280,7 @@ function twTowerBuild(t){
   t.glassU=new T.InstancedMesh(t.glass.geometry,t.Mu.glass,t.floors);
   t.paneU=new T.InstancedMesh(t.pane.geometry,t.Mu.pane,t.P.length);
   for(const x of [t.bandU,t.glassU])x.castShadow=true;t.bandU.receiveShadow=true;
+  t.pane.renderOrder=t.paneU.renderOrder=2;
   const top=twY(t,t.floors)+t.ftf,cr=new T.Mesh(new T.BoxGeometry(t.len+1.5,8.5,t.dep+1.5),t.Mu.crown);cr.position.y=top+4.25;
   const lit=new T.Mesh(new T.BoxGeometry(t.len+1.62,.5,t.dep+1.62),t.Mu.crownLit);lit.position.y=top+1.6;
   t.Mu.crown.color.setHex(t.crown);cr.castShadow=true;
@@ -508,7 +509,7 @@ function twLabelsBuild(){
   twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big tap',twW(t.e,t.n,top(t)+18),{street:'cw2'},'cw2');
   twLab('cw1',`<b>CREEK WATERS</b><i>50 floors · ${t1.sold}% sold · handover ${t1.hand}</i>`,['project','street'],'big tap',twW(t1.e,t1.n,top(t1)),{street:'cw1'},'cw1');
   twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view','cone'],'',twW(-7467,-1405,860));
-  twLab('cone','',['cone'],'big',new T.Vector3());
+  twLab('cone','',['cone'],'big',new T.Vector3());twLab('coneb','',['cone'],'',new T.Vector3());
   twLab('difc','<b>DIFC</b><i>6.6 km</i>',['view'],'',twW(-6602,182,330));
   twLab('creek','<b>DUBAI CREEK</b>',['project','view','cone'],'w',twW(-885,-200,30));
   twLab('canal','<b>CANAL</b><i>120 m from B203</i>',['project','street'],'w',twW(130,92,6),{street:'cw2'});
@@ -575,7 +576,7 @@ function twStations(){
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
     street:{pos:street,look:stLook,fov:64},
-    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*1100,v.n+Math.cos(fa*D2R)*1100,0),az:(fa+160)%360,el:46,dist:2100*ph,fov:42}})()
+    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*900,v.n+Math.cos(fa*D2R)*900,0),az:(fa+160)%360,el:62,dist:3200*ph,fov:46}})()
   };
 }
 function twOrbitOf(S){
@@ -772,11 +773,13 @@ function twCone(){
     const m=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.renderOrder=3;return m};
   const line=(pts,col,op)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));l.renderOrder=4;return l};
   const open=twArcs(v.open),blk=twArcs(v.blk);
-  if(open.length)g.add(fan(open,'#00b894',.55,650,7800));
+  if(open.length)g.add(fan(open,'#00b894',.34,650,4500));
   if(blk.length)g.add(fan(blk,'#3d4650',.6,110,380));
   for(const [b0,b1] of open)for(const b of [b0,b1])g.add(line([new T.Vector3(...pt(b,0)),new T.Vector3(...pt(b,3400))],'#00b894',.9));
   g.add(line([new T.Vector3(...pt(0,0)),twW(-7467,-1405,560)],v.burj?'#6fdcc0':'#8a929c',v.burj?.95:.45));
   TW.scene.add(g);TW.cone=g;
+  const LB=TW.labs.find(q=>q.id==='coneb'),bb=twBrg(v.e,v.n,-7467,-1405);
+  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*2200,v.n+Math.cos(bb*D2R)*2200,y+(560-y)*2200/7600+12));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'hidden by Creek Waters'}</i>`}
   if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`}
 }
 // switch layer: recolour both towers, move the sun, draw or clear the cone
