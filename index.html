@@ -701,6 +701,18 @@ body.twnarrow #twIntel{display:none}
 #twSunP .dd button[aria-pressed="true"]{background:rgba(242,166,0,.22);color:#ffd25c;box-shadow:inset 0 0 0 1px rgba(242,166,0,.6)}
 #twSunP input{width:100%;margin:0;accent-color:#f2a600}
 #twSunP p{margin:6px 0 0;font:500 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:.04em;color:var(--mute)}#twSunP p b{color:var(--ink)}
+/* Build: the timeline under both towers */
+#twBuildP{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:min(520px,calc(100% - 720px));min-width:320px;padding:10px 14px 9px;z-index:2}
+#twBuildP .bt{display:flex;align-items:center;gap:10px}
+#twBuildP .bt button{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(242,183,5,.2);color:#ffd25c;cursor:pointer;font:600 11px "IBM Plex Sans",sans-serif;box-shadow:inset 0 0 0 1px rgba(242,183,5,.6)}
+#twBuildP .bt button:hover{background:rgba(242,183,5,.32)}
+#twBuildP input{flex:1;margin:0;accent-color:#f2b705}
+#twBuildP .yr{position:relative;height:12px;margin:3px 0 0 40px}
+#twBuildP .yr span{position:absolute;top:0;transform:translateX(-50%);font:500 9px "IBM Plex Mono",monospace;color:var(--dim)}
+#twBuildP p{margin:7px 0 0;font:500 10.5px/1.5 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
+#twBuildP p em{display:block;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffd25c;margin-bottom:2px}
+#twBuildP p b{color:var(--ink);margin-right:4px}#twBuildP p i{font-style:normal;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#f472b6;margin-left:4px}
+#twLegend .bg{background:#3d6178;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}#twLegend .bf{background:#b3ada3}#twLegend .bc{background:#f2b705}#twLegend .bo{background:none;box-shadow:inset 0 0 0 1px #fff}
 #twTip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:grid;gap:2px;padding:8px 11px;min-width:190px;font:500 10.5px/1.35 "IBM Plex Mono",monospace}
 #twTip b{font-size:11.5px;color:var(--ink);letter-spacing:.06em}#twTip span{color:var(--mute)}#twTip i{font-style:normal;color:var(--lock)}
 #twTip em{font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
@@ -720,6 +732,7 @@ body.twnarrow #twIntel{display:none}
   #twLayers{left:8px;right:8px;top:86px;width:auto;display:flex;gap:2px;padding:3px}
   #twLayers>span{display:none}#twLayers button{flex:1;justify-content:center;gap:6px;height:28px;padding:0 4px;font-size:9px;letter-spacing:.08em}
   #twSunP{left:8px;right:8px;bottom:auto;top:158px;transform:none;width:auto;min-width:0;padding:8px 10px}
+  #twBuildP{left:8px;right:8px;bottom:auto;top:158px;transform:none;width:auto;min-width:0;padding:8px 10px}#twBuildP p{font-size:10px}
   #twinB,body.live #twinB{top:calc(var(--sh) - 78px);bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;font-size:11px;letter-spacing:.14em}
   #twinB i{font-size:8.5px}
 }
@@ -814,6 +827,7 @@ body.twnarrow #twIntel{display:none}
   <aside id="twIntel" class="gl br" aria-label="Atlas read of the selected home"></aside>
   <nav id="twLayers" class="gl" aria-label="Layers"></nav>
   <div id="twSunP" class="gl" hidden></div>
+  <div id="twBuildP" class="gl" hidden></div>
   <div id="twLegend" class="gl" hidden></div>
   <p id="twHint" class="gl" hidden></p>
 </div>
@@ -1119,6 +1133,12 @@ const HANDOVER1=2027.67,BUILD1=2023.6;
 const cw1Prog=t=>t<BUILD1?0:Math.round(t<=NOWT?sAt(CW1PH,t):sAt(CW1PF,t));
 // a tower's share built at time t, 0 to 1 (1 from handover on)
 const towerProg=(id,t)=>id==='cw1'?(t>=HANDOVER1?1:cw1Prog(t)/100):(t>=HANDOVER?1:cw2Prog(t)/100);
+// how a tower stands at time t: the structure leads (topped out at 62%), the glass follows from 25% (closed at 85%),
+// the crane leaves at 90%, the crown goes on from 92%. A demo build sequence shaped round the progress figure.
+function towerBuild(id,t){
+  const p=towerProg(id,t),c=v=>Math.max(0,Math.min(1,v));
+  return {p,fr:c(p/.62),gl:c((p-.25)/.6),crown:p>=.92,crane:p>0&&p<.9,done:p>=1};
+}
 const progTxt=(id,t)=>t<LAUNCH?'not launched':t<(id==='cw1'?BUILD1:BUILD0)?'not started':t>=(id==='cw1'?HANDOVER1:HANDOVER)?'handed over':`${Math.round(towerProg(id,t)*100)}% built`;
 const cw2Sold=t=>t<LAUNCH?0:Math.round(sAt(CW2S,t));
 const cw2Px=t=>t<LAUNCH?null:t<=NOWT?sAt(CW2X,t):sAt(CW2F,t);
@@ -1465,9 +1485,11 @@ const BASEMAP=()=>{
     colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
 };
 
-// ---- Creek Waters 1 and 2 on the map: blue glass, white floor plates and the crown, as in the 3D world ----
+// ---- Creek Waters 1 and 2 on the map: the 3D world's own tower models, at their build state on the time rail ----
 // Footprints, floors and heights come from the 3D world's towers (TWT), so the cut into 3D lands on the same shapes.
-const CWL=['cw-glass','cw-band','cw-crown','cw-front','cw-ghost'];
+// Until three.js has loaded (or if it cannot run) the towers are simple extrusions; then the full models take over:
+// glass and white floor plates, the bare concrete frame above, core, screens and a crane, the building site.
+const CWL=['cw-glass','cw-band','cw-crown','cw-front','cw-ghost','cw-frame','cw-proxy'];
 // the corners of a tower's footprint in east/north metres; x runs along the tower (to the south-east), z across it (to the south-west face)
 function towerEN(t,hl,hd,ox=0,oz=0){
   const a=(t.brg-90)*D2R,b=t.brg*D2R,A=[Math.sin(a),Math.cos(a)],B=[Math.sin(b),Math.cos(b)];
@@ -1478,64 +1500,136 @@ function towerRect(t,hl,hd,ox=0,oz=0){
   const c=towerEN(t,hl,hd,ox,oz).map(([e,n])=>poseLL({e,n}));
   return [[...c,c[0]]];
 }
-// where each tower stands on the time rail: floors built, the height they reach, the finished height.
-// CW2 follows the DLD inspections (74% Apr, 82% Jul 2026) and the forecast; CW1 is a demo curve.
+// the podium's footprint and height, as the 3D world's site has it
+const towerPod=t=>t.id==='cw2'?[105,16,60,22.5,-16]:[70,14,48,6,-6];
+// where each tower stands on the time rail (towerBuild: CW2 from the DLD inspections and forecast, CW1 a demo curve)
 function towerState(t){
-  const full=twY(t,t.floors)+t.ftf,pr=towerProg(t.id,S.t);
-  const n=pr>=1?t.floors:Math.max(0,Math.floor(pr*t.floors+1e-6)),hb=pr>=1?full:pr>0?twY(t,1)+n*t.ftf:0;
-  return {full,pr,n,hb};
+  const full=twY(t,t.floors)+t.ftf,st=towerBuild(t.id,S.t),[n,g]=twBuildN(t,st);
+  return {full,pr:st.p,n,g,hb:n>0?twY(t,n)+t.ftf:0,st};
 }
 let TWKEY='';
-const towerKey=()=>TWT.map(t=>{const st=towerState(t);return st.pr>=1?'F':st.n+(st.pr>0?'b':'p')}).join('|');
-// built floors are solid glass with their white plates; the floors still to come are a pale ghost of the finished
-// tower, with an amber band on the working floor; the crown goes on at completion
+const towerKey=()=>TWT.map(t=>{const s=towerState(t);return s.n+'.'+s.g+(s.st.crown?'c':'')+(s.pr>0?'b':'p')+Math.round(towerPod(t)[1]*Math.max(0,Math.min(1,(s.pr-.02)/.16))*2)}).join('|');
+// the simple version: glass floors, concrete frame above, an amber band on the working floor, a pale ghost of the rest;
+// plus the stand-in for the full models: near invisible, it casts the tower's shadow and takes the taps
 function towerData(){
   const F=[],f=(t,kind,g,base,top,x={})=>F.push({type:'Feature',properties:{tw:t.id,kind,base,top,...x},geometry:{type:'Polygon',coordinates:g}});
   for(const t of TWT){
-    const {full,pr,n,hb}=towerState(t);
-    if(hb>0)f(t,'glass',towerRect(t,t.len/2,t.dep/2),0,hb);
-    for(let k=1;k<=t.floors;k++){const y=twY(t,k);f(t,k<=n?'band':'gband',towerRect(t,t.len/2+.55,t.dep/2+.55),y,y+.45)}
-    if(hb>0)for(const sx of [-1,1])for(const sz of [-1,1])f(t,'band',towerRect(t,.6,.6,sx*(t.len/2+.25),sz*(t.dep/2+.25)),0,hb);
-    if(pr>=1)f(t,'crown',towerRect(t,t.len/2+.75,t.dep/2+.75),full,full+8.5,{color:t.id==='cw2'?'#a8957c':'#8a939c'});
+    const {full,pr,n,g,hb,st}=towerState(t),hg=g>0?twY(t,g)+t.ftf:0;
+    if(hg>0)f(t,'glass',towerRect(t,t.len/2,t.dep/2),0,hg);
+    if(hb>hg)f(t,'frame',towerRect(t,t.len/2-.4,t.dep/2-.4),hg,hb);
+    for(let k=1;k<=g;k++){const y=twY(t,k);f(t,'band',towerRect(t,t.len/2+.55,t.dep/2+.55),y,y+.45)}
+    if(hg>0)for(const sx of [-1,1])for(const sz of [-1,1])f(t,'band',towerRect(t,.6,.6,sx*(t.len/2+.25),sz*(t.dep/2+.25)),0,hg);
+    if(st.crown)f(t,'crown',towerRect(t,t.len/2+.75,t.dep/2+.75),full,full+8.5,{color:t.id==='cw2'?'#a8957c':'#8a939c'});
     else{
       f(t,'ghost',towerRect(t,t.len/2,t.dep/2),hb,full+8.5);
-      if(pr>0)f(t,'front',towerRect(t,t.len/2+.95,t.dep/2+.95),Math.max(0,hb-1),hb+.15);
+      if(pr>0&&n<t.floors)f(t,'front',towerRect(t,t.len/2+.95,t.dep/2+.95),Math.max(0,hb-1),hb+.15);
     }
+    // the stand-in: the built structure, a little inside the model so it never shows; and the podium
+    const top=st.crown?full+8.5:hb;
+    if(top>0)f(t,'proxy',towerRect(t,t.len/2-1.6,t.dep/2-1.6),0,top);
+    const P=towerPod(t),ph=P[1]*Math.max(0,Math.min(1,(pr-.02)/.16));
+    if(ph>.2)f(t,'proxy',towerRect(t,P[0]/2-.6,P[2]/2-.6,P[3],P[4]),0,ph);
   }
   TWKEY=towerKey();
   return {type:'FeatureCollection',features:F};
 }
-// called on every lens render: new data only when a tower gains or loses a floor
+// called on every lens render: new data only when a tower's state changes
 function liveTowerSync(){
-  const m=LIVE.map;if(!m||!LIVE.act||!m.getSource('cw')||towerKey()===TWKEY)return;
-  try{m.getSource('cw').setData(towerData())}catch(e){}
+  const m=LIVE.map;if(!m||!LIVE.act||!m.getSource('cw'))return;
+  if(towerKey()!==TWKEY){try{m.getSource('cw').setData(towerData())}catch(e){}}
+  live3dSync();
 }
 function liveTowers(m){
   const fc=fs=>({type:'FeatureCollection',features:fs});
   m.addSource('cw',{type:'geojson',data:towerData()});
   m.addSource('cwc',{type:'geojson',data:fc(TWT.map(t=>({type:'Feature',properties:{tw:t.id},geometry:{type:'Point',coordinates:poseLL(t)}})))});
-  m.addSource('cwclip',{type:'geojson',data:fc(TWT.map(t=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:towerRect(t,t.len/2+6,t.dep/2+6)}})))});
-  // nothing of the base map stands inside our towers
+  // nothing of the base map stands inside our towers or on their podiums
+  const P=t=>towerPod(t);
+  m.addSource('cwclip',{type:'geojson',data:fc(TWT.flatMap(t=>[towerRect(t,t.len/2+6,t.dep/2+6),towerRect(t,P(t)[0]/2+4,P(t)[2]/2+4,P(t)[3],P(t)[4])].map(g=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:g}}))))});
   m.addLayer({id:'cw-clip',type:'clip',source:'cwclip',layout:{'clip-layer-types':['model'],'clip-layer-scope':['basemap']}});
   // a soft glow on the ground round each tower: the project is the one lit thing in the city
   const mpp=z=>40075016.686*Math.cos(LAT0*D2R)/(512*2**z),R=80;
   m.addLayer({id:'cw-halo',type:'circle',source:'cwc',slot:'middle',paint:{'circle-radius':['interpolate',['exponential',2],['zoom'],10,R/mpp(10),22,R/mpp(22)],
-    'circle-color':'#38bdf8','circle-opacity':.45,'circle-blur':1,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
+    'circle-color':'#38bdf8','circle-opacity':.4,'circle-blur':1,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
   const X=(id,kind,paint)=>m.addLayer({id,type:'fill-extrusion',source:'cw',filter:['==',['get','kind'],kind],
     paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],...paint}});
   X('cw-glass','glass',{'fill-extrusion-color':'#4d88b6','fill-extrusion-emissive-strength':.2,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.2});
+  X('cw-frame','frame',{'fill-extrusion-color':'#a9a39a','fill-extrusion-emissive-strength':.1,'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.25});
   X('cw-band','band',{'fill-extrusion-color':'#e3ebf2','fill-extrusion-emissive-strength':.22,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
   X('cw-crown','crown',{'fill-extrusion-color':['get','color'],'fill-extrusion-emissive-strength':.1,'fill-extrusion-vertical-gradient':false,'fill-extrusion-cast-shadows':true});
   X('cw-front','front',{'fill-extrusion-color':'#f5a524','fill-extrusion-emissive-strength':.65,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false});
   // the floors still to come: one pale, see-through layer drawn last, so the solid towers show through it
-  m.addLayer({id:'cw-ghost',type:'fill-extrusion',source:'cw',filter:['match',['get','kind'],['ghost','gband'],true,false],
-    paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],'fill-extrusion-color':['match',['get','kind'],'gband','#ffffff','#cfe2f0'],
+  m.addLayer({id:'cw-ghost',type:'fill-extrusion',source:'cw',filter:['==',['get','kind'],'ghost'],
+    paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],'fill-extrusion-color':'#cfe2f0',
       'fill-extrusion-opacity':.34,'fill-extrusion-emissive-strength':.6,'fill-extrusion-vertical-gradient':false,'fill-extrusion-ambient-occlusion-intensity':0,'fill-extrusion-cast-shadows':false}});
+  // the stand-in for the full models: hidden until they are up (a layer at opacity 0 casts no shadow, so 0.02)
+  m.addLayer({id:'cw-proxy',type:'fill-extrusion',source:'cw',filter:['==',['get','kind'],'proxy'],layout:{visibility:'none'},
+    paint:{'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','top'],'fill-extrusion-color':'#5b7a8f','fill-extrusion-opacity':.02,'fill-extrusion-cast-shadows':true}});
   // a tap on either tower opens it in the 3D world
   for(const id of CWL){
     m.on('mouseenter',id,()=>{if(LIVE.hands)m.getCanvas().style.cursor='pointer'});
     m.on('mouseleave',id,()=>{m.getCanvas().style.cursor=''});
   }
+  // the full models, once three.js is in (the same loader as the 3D world)
+  twLoad().then(()=>{if(TW.ok&&LIVE.map===m)live3d(m)}).catch(()=>{});
+}
+
+// ---- the full models inside the map: three.js draws into the map's own canvas and depth buffer ----
+// The scene is the 3D world's frame (x east, y up, z south, metres from B203), placed on the map at B203.
+// Mapbox hands over its camera matrix; the camera's real position goes in too, so the glass reflects the sky properly.
+const L3={on:false,ready:false,ren:null,scene:null,cam:null,cm:{},wk:{},site:{},mc:null,s:0};
+const L3SUN={dawn:[120,50],day:[180,20],dusk:[240,80],night:[270,20]};   // the base map's sun per light preset
+function live3d(m){
+  if(L3.on)return;L3.on=true;
+  const T=TW.T,mc=mapboxgl.MercatorCoordinate.fromLngLat([LON0,LAT0],0);L3.mc=mc;L3.s=mc.meterInMercatorCoordinateUnits();
+  const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
+  const layer={id:'cw-3d',type:'custom',renderingMode:'3d',
+    onAdd(map,gl){
+      try{
+        const ren=new T.WebGLRenderer({canvas:map.getCanvas(),context:gl,antialias:true});
+        ren.autoClear=false;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+        const sc=new T.Scene(),cam=new T.PerspectiveCamera();cam.matrixAutoUpdate=false;
+        const [az,po]=(L3SUN[lightPreset()]||L3SUN.day).map(v=>v*D2R),dir=[Math.sin(az)*Math.sin(po),Math.cos(po),-Math.cos(az)*Math.sin(po)];
+        const key=new T.DirectionalLight(0xfff4e2,2.3);key.position.set(dir[0],dir[1],dir[2]);sc.add(key);
+        sc.add(new T.HemisphereLight(0xdde8f2,0xc7b694,.9));
+        sc.environment=twSkyTex(dir);sc.environmentIntensity=.7;
+        const R=twMats();
+        for(const t of TWT){
+          L3.cm[t.id]=twCMBuild(t,R.M,sc);L3.wk[t.id]=twWorksBuild(t,R.M,sc);
+          L3.site[t.id]=twSite(t,t.id==='cw2',{parent:sc,M:R.M,MI:R.MI});
+        }
+        Object.assign(L3,{ren,scene:sc,cam,ready:true});
+        live3dSync(true);
+        // the full models take over from the simple extrusions; the stand-in keeps the shadows and the taps
+        for(const id of ['cw-glass','cw-frame','cw-band','cw-crown','cw-front','cw-ghost'])map.setLayoutProperty(id,'visibility','none');
+        map.setLayoutProperty('cw-proxy','visibility','visible');
+      }catch(e){L3.ready=false;fail('3d',e)}
+    },
+    render(gl,matrix){
+      if(!L3.ready)return;
+      try{
+        const T=TW.T,mc=L3.mc,s=L3.s,cp=LIVE.map.getFreeCameraOptions().position;
+        const V=new T.Matrix4().makeTranslation((cp.x-mc.x)/s,(cp.z-mc.z)/s,(cp.y-mc.y)/s);
+        const Lm=new T.Matrix4().makeTranslation(mc.x,mc.y,mc.z).scale(new T.Vector3(s,-s,s)).multiply(new T.Matrix4().makeRotationX(Math.PI/2));
+        const c=L3.cam;c.matrix.copy(V);c.matrixWorld.copy(V);c.matrixWorldInverse.copy(V).invert();
+        c.projectionMatrix.fromArray(matrix).multiply(Lm).multiply(V);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+        L3.ren.resetState();L3.ren.render(L3.scene,c);
+      }catch(e){L3.ready=false;fail('3d render',e)}
+    }};
+  try{m.addLayer(layer)}catch(e){fail('3d add',e)}
+}
+// the models follow the time rail; the map redraws only when something visible changed
+function live3dSync(force){
+  if(!L3.ready)return;
+  let ch=!!force;
+  for(const t of TWT){
+    const st=towerBuild(t.id,S.t);
+    if(force)L3.cm[t.id].key='';
+    if(twCMApply(L3.cm[t.id],st))ch=true;
+    if(twWorksApply(L3.wk[t.id],st))ch=true;
+    const fin=st.p>=1;if(L3.site[t.id].visible!==fin){L3.site[t.id].visible=fin;ch=true}
+  }
+  if(ch&&LIVE.map)LIVE.map.triggerRepaint();
 }
 
 // ---- any other building: hover to light it, tap to pick it and read its height and distance from the project ----
@@ -1942,6 +2036,13 @@ function twBuild(){
 // (plain radians: this runs before app.js defines D2R)
 const TWSUN=(()=>{const r=Math.PI/180,az=158*r,el=52*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
 function twSky(dir){
+  const T=TW.T,tex=twSkyTex(dir);
+  const old=[TW.scene.background,TW.scene.environment];TW.scene.background=tex;
+  const pm=new T.PMREMGenerator(TW.ren);TW.scene.environment=pm.fromEquirectangular(tex).texture;pm.dispose();
+  for(const o of old)if(o&&o.dispose)o.dispose();
+  TW.scene.environmentIntensity=.62;
+}
+function twSkyTex(dir){
   const T=TW.T,S=dir||TWSUN,low=Math.max(0,1-Math.asin(S[1])*180/Math.PI/18),tex=twCanvas(1024,512,(x,w,h)=>{
     // clear Gulf sky, a pale haze band at the horizon, warm dust below it
     const g=x.createLinearGradient(0,0,0,h);
@@ -1966,17 +2067,19 @@ function twSky(dir){
     x.globalAlpha=1;
   });
   tex.mapping=T.EquirectangularReflectionMapping;
-  const old=[TW.scene.background,TW.scene.environment];TW.scene.background=tex;
-  const pm=new T.PMREMGenerator(TW.ren);TW.scene.environment=pm.fromEquirectangular(tex).texture;pm.dispose();
-  for(const o of old)if(o&&o.dispose)o.dispose();
-  TW.scene.environmentIntensity=.62;
+  return tex;
 }
-function twMaterials(){
+function twMaterials(){const r=twMats();TW.M=r.M;TW.MI=r.MI}
+// one set of materials per renderer: the 3D world has its own, the live map's three.js layer its own
+function twMats(){
   const T=TW.T,S=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
+  // a tower crane's lattice: yellow steel, see-through between the members
+  const lat=twCanvas(64,64,(x,w,h)=>{x.strokeStyle='#f2b705';x.lineWidth=7;x.strokeRect(3.5,3.5,w-7,h-7);x.lineWidth=4.5;x.beginPath();x.moveTo(5,h-5);x.lineTo(w-5,5);x.stroke()});
+  lat.wrapS=lat.wrapT=T.RepeatWrapping;lat.anisotropy=4;
   // a window panel: the status colour, with thin mullions
   const pane=twCanvas(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff');g.addColorStop(1,'#d9d9d9');
     x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<5;i++)x.fillRect(4+i*13,0,2,h)});
-  TW.M={
+  const M={
     band:S(0xf2f0eb,{roughness:.55}),
     glass:S(0x3d6178,{roughness:.05,metalness:.88,envMapIntensity:1.25}),
     pane:new T.MeshBasicMaterial({map:pane,transparent:true,opacity:.9,depthWrite:false}),
@@ -1989,9 +2092,16 @@ function twMaterials(){
     poolW:S(0x45b8d6,{roughness:.06,metalness:.2,emissive:0x0c6f8f,emissiveIntensity:.3}),
     led:S(0x9aa3ad,{roughness:.35,metalness:.7}),
     sel:new T.LineBasicMaterial({color:new T.Color(.05,.72,1),transparent:true}),
-    stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false})
+    stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),
+    // building sites: bare concrete, the dark inside of an open floor, climbing screens, formwork, crane steel, hoarding
+    conc:S(0xb3ada3,{roughness:.92}),concD:S(0x958f86,{roughness:.95}),void:S(0x2b2f35,{roughness:1}),screen:S(0xdde1e4,{roughness:.6}),
+    form:S(0xa0482a,{roughness:.8}),lat:new T.MeshStandardMaterial({map:lat,roughness:.55,metalness:.3,alphaTest:.5,side:T.DoubleSide}),
+    yel:S(0xf2b705,{roughness:.5,metalness:.3}),cwt:S(0x9aa0a6,{roughness:.9}),cab:S(0xf4f4f0,{roughness:.4}),
+    hoard:S(0xf2f1ec,{roughness:.8}),hoardB:S(0x1d5f7a,{roughness:.7}),cabin:S(0xeceae4,{roughness:.6}),sand:S(0xc9b48f,{roughness:1}),
+    ghost:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),
+    tie:new T.LineBasicMaterial({color:0xd9a404})
   };
-  TW.MI={
+  const MI={
     oak:S(0x9a7352,{roughness:.55}),floorS:S(0xd2cabd,{roughness:.4}),wall:S(0xe9e5de,{roughness:.95}),core:S(0x7f848c,{roughness:.9}),
     fabric:S(0xcdc5b8,{roughness:1}),fabric2:S(0x8e8275,{roughness:1}),cream:S(0xe4ddd1,{roughness:1}),throw:S(0xb99f80,{roughness:1}),
     white:S(0xf2f0eb,{roughness:.6}),wood:S(0x6c4a33,{roughness:.6}),dark:S(0x22252b,{roughness:.55}),brass:S(0xb48a52,{roughness:.35,metalness:.85}),
@@ -2001,6 +2111,7 @@ function twMaterials(){
     glassI:new T.MeshStandardMaterial({color:0xcfe9ff,roughness:.05,metalness:.2,transparent:true,opacity:.22,depthWrite:false}),
     lamp:S(0xf4efe6,{roughness:.5})
   };
+  return {M,MI};
 }
 function twGround(){
   const T=TW.T,M=TW.M,b=54*D2R;
@@ -2074,6 +2185,14 @@ function twEdges(r,t){
   if(x1>=22.99)E.push({a:[hx,z1*sz],b:[hx,z0*sz],ry:Math.PI/2});
   return E;
 }
+// one floor's white frame: the slab edge, the corner columns and the mullions
+function twBandGeo(t){
+  const fh=t.ftf-.36,hx=t.len/2+.3,hz=t.dep/2+.3,fr=[twBox(t.len+1.1,.36,t.dep+1.1,0,0,0)];
+  for(const sx of [-1,1])for(const sz of [-1,1])fr.push(twBox(1.1,fh,1.1,sx*hx,.18+fh/2,sz*hz));
+  for(let i=1;i<8;i++){const x=-t.len/2+t.len*i/8;fr.push(twBox(.28,fh,.7,x,.18+fh/2,hz),twBox(.28,fh,.7,x,.18+fh/2,-hz))}
+  for(let i=1;i<4;i++){const z=-t.dep/2+t.dep*i/4;fr.push(twBox(.7,fh,.28,hx,.18+fh/2,z),twBox(.7,fh,.28,-hx,.18+fh/2,z))}
+  return TW.X.merge(fr,false);
+}
 function twTowerBuild(t){
   const T=TW.T,M=TW.M,g=new T.Group();g.position.copy(twW(t.e,t.n,0));g.rotation.y=(180-t.brg)*D2R;TW.scene.add(g);t.g=g;
   t.P=[];
@@ -2089,11 +2208,7 @@ function twTowerBuild(t){
       }
     }
   }
-  const fh=t.ftf-.36,hx=t.len/2+.3,hz=t.dep/2+.3,fr=[twBox(t.len+1.1,.36,t.dep+1.1,0,0,0)];
-  for(const sx of [-1,1])for(const sz of [-1,1])fr.push(twBox(1.1,fh,1.1,sx*hx,.18+fh/2,sz*hz));
-  for(let i=1;i<8;i++){const x=-t.len/2+t.len*i/8;fr.push(twBox(.28,fh,.7,x,.18+fh/2,hz),twBox(.28,fh,.7,x,.18+fh/2,-hz))}
-  for(let i=1;i<4;i++){const z=-t.dep/2+t.dep*i/4;fr.push(twBox(.7,fh,.28,hx,.18+fh/2,z),twBox(.7,fh,.28,-hx,.18+fh/2,z))}
-  t.band=new T.InstancedMesh(TW.X.merge(fr,false),M.band,t.floors);
+  t.band=new T.InstancedMesh(twBandGeo(t),M.band,t.floors);
   t.glass=new T.InstancedMesh(new T.BoxGeometry(t.len,t.ftf-.45,t.dep),M.glass,t.floors);
   t.pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),M.pane,t.P.length);
   for(const x of [t.band,t.glass])x.castShadow=true;t.band.receiveShadow=true;
@@ -2122,7 +2237,7 @@ function twSelBox(t){
 // one tower's floors and lit windows; an open tower leaves its chosen floor empty for the plate
 function twTowerFill(t){
   const T=TW.T,m=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),c=new T.Color(),cur=t===twT(),k0=cur?TW.floor:t.k,cut=t.open?k0:t.floors+1;
-  let ib=0,ig=0,ibu=0,igu=0,ip=0,ipu=0;t.pi=[];t.piU=[];
+  let ib=0,ig=0,ibu=0,igu=0,ip=0,ipu=0;t.pi=[];t.piU=[];const md=TW.mode==='build'?'status':TW.mode;
   for(let k=1;k<=t.floors;k++){
     const y=twY(t,k);
     m.makeTranslation(0,y+.225,0);
@@ -2134,9 +2249,9 @@ function twTowerFill(t){
   for(let i=0;i<t.P.length;i++){
     const P=t.P[i];if(P.k===cut)continue;
     const hero=cur&&P.k===TW.floor&&P.no===TW.unit;
-    if(TW.mode==='status'&&P.st==='sold'&&!hero)continue;
+    if(md==='status'&&P.st==='sold'&&!hero)continue;
     p.set(P.x,twY(t,P.k)+.45+1.3,P.z);q.setFromAxisAngle(new T.Vector3(0,1,0),P.ry);s.set(P.w,2.25,1);m.compose(p,q,s);
-    if(hero)c.setRGB(1,1,1);else if(TW.mode==='status'){const C=TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b)}else c.copy(twRampC(TW.mode,twLayerN(t,P.k,P.no)));
+    if(hero)c.setRGB(1,1,1);else if(md==='status'){const C=TWC[P.st];c.setRGB(C[0]*P.b,C[1]*P.b,C[2]*P.b)}else c.copy(twRampC(md,twLayerN(t,P.k,P.no)));
     if(P.k<cut){t.pi[ip]=i;t.pane.setMatrixAt(ip,m);t.pane.setColorAt(ip++,c)}else{t.piU[ipu]=i;t.paneU.setMatrixAt(ipu,m);t.paneU.setColorAt(ipu++,c)}
   }
   t.pane.count=ip;t.paneU.count=ipu;
@@ -2147,8 +2262,9 @@ function twTowerFill(t){
 }
 
 // ---- the site around each tower: podium, pool deck, the park on the canal, palms and lamps ----
-function twSite(t,full){
-  const T=TW.T,M=TW.M,g=new T.Group();g.position.copy(twW(t.e,t.n,0));g.rotation.y=(180-t.brg)*D2R;TW.scene.add(g);
+function twSite(t,full,P){
+  P=P||{parent:TW.scene,M:TW.M,MI:TW.MI};
+  const T=TW.T,M=P.M,own=P.parent===TW.scene,g=new T.Group();g.position.copy(twW(t.e,t.n,0));g.rotation.y=(180-t.brg)*D2R;P.parent.add(g);
   const bag={},put=(k,geo)=>(bag[k]=bag[k]||[]).push(geo);
   if(full){
     put('stone',twBox(105,16,60,22.5,8,-16));                       // podium, B203 on its canal side
@@ -2166,8 +2282,9 @@ function twSite(t,full){
     put('stone',twBox(70,14,48,6,7,-6));put('stoneD',twBox(70.6,.5,48.6,6,14.2,-6));
     for(const y of [3.2,7.4,11.6])put('led',twBox(70.6,.18,.2,6,y,-30.1));
   }
-  twMeshes(bag,{...M,...TW.MI},g,false,true);
-  if(!full)return;
+  twMeshes(bag,{...M,...P.MI},g,false,true);
+  if(own)t.siteG=g;
+  if(!full)return g;
   // palms along the promenade
   const rnd=twRng(5),trunks=[],fronds=[];
   for(let x=-48;x<=138;x+=11)for(const z of [-58,-88,-118,-134]){
@@ -2184,7 +2301,109 @@ function twSite(t,full){
   }
   g.add(new T.Mesh(TW.X.merge(posts,false),M.post),new T.Mesh(TW.X.merge(bulbs,false),M.bulb));
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  TW.site=g;
+  if(own)TW.site=g;
+  return g;
+}
+
+// ---- a tower under construction, for the Build layer and the live map ----
+// The glass floors; above them the bare concrete frame, dark inside; the core and its formwork leading the frame, with
+// climbing screens round the top floors and a tower crane on the core; a faint outline of the finished tower above.
+// How far each part has got comes from towerBuild (the progress figure, shaped into a demo build sequence).
+function twBuildN(t,st){
+  const nF=st.fr>=1?t.floors:Math.floor(st.fr*t.floors+1e-6);
+  return [nF,st.gl>=1?t.floors:Math.min(Math.max(0,nF-2),Math.floor(st.gl*t.floors+1e-6))];
+}
+// a box whose faces repeat a texture every 2.2 m (the crane's lattice)
+function twLatBox(w,h,d,x,y,z){
+  const b=new TW.T.BoxGeometry(w,h,d),uv=b.attributes.uv,nn=b.attributes.normal;
+  for(let i=0;i<uv.count;i++){const ax=Math.abs(nn.getX(i))>.5,ay=Math.abs(nn.getY(i))>.5;uv.setXY(i,uv.getX(i)*(ax?d:w)/2.2,uv.getY(i)*(ay?d:h)/2.2)}
+  b.translate(x,y,z);return b;
+}
+// a tower crane: the lattice mast, and on the slewing ring the jib, the counter-jib and its weights, the cab, the hook
+function twCrane(M,jib){
+  const T=TW.T,g=new T.Group(),H=22,sl=new T.Group();sl.position.y=H;
+  g.add(new T.Mesh(twLatBox(2.2,H,2.2,0,H/2,0),M.lat));
+  const lat=[twLatBox(jib,1.8,1.8,jib/2+1.1,.9,0),twLatBox(16,1.5,2.2,-8-1.1,.75,0),twLatBox(1.5,7.5,1.5,0,1.8+3.75,0)];
+  sl.add(new T.Mesh(TW.X.merge(lat,false),M.lat));
+  sl.add(new T.Mesh(TW.X.merge([twBox(3.2,.7,3.2,0,.35,0),twBox(1.2,.5,2.4,jib*.62,-.25,0)],false),M.yel));
+  const cw=new T.Mesh(twBox(3,3.2,2.6,-15,-.9,0),M.cwt),cab=new T.Mesh(twBox(2.2,2.3,2,2.2,-1.2,1.9),M.cab);sl.add(cw,cab);
+  // the pendants from the apex to both ends, and the hook hanging from the trolley
+  const P=[0,9.3,0, jib+1.1,1.8,0, 0,9.3,0, -17,1.5,0, jib*.62,-.5,0, jib*.62,-26,0];
+  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(P,3));sl.add(new T.LineSegments(tg,M.tie));
+  sl.add(new T.Mesh(twBox(1,1.4,1,jib*.62,-26.7,0),M.yel));
+  g.add(sl);g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return {g,sl};
+}
+function twCMBuild(t,M,parent){
+  const T=TW.T,g=new T.Group();g.position.copy(twW(t.e,t.n,0));g.rotation.y=(180-t.brg)*D2R;parent.add(g);
+  const cm={t,g,key:''};
+  cm.band=new T.InstancedMesh(twBandGeo(t),M.band,t.floors);
+  cm.glass=new T.InstancedMesh(new T.BoxGeometry(t.len,t.ftf-.45,t.dep),M.glass,t.floors);
+  // the bare frame: the slab and a ring of columns in concrete
+  const fh=t.ftf-.32,fr=[twBox(t.len+.5,.32,t.dep+.5,0,.16,0)];
+  for(let i=0;i<=6;i++){const x=-t.len/2+.5+(t.len-1)*i/6;for(const z of [-t.dep/2+.5,t.dep/2-.5])fr.push(twBox(.8,fh,.8,x,.32+fh/2,z))}
+  for(let i=1;i<3;i++){const z=-t.dep/2+.5+(t.dep-1)*i/3;for(const x of [-t.len/2+.5,t.len/2-.5])fr.push(twBox(.8,fh,.8,x,.32+fh/2,z))}
+  cm.frame=new T.InstancedMesh(TW.X.merge(fr,false),M.conc,t.floors);
+  cm.void=new T.InstancedMesh(new T.BoxGeometry(t.len-2.6,t.ftf-.5,t.dep-2.6),M.void,t.floors);
+  cm.core=new T.Mesh(new T.BoxGeometry(16,1,9),M.concD);
+  cm.form=new T.Mesh(new T.BoxGeometry(17.4,4.2,10.4),M.form);
+  const H=3*t.ftf+1.2,sc=[twBox(t.len+2.4,H,.25,0,H/2,t.dep/2+1.1),twBox(t.len+2.4,H,.25,0,H/2,-t.dep/2-1.1),twBox(.25,H,t.dep+2.4,t.len/2+1.1,H/2,0),twBox(.25,H,t.dep+2.4,-t.len/2-1.1,H/2,0)];
+  cm.screen=new T.Mesh(TW.X.merge(sc,false),M.screen);
+  const cr=twCrane(M,t.id==='cw2'?40:36);cm.crane=cr.g;cm.sl=cr.sl;cm.yaw0=t.id==='cw2'?.9:-2.2;cm.ph=t.id==='cw2'?0:2.1;cm.sl.rotation.y=cm.yaw0;
+  const cmat=M.crown.clone();cmat.color.setHex(t.crown);
+  cm.crown=new T.Mesh(new T.BoxGeometry(t.len+1.5,8.5,t.dep+1.5),cmat);
+  cm.crownLit=new T.Mesh(new T.BoxGeometry(t.len+1.62,.5,t.dep+1.62),M.crownLit);
+  cm.ghost=new T.LineSegments(new T.BufferGeometry(),M.ghost);
+  for(const x of [cm.band,cm.glass,cm.frame,cm.core,cm.form,cm.screen,cm.crown])x.castShadow=true;cm.band.receiveShadow=cm.frame.receiveShadow=true;
+  g.add(cm.band,cm.glass,cm.frame,cm.void,cm.core,cm.form,cm.screen,cm.crane,cm.crown,cm.crownLit,cm.ghost);
+  return cm;
+}
+// set one tower to a build state; false when nothing visible changed
+function twCMApply(cm,st){
+  const t=cm.t,[nF,nG]=twBuildN(t,st),key=nF+'|'+nG+'|'+(st.crown?1:0)+(st.crane?1:0);
+  if(key===cm.key)return false;cm.key=key;
+  const m=new TW.T.Matrix4();let ib=0,ig=0,iff=0,iv=0;
+  for(let k=1;k<=t.floors;k++){
+    const y=twY(t,k);
+    if(k<=nG){m.makeTranslation(0,y+.225,0);cm.band.setMatrixAt(ib++,m);m.makeTranslation(0,y+.45+(t.ftf-.45)/2,0);cm.glass.setMatrixAt(ig++,m)}
+    else if(k<=nF){m.makeTranslation(0,y,0);cm.frame.setMatrixAt(iff++,m);m.makeTranslation(0,y+.32+(t.ftf-.5)/2,0);cm.void.setMatrixAt(iv++,m)}
+  }
+  cm.band.count=ib;cm.glass.count=ig;cm.frame.count=iff;cm.void.count=iv;
+  for(const x of [cm.band,cm.glass,cm.frame,cm.void]){x.instanceMatrix.needsUpdate=true;x.boundingSphere=null;x.boundingBox=null}
+  const full=twY(t,t.floors)+t.ftf,topF=nF>0?twY(t,nF)+t.ftf:0,rising=nF>0&&nF<t.floors;
+  // the core leads the floors by two; once topped out it stands at the roof until the crown goes on
+  const coreTop=nF<=0?0:rising?Math.min(full+3,topF+2*t.ftf):full+1.2;
+  cm.core.visible=nF>0&&!st.crown;cm.core.scale.y=Math.max(.01,coreTop);cm.core.position.y=coreTop/2;
+  cm.form.visible=rising;cm.form.position.y=coreTop-1.6;
+  cm.screen.visible=rising&&nF>=4;cm.screen.position.y=Math.max(0,topF-3*t.ftf+.4);
+  cm.crane.visible=st.crane&&nF>0;cm.crane.position.y=coreTop+(rising?.6:0);
+  cm.crown.visible=cm.crownLit.visible=!!st.crown;cm.crown.position.y=full+4.25;cm.crownLit.position.y=full+1.6;
+  // the finished tower's outline above the frame: its four edges and a line every second floor
+  const hx=t.len/2+.55,hz=t.dep/2+.55,P=[],ring=y=>P.push(-hx,y,-hz,hx,y,-hz, hx,y,-hz,hx,y,hz, hx,y,hz,-hx,y,hz, -hx,y,hz,-hx,y,-hz);
+  if(!st.crown){
+    const y0=topF,y1=full+8.5;
+    for(const [x,z] of [[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]])P.push(x,y0,z,x,y1,z);
+    for(let k=nF+2;k<=t.floors;k+=2)ring(twY(t,k));ring(full);ring(y1);
+  }
+  cm.ghost.geometry.dispose();cm.ghost.geometry=new TW.T.BufferGeometry();cm.ghost.geometry.setAttribute('position',new TW.T.Float32BufferAttribute(P,3));
+  cm.ghost.visible=P.length>0;
+  return true;
+}
+// the building site: hoarding round the plot with a brand stripe, site cabins, the podium rising in concrete
+function twWorksBuild(t,M,parent){
+  const T=TW.T,g=new T.Group();g.position.copy(twW(t.e,t.n,0));g.rotation.y=(180-t.brg)*D2R;parent.add(g);
+  const P=t.id==='cw2'?[105,16,60,22.5,-16]:[70,14,48,6,-6],W=P[0]+16,D=P[2]+16,cx=P[3],cz=P[4],bag={},put=(k,geo)=>(bag[k]=bag[k]||[]).push(geo);
+  for(const [w,d,x,z] of [[W,.2,cx,cz+D/2],[W,.2,cx,cz-D/2],[.2,D,cx+W/2,cz],[.2,D,cx-W/2,cz]]){put('hoard',twBox(w,2.6,d,x,1.3,z));put('hoardB',twBox(w+.04,.5,d+.04,x,2.05,z))}
+  put('sand',twBox(W-.4,.12,D-.4,cx,.06,cz));
+  for(let i=0;i<3;i++){put('cabin',twBox(6,2.6,2.4,cx-W/2+5+i*6.4,1.42,cz+D/2-3));if(i<2)put('cabin',twBox(6,2.6,2.4,cx-W/2+5+i*6.4,4.02,cz+D/2-3))}
+  twMeshes(bag,M,g,true,true);
+  const pod=new T.Mesh(new T.BoxGeometry(P[0],1,P[2]),M.conc);pod.position.set(cx,.5,cz);pod.castShadow=pod.receiveShadow=true;g.add(pod);
+  return {g,pod,P,key:''};
+}
+function twWorksApply(w,st){
+  w.g.visible=st.p<1;
+  const h=w.P[1]*Math.max(0,Math.min(1,(st.p-.02)/.16));w.pod.visible=h>.2;w.pod.scale.y=Math.max(.01,h);w.pod.position.y=h/2;
+  const key=(st.p<1?1:0)+'|'+Math.round(h*2);if(key===w.key)return false;w.key=key;return true;
 }
 
 // ---- the open floor: the typical plate with eight homes, furnished, lit warm ----
@@ -2420,6 +2639,7 @@ function twPlace(o){
 const TWOPEN={floor:1,home:1};
 function twShot(name,o={}){
   if(!TW.built)return;
+  if(TW.mode==='build'&&!['project','tower','street'].includes(name))twMode('status');
   if(TW.pend&&name!=='project'&&name!=='tower')twSettle();
   const S=twStations()[name];if(!S)return;
   const to=twOrbitOf(S),from=o.from||twNow();
@@ -2475,12 +2695,15 @@ function twAnim(now){
   if(TW.wash)for(const k in TW.wash){const w=TW.wash[k];w.visible=!!w.userData.on&&TW.shot==='floor'&&(!TW.tr||TW.tr.k>.6)}
   cur.selBox.material.opacity=.55+.45*Math.sin(now/260);
   if(TW.rl){const dim=TW.shot==='view'&&!TW.tr?.35:1;for(const Lr of TW.rl)if(Lr.userData.base)Lr.intensity+=(Lr.userData.base*dim-Lr.intensity)*.08}
+  // Build: the timeline plays; the cranes slew slowly
+  if(TW.bplay){const B=TW.bplay,k=Math.min(1,(now-B.t0)/B.dur);setT(B.a+(TWB1-B.a)*k);dirty=true;twBuildApply();if(k>=1){TW.bplay=null;twBuildP()}}
+  if(TW.mode==='build'&&TW.cm)for(const id in TW.cm){const c=TW.cm[id];if(c.crane.visible)c.sl.rotation.y=c.yaw0+.55*Math.sin(now/5600+c.ph)}
   // in the project view, drift slowly when nobody is steering
   if(!TW.tr&&TW.shot==='project'&&!TW.user&&now-TW.idle>2500){TW.ctl.autoRotate=true;TW.ctl.autoRotateSpeed=.32}
 }
 
 // ---- graphic layers: every window coloured by price, direct sun or view; the sun moves; a home's view is drawn ----
-const TWMODES=[['status','Status'],['price','Price'],['sun','Sun'],['view','View']];
+const TWMODES=[['status','Status'],['price','Price'],['sun','Sun'],['view','View'],['build','Build']];
 // one hue per layer, dark for low and light for high: the glass is dark, so the best homes stand out
 const TWRAMP={price:['#6e2a0d','#ad4618','#f47230','#f9a46e','#fde0cc'],sun:['#5f4300','#a07000','#f2a600','#ffd25c','#fff3c4'],view:['#003f35','#00775f','#00b894','#6fdcc0','#d2f6ec']};
 function twRampC(m,v){
@@ -2610,23 +2833,73 @@ function twCone(){
 }
 // switch layer: recolour both towers, move the sun, draw or clear the cone
 function twMode(m){
-  if(m!=='status'&&!TWRAMP[m])return;
+  if(m!=='status'&&m!=='build'&&!TWRAMP[m])return;
   const was=TW.mode;if(m===was&&m!=='view')return;TW.mode=m;
   if(m==='sun'){twSunInit();twSunApply(true)}else if(was==='sun')twSunReset();
+  if(was==='build')twBuildOff();
   for(const t of TWT)twTowerFill(t);
-  twWash();twCone();twLabelsPlace();twUI();
+  twWash();twCone();twLabelsPlace();
+  if(m==='build'){twBuildOn();twUI();twShot('project',{dur:3200});return}
+  twUI();
   if(m==='view')twShot('cone',{dur:3400});
+}
+// ---- Build: the time rail drives both towers, from the empty plot to handover ----
+// Both towers swap to their construction model and the plot to its building site until handover. The time is the
+// lens's own (S.t): what is set here is where the map's time rail stands when the 3D world closes.
+const TWB0=2023.3,TWB1=2028.3;
+function twBuildOn(){
+  if(!TW.cm){TW.cm={};TW.wk={};for(const t of TWT){TW.cm[t.id]=twCMBuild(t,TW.M,TW.scene);TW.wk[t.id]=twWorksBuild(t,TW.M,TW.scene)}}
+  for(const t of TWT){t.g.visible=false;TW.cm[t.id].g.visible=true}
+  twBuildApply(true);
+}
+function twBuildOff(){
+  TW.bplay=null;
+  for(const t of TWT){t.g.visible=true;if(t.siteG)t.siteG.visible=true;if(TW.cm){TW.cm[t.id].g.visible=false;TW.wk[t.id].g.visible=false}}
+}
+function twBuildApply(force){
+  if(!TW.cm||TW.mode!=='build')return;
+  for(const t of TWT){
+    const st=towerBuild(t.id,S.t);
+    if(force)TW.cm[t.id].key='';
+    twCMApply(TW.cm[t.id],st);twWorksApply(TW.wk[t.id],st);
+    if(t.siteG)t.siteG.visible=st.p>=1;
+  }
+  twBuildP();
+}
+// a tower's state in words: "82% · topped out · glass to L51 · crane on top"
+function twBuildTxt(t){
+  const st=towerBuild(t.id,S.t),[nF,nG]=twBuildN(t,st),dm=t.id==='cw1'?' <i>demo</i>':'';
+  if(st.p<=0)return `<b>${t.short}</b> ${S.t<LAUNCH?'not launched':'not started'}${dm}`;
+  if(st.done)return `<b>${t.short}</b> handed over${dm}`;
+  const pr=Math.round(st.p*100)+'%',fr=nF>=t.floors?'topped out':`frame at L${nF}`,gl=nG>=t.floors?'glass closed':nG>0?`glass to L${nG}`:'no glass yet';
+  return `<b>${t.short}</b> ${pr} · ${fr} · ${gl}${st.crane?' · crane on top':st.crown?' · crown on':''}${dm}`;
+}
+function twBuildP(){
+  const P=$('#twBuildP');if(!P)return;
+  if(!P.dataset.on){
+    P.dataset.on='1';
+    P.innerHTML=`<div class="bt"><button type="button" id="twBPlay" aria-label="Play the build">▶</button><input id="twBR" type="range" min="${TWB0}" max="${TWB1}" step=".01" aria-label="Time"></div>
+      <div class="yr">${[2024,2025,2026,2027,2028].map(y=>`<span style="left:${((y-TWB0)/(TWB1-TWB0)*100).toFixed(1)}%">${y}</span>`).join('')}</div><p id="twBTx"></p>`;
+  }
+  const r=$('#twBR');if(document.activeElement!==r||TW.bplay)r.value=Math.max(TWB0,Math.min(TWB1,S.t));
+  $('#twBPlay').textContent=TW.bplay?'❚❚':'▶';$('#twBPlay').setAttribute('aria-label',TW.bplay?'Pause':'Play the build');
+  $('#twBTx').innerHTML=`<em>${fmY(S.t)}${S.t>NOWT+.02?' · forecast':''}</em>${twBuildTxt(TWT[0])}<br>${twBuildTxt(TWT[1])}`;
+}
+function twBuildPlay(){
+  if(TW.bplay){TW.bplay=null;twBuildP();return}
+  const a=S.t>=TWB1-.05||S.t<TWB0?TWB0:S.t;TW.bplay={a,t0:performance.now(),dur:Math.max(1500,(TWB1-a)/(TWB1-TWB0)*14000)};twBuildP();
 }
 function twLegendHTML(){
   const m=TW.mode,ramp=`<span class="ramp" style="background:linear-gradient(90deg,${(TWRAMP[m]||[]).join(',')})"></span>`;
   if(m==='price'){const R=twPriceRange();return `Price per ft² <i>AED ${R.lo.toLocaleString('en-US')}</i>${ramp}<i>AED ${R.hi.toLocaleString('en-US')}</i>`}
   if(m==='sun'){const D=twSunDayOf();return `Direct sun, ${twSunLbl()} <i>0 h</i>${ramp}<i>${Math.round((D.set-D.rise)/60)} h</i>`}
   if(m==='view')return `View score <i>0</i>${ramp}<i>10</i>`;
+  if(m==='build')return '<span class="bg"></span>Glass<span class="bf"></span>Frame<span class="bc"></span>Crane<span class="bo"></span>Finished outline';
   return '<span class="s"></span>Sold<span class="r"></span>Resale<span class="a"></span>Available<span class="h"></span>Selected';
 }
 // tap any window in the wide shots: see its home, then select it
 function twPickPane(e){
-  if(!['project','tower','cone'].includes(TW.shot)||TW.tr)return null;
+  if(!['project','tower','cone'].includes(TW.shot)||TW.tr||TW.mode==='build')return null;
   const objs=[];for(const t of TWT)objs.push(t.pane,t.paneU);
   const h=twRay(e).intersectObjects(objs,false)[0];if(!h||h.instanceId==null)return null;
   const t=TWT.find(q=>q.pane===h.object||q.paneU===h.object),i=(h.object===t.pane?t.pi:t.piU)[h.instanceId];if(i==null)return null;
@@ -2699,11 +2972,13 @@ function twBind(){
   });
   cv.addEventListener('pointerleave',()=>twTip(null,null));
   addEventListener('resize',()=>{if(TW.on)twSize()});
-  $('#twin').addEventListener('input',e=>{if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}});
+  $('#twin').addEventListener('input',e=>{if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}
+    if(e.target.id==='twBR'){TW.bplay=null;setT(+e.target.value);dirty=true;twBuildApply()}});
   $('#twin').addEventListener('click',e=>{
     const w=e.target.closest('[data-twt]');if(w){twTower(w.dataset.twt);return}
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='twBack'){twinClose();return}
+    if(b.id==='twBPlay'){twBuildPlay();return}
     if(b.dataset.twm){twMode(b.dataset.twm);return}
     if(b.dataset.twsd){TW.sun.pre=b.dataset.twsd;twSunApply(true);for(const t of TWT)twTowerFill(t);twWash();twLabelsPlace();twUI();return}
     if(b.dataset.tw){twShot(b.dataset.tw);return}
@@ -2779,13 +3054,13 @@ function twUI(){
   }
   twCard();twIntel();
   $('#twIntel').hidden=!TWINTEL[TW.shot];
-  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('');
+  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':id==='build'?'linear-gradient(90deg,#b3ada3 50%,#f2b705 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('');
   const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
   lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
   lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
-  $('#twSunP').hidden=TW.mode!=='sun';
+  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build';
   const vw=TW.mode==='view'?twViewOf(t,TW.floor,TW.unit):null;
-  const hint=TW.mode==='sun'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
+  const hint=TW.mode==='sun'||TW.mode==='build'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
     floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
     street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'');
   $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr;
@@ -2841,6 +3116,7 @@ async function twinOpen(id){
   const box=$('#twin');box.hidden=false;
   if(!TW.built){try{twBuild()}catch(e){TW.err='The 3D world could not start';(window.__lensErr=window.__lensErr||[]).push('twin build '+String(e).slice(0,200));box.hidden=true;twCTA(true);return}}
   TW.on=true;document.body.classList.add('twin');twSize();
+  if(TW.mode==='build')twBuildApply(true);
   // match-cut: start where the lens camera is, then sweep out to the project shot
   const C=LIVE.act?camLive(pos()):camAt(R[cur]),P=camPose(C),f=lfwd(P.brg,P.pit),T=TW.T;
   const p0=twW(P.e,P.n,P.alt),tg=p0.clone().add(new T.Vector3(f[0]*300,f[2]*300,-f[1]*300));

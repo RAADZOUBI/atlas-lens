@@ -56,6 +56,12 @@ const HANDOVER1=2027.67,BUILD1=2023.6;
 const cw1Prog=t=>t<BUILD1?0:Math.round(t<=NOWT?sAt(CW1PH,t):sAt(CW1PF,t));
 // a tower's share built at time t, 0 to 1 (1 from handover on)
 const towerProg=(id,t)=>id==='cw1'?(t>=HANDOVER1?1:cw1Prog(t)/100):(t>=HANDOVER?1:cw2Prog(t)/100);
+// how a tower stands at time t: the structure leads (topped out at 62%), the glass follows from 25% (closed at 85%),
+// the crane leaves at 90%, the crown goes on from 92%. A demo build sequence shaped round the progress figure.
+function towerBuild(id,t){
+  const p=towerProg(id,t),c=v=>Math.max(0,Math.min(1,v));
+  return {p,fr:c(p/.62),gl:c((p-.25)/.6),crown:p>=.92,crane:p>0&&p<.9,done:p>=1};
+}
 const progTxt=(id,t)=>t<LAUNCH?'not launched':t<(id==='cw1'?BUILD1:BUILD0)?'not started':t>=(id==='cw1'?HANDOVER1:HANDOVER)?'handed over':`${Math.round(towerProg(id,t)*100)}% built`;
 const cw2Sold=t=>t<LAUNCH?0:Math.round(sAt(CW2S,t));
 const cw2Px=t=>t<LAUNCH?null:t<=NOWT?sAt(CW2X,t):sAt(CW2F,t);
