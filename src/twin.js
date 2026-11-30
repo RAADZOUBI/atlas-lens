@@ -1009,9 +1009,11 @@ function twPhInit(){
   const fill=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false});
   const line=c=>new T.LineBasicMaterial({color:c,transparent:true,opacity:.95,depthWrite:false,fog:false});
   const lay=(o,n)=>{o.traverse(x=>x.layers.set(n));return o};
+  // a floor band: the slab's own box, and two soft halos around it so it reads as light on the photo
   const band=(t,c,o,inf)=>{
-    const b=new T.Group(),geo=new T.BoxGeometry(t.len+inf,t.ftf,t.dep+inf),f=new T.Mesh(geo,fill(c,o)),hl=new T.Mesh(new T.BoxGeometry(t.len+inf+1.6,t.ftf+1.2,t.dep+inf+1.6),fill(c,o*.35));
-    const e=new T.LineSegments(new T.EdgesGeometry(geo),line(c));f.renderOrder=hl.renderOrder=e.renderOrder=10;b.add(hl,f,e);b.visible=false;return lay(b,2);
+    const b=new T.Group(),geo=new T.BoxGeometry(t.len+inf,t.ftf+.5,t.dep+inf),f=new T.Mesh(geo,fill(c,o));
+    const h1=new T.Mesh(new T.BoxGeometry(t.len+inf+2.4,t.ftf+2.6,t.dep+inf+2.4),fill(c,o*.45)),h2=new T.Mesh(new T.BoxGeometry(t.len+inf+5.5,t.ftf+5.5,t.dep+inf+5.5),fill(c,o*.16));
+    const e=new T.LineSegments(new T.EdgesGeometry(geo),line(c));f.renderOrder=h1.renderOrder=h2.renderOrder=e.renderOrder=10;b.add(h2,h1,f,e);b.visible=false;return lay(b,2);
   };
   for(const t of TWT){
     const tg=new T.Group();tg.position.copy(twW(t.e,t.n,0));tg.rotation.y=(180-t.brg)*D2R;g.add(tg);
@@ -1019,7 +1021,7 @@ function twPhInit(){
     const to=lay(new T.Mesh(new T.BoxGeometry(t.len,1,t.dep),occ),5),po=lay(new T.Mesh(new T.BoxGeometry(P[0],1,P[2]),occ),5);
     to.renderOrder=po.renderOrder=-10;po.position.set(P[3],.5,P[4]);tg.add(to,po);
     const top=twY(t,t.floors)+t.ftf+6,pick=new T.Mesh(new T.BoxGeometry(t.len+.8,top,t.dep+.8),new T.MeshBasicMaterial());pick.position.y=top/2;pick.layers.set(3);tg.add(pick);
-    const hov=band(t,0xdff6ff,.22,.8),sel=band(t,0xffc94d,.34,1),home=new T.Group();
+    const hov=band(t,0xdff6ff,.26,.8),sel=band(t,0xffc94d,.5,1),home=new T.Group();
     tg.add(hov,sel,home);
     pm.tw[t.id]={t,tg,to,po,P,pick,hov,sel,home};
   }
