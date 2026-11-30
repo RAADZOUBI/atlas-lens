@@ -2697,7 +2697,7 @@ function updMarks(C,j){
   // pass 2: labels, in priority order, clear of every reticle and of the holo tag
   for(const [id,r] of marks){
     const lab=!(showHolo&&id===foc&&j!==4);let v=null;
-    if(lab&&nl<maxLab){v=placeLabel(MK[id],r.X,r.Y,placed);if(v)nl++}
+    if(lab&&nl<maxLab){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);if(v)nl++}
     setMark(MK[id],'m',r.X,r.Y,v,lab&&!!v);SPOT[id]=[r.X,r.Y,'m'];
   }
   const ov=(p,q)=>p.x<q.x+q.w+3&&p.x+p.w+3>q.x&&p.y<q.y+q.h+3&&p.y+p.h+3>q.y;
@@ -2725,20 +2725,21 @@ function updMarks(C,j){
   const sig=JSON.stringify(cnt);if(sig!==S.cntSig){S.cntSig=sig;S.cnt=cnt;layerCounts()}
 }
 function lbSize(el){if(!el._w){el._w=el._lb.offsetWidth||120;el._h=el._lb.offsetHeight||34}return [el._w,el._h]}
-function placeLabel(el,X,Y,placed){
+// far: the towers' tags may also sit further out on a longer leader when the near spots are taken
+function placeLabel(el,X,Y,placed,far){
   const [w,h]=lbSize(el),opts=X>(LW.l+LW.r)/2+60?[[-1,-1],[1,-1],[-1,1],[1,1]]:[[1,-1],[-1,-1],[1,1],[-1,1]];
-  for(const [dx,dy] of opts){
-    const ex=dx*20,ey=dy*18,x=X+(dx>0?ex:ex-w),y=Y+ey-h/2;
+  for(const s of far?[1,2.6]:[1])for(const [dx,dy] of opts){
+    const ex=dx*20*s,ey=dy*18*s,x=X+(dx>0?ex:ex-w),y=Y+ey-h/2;
     if(x<LW.l+2||x+w>LW.r-2||y<LW.t+2||y+h>LW.b-2)continue;
     if(placed.some(b=>!(b.x===X-9&&b.y===Y-9)&&x<b.x+b.w+4&&x+w+4>b.x&&y<b.y+b.h+3&&y+h+3>b.y))continue;
-    placed.push({x,y,w,h});return {dx,dy,x:x-X,y:y-Y};
+    placed.push({x,y,w,h});return {dx,dy,s,x:x-X,y:y-Y};
   }
   return null;
 }
 function setMark(el,mode,X,Y,v,lab){
   el.classList.remove('e');el.classList.toggle('nl',!lab);
   el.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0)`;
-  if(lab&&v){el._lb.style.transform=`translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`;el._ld.style.width='26px';el._ld.style.transform=`rotate(${Math.atan2(v.dy*18,v.dx*20)*R2D}deg)`}
+  if(lab&&v){el._lb.style.transform=`translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`;el._ld.style.width=Math.round(26*(v.s||1))+'px';el._ld.style.transform=`rotate(${Math.atan2(v.dy*18,v.dx*20)*R2D}deg)`}
   if(!el._on){el.classList.add('on');el._on=true}
 }
 function setEdge(el,X,Y,ang,side){
