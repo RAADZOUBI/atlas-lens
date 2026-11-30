@@ -2196,7 +2196,7 @@ function twStations(){
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
     street:{pos:street,look:stLook,fov:64},
-    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*900,v.n+Math.cos(fa*D2R)*900,0),az:(fa+160)%360,el:62,dist:3200*ph,fov:46}})()
+    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*2500,v.n+Math.cos(fa*D2R)*2500,v.h),az:(fa+166)%360,el:6,dist:3700*ph,fov:44}})()
   };
 }
 function twOrbitOf(S){
@@ -2395,7 +2395,9 @@ function twCone(){
   const open=twArcs(v.open),blk=twArcs(v.blk);
   if(open.length)g.add(fan(open,'#00b894',.34,650,4500));
   if(blk.length)g.add(fan(blk,'#3d4650',.6,110,380));
-  for(const [b0,b1] of open)for(const b of [b0,b1])g.add(line([new T.Vector3(...pt(b,0)),new T.Vector3(...pt(b,3400))],'#00b894',.9));
+  const rib=new T.MeshBasicMaterial({color:'#00b894',transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide});
+  for(const [b0,b1] of open)for(const b of [b0,b1]){const r=new T.Mesh(new T.PlaneGeometry(7,3400),rib);r.rotation.order='YXZ';r.rotation.set(-Math.PI/2,-b*D2R,0);
+    const [x,,z]=pt(b,1700);r.position.set(x,y+.5,z);r.renderOrder=4;g.add(r)}
   g.add(line([new T.Vector3(...pt(0,0)),twW(-7467,-1405,560)],v.burj?'#6fdcc0':'#8a929c',v.burj?.95:.45));
   TW.scene.add(g);TW.cone=g;
   const LB=TW.labs.find(q=>q.id==='coneb'),bb=twBrg(v.e,v.n,-7467,-1405);
