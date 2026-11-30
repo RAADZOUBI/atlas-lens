@@ -576,7 +576,7 @@ function twStations(){
     home:{tg:at(ux,uz,y),az:t.brg-6,el:54,dist:34,fov:42},
     view:{pos:eye,look,fov:58},
     street:{pos:street,look:stLook,fov:64},
-    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*700,v.n+Math.cos(fa*D2R)*700,0),az:(fa+180)%360,el:65,dist:2600*ph,fov:46}})()
+    cone:(()=>{const v=twViewOf(t,TW.floor,TW.unit);return {tg:twW(v.e+Math.sin(fa*D2R)*550,v.n+Math.cos(fa*D2R)*550,0),az:(fa+180)%360,el:62,dist:2100*ph,fov:46}})()
   };
 }
 function twOrbitOf(S){
@@ -781,7 +781,7 @@ function twCone(){
   sl.rotation.order='YXZ';sl.rotation.set(-Math.PI/2,-bb*D2R,0);{const [x,,z]=pt(bb,3800);sl.position.set(x,y+1,z)}sl.renderOrder=5;g.add(sl);
   TW.scene.add(g);TW.cone=g;
   const LB=TW.labs.find(q=>q.id==='coneb');
-  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*2200,v.n+Math.cos(bb*D2R)*2200,y+14));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'not in view'}</i>`}
+  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*1400,v.n+Math.cos(bb*D2R)*1400,y+14));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'not in view'}</i>`}
   if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`}
 }
 // switch layer: recolour both towers, move the sun, draw or clear the cone
