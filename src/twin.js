@@ -94,13 +94,13 @@ function twBuild(){
   // daylight: smooth edges and sun shadows on phones too
   const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
   ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?2:1.75));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.9;
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene();scene.fog=new T.FogExp2(0xdce3e7,.000105);
   const cam=new T.PerspectiveCamera(40,1,.1,40000);
   TW.ren=ren;TW.scene=scene;TW.cam=cam;
   twSky();
-  scene.add(new T.HemisphereLight(0xdbe9f6,0xbcae96,.42));
+  scene.add(new T.HemisphereLight(0xd3e0ec,0xb9a88c,.3));
   twMaterials();twGround();twCity();twBurj();twLights();
   twT().open=true;
   for(const t of TWT)twTowerBuild(t);
@@ -138,7 +138,7 @@ function twSky(){
   });
   tex.mapping=T.EquirectangularReflectionMapping;TW.scene.background=tex;
   const pm=new T.PMREMGenerator(TW.ren);TW.scene.environment=pm.fromEquirectangular(tex).texture;pm.dispose();
-  TW.scene.environmentIntensity=.85;
+  TW.scene.environmentIntensity=.62;
 }
 function twMaterials(){
   const T=TW.T,S=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
@@ -151,7 +151,7 @@ function twMaterials(){
     pane:new T.MeshBasicMaterial({map:pane,transparent:true,opacity:.9,depthWrite:false}),
     crown:S(0x8b7a66,{roughness:.35,metalness:.7}),
     crownLit:S(0xe7e3dc,{roughness:.4}),
-    land:S(0xd9d1c2,{roughness:.95}),water:S(0x2f7e9c,{roughness:.12,metalness:.55,envMapIntensity:1.1}),
+    land:S(0xcdbfa6,{roughness:.95}),water:S(0x2f7e9c,{roughness:.12,metalness:.55,envMapIntensity:1.1}),
     stone:S(0xece6dc,{roughness:.7}),stoneD:S(0xb9b1a3,{roughness:.85}),lawn:S(0x6f9b4c,{roughness:1}),
     trunk:S(0x8a6b4f,{roughness:1}),frond:S(0x4c7d3a,{roughness:.9,side:T.DoubleSide}),post:S(0x5d6168,{roughness:.5,metalness:.6}),
     bulb:S(0xf1efe8,{roughness:.3}),
@@ -213,7 +213,7 @@ function twCity(){
   }
   // the city as a light architectural model: pale cladding, blue-grey glass, soft shadows
   const mk=(tex)=>new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:.15,envMapIntensity:.7});
-  const a=new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex('#ece8e1','#6f8696',11)))),b=new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex('#dcdcd8','#56707f',23))));
+  const a=new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex('#e2dcd1','#5f7787',11)))),b=new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex('#d2cfc8','#4d6574',23))));
   for(const m of [a,b]){m.castShadow=true;m.receiveShadow=true}
   TW.scene.add(a,b);
 }
@@ -229,7 +229,7 @@ function twBurj(){
 }
 function twLights(){
   // the sun; its shadows are fitted to the shot (see twKeyAim)
-  const T=TW.T,k=new T.DirectionalLight(0xfff2df,2.5),n=TW.phone?1024:2048;k.castShadow=true;
+  const T=TW.T,k=new T.DirectionalLight(0xfff0da,2.35),n=TW.phone?1024:2048;k.castShadow=true;
   k.shadow.mapSize.set(n,n);k.shadow.bias=-.0003;k.shadow.normalBias=.05;
   TW.key=k;TW.scene.add(k,k.target);TW.sunMode='site';
 }

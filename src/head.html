@@ -585,6 +585,8 @@ body.twin #twinB{display:none}
 .twlb .in{transform:translate(-50%,-100%);margin-top:-6px;padding:5px 9px 6px;white-space:nowrap;background:rgba(4,9,17,.62);border:1px solid var(--edge2);border-radius:4px;
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .twlb .in::after{content:"";position:absolute;left:50%;bottom:-7px;width:1px;height:6px;background:var(--edge2)}
+/* the daylight 3D world is bright: its panels and tags need solid backgrounds to stay readable */
+#twin .gl{background:rgba(7,13,22,.86)}#twin .twlb .in{background:rgba(5,11,19,.84)}#twin .twlb .in::after{background:rgba(5,11,19,.84);width:2px}
 .twlb b{display:block;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--ink)}
 .twlb i{display:block;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--mute);font-style:normal;margin-top:2px}
 .twlb.big b{font-size:11px;color:var(--hud)}
