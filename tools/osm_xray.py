@@ -103,6 +103,8 @@ for e in load('o3.json'):
         if ln is not None and len(p) > 1: out['mt'].append([ln, 0] + enc(rdp(p, 2.0)))
 # stations: metro only (OSM also has abra, water bus and bus stations here)
 AR = {'إعمار العقارية': 'Emaar Properties', 'دبي فيستيفال سيتي': 'Dubai Festival City', 'سوق السيارات': 'Souq Al Sayarat'}
+RED = {'Burj Khalifa / Dubai Mall', 'Business Bay', 'Emirates Towers', 'Financial Centre', 'World Trade Centre', 'max', 'ADCB', 'BurJuman',
+       'Union', 'Al Rigga', 'Deira City Centre', 'Al Garhoud', 'GGICO', 'Airport Terminal 1', 'Airport Terminal 3', 'Emirates', 'Centrepoint'}
 for e in load('o3.json'):
     t = e.get('tags', {})
     if e['type'] != 'node': continue
@@ -118,8 +120,12 @@ for e in load('o3.json'):
             if i > 2: px += m[i]; py += m[i + 1]
             d = (px - x) ** 2 + (py - y) ** 2
             if d < best[m[1]][0]: best[m[1]] = (d, m[0])
-    bl, con = (best[0][1], 0) if best[0][0] < 200 ** 2 else (best[1][1], 1)
+    # OSM lacks some tunnel track here, so the nearest open track can be far: Red Line names decide, the three
+    # stations with only Arabic names are the Blue Line's (under construction, opens 2029)
     n = AR.get(t.get('name', ''), name_of(t))
+    if t.get('name', '') in AR: bl, con = 2, 1
+    elif n in RED: bl, con = 0, 0
+    else: bl, con = best[0][1], 0
     if any(abs(s[0] - x) < 150 and abs(s[1] - y) < 150 for s in out['st']): continue     # the same station mapped twice
     out['st'].append([round(x), round(y), nm(n), bl, con])
 
