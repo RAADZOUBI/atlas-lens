@@ -617,7 +617,7 @@ function main(ts){
   timeTick(ts);
   if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
-  const p=ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];
+  const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();

@@ -765,7 +765,7 @@ body.xr #holo{opacity:0;transition:opacity .4s}
 .xrk .xk i{width:10px;height:10px;border-radius:2px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .xrk .xk span{color:var(--ink);font-weight:600}
 .xrk .xk b{justify-self:end;text-align:right;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute)}
-@media (max-width:899px),(max-aspect-ratio:1/1){#xrB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#demob,#xrB,#roadB{letter-spacing:.05em}}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xrB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#live .tz{display:none}#demob,#xrB,#roadB{letter-spacing:.05em}}
 body.nofs #fs{display:none}
 </style>
 </head>
@@ -826,7 +826,7 @@ body.nofs #fs{display:none}
     <button id="xrB" class="gl" type="button" aria-pressed="false" title="X-ray: the city as data (X)"><i aria-hidden="true"></i>X-ray</button>
     <button id="roadB" class="gl" type="button" aria-haspopup="dialog">Roadmap</button>
     <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false"><span class="wf">Live 3D</span><span class="ws">Live</span></button><button id="w3d" aria-pressed="false"><span class="wf">Model</span><span class="ws">3D</span></button></div>
-    <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b> GST</span>
+    <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b><span class="tz"> GST</span></span>
       <button class="btn" id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
       <button class="btn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="btn" id="pnl" aria-pressed="true" aria-label="Show the intel panel"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM14 5v14"/></svg></button>
