@@ -311,8 +311,8 @@ function xmGrid(){
       float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0),xmCol(uMet),uMix);
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
-      vec3 col=c*(v*v*.55+.04)+c*ln*(.25+.6*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
-      float a=(.08+.4*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.24+(sel?.3:0.);
+      vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
+      float a=(.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
@@ -326,7 +326,7 @@ function xmGrid(){
       float d=distance(vW.xy,uHome);if(d>uReveal||vV<.12)discard;
       vec3 c=mix(xmCol(uMet0),xmCol(uMet),uMix);bool sel=abs(vC.z-uSelCell)<.5;
       float fc=1.-smoothstep(1200.,5200.,distance(vW,uCam));
-      vec3 col=c*(.12+.75*vZ*vZ)*(.4+vV)*(.35+.65*fc)+(sel?vec3(1.,.9,.6)*1.2:vec3(0.));
+      vec3 col=c*(.15+.9*vZ*vZ)*(.4+vV)*(.45+.55*fc)+(sel?vec3(1.,.9,.6)*1.2:vec3(0.));
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.6)*uDataA*(1.-smoothstep(4000.,6200.,d)),1.);
     }`,{u:U,add:true,dt:true},pick+`uniform float uMet,uMet0,uMix;attribute vec4 aC,aV,aV2;varying vec4 vC;varying float vV,vZ;varying vec3 vW;
     void main(){
