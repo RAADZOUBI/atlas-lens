@@ -222,7 +222,7 @@ function measure(){
   lwr.setAttribute('x',LW.l);lwr.setAttribute('y',LW.t);lwr.setAttribute('width',LW.r-LW.l);lwr.setAttribute('height',LW.b-LW.t);
   geo.setAttribute('viewBox',`0 0 ${W} ${H}`);fitDepth();
   for(const el of Object.values(MK))el._w=0;
-  sizeCanvas(cmp);sizeCanvas(rdr);RAD.key='';dirty=true;
+  sizeCanvas(cmp);sizeCanvas(rdr);RAD.key='';dirty=true;xrSize();
 }
 function sizeCanvas(c){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}c._d=d}
 
@@ -619,6 +619,7 @@ function main(ts){
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
   const p=ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
+  if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();
 }
 
@@ -697,7 +698,7 @@ function renderIntel(j,anim){
   ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p class="q45"><b>The question</b><span>${esc(l.q)}</span></p><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
   const keys=[];X.forEach(x=>x.s.forEach(k=>{if(!keys.includes(k))keys.push(k)}));
-  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
+  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?xrKey():'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
     `<div id="srcs"><p class="k">Sources on this layer</p><ol>${keys.map(k=>{const s=SRCS[k];return `<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`:s[0]}</li>`}).join('')}</ol><p id="note">Demo build, ${SRC.label}. Click any number to see the figures behind it, how it was produced and where it comes from. ≈ marks approximate positions. The film is a rendered draft, not site footage.</p></div>`;
   ib._j=j;if(same)ib.scrollTop=st;else ib.scrollTop=0;
   requestAnimationFrame(()=>{ib.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'})});
@@ -1029,6 +1030,7 @@ const roadEl=$('#road');let roadFrom=null;
 function road(on){if(on===!roadEl.hidden)return;roadEl.hidden=!on;if(on){roadFrom=document.activeElement;stopTour();$('#roadX').focus()}else if(roadFrom&&roadFrom.focus)roadFrom.focus()}
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
+  if(c('#xrB')){xrToggle();return}
   if(c('#roadB')||c('[data-act="road"]')){road(true);return}
   if(c('#roadX')||T===roadEl){road(false);return}
   if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='visit')liveVisit(el.dataset.id);else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
@@ -1115,6 +1117,7 @@ addEventListener('keydown',e=>{
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
   else if(k==='Escape'){if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
   else if(k==='r'){measToggle();return}
+  else if(k==='x'){xrToggle();return}
   else if(k==='c'&&LIVE.act){liveRecentre();return}
   else if(k==='l'){liveSet(!LIVE.on);return}
   else if(k==='['){S.play=false;setT(S.t-1);return}
@@ -1360,6 +1363,7 @@ load.addEventListener('click',()=>{
 });
 // start-up runs from the end of home.js, once every part of the page is defined (a link straight to a 4503 stop needs home.js)
 function boot(){
+if(!document.fullscreenEnabled)document.body.classList.add('nofs');
 buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});

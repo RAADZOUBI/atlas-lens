@@ -746,6 +746,27 @@ body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
 #road li p{margin:0;color:var(--mute);font-size:13px}
 #road .rf{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--edge);color:var(--ink);font-size:14px}
 @media (max-width:899px),(max-aspect-ratio:1/1){#road{padding:10px;place-items:start center}#road .rm{padding:16px}#road h2{font-size:20px}#road ol{grid-template-columns:1fr}#roadB{height:30px;padding:0 8px;font-size:8px;letter-spacing:.1em}}
+/* X-ray: the city as data, a filter on the lens (src/xray.js) */
+#xr{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;transform-origin:50% 50%}
+#xr[hidden]{display:none}
+#stage video{transition:filter .7s ease,opacity .35s ease}
+body.xr #stage video{filter:brightness(.42) saturate(.25) contrast(1.06)}
+body.xr2 #stage video{opacity:0}
+body.xr #holo{opacity:0;transition:opacity .4s}
+#xrB{display:flex;align-items:center;gap:7px;white-space:nowrap;height:34px;padding:0 12px;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--lock);cursor:pointer}
+#xrB i{width:9px;height:9px;border:1px solid var(--lock);border-radius:50%;box-shadow:inset 0 0 0 2px rgba(3,6,11,.9);flex:none}
+#xrB:hover{border-color:var(--edge2);background:var(--glass2)}
+#xrB[aria-pressed="true"]{border-color:var(--lock);background:rgba(95,224,255,.14);color:#eaf9ff}
+#xrB[aria-pressed="true"] i{background:var(--lock);box-shadow:inset 0 0 0 2px rgba(3,6,11,.9),0 0 8px var(--lock)}
+#xrB.busy i{animation:blink 1s steps(2) infinite}
+#xrB:disabled{opacity:.45;cursor:default}
+.xrk .xk{display:grid;grid-template-columns:12px auto 1fr;align-items:center;gap:8px;padding:4px 0;border-top:1px solid rgba(150,205,255,.08);font-size:12px}
+.xrk .xk:first-child{border-top:0}
+.xrk .xk i{width:10px;height:10px;border-radius:2px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.xrk .xk span{color:var(--ink);font-weight:600}
+.xrk .xk b{justify-self:end;text-align:right;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute)}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xrB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#demob,#xrB,#roadB{letter-spacing:.05em}}
+body.nofs #fs{display:none}
 </style>
 </head>
 <body>
@@ -755,6 +776,7 @@ body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
     <video id="vout" muted playsinline preload="auto" aria-hidden="true"></video>
     <div id="mapw" aria-hidden="true"></div>
     <div id="twin" hidden><canvas id="twc" aria-label="Creek Waters 1 + 2 as a 3D model: drag to orbit, scroll to zoom"></canvas></div>
+    <canvas id="xr" hidden aria-hidden="true"></canvas>
     <div id="tint" aria-hidden="true"></div>
     <svg id="geo" aria-hidden="true">
       <defs><clipPath id="lwc"><rect id="lwr" x="0" y="0" width="10" height="10"/></clipPath></defs>
@@ -801,6 +823,7 @@ body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
     <nav id="crumbs" class="gl" aria-label="Layer path"></nav>
     <span id="demob" class="gl" title="Numbers tagged Demo are placeholders for the design pass, not engine output">Demo data</span>
     <span id="modeb" class="gl" hidden></span>
+    <button id="xrB" class="gl" type="button" aria-pressed="false" title="X-ray: the city as data (X)"><i aria-hidden="true"></i>X-ray</button>
     <button id="roadB" class="gl" type="button" aria-haspopup="dialog">Roadmap</button>
     <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false"><span class="wf">Live 3D</span><span class="ws">Live</span></button><button id="w3d" aria-pressed="false"><span class="wf">Model</span><span class="ws">3D</span></button></div>
     <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b> GST</span>
