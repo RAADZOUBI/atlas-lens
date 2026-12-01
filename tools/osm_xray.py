@@ -37,6 +37,12 @@ def rdp(pts, eps):
         if i_max >= 0: keep[i_max] = True; st += [(a, i_max), (i_max, b)]
     return [p for p, k in zip(pts, keep) if k]
 
+def rdp_ring(r, eps):          # a closed ring: split at the point farthest from the first, simplify both halves
+    if r[0] == r[-1]: r = r[:-1]
+    if len(r) < 4: return r
+    k = max(range(len(r)), key=lambda i: (r[i][0] - r[0][0]) ** 2 + (r[i][1] - r[0][1]) ** 2)
+    return rdp(r[:k + 1], eps) + rdp(r[k:] + [r[0]], eps)[1:-1]
+
 names, NI = [], {}
 def nm(s):
     if not s: return -1
@@ -96,6 +102,7 @@ for e in load('o3.json'):
         ln = 0 if 'red' in nmn else 1 if 'green' in nmn else None
         if ln is not None and len(p) > 1: out['mt'].append([ln, 0] + enc(rdp(p, 2.0)))
 # stations: metro only (OSM also has abra, water bus and bus stations here)
+AR = {'إعمار العقارية': 'Emaar Properties', 'دبي فيستيفال سيتي': 'Dubai Festival City', 'سوق السيارات': 'Souq Al Sayarat'}
 for e in load('o3.json'):
     t = e.get('tags', {})
     if e['type'] != 'node': continue
@@ -103,16 +110,18 @@ for e in load('o3.json'):
     if not is_metro or t.get('railway') not in ('station', 'halt', 'construction') and t.get('public_transport') != 'station': continue
     x, y = en(e['lat'], e['lon'])
     if not inbox((x, y), 300): continue
-    # the line: the nearest metro track
-    best, bl = 1e9, 0
+    # the line: the nearest open track within 200 m, else the nearest track
+    best = {0: (1e18, 0), 1: (1e18, 0)}
     for m in out['mt']:
         px, py = m[2], m[3]
         for i in range(2, len(m), 2):
             if i > 2: px += m[i]; py += m[i + 1]
             d = (px - x) ** 2 + (py - y) ** 2
-            if d < best: best, bl = d, m[0]
-    con = 1 if t.get('railway') == 'construction' or 'construction' in t else 0
-    out['st'].append([round(x), round(y), nm(name_of(t)), bl, con])
+            if d < best[m[1]][0]: best[m[1]] = (d, m[0])
+    bl, con = (best[0][1], 0) if best[0][0] < 200 ** 2 else (best[1][1], 1)
+    n = AR.get(t.get('name', ''), name_of(t))
+    if any(abs(s[0] - x) < 150 and abs(s[1] - y) < 150 for s in out['st']): continue     # the same station mapped twice
+    out['st'].append([round(x), round(y), nm(n), bl, con])
 
 # daily life
 def pcat(t):
@@ -139,8 +148,8 @@ for e in load('o5.json'):
     if e['type'] != 'way' or t.get('landuse') not in LC: continue
     p = geom(e)
     if len(p) < 4 or area(p) < 3000 or not any(inbox(q) for q in p): continue
-    p = rdp(p, 4.0)
-    if len(p) >= 4: out['lu'].append([LC[t['landuse']]] + enc(p[:-1] if p[0] == p[-1] else p))
+    p = rdp_ring(p, 4.0)
+    if len(p) >= 3: out['lu'].append([LC[t['landuse']]] + enc(p))
 
 # communities: join each relation's outer ways into rings
 def rings(e):
@@ -166,7 +175,7 @@ for e in load('o6.json'):
     if e['type'] != 'relation' or not n or n in done: continue
     for r in rings(e):
         if area(r) > 2e5 and any(inbox(q) for q in r):
-            out['cm'].append([nm(n)] + enc(rdp(r, 8.0))); done.add(n)
+            out['cm'].append([nm(n)] + enc(rdp_ring(r + [r[0]], 8.0))); done.add(n)
 
 out['nm'] = names
 json.dump(out, open('xmap.json', 'w'), separators=(',', ':'))
