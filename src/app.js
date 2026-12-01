@@ -1,13 +1,15 @@
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
 const SRC={
-  in:{hi:CDN+'66ff07f5-f21c-4c4c-8cf9-f2d1df34e919.mp4',lo:CDN+'138db797-48e0-4f4c-83e2-0cb3c562e45d.mp4'},
-  out:{hi:CDN+'e3fb4cc9-a81f-4703-acd3-055016edef1e.mp4',lo:CDN+'9c71ffff-bea6-4c97-836d-e9056283e6e8.mp4'},
+  // the 4503 film: the approved flight to Creek Waters 2 (frames 0-240), then four 1080p moves down to home 4503 (240-732)
+  in:{hi:CDN+'5aa7e7fa-189a-47b8-93ca-27d8f56f7854.mp4',lo:CDN+'3a840338-9c5d-4ef6-a864-8c6b94daa8f5.mp4'},
+  out:{hi:CDN+'8f81d6fe-7f7c-4f94-b49d-3e6cd157254c.mp4',lo:CDN+'2c8c5ceb-974d-44a4-8b76-623850078f66.mp4'},
   poster:CDN+'84090710-635c-498c-b024-9a79dc36cf3c.jpg',
-  label:'film 1080p (aerial native 1080p, rest from 4K master)'
+  label:'film 1080p · Dubai to home 4503'
 };
-const FPS=24,LAST=624;
+const FPS=24,LAST=732;
+const ONE=true;   // one mode: the film, top to bottom, is the only world (no live map, no 3D-world switch)
 // the second take is warped onto the end of the first to hide the seam; projected overlays get the same correction
-const JOIN={f:240,s:1.0782,dx:-1.08,dy:-2.9,pre:40,post:36};
+const JOIN={f:240,s:1.0782,dx:-1.08,dy:-2.9,pre:40,post:0};   // after 240 the 4503 descent begins: new frames, no warp
 
 // ---------- geo-reference: scene metres <-> world (solved on four landmarks, rms 20 m) ----------
 const D2R=Math.PI/180,R2D=180/Math.PI,HROT=53.668,LAT0=25.20985,LON0=55.34825,SCL=1.0005;
@@ -18,28 +20,34 @@ const FAC=53.67,QIBLA=258.3,TWR=[193.1,261.3];
 
 // ---------- layers ----------
 const L=[
-  {id:'dubai',name:'Dubai',short:'Dubai',kind:'City',f:0,focus:'unit',rings:[[1000,'1 km'],[2500,'2.5 km'],[5000,'5 km']],rr:9500,sub:'The city around unit B203 · 25.2099° N, 55.3483° E'},
-  {id:'creek-harbour',name:'Dubai Creek Harbour',short:'Creek Harbour',kind:'District',f:120,focus:'harbour',rings:[[1000,'1 km'],[2000,'2 km']],rr:2400,sub:'Emaar master community on Dubai Creek, beside Ras Al Khor'},
-  {id:'creek-waters-2',name:'Creek Waters 2',short:'Creek Waters 2',kind:'Project',f:240,focus:'cw2',rings:[[50,'50 m'],[100,'100 m'],[200,'200 m']],rr:620,sub:'Emaar · Creek Island, Dubai Creek Harbour'},
-  {id:'creekside-park',name:'Creekside Park',short:'Creekside',kind:'Street',f:360,focus:'unit',rings:[[25,'25 m'],[50,'50 m']],rr:150,sub:'The waterfront promenade in front of the unit'},
-  {id:'unit-b203',name:'Unit B203',short:'B203',kind:'Apartment',f:480,focus:null,rings:[],rr:10.5,sub:'DC Creek Waters 2-B2-B203 · 2 bedrooms'},
-  {id:'living-room',name:'Living room',short:'Living room',kind:'Room',f:624,focus:'canal',rings:[],rr:10.5,sub:'Facing the canal, 54° north-east'}
+  {id:'dubai',name:'Dubai',short:'Dubai',kind:'City',f:0,focus:'unit',rings:[[1000,'1 km'],[2500,'2.5 km'],[5000,'5 km']],rr:9500,sub:'The city around home 4503 · Creek Waters 2, level 45',q:'Why Dubai, and why now?'},
+  {id:'creek-harbour',name:'Dubai Creek Harbour',short:'Creek Harbour',kind:'District',f:120,focus:'harbour',rings:[[1000,'1 km'],[2000,'2 km']],rr:2400,sub:'Emaar master community on Dubai Creek, beside Ras Al Khor',q:'Why this district?'},
+  {id:'creek-waters-2',name:'Creek Waters 2',short:'Creek Waters 2',kind:'Project',f:240,focus:'cw2',rings:[[50,'50 m'],[100,'100 m'],[200,'200 m']],rr:620,sub:'Emaar · Creek Island, Dubai Creek Harbour',q:'Is the project real, and on time?'},
+  {id:'tower',name:'The tower',short:'Tower',kind:'Tower',f:372,focus:'unit',rings:[],rr:620,sub:'Creek Waters 2 · 54 floors · 196 m · the home is on level 45',q:'Where is the home in the tower?'},
+  {id:'level-45',name:'Level 45',short:'Level 45',kind:'Floor',f:492,focus:'unit',rings:[],rr:150,sub:'Home 4503 · the west corner, 152 m up',q:'Which home is it?'},
+  {id:'home-4503',name:'Home 4503',short:'4503',kind:'Home',f:612,focus:null,rings:[],rr:10.5,sub:'3 bedrooms · 1,552 ft² · AI render of the finished home',q:'What do I get?'},
+  {id:'the-view',name:'The view',short:'View',kind:'View',f:732,focus:'burj',rings:[[1000,'1 km'],[2500,'2.5 km'],[5000,'5 km']],rr:9500,sub:'From the living room, west to Burj Khalifa',q:'What will I see every day?'}
 ];
 const R=L.map(l=>l.f),TOP=L.length-1;
 // what each layer locks on screen (priority order) and what it points to at the window edge
 const LV=[
   {m:['unit','cwx','burj','rak','festival','ctower','marina','dwc','m_dt','m_bb','m_jd'],e:['dxb','sea','frame','difc','mamzar']},
   {m:['harbour','cw2','cw1','canal','rak','marina','dwc','m_dch','m_bb','m_dt'],e:['dxb','sea','burj','metro','festival','ctower','sisd','medi','uas','dis']},
-  {m:['cw2','cw1','unit','pool','gym','harbour'],e:['dxb','sea','burj','metro','festival','ctower','rak','canal']},
-  {m:['unit','harbour'],e:['dxb','sea','burj','canal','metro','ctower','festival']},
-  {m:['@rooms'],e:['canal']},
-  {m:['canal','park','@rooms'],e:['dxb','festival','uas','dis','mamzar']}
+  {m:['cw2','cw1','unit','harbour'],e:['dxb','sea','burj','metro','festival','ctower','rak','canal']},
+  {m:['unit'],e:['burj','dxb','sea','ctower','festival']},
+  {m:['unit'],e:['burj','dxb','sea','difc']},
+  {m:['@rooms45'],e:['burj']},
+  {m:['burj','difc','frame','etowers','m_dt','m_bb','m_jd','rak','creek','ctower'],e:['marina','sea','dwc']}
 ];
 // wireframes the scanner draws on the real geometry
 const TOWER=[-17.8,-64.3,0,29.2,-34.1,196.5],PODIUM=[-54,-72.4,0,100.6,1.6,17],UNITB=[-6.04,-4.31,0,6.04,5.73,3],SLIDER=[2.11,4.2,0,5.66,4.24,2.75];
 // the twin tower, Creek Waters (phase one): footprint and height from the map, approximate
 const TOWER1=[8.6,-122.6,0,53.6,-94.6,182];
-const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNITB,TOWER1],[UNITB],[],[SLIDER]];
+// home 4503: the 3D model's corner home on level 45 (scene metres; the tower is square to the scene axes within 0.3°)
+const H45=(()=>{const t=TWT[0],u=twUnit('03'),y0=twY(t,45),c=[[u.r[0],u.r[2]],[u.r[1],u.r[2]],[u.r[1],u.r[3]],[u.r[0],u.r[3]]].map(([X,Z])=>{const [e,n]=twWorld(t,X,Z);const [x,y]=dirS(e,n);return [x/SCL,y/SCL]});
+  const xs=c.map(v=>v[0]),ys=c.map(v=>v[1]);return {box:[Math.min(...xs),Math.min(...ys),y0,Math.max(...xs),Math.max(...ys),y0+t.ftf],y0,t,u}})();
+const UNIT45=H45.box;
+const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNIT45,TOWER1],[],[UNIT45],[],[]];
 // the two towers of the complex: their tags open the 3D world on that tower
 const TW3={cw2:1,cw1:1,cwx:1};
 
@@ -83,6 +91,10 @@ POIS.push({id:'cwx',n:'Creek Waters, both towers',s:'CREEK WATERS 1 + 2',c:'land
 const PI={};POIS.forEach(q=>{PI[q.id]=q});
 const RM=PLAN.rooms.map((r,i)=>{const [a,b]=r.d.split('×').map(Number);const x=r.r;return {id:'r'+i,n:r.n,s:r.n,c:'land',p:[r.c[0],r.c[1],1.2],dims:r.d,area:a*b,room:r}});
 RM.forEach(r=>{PI[r.id]=r});
+const RM45=(()=>{const t=TWT[0],z=twY(t,45)+.45+1.2;return twLayout('03').rooms.filter(r=>['Living & dining','Kitchen','Bedroom 2'].includes(r[1])).map((r,i)=>{
+  const [k,n,x0,x1,z0,z1]=r,[e,nn]=twWorld(t,(x0+x1)/2,(z0+z1)/2),[x,y]=dirS(e,nn),w=x1-x0,d=z1-z0;
+  return {id:'h'+i,n,s:n,c:'land',p:[x/SCL,y/SCL,z],dims:`${w.toFixed(1)} × ${d.toFixed(1)}`,area:w*d,room:{n},h45:1}})})();
+RM45.forEach(r=>{PI[r.id]=r});
 const WSEG=[];PLAN.wallsS.forEach(w=>{for(let i=0;i<w.length;i+=2){const k=(i+2)%w.length;WSEG.push([w[i],w[i+1],w[k],w[k+1]])}});
 
 // ---------- helpers ----------
@@ -161,7 +173,7 @@ function sunPos(date){
 }
 const dxbNow=()=>{const t=new Date(Date.now()+4*36e5);return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),min:t.getUTCHours()*60+t.getUTCMinutes()+t.getUTCSeconds()/60,wd:t.getUTCDay()}};
 const dxbDate=(y,m,d,min)=>new Date(Date.UTC(y,m-1,d)-4*36e5+min*6e4);
-const glassLit=s=>s.el>-.833&&Math.abs(rel(s.az-FAC))<90;
+const FAC45=[234,324],glassLit=s=>s.el>-.833&&FAC45.some(f=>Math.abs(rel(s.az-f))<90);
 const towerShade=s=>s.el>-.833&&s.az>=TWR[0]&&s.az<=TWR[1]&&s.el<72;
 const DAYS={};
 function dayOf(y,m,d){
@@ -246,7 +258,7 @@ function updMarks(C,j,lv0){
   if(TW.on&&LM.flBox)placed.push(LM.flBox);   // the 3D model's floor tape
   if(TW.on&&TW.uBox)placed.push(TW.uBox);     // and the chosen home's tag
   let nl=0,ne=0;const edges=[],marks=[];
-  const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
+  const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else if(id==='@rooms45')RM45.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge
   for(const [id,isM] of ids){
     if(used.has(id))continue;const q=PI[id];if(!q)continue;
@@ -255,7 +267,7 @@ function updMarks(C,j,lv0){
     used.add(id);
     const P=q.p,r=prj(C,P);
     if(q.room){if(r.front&&inLW(r.X,r.Y,8)&&!blocked(C,P)&&r.q[2]>=.9)marks.push([id,r]);continue}
-    const occl=j>=4&&r.front&&blocked(C,P);
+    const occl=false;   // B203's walls no longer stand between the camera and anything
     if(r.front&&!occl&&inLW(r.X,r.Y,6)){marks.push([id,r]);continue}
     if(isM&&!core&&!lv.e.includes(id))continue;
     edges.push([id,r]);
@@ -580,15 +592,20 @@ function drawRadar(ts){
 // ---------- telemetry ----------
 let lastCam=null;
 function updTele(C){
-  const rng=Math.hypot(C.x,C.y,C.z-1.5),[e,n]=camEN(C),lat=LAT0+n/MLAT,lon=LON0+e/MLON,inside=C.p>=470;
+  const U=PI.unit.p,rng=Math.hypot(C.x-U[0],C.y-U[1],C.z-U[2]),[e,n]=camEN(C),lat=LAT0+n/MLAT,lon=LON0+e/MLON,inside=C.p>=R[5]-30;
   let spd='HOLD';
   if((flying||scrubbing)&&lastCam){const dp=Math.abs(C.p-lastCam.p);if(dp>.01){const ds=Math.hypot(C.x-lastCam.x,C.y-lastCam.y,C.z-lastCam.z);spd=fmI(ds/dp*FPS*(flying?V(active).playbackRate:1)*3.6)+' km/h'}}
   lastCam=C;
-  tele.innerHTML=`<div class="pill"><span>${inside?'Eye':'Alt'}<b>${fmD(C.z)}</b></span><span>Rng B203<b>${inside?'inside':fmD(rng)}</b></span><span>Hdg<b>${String(Math.round(C.hd)%360).padStart(3,'0')}° ${card(C.hd)}</b></span><span class="xp">Pitch<b>${C.pitch>=0?'+':'−'}${Math.abs(C.pitch).toFixed(1)}°</b></span><span>Spd<b>${spd}</b></span><span class="xp">Pos<b>${lat.toFixed(4)}° N ${lon.toFixed(4)}° E</b></span></div>`;
+  tele.innerHTML=`<div class="pill"><span>${inside?'Eye':'Alt'}<b>${fmD(C.z)}</b></span><span>Rng 4503<b>${inside?'inside':fmD(rng)}</b></span><span>Hdg<b>${String(Math.round(C.hd)%360).padStart(3,'0')}° ${card(C.hd)}</b></span><span class="xp">Pitch<b>${C.pitch>=0?'+':'−'}${Math.abs(C.pitch).toFixed(1)}°</b></span><span>Spd<b>${spd}</b></span><span class="xp">Pos<b>${lat.toFixed(4)}° N ${lon.toFixed(4)}° E</b></span></div>`;
 }
 
 // ---------- the frame: everything the lens draws for film position p ----------
+const FOVK=[[240,45.75],[372,45.75],[492,40],[612,55],[732,55]];
+function fovAt(p){if(p<=FOVK[0][0])return FOVK[0][1];for(let i=1;i<FOVK.length;i++)if(p<=FOVK[i][0]){const [f0,a]=FOVK[i-1],[f1,b]=FOVK[i];return a+(b-a)*ease((p-f0)/(f1-f0))}return FOVK[FOVK.length-1][1]}
 function render(p){
+  if(!LIVE.act){const v=fovAt(p);KY=.5/Math.tan(v*D2R/2);KX=KY*9/16}
+  const mv=!LIVE.act&&p>R[2]+.5&&Math.abs(p-R[Math.round(lf(p))])>.5;
+  if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
   placeHolo(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
@@ -626,10 +643,10 @@ function sunSec(j,id,title){
   const D=day(),s=sunSel(),t=s.t,dl=D.set-D.rise,sid='S'+j+'-'+id;
   let h=rw('Sunrise',`${fmT(D.rise)} · ${Math.round(D.riseAz)}°`,'',Mm('sunT'))+rw('Sunset',`${fmT(D.set)} · ${Math.round(D.setAz)}°`,'',Mm('sunT'))+rw('Daylight',`${Math.floor(dl/60)}h ${String(Math.round(dl%60)).padStart(2,'0')}m · noon ${fmT(D.noon)} at ${Math.round(D.noonEl)}°`,'',Mm('sunT'));
   if(D.gAm!=null&&D.gPm!=null)h+=rw('Golden hour',`to ${fmT(D.gAm)} · from ${fmT(D.gPm)}`,'',Mm('sunT'));
-  if(j>=2){h+=rw('Sun on the NE glass',winTxt(D.glass),j>=4?'Never any direct afternoon sun, on any day of the year.':'',Mm('glass'));h+=rw('Tower shade on B203',winTxt(D.shade),'Per the 3D model.',Mm('shade'))}
+  if(j>=2)h+=rw('Sun on the home\'s glass',winTxt(D.glass),'Home 4503 is a west corner: the sun reaches it from early afternoon to sunset.',Mm('glass'));
   const pc=v=>(v/1440*100).toFixed(2)+'%',bar=(w,cl)=>w.map(r=>`<i class="${cl}" style="left:${pc(r[0])};width:${pc(r[1]-r[0])}"></i>`).join('');
-  h+=`<div class="tl"><div class="bg"><i class="day" style="left:${pc(D.rise)};width:${pc(D.set-D.rise)}"></i>${j>=2?bar(D.glass,'gls')+bar(D.shade,'shd'):''}</div><i class="nw" id="sunnw" style="left:${pc(t)}"></i><div class="ax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><input type="range" id="sunin" min="0" max="1439" step="1" value="${Math.round(t)}" aria-label="Time of day for the sun"></div>`;
-  if(j>=2)h+=`<div class="lg"><span><i style="background:rgba(245,165,36,.3)"></i>Daylight</span><span><i style="background:var(--sun)"></i>Sun on glass</span><span><i style="background:repeating-linear-gradient(135deg,rgba(150,205,255,.6) 0 2px,transparent 2px 4px)"></i>Tower shade</span></div>`;
+  h+=`<div class="tl"><div class="bg"><i class="day" style="left:${pc(D.rise)};width:${pc(D.set-D.rise)}"></i>${j>=2?bar(D.glass,'gls'):''}</div><i class="nw" id="sunnw" style="left:${pc(t)}"></i><div class="ax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><input type="range" id="sunin" min="0" max="1439" step="1" value="${Math.round(t)}" aria-label="Time of day for the sun"></div>`;
+  if(j>=2)h+=`<div class="lg"><span><i style="background:rgba(245,165,36,.3)"></i>Daylight</span><span><i style="background:var(--sun)"></i>Sun on glass</span></div>`;
   h+=`<div class="sunrd"><span id="sunrd" class="ck" ${Mm('sunNow')} role="button" tabindex="0">${sunTxt(s)}</span><button data-act="sunnow"${S.sunMin==null?' hidden':''}>Now</button></div>`;
   return sec(sid,'sun',title||'Sun today',`${fmT(D.rise)} / ${fmT(D.set)}`,h,['noaa','wsp','geo'],S.sunMin==null);
 }
@@ -643,11 +660,11 @@ function wxSec(j){
 }
 function intelOf(j){
   const D=day(),bl=daysTo(2029,9,9),ho=monthsTo(2027,12),fl=[11,12,1,2,3].includes(dxbNow().m);
-  const K=[],X=[];sec.first=true;if(S.buyer&&j<=4)X.push(verdictSec(j));X.push(...v4Sec(j));
+  const K=[],X=[];sec.first=true;if(S.buyer&&j<=2)X.push(verdictSec(j));X.push(...v4Sec(j));
   if(j===0){
     K.push(kp('land','7.6','km','Burj Khalifa','259° W · 828 m',Pp('burj')),kp('move','5.0','km','DXB airport','19° NNE · 10 min drive',Pp('dxb')),kp('water','8.5','km','Arabian Gulf','320° NW · creek mouth',Pp('sea')),kp('sun',fmT(D.set),'','Sunset today',`Sunrise ${fmT(D.rise)}`,Mm('sunT')));
-    X.push(sec('L0-or','land','Orientation from B203','Burj 7.6 km W',pr('burj')+pr('difc')+pr('etowers')+pr('frame')+pr('marina')+rw('Qibla','258° WSW','Within 1° of the line to Burj Khalifa.',Mm('qibla')),['geo','wikiburj']));
-    X.push(sec('L0-sea','water','The sea','Gulf 8.5 km NW',pr('sea','Arabian Gulf, creek mouth')+pr('lamer')+pr('mamzar')+pr('creek')+rw('Canal frontage','≈45 m from the balcony','',Mm('canalDist')),['geo']));
+    X.push(sec('L0-or','land','Orientation from 4503','Burj 7.6 km W',pr('burj')+pr('difc')+pr('etowers')+pr('frame')+pr('marina')+rw('Qibla','258° WSW','Within 1° of the line to Burj Khalifa.',Mm('qibla')),['geo','wikiburj']));
+    X.push(sec('L0-sea','water','The sea','Gulf 8.5 km NW',pr('sea','Arabian Gulf, creek mouth')+pr('lamer')+pr('mamzar')+pr('creek'),['geo']));
     X.push(sec('L0-air','move','Air and road','95.2M passengers · 10 min',pr('dxb','DXB airport')+rw('DXB in 2025',`${cu(95.2,1,'','M')} passengers`,'+3.1% on 2024. Jan–Sep 2026: 50.4M, −28.1%.',Mm('dxb2025'))+rw('Runway line','4.8 km away','Outside the straight-in approach to runways 12/30.',Mm('runway'))+pr('dwc')+rw('By car','DXB 10 · Downtown 15 · Marina 25 min','',Mm('drive')),['dmo','avw','geo','emaar']));
     X.push(sec('L0-mkt','mkt','Dubai market','AED 917B in 2025 · cooling 2026',rw('Transactions 2025',cu(917,0,'AED ','B'),'+20%; 270,328 deals; 193,100 investors.',Mm('dld2025'))+rw('Price trend 2026','ValuStrat −4.5% YoY','',Mm('idx2026'))+rw('Apartments, Savills Q3','AED 1,817/ft²','',Mm('savills'))+rw('Ready apartment median','AED 1,368/ft²','Jul to Oct 2026.',Mm('medianCity'))+rw('Ready-home sales, Q3','+16.4% QoQ','Buyers shifting from off-plan.',Mm('ready'))+rw('Population',cu(4.81,2,'','M'),'29 Sep 2026.',Mm('pop'))+sg('<b>Signal:</b> record 2025, cooling 2026. Prime-area prices eased 6% to 9% between spring and autumn.')+`<div class="brs" ${Mm('buyers')} role="button" tabindex="0"><p class="k" style="margin:10px 0 2px">Buyer mix, Atlas context</p>${bars('mkt',[['India',22],['UK',17],['China',14],['Saudi',11],['Russia',9]],'%')}</div>`,['dld','vs','sav','wgavg','zwready','pop','atlas']));
     X.push(sunSec(0,'sun'));
@@ -666,37 +683,18 @@ function intelOf(j){
     K.push(kp('land','54','floors','Creek Waters 2','DLD building record',Mm('cw2Floors')),kp('land',tvs('cw2Prog'),'','Construction',tvs('cw2State'),Mm('cw2Time')),kp('land','Dec 2027','','Handover',tvs('hand'),Mm('cw2Prog')),kp('mkt','2,432–2,802','AED/ft²','2 BR asking','2026 listings',Mm('cw2Ask')));
     X.push(sec('L2-pr','land','Project','82% built · Dec 2027',`<div class="pg" style="--c:var(--land)"><i data-w="82"></i></div>`+rw('Progress','82%, Jul 2026','74% in April 2026.',Mm('cw2Prog'))+rw('Developer','Emaar','Registered as The Lagoons Phase One LLC.',Mm('cw2Dev'))+rw('Zone','Al Khairan First','',Mm('cw2Dev'))+rw('Launched','Q2 2023','',Mm('cw2Launch'))+rw('Payment plan','10 / 80 / 10','',Mm('cw2Plan'))+rw('Units','1–4 BR apts · 3 BR townhouses · 5 BR penthouses','',Mm('cw2Units'))+rw('Building','564 parking · 10 lifts · 3 retail','',Mm('cw2Bldg')),['dub1','dub2','baycw2']));
     X.push(sec('L2-px','mkt','Pricing','AED 2,432–2,802/ft²',rw('2 BR, 1,213 ft²','AED 2.95M · 2,432/ft²','',Mm('cw2Ask'))+rw('2 BR, 1,249 ft²','AED 3.50M · 2,802/ft²','',Mm('cw2Ask'))+rw('Against the area','+9% to +25%','Over the AED 2,238/ft² Creek Harbour median.',Mm('cw2Prem'))+rw('All units, asking','AED 1.94M – 6.20M','',Mm('cw2Launch')),['dub3','dub4','wgavg']));
-    X.push(sec('L2-am','life','Amenities','pools 40 m · gym 65 m',rw('Podium','infinity pool · gym · kids\' play','',Mm('cw2Amen'))+rw('From B203','pools ≈40 m · gym ≈65 m','',Mm('amenDist')),['dub5','geo']));
-    X.push(sec('L2-or','land','Orientation','tower 193°–261°',rw('Tower height','≈196 m, 54 floors','',Mm('cw2H'))+rw('Tower bearing from B203','193° to 261° SW','So it shades the unit through the afternoon.',Mm('shade')),['geo']));
+    X.push(sec('L2-am','life','Amenities','pool · gym · kids\' play',rw('Podium','infinity pool · gym · kids\' play','',Mm('cw2Amen')),['dub5']));
+    X.push(sec('L2-or','land','The home in it','4503 · level 45',rw('Tower height','≈196 m, 54 floors','',Mm('cw2H'))+rw('Home 4503',`level 45 · ≈${H45Y} m up`,'The west corner, facing Burj Khalifa.',Mm('h45Pos')),['geo']));
     X.push(sunSec(2,'sun','Light and shade'));
   }
-  if(j===3){
-    K.push(kp('water','45','m','To the water','Canal edge',Mm('canalDist')),kp('life','25','m','Promenade','Path in front',Mm('promenade')),kp('sun',D.shade.length?fmT(D.shade[0][0]):'—','','Tower shade from','Today, 3D model',Mm('shade')),kp('move','800','m','10 min walk','At 80 m a minute',Mm('walk')));
-    X.push(sec('L3-wf','water','Waterfront','water 45 m',rw('Canal edge','≈45 m from the balcony','',Mm('canalDist'))+rw('Canal width','≈165 m to the mainland bank','',Mm('canalWidth'))+pr('creek')+rw('Creek Beach','on the canal','',Mm('parks')),['geo','bayparks']));
-    X.push(sec('L3-ft','life','On foot','promenade 25 m',rw('Promenade and lawn','≈25 m','',Mm('promenade'))+rw('Podium pools','≈40 m','',Mm('amenDist'))+rw('Gym','≈65 m','',Mm('amenDist'))+rw('Cafés near Creek Marina','10 coffee shops · 4 fast food','Within 1 km.',Mm('cafes'))+rw('Walk rings','400 m = 5 min · 800 m = 10 min','',Mm('walk')),['geo','pfa']));
-    X.push(sec('L3-ga','move','Getting around','metro 1.35 km',pr('metro','Creek metro, Green Line')+rw('Blue Line','from Sep 2029','',Mm('blue'))+rw('By car','DXB 10 · Downtown 15 min','',Mm('drive')),['geo','ktblue','emaar']));
-    X.push(sunSec(3,'sun','Light and shade'));
-  }
-  if(j===4){
-    K.push(kp('land','2','BR','Unit B203','DC Creek Waters 2-B2-B203',Mm('layout')),kp('land',cu(1121),'ft²','Interior','104.1 m², 3D model',Mm('area')),kp('land','16.7','m²','Balcony','11.8 × 1.4 m',Mm('balcony')),kp('sun','54°','NE','Faces','morning sun',Mm('facing')));
-    X.push(sec('L4-lay','land','Layout','104 m² + 16.7 m²',`<div class="brs" ${Mm('layout')} role="button" tabindex="0">${bars('land',PLAN.rooms.map(r=>{const [a,b]=r.d.split('×').map(Number);return [r.n,Math.round(a*b*10)/10,r.n==='Living']}).sort((a,b)=>b[1]-a[1]),' m²',1)}</div>`+rw('Ceiling','3.0 m','',Mm('ceiling'))+rw('Total','104.1 m² + 16.7 m² balcony','1,121 ft² inside, 1,301 ft² with the balcony.',Mm('area')),['geo']));
-    X.push(sec('L4-or','land','Orientation','54° NE',rw('Balcony faces','54° NE','',Mm('facing'))+rw('Qibla','258° WSW','',Mm('qibla'))+pr('burj')+pr('dxb')+pr('sea','Arabian Gulf'),['geo']));
-    X.push(sunSec(4,'sun','Sun and light'));
-  }
-  if(j===5){
-    const s=sunSel();
-    K.push(kp('land','19.7','m²','Living room','4.15 × 4.75 m',Mm('living')),kp('land','3.6','m','Glass front','2.75 m tall · 1.18 m slider',Mm('glassFront')),kp('sun',glassLit(s)?'Yes':'No','','Sun on the glass',`at ${fmT(s.t)}`,Mm('sunNow')),kp('water','54°','NE','View axis','Across the canal',Mm('facing')));
-    X.push(sec('L5-rm','land','The room','19.7 m²',rw('Size','4.15 × 4.75 m · 19.7 m²','',Mm('living'))+rw('Ceiling','3.0 m','',Mm('ceiling'))+rw('Glass front','≈3.6 × 2.75 m','Includes a 1.18 m slider to the balcony.',Mm('glassFront'))+rw('Balcony','11.8 × 1.4 m · 16.7 m²','',Mm('balcony')),['geo']));
-    X.push(sec('L5-vw','water','The view','canal, 54° NE',rw('Faces','the canal, 54° NE','',Mm('facing'))+pr('festival')+pr('dxb')+pr('sea','Open sea'),['geo']));
-    X.push(sunSec(5,'sun','Light today'));
-  }
-  const w=wxSec(j);if(w&&(j===0||j===5))X.push(w);
+  if(j>=3)intel45(j,K,X);
+  const w=wxSec(j);if(w&&(j===0||j===6))X.push(w);
   return {K,X};
 }
 function renderIntel(j,anim){
   if(TW.on){l3Intel();return}
   const l=L[j],st=ib.scrollTop,same=ib._j===j;
-  ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
+  ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p class="q45"><b>The question</b><span>${esc(l.q)}</span></p><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
   const keys=[];X.forEach(x=>x.s.forEach(k=>{if(!keys.includes(k))keys.push(k)}));
   ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
@@ -741,7 +739,7 @@ function metricHTML(id){
 }
 function placeHTML(id){
   const q=PI[id];if(!q)return '';
-  if(q.room){const r=q.room;return `${tagH('model')}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${q.dims} m · ${q.area.toFixed(1)} m²</p><h4>The numbers behind it</h4><table><tr><th>Width × depth</th><td>${q.dims} m</td></tr><tr><th>Floor area</th><td>${q.area.toFixed(1)} m² · ${fmI(q.area*10.764)} ft²</td></tr><tr><th>Ceiling</th><td>3.0 m</td></tr></table><h4>How it was produced</h4><p>Measured from the room rectangle in the 3D model of B203.</p><button class="lk" data-m="layout">Open the whole layout →</button><h4>Sources</h4>${srcList(['geo'])}`}
+  if(q.room){const r=q.room;return `${tagH('model')}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${q.dims} m · ${q.area.toFixed(1)} m²</p><h4>The numbers behind it</h4><table><tr><th>Width × depth</th><td>${q.dims} m</td></tr><tr><th>Floor area</th><td>${q.area.toFixed(1)} m² · ${fmI(q.area*10.764)} ft²</td></tr><tr><th>Ceiling</th><td>3.0 m</td></tr></table><h4>How it was produced</h4><p>Measured from the room rectangle in the 3D model of ${q.h45?'home 4503':'B203'}.</p><button class="lk" data-m="layout">Open the whole layout →</button><h4>Sources</h4>${srcList(['geo'])}`}
   const px=PX[id]||[],cs=CSRC[id],scn=SCENEP.has(id),g=q.ax?'approx':scn?'model':'calc',de=q.w[0],dn=q.w[1];
   const rows=id==='unit'?[['Position','25.2099° N, 55.3483° E'],['Reference','DC Creek Waters 2-B2-B203'],['Facade direction','54° NE']]:
     [['From','B203 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
@@ -951,7 +949,7 @@ function arrive(j){
   cur=j;target=-1;setFlying(false);renderPath(j);preseek();stamp(j);buf.hidden=true;
   if(liveWanted()&&j<=LTOP){const t2=LIVE.pend;filmToLive(j);if(t2>=0&&t2!==j){liveFly(t2,{});return}}
   arriveFx(j);
-  say(`${L[j].name}. ${L[j].sub}.`);
+  say(`${L[j].name}. ${L[j].q} ${L[j].sub}.`);
   if(touring){clearTimeout(tourT);tourT=setTimeout(tourNext,3600)}
 }
 function jump(j){
@@ -1027,8 +1025,12 @@ function panel(on){document.body.classList.toggle('nopanel',!on);pnlB.setAttribu
 
 // ---------- input ----------
 let drag=false;
+const roadEl=$('#road');let roadFrom=null;
+function road(on){if(on===!roadEl.hidden)return;roadEl.hidden=!on;if(on){roadFrom=document.activeElement;stopTour();$('#roadX').focus()}else if(roadFrom&&roadFrom.focus)roadFrom.focus()}
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
+  if(c('#roadB')||c('[data-act="road"]')){road(true);return}
+  if(c('#roadX')||T===roadEl){road(false);return}
   if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='visit')liveVisit(el.dataset.id);else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
   if(el=c('[data-tg]')){const id=el.dataset.tg,sc=el.closest('.sc'),op=sc.classList.contains('cl');sc.classList.toggle('cl',!op);el.setAttribute('aria-expanded',op?'true':'false');S.open[id]=op;
     if(op)requestAnimationFrame(()=>sc.querySelectorAll('[data-w]').forEach(x=>{x.style.width=x.dataset.w+'%'}));return}
@@ -1098,6 +1100,7 @@ stage.addEventListener('touchend',e=>{
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}
 },{passive:true});
 addEventListener('keydown',e=>{
+  if(!roadEl.hidden){if(e.key==='Escape'){e.preventDefault();road(false)}return}
   if(TW.on){if(!e.metaKey&&!e.ctrlKey&&!e.altKey)twKey(e);return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches('input'))return;
   const k=e.key;if((k===' '||k==='Enter')&&e.target.closest('button'))return;
@@ -1106,7 +1109,7 @@ addEventListener('keydown',e=>{
   if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'||k==='+'||k==='=')j=base()+1;
   else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'||k==='-')j=base()-1;
   else if(k==='Home')j=0;else if(k==='End')j=TOP;
-  else if(k>='1'&&k<='6')j=+k-1;
+  else if(k>='1'&&k<='9'&&+k<=L.length)j=+k-1;
   else if(k===' '){e.preventDefault();tour();return}
   else if(k==='f'){fs();return}else if(k==='m'){sound();return}
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
@@ -1142,14 +1145,7 @@ function heroHTML(j){
   if(j===2){const p=t>=HANDOVER?100:cw2Prog(t),real=CW2PR.some(r=>Math.abs(r[0]-t)<.05);
     return kk('Project')+`<h3>Creek Waters 2</h3><div class="hb">${chRing(p,t>=HANDOVER?'DONE':'BUILT')}<div><p class="sub">${TV.cw2State(t)}</p><p class="big2">Dec 2027</p><p class="sub">handover · ${TV.hand(t)}</p></div></div>`+
       `<dl><dt>Sold</dt><dd>${TV.cw2Sold(t)}</dd><dt>Price</dt><dd>${TV.cw2Px(t)}</dd></dl>`+htag(real?['pub']:['demo'])+vstrip(t)}
-  if(j===3){const n5=LIFE.reduce((a,r)=>a+r[1],0),n10=LIFE.reduce((a,r)=>a+r[2],0);
-    return kk('Life radius')+`<h3>Creekside Park</h3><div class="hb"><svg class="lr" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34"/><circle cx="37" cy="37" r="19"/><circle class="c" cx="37" cy="37" r="3.5"/><text x="37" y="12" text-anchor="middle">10</text><text x="37" y="27" text-anchor="middle">5</text></svg><div><p class="big">${n10}<small> places</small></p><p class="sub">within 10 min · ${n5} within 5</p></div></div>`+
-      `<dl><dt>Water</dt><dd>≈45 m</dd><dt>Blue Line</dt><dd>${TV.blue(t)}</dd><dt>Life Score</dt><dd>${TV.life(t)} / 10</dd></dl>`+htag(['demo'])+vstrip(t)}
-  if(j===4){const a=unitAt(t),sc=x=>clamp((x-2e6)/2e6*100,0,100),lo=a?(a.fut?a.lo:2.51e6):0,hi=a?(a.fut?a.hi:3.14e6):0;
-    const bar=a?`<div class="rb"><b style="left:${sc(lo).toFixed(1)}%;width:${(sc(hi)-sc(lo)).toFixed(1)}%"></b><i style="left:${sc(a.v).toFixed(1)}%"></i></div><p class="rbl"><span>2.0M</span><span>${a.fut?'forecast range':'listing asks range'}</span><span>4.0M</span></p>`:'';
-    return kk('Unit price')+`<h3>B203 · 2 bedrooms</h3><div class="hb"><div><p class="big">${a?fmM(a.v):'Not launched'}</p><p class="sub">${TV.uLab(t)}</p></div></div>${bar}`+
-      `<dl><dt>Per ft², now</dt><dd>AED ${fmI(UPSF)} · ${pct((UPSF/AREA-1)*100)}</dd><dt>Gross yield</dt><dd>${(RENT/UVAL*100).toFixed(1)}%</dd></dl>`+htag(['demo'])+vstrip(t)}
-  return kk('View axis')+`<h3>Canal · 54° NE</h3><dl><dt>Sun on glass</dt><dd>${winTxt(D.glass)}</dd><dt>At ${fmT(s.t)}</dt><dd>${glassLit(s)?'sun on the glass':'no direct sun'}</dd><dt>Festival City</dt><dd>1.4 km NNE</dd></dl>`+htag(['calc']);
+  return hero45(j,kk);
 }
 
 // ---------- v4: chart sections in the panel ----------
@@ -1174,17 +1170,6 @@ function v4Sec(j){
     X.push(sec('V2-pp','mkt','Price path',tvs('cw2Px'),chw('cw2PriceT',chCW2P(),legend([['AED per ft²'],['Forecast','fut'],['Range','bd'],['2026 asks','wk']])),['dub3','dub4','demo']));
     X.push(sec('V2-mix','land','Unit mix','42% two-bedroom',chw('cw2Mix',chDonut(CW2MIX,{c:'land',u:'%'})),['dub2','demo']));
     X.push(sec('V2-sc','mkt','Atlas Score',ATLAS.toFixed(1)+' / 10',chw('cw2Score',chSpider(SCORE))+sg('Composite = Asset 35% + Pulse 25% + Alpha 20% + Life 20%; Gravity sits inside Alpha. The weights are the engine\'s, the scores are demo.'),['demo']));
-  }
-  if(j===3){
-    X.push(sec('V3-life','life','Within a short walk',LIFE.reduce((a,r)=>a+r[2],0)+' places in 10 min',chw('lifeRadius',chLife()),['demo']));
-    X.push(sec('V3-ls','life','Life Score',tvs('life')+' / 10',chw('lifeScore',chParts(lifeAt(t).parts,'life'))+rw('Blue Line',tvs('blue'),'Transit rises from 7.0 to 8.4 when it opens.',Mm('lifeScore')),['demo','ktblue']));
-  }
-  if(j===4){
-    X.push(sec('V4-val','mkt','Value over time',tvs('uVal'),chw('unitValueT',chUnitV(),legend([['Model value'],['Forecast','fut'],['Range','bd']]))+rw('At the rail date',tvs('uVal'),'',Mm('unitValueT'))+rw('Range',tvs('uRange'),'',Mm('unitValueT')),['demo']));
-    X.push(sec('V4-steps','mkt','Price steps','AED '+fmI(UPSF)+'/ft² · '+fmM(UVAL),chw('unitSteps',chSteps()),['wgavg','demo']));
-    X.push(sec('V4-comp','mkt','Comparables','B203 '+pct((UPSF/AREA-1)*100)+' on the area',chw('unitComps',chComps(),legend([['Comparable','dt0'],['CW2 ask','dt'],['B203','me']])),['dub3','dub4','demo']));
-    X.push(sec('V4-cash','mkt','Payment plan, 10 / 80 / 10',tvs('paid')+' paid',chw('unitCash',chCash())+rw('Paid by the rail date',tvs('paid')+' · '+tvs('paidAmt'),'',Mm('unitCash')),['dub2','demo']));
-    X.push(sec('V4-yld','mkt','Yield',(RENT/UVAL*100).toFixed(1)+'% gross',chw('unitYieldT',chGauge(RENT/UVAL*100)),['mpq3','demo']));
   }
   return X;
 }

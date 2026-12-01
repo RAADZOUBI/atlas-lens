@@ -1449,6 +1449,7 @@ function twCard(){}
 function twIntel(){}
 function twCTA(force){
   const b=$('#twinB');if(!b)return;
+  if(ONE){if(!b.hidden){b.hidden=true;dirty=true}return}   // one mode: the film is the only world
   const near=()=>cur<=2,show=ready&&near()&&!flying&&!scrubbing&&!TW.on;
   if(b.hidden===!show&&!force)return;
   b.hidden=!show;b.disabled=!!TW.err;b.classList.toggle('busy',TW.loading||!!TW.opening);

@@ -606,6 +606,7 @@ body.live.std .kp .v{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric
 body:not(.live) #bchip{display:none}
 
 /* ---- the twin: our own 3D world for the Creek Waters complex ---- */
+#world,#twinB{display:none!important}
 #twinB{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);z-index:9;display:grid;gap:4px;min-width:310px;padding:13px 28px 12px;cursor:pointer;text-align:center;
   color:var(--lock);font:600 12.5px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(95,224,255,.75);border-radius:8px;
   background:linear-gradient(180deg,rgba(8,36,52,.92),rgba(5,12,22,.9));box-shadow:0 0 26px rgba(95,224,255,.28),inset 0 0 20px rgba(95,224,255,.1);animation:twpulse 2.6s ease-in-out infinite}
@@ -722,6 +723,29 @@ body.twin .mk .lb u.t3{display:none}
   #world .wf{display:none}#world .ws{display:inline}#world button{padding:0 6px}
   #lg3{overflow:visible}
 }
+
+/* ---------- the 4503 descent: one question per stop, marks stand down in the new moves, the roadmap ---------- */
+#ih .q45{display:flex;gap:8px;align-items:baseline;margin:8px 0 2px;padding:7px 10px;border-left:2px solid var(--lock);background:rgba(95,224,255,.07);color:var(--ink);font-size:13.5px;line-height:1.35}
+#ih .q45 b{font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;color:var(--lock);text-transform:uppercase;flex:none}
+#marks,#geo,#sunm{transition:opacity .3s}
+body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
+.tw45{position:relative;width:14px;height:58px;border:1px solid var(--edge2);border-radius:2px;flex:none;background:linear-gradient(to top,rgba(232,238,247,.08),rgba(232,238,247,.02))}
+.tw45 i{position:absolute;left:-4px;right:-4px;bottom:0;border-top:2px solid var(--lock);box-shadow:0 -1px 8px rgba(95,224,255,.6)}
+#roadB{display:flex;align-items:center;white-space:nowrap;height:34px;padding:0 12px;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--lock);cursor:pointer}
+#roadB:hover{border-color:var(--edge2);background:var(--glass2)}
+#road{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(3,6,11,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#road .rm{width:min(1120px,100%);max-height:100%;overflow:auto;padding:22px 24px 20px;background:var(--glass2)}
+#road .k{display:flex;justify-content:space-between;align-items:center;margin:0;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--lock)}
+#road .x{width:30px;height:30px;border:1px solid var(--edge);border-radius:4px;background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer}
+#road h2{margin:10px 0 4px;font:600 26px/1.2 "IBM Plex Sans",sans-serif}
+#road .rs{margin:0 0 18px;color:var(--mute);max-width:720px}
+#road ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#road li{position:relative;padding:14px 14px 16px;border:1px solid var(--edge);border-top:2px solid var(--c);border-radius:4px;background:rgba(5,10,19,.45)}
+#road li b{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+#road li h3{margin:6px 0 6px;font:600 16px/1.25 "IBM Plex Sans",sans-serif}
+#road li p{margin:0;color:var(--mute);font-size:13px}
+#road .rf{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--edge);color:var(--ink);font-size:14px}
+@media (max-width:899px),(max-aspect-ratio:1/1){#road{padding:10px;place-items:start center}#road .rm{padding:16px}#road h2{font-size:20px}#road ol{grid-template-columns:1fr}#roadB{height:30px;padding:0 8px;font-size:8px;letter-spacing:.1em}}
 </style>
 </head>
 <body>
@@ -758,11 +782,26 @@ body.twin .mk .lb u.t3{display:none}
     <p id="twAttr" hidden>© Mapbox © Maxar</p>
     <div id="load"><div class="bx2"><p><b>ATLAS LENS</b> · Creek Waters 2 · B203</p><div class="bar"><i id="bar"></i></div><p id="lmsg">Calibrating the lens</p></div></div>
   </div>
+  <div id="road" role="dialog" aria-modal="true" aria-labelledby="roadT" hidden>
+    <div class="rm gl br">
+      <p class="k"><span>Atlas · the plan</span><button class="x" id="roadX" aria-label="Close the roadmap">×</button></p>
+      <h2 id="roadT">From one home to the whole market</h2>
+      <p class="rs">What you just flew through is the beta: one area, one home, every number on the screen. This is where it goes.</p>
+      <ol>
+        <li style="--c:var(--lock)"><b>Now</b><h3>The lens, one area</h3><p>Creek Waters 1 + 2 and home 4503: the film, the 3D model under it and the intelligence on top.</p></li>
+        <li style="--c:var(--life)"><b>Year 1</b><h3>A pilot with your agents</h3><p>Creek Harbour and about 20 projects, on real DLD and agency data, in front of real buyers.</p></li>
+        <li style="--c:var(--mkt)"><b>Year 2</b><h3>All of Dubai off-plan</h3><p>Every off-plan project in the city, a buyer app and a developer portal.</p></li>
+        <li style="--c:var(--sun)"><b>Year 3 +</b><h3>The Gulf, and data products</h3><p>The wider Gulf, and Atlas data sold as products of their own.</p></li>
+      </ol>
+      <p class="rf">Your archive becomes an asset you co-own, not a cost sitting in a CRM.</p>
+    </div>
+  </div>
   <header id="top">
     <div class="brand gl"><i></i>ATLAS<span>LENS</span></div>
     <nav id="crumbs" class="gl" aria-label="Layer path"></nav>
     <span id="demob" class="gl" title="Numbers tagged Demo are placeholders for the design pass, not engine output">Demo data</span>
     <span id="modeb" class="gl" hidden></span>
+    <button id="roadB" class="gl" type="button" aria-haspopup="dialog">Roadmap</button>
     <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false"><span class="wf">Live 3D</span><span class="ws">Live</span></button><button id="w3d" aria-pressed="false"><span class="wf">Model</span><span class="ws">3D</span></button></div>
     <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b> GST</span>
       <button class="btn" id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
@@ -786,7 +825,7 @@ body.twin .mk .lb u.t3{display:none}
     <button class="btn" id="up" aria-label="Zoom out one layer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     <div id="dtrack"><div id="drail" title="Drag to fly through the layers"><i id="dmk"></i></div><ol id="dstops"></ol></div>
     <button class="btn" id="down" aria-label="Zoom in one layer"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-    <button class="btn pri" id="tour" title="Guided descent through the six layers">Descend</button>
+    <button class="btn pri" id="tour" title="Guided descent through the seven layers, down to home 4503">Descend</button>
    </div>
    <div class="trow">
     <button class="btn" id="tplay" aria-pressed="false" aria-label="Play the timeline" title="Play the timeline (P)"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>

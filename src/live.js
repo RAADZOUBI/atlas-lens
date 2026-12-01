@@ -459,8 +459,8 @@ function liveUI(){
 }
 function liveInit(){
   liveBind();
-  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t}};
-  try{LIVE.on=localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
+  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length}};
+  try{LIVE.on=!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
   liveUI();
   if(LIVE.on)liveLoad();
 }
