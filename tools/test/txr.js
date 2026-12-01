@@ -32,7 +32,8 @@ const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursiv
   // the photo's dimming is a CSS transition in real time: pin it per frame instead
   await pg.addStyleTag({content:'#stage video{transition:none!important}'});
   const setP=(P,t)=>pg.evaluate(([P,t])=>{window.__xrHold=P;window.__xrT=t;const k=Math.min(1,P/.333),e=k*k*(3-2*k);
-    document.querySelectorAll('#stage video').forEach(v=>{v.style.filter=`brightness(${(1-.58*e).toFixed(3)}) saturate(${(1.08-.83*e).toFixed(3)}) contrast(1.06)`})},[P,t]);
+    document.querySelectorAll('#stage video').forEach(v=>{v.style.filter=`brightness(${(1-.58*e).toFixed(3)}) saturate(${(1.08-.83*e).toFixed(3)}) contrast(1.06)`});
+    const ho=document.querySelector('#holo');if(ho){ho.style.transition='none';ho.style.opacity=String(Math.max(0,1-P/.15))}},[P,t]);
   await setP(0,1000);
   await pg.evaluate(()=>__lens.xr(true));
   await pg.waitForFunction(()=>document.body.classList.contains('xr')||(window.__lensErr||[]).length,null,{timeout:120000});
