@@ -73,17 +73,19 @@ for f in ('o1.json', 'o2.json'):
         out['rd'].append([c, one, nm(name_of(t) or t.get('ref', ''))] + enc(p))
 
 # metro: the route relations give the line of each track; the Blue Line is still a construction site in OSM
+# o7 holds the route relations' members (ids only: with geometry the query times out); the tracks come from o3
 seen, line_of = set(), {}
 for e in load('o7.json'):
     t = e.get('tags', {}); ref = (t.get('ref', '') + ' ' + t.get('name', '')).lower()
     ln = 0 if 'red' in ref else 1 if 'green' in ref else None
     if ln is None: continue
     for m in e.get('members', []):
-        if m.get('type') != 'way' or m.get('role') not in ('', 'route', 'forward', 'backward'): continue
-        if m['ref'] in seen: continue
-        seen.add(m['ref'])
-        p = [en(g['lat'], g['lon']) for g in m.get('geometry', []) if g]
-        if len(p) > 1 and any(inbox(q, 500) for q in p): out['mt'].append([ln, 0] + enc(rdp(p, 2.0)))
+        if m.get('type') == 'way': line_of.setdefault(m['ref'], ln)
+for e in load('o3.json'):
+    t = e.get('tags', {})
+    if e['type'] == 'way' and t.get('railway') == 'subway' and e['id'] in line_of:
+        p = geom(e)
+        if len(p) > 1 and any(inbox(q, 500) for q in p): out['mt'].append([line_of[e['id']], 0] + enc(rdp(p, 2.0))); seen.add(e['id'])
 for e in load('o3.json'):
     t = e.get('tags', {})
     if e['type'] == 'way' and t.get('railway') == 'construction' and t.get('construction') in ('subway', 'light_rail'):

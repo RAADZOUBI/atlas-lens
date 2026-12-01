@@ -7,4 +7,4 @@ o3  [out:json][timeout:240];(way["railway"~"^(subway|light_rail|monorail|rail|tr
 o4  [out:json][timeout:240];(nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|doctors|pharmacy|place_of_worship)$"](BBOX);nwr["leisure"~"^(park|garden|playground|sports_centre|fitness_centre|nature_reserve)$"](BBOX);nwr["shop"~"^(supermarket|mall)$"](BBOX););out tags center;
 o5  [out:json][timeout:240];(way["landuse"~"^(residential|commercial|retail|industrial|construction|recreation_ground|education|religious)$"](BBOX);relation["boundary"="administrative"]["admin_level"~"^(8|9|10)$"](BBOX);node["place"~"^(suburb|neighbourhood|quarter)$"](BBOX););out tags geom;
 o6  [out:json][timeout:240];(relation["boundary"="administrative"]["admin_level"~"^(8|10)$"](BBOX);relation["place"~"^(suburb|neighbourhood|quarter)$"](BBOX););out geom;
-o7  [out:json][timeout:240];relation["route"="subway"](BBOX);out geom;
+o7  [out:json][timeout:240];relation["route"="subway"](BBOX);out body;
