@@ -2,8 +2,8 @@
 
 **Picking this up in a new chat? Read [HANDOFF.md](HANDOFF.md) first.**
 
-An intelligence lens over a flight into Creek Waters 2, Dubai Creek Harbour, ending in unit B203.
-Six levels: Dubai → Creek Harbour → Creek Waters 2 → Creekside Park → Unit B203 → Living room.
+An intelligence lens over one photographic flight into Creek Waters 2, Dubai Creek Harbour, ending inside home 4503 (level 45).
+Seven stops: Dubai → Creek Harbour → Creek Waters 2 → The tower → Level 45 → Home 4503 → The view. One question per stop; a roadmap screen for the pitch.
 
 Numbers tagged **DEMO** are design placeholders, not engine output.
 

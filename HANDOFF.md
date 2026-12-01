@@ -32,6 +32,18 @@ Last updated: 1 Dec 2026.
 4. **Photo mode** (3D world → **Photo**) — 9 AI renders (aerial, tower, street × Jan 2025, Nov 2026, Handover) laid exactly over the model from the same cameras. Drag sideways to wipe 3D ↔ render; floors glow on the photo under the pointer, tap selects (gold), the chosen home lights up; date buttons change photo and build state together.
 5. **The film inside Photo mode** — picking a later date plays a construction **time-lapse** on the photo's own frame while the 3D model and the floor band build along; **Fly in** (aerial → lands on the tower view) and **Rise** (street) camera moves. Clips are 720p.
 
+## The film to home 4503 (branch `film4503`, 1 Dec 2026) — current direction
+
+Raed: "yes this direction 1080 quailty". One photographic film top to bottom, one mode, story home **4503** (CW2, level 45, west corner). Branch `film4503` (from `one-look`). Not on `main`, not published: show Raed first.
+
+- **Seven stops:** Dubai (f0) · Creek Harbour (120) · Creek Waters 2 (240) · The tower (372) · Level 45 (492) · Home 4503 (612) · The view (732). `LAST=732`. Frames 0–240 are the approved film; 240–732 are four new 1080p Seedance 2.5 moves (orbit round CW2, push in to level 45, through the glass, turn to the Burj view). Each move starts with a short blend from the stop it leaves (8 frames; 14 at level 45, where the light changes from the backlit hold to the front-lit facade).
+- **Under every new stop is a known camera** (`tools/cam4503.js` rewrites `CAM` in `src/data.js` after frame 240 and prints the poses): stops 5–7 are the 3D model's own cameras (the stills were made from clean model frames, `cf.js` in the sandbox), so the 4503 box, room tags and city tags sit exactly on the picture. Stop 4 (the tower) is where the orbit was trimmed: an AI frame, camera fitted by eye (tower 1.6° left of centre, crown at y≈110/1080), so its tags are close, not exact. The film's lens changes with the stills (`FOVK` in `app.js`: 45.75° to 40° at level 45, 55° inside). In the new moves the tags stand down (`body.mv`) and come back at the stop.
+- **One question per stop** (`L[j].q`, under the stop name in the panel, read out with the stop). **Roadmap** button in the top bar (and a link at the last stop): Now / Year 1 / Year 2 / Year 3 +.
+- **One mode:** `ONE=true` in `app.js` hides the Film / Live 3D / Model switch, the Enter-3D button and the Open-in-3D badges, and keeps the live map off. The code for those is still there.
+- **Home 4503 content** lives in `src/home.js` (after `app.js` in the build): metrics `h45*`, the panel for stops 4–7 (`intel45`) and their holo cards (`hero45`). Size and layout come from the 3D model (`twUnit('03')`, `twLayout('03')`); the price is demo (AED 2,750/ft² → AED 4.27M). Sun on the glass is now the west corner (SW 234°, NW 324°).
+- **Known:** in the push to level 45 the background behind the tower morphs for about a quarter second (river → city) while the tower stays solid. The orbit was trimmed at its frame 132 because Seedance dissolved into its end frame after that.
+- **Credits:** 492 for this pass (5 stills, 8 drafts, 4 finals at 1080p). The account also shows Cinematic Studio spending at the same time that was not this work.
+
 ## One look (branch `one-look`, 1 Dec 2026)
 
 Raed rejected the 3D world as a second app (its own bars, a bright toy-model look, its own story home). Plan he approved: one rulebook, one look, one set of controls, one story home. Done so far on `one-look` (step 1, the Tower view):
@@ -91,6 +103,7 @@ Run long tests with `background:true` and poll with `sleep` ≤ 55 s (a foregrou
 | `tbuild.js desk|phone` | 3D world Build layer |
 | `tphoto.js desk|phone` | Photo mode: hover, tap, wipe, dates, stations |
 | `tfilm.js desk|phone` | Time-lapses, Fly in, Rise (needs the WebM map below) |
+| `t4503.js <tag> desk|phone [lens.html]` | The 4503 film: all seven stops, a frame inside each new move, the roadmap. Fetch the build with `curl https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/<commit>/index.html`; needs `/home/user/prod/asm/webmap.json` (film ids → `in_t.webm` / `out_t.webm`) |
 | `rshot.js project:now,...` | Clean 1920×1080 frames (no UI) for new renders, camera pinned on the station |
 | `live.js desk|phone` | The published site |
 | `tone.js <tag> desk|phone [tower,project,floor,home]` | One look: the lens, then the model under the lens via the world switch and the rail (`one-look`) |
@@ -123,11 +136,24 @@ Clips — Seedance 2.5, omni_reference, 720p, 5 s, no audio; re-encoded H.264 + 
 | Fly in (aerial) | `58158aed-06d4-40f0-a4ce-fe2b6ead7311` | start Nov 2026 aerial photo; lands on the tower view |
 | Rise (street) | `f35ed3ae-87bb-44a7-a319-5d3654b149be` | start Nov 2026 street photo |
 
+The 4503 film (branch `film4503`, `SRC` in `app.js`), 1920×1080 and 960×540, H.264, GOP 12, faststart, 733 frames (30.5 s):
+
+| File | id |
+|---|---|
+| in, 1080p | `5aa7e7fa-189a-47b8-93ca-27d8f56f7854` |
+| in, 540p (phone) | `3a840338-9c5d-4ef6-a864-8c6b94daa8f5` |
+| out (exact reverse), 1080p | `8f81d6fe-7f7c-4f94-b49d-3e6cd157254c` |
+| out, 540p | `2c8c5ceb-974d-44a4-8b76-623850078f66` |
+
+Its parts (Seedance 2.5 finals, 1080p, no audio; Higgsfield job ids): orbit `9a05c2d7-04c3-44eb-803d-8c352f153e2e` (8 s, used to frame 132), push to level 45 `89119b08-ee04-4185-b15c-60c317f7cea0`, through the glass `12ad968b-d358-40c0-a50a-b4f52c47fc85`, turn to the view `c5353526-dd63-4bd5-8e85-fcc82052f0d5`. Stills (1920×1080 PNG, media ids): film frame 240 `206e0cd0-5ef2-4a2b-bfe7-d6c8dd0d4cbd`, tower (orbit end) `042caf71-9db7-4cf1-a184-f7f1ed9ef21d`, level 45 backlit `76566762-21bf-4160-87ae-483ca6f60338`, level 45 front-lit `f66cdcea-539f-41fe-bf95-2a2f0d489bc1`, inside `8ce48658-858f-479b-842f-19d974422787`, view `5c109696-660b-4289-8fca-04e3659abf1d`; clean model frames: level 45 `caef8a30-14ef-47e2-9175-ee53990dddfd`, inside `4a6bb1b5-91c7-48b6-a1e9-412c7a64c719`, view `53efe41a-4170-455e-b0a5-5fe084e88928`. Assembly in the sandbox: `/home/user/prod/asm/assemble.py` (frames + blends) and `encode.sh in|out|test`.
+
 How they were made (repeat this for new ones):
 - **Photo:** Image 1 = the clean 3D frame (fixes camera and geometry: "keep exactly the camera, framing and every building; do not add, remove or move any"); Image 2 = the Nov 2026 aerial photo, so light and surroundings match across dates. Describe the towers' state for the date. GPT Image 2.6 kept geometry; Seedream added buildings.
 - **Time-lapse:** start = the station's Jan 2025 photo, end = its Handover photo, "locked-off camera, does not move". Same viewpoint at both ends or it cuts.
 - **Camera move:** one start photo only and a described move. Two far-apart viewpoints as start + end make a jump cut.
 - Costs: photo 2 credits; clip 720p 35, 1080p 80; a 480p test 15 — but turning a test into a final costs 80, so render finals fresh.
+- Lessons from the 4503 pass: start + end frames work when both are the same kind of view (push-in, a turn in a room, through the glass). A big orbit to an end frame dissolves near the end: give it 8 s and trim before the dissolve, then make the next stop from the trimmed frame. Light must match between start and end (a backlit start into a front-lit end dissolved): relight the end still with GPT Image (Image 1 clean frame, Image 2 the start frame for light, Image 3 the old still for the facade).
+- Drafts (`draft:true`, 480p, 15) finalize with `draft_job_id` at 1080p (80; 8 s = 128) and keep the same motion.
 
 ## Known issues and open items
 
@@ -140,7 +166,9 @@ How they were made (repeat this for new ones):
 
 ## Where we stopped (1 Dec 2026)
 
-**Latest:** one-look step 1 (Tower view) built and tested on `one-look`, desktop and phone, no errors; screenshots sent to Raed next to the lens. Waiting for his approval and the story-home decision. `main` (live) is unchanged.
+**Latest:** the film to home 4503 is built on `film4503` and tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap). Screenshots sent to Raed. Waiting for his go before merging to `live3d` and `main` and publishing. `main` (live) is unchanged.
+
+Before that: one-look step 1 (Tower view) on `one-look`; superseded by the one-film direction.
 
 Earlier the same day:
 
