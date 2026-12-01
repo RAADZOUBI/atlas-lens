@@ -985,6 +985,12 @@ const TWPH_ID={project_2025:'38e3c38c-c24b-4c1e-b5b1-d1c733e03573',project_now:'
   tower_2025:'10a530cc-374f-4c83-823a-6e2fc067fe26',tower_now:'9a0b17e1-57f4-45e4-a340-53339bb3be38',tower_done:'4707e5dc-00f7-4083-8d40-73842a15ee9c',
   street_2025:'a1d5f588-e5de-4677-869e-7abd77a36b67',street_now:'6e6487e8-2633-4656-84e8-ee78bc364523',street_done:'5a7df008-c0ff-4744-8a76-1c4248ce0202'};
 const TWPH_D=[['2025','Jan 2025',2025],['now','Nov 2026',2026.914],['done','Handover',2028.2]];
+// the film: AI clips (Seedance 2.5) made from these photos. A time-lapse keeps its photos' camera and runs Jan 2025 to handover
+// (now: how far into it Nov 2026 sits); a move starts on the Nov 2026 photo and flies, then lands on a station photo.
+const TWFILM={
+  project:{tl:{id:'c07e372e-434a-4e0b-8f0f-22f69efaab90',now:.5},mv:{id:'58158aed-06d4-40f0-a4ce-fe2b6ead7311',l:'Fly in',land:'tower'}},
+  tower:{tl:{id:'6b788caa-ccaf-466b-9518-66325bdeead5',now:.62}},
+  street:{tl:{id:'815f9c46-c1e7-495b-baa3-4a1edfe99c6d',now:.5},mv:{id:'f35ed3ae-87bb-44a7-a319-5d3654b149be',l:'Rise',land:'street'}}};
 const TWPH_SHOTS=['project','tower','street'];
 const TWPH_OC={tower:211};              // the view offset when the frame was taken (1920 px wide: room for the intel panel)
 const TWPH_DAZ={};                       // per-date nudge of the wide shot's camera (degrees), if a frame was taken off its station
@@ -1056,13 +1062,14 @@ function twPhOn(){
   pm.on=true;pm.shot=shot;pm.d=d[0];pm.pend=true;pm.xd=innerWidth;pm.anim=null;pm.k=1;pm.hov=null;pm.drag=false;
   setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();twPhSel();
   for(const k in pm.tex)if(!k.startsWith(shot+'_')){pm.tex[k].dispose();delete pm.tex[k]}
-  pm.ta=pm.tb=twPhTex(shot,d[0]);for(const x of TWPH_D)twPhTex(shot,x[0]);
+  pm.ta=pm.tb=twPhTex(shot,d[0]);for(const x of TWPH_D)twPhTex(shot,x[0]);twFilmPre(shot);
   pm.g.visible=true;$('#twin').classList.add('pm');
   twShot(shot,{dur:1500,sweep:0,crane:0,ph:1});
   twUI();
 }
 function twPhOff(){
   const pm=TW.pm;if(!pm||!pm.on)return;
+  twFilmStop(true);
   pm.on=false;pm.g.visible=false;pm.hov=null;pm.anim=null;
   $('#twin').classList.remove('pm');$('#twWipe').hidden=true;twTip(null,null);
   if(!TW.tr)TW.ctl.enabled=true;
@@ -1071,16 +1078,92 @@ function twPhOff(){
 // another station or date while the photo is up
 function twPhShot(name){
   const pm=TW.pm;if(name===pm.shot&&!TW.tr)return;
+  twFilmStop(true);
   for(const k in pm.tex)if(!k.startsWith(name+'_')){pm.tex[k].dispose();delete pm.tex[k]}
-  pm.shot=name;pm.ta=pm.tb=twPhTex(name,pm.d);for(const x of TWPH_D)twPhTex(name,x[0]);pm.pend=true;pm.xd=innerWidth;pm.k=1;pm.hov=null;
+  pm.shot=name;pm.ta=pm.tb=twPhTex(name,pm.d);for(const x of TWPH_D)twPhTex(name,x[0]);twFilmPre(name);pm.pend=true;pm.xd=innerWidth;pm.k=1;pm.hov=null;
   twShot(name,{ph:1});twUI();
 }
 function twPhDate(id){
   const pm=TW.pm,d=TWPH_D.find(x=>x[0]===id);if(!pm||!pm.on||!d||id===pm.d)return;
+  twFilmStop();
+  const F=TWFILM[pm.shot]&&TWFILM[pm.shot].tl,from=TWPH_D.findIndex(x=>x[0]===pm.d),to=TWPH_D.findIndex(x=>x[0]===id);
+  if(F&&to>from&&!pm.pend){twFilmTL(F,from,to);return}
   pm.d=id;setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();
   pm.ta=pm.k>=.5?pm.tb:pm.ta;pm.tb=twPhTex(pm.shot,id);pm.k=0;pm.fade=performance.now();
   if(TWPH_DAZ[id])twShot(pm.shot,{dur:650,sweep:0,crane:0,ph:1});
   twUI();
+}
+// ---- the film in Photo mode: a clip plays on the photo's own frame, then hands back to a photo ----
+function twFilmTex(id){
+  const pm=TW.pm;pm.vid=pm.vid||{};if(pm.vid[id])return pm.vid[id];
+  const T=TW.T,v=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.src=TWPH_CDN+id+'.mp4';
+  const tex=new T.VideoTexture(v);tex.colorSpace=T.SRGBColorSpace;tex.v=v;
+  v.addEventListener('loadeddata',()=>{tex.ok=true});v.addEventListener('error',()=>{tex.err=true;(window.__lensErr=window.__lensErr||[]).push('film '+id)});
+  pm.vid[id]=tex;return tex;
+}
+function twFilmPre(shot){const F=TWFILM[shot]||{};for(const k of ['tl','mv'])if(F[k])twFilmTex(F[k].id)}
+function twFilmStop(land){
+  const pm=TW.pm;if(!pm||!pm.film)return;
+  const f=pm.film;pm.film=null;try{f.tex.v.pause()}catch(e){}
+  $('#twin').classList.remove('pmf');pm.g.visible=pm.on;
+  if(land)return;
+  // cut short: settle on the target's photo straight away
+  if(f.kind==='tl'){const d=TWPH_D[f.to];pm.d=d[0];setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=pm.tb=twPhTex(pm.shot,d[0]);pm.k=1}
+  else{pm.ta=pm.tb=twPhTex(pm.shot,pm.d);pm.k=1}
+  twUI();
+}
+// a time-lapse between two dates on this station: the 3D model and the floor bands build along with it
+function twFilmTL(F,from,to){
+  const pm=TW.pm,tex=twFilmTex(F.id),v=tex.v,dur=v.duration||5,at=i=>i===0?0:i===1?F.now*dur:dur;
+  if(tex.err){pm.d=TWPH_D[to][0];setT(TWPH_D[to][2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=pm.tb;pm.tb=twPhTex(pm.shot,pm.d);pm.k=0;pm.fade=performance.now();twUI();return}
+  pm.film={kind:'tl',tex,from,to,a:at(from),b:at(to),t0:TWPH_D[from][2],t1:TWPH_D[to][2],last:0,started:false};
+  pm.d=TWPH_D[to][0];
+  try{v.currentTime=pm.film.a}catch(e){}
+  const p=v.play();if(p&&p.catch)p.catch(()=>{twFilmStop()});
+  twUI();
+}
+// a camera move from the Nov 2026 photo: labels and bands step aside while the camera flies, then it lands on a station
+function twFilmMove(){
+  const pm=TW.pm,F=TWFILM[pm.shot]&&TWFILM[pm.shot].mv;if(!F)return;
+  twFilmStop();
+  if(pm.d!=='now'){const d=TWPH_D[1];pm.d='now';setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=pm.tb=twPhTex(pm.shot,'now');pm.k=1}
+  const tex=twFilmTex(F.id),v=tex.v;if(tex.err)return;
+  pm.film={kind:'mv',tex,F,a:0,b:0,started:false};pm.xd=0;pm.anim=null;
+  for(const id in pm.tw)twPhBand(pm.tw[id].hov,pm.tw[id].t,0);twTip(null,null);
+  try{v.currentTime=0}catch(e){}
+  const p=v.play();if(p&&p.catch)p.catch(()=>{twFilmStop()});
+  twUI();
+}
+// each frame while a clip runs
+function twFilmStep(now){
+  const pm=TW.pm,f=pm.film;if(!f)return;
+  const v=f.tex.v,dur=v.duration||5;
+  if(!f.started){
+    if(v.readyState>=1&&f.a>0&&v.currentTime<f.a-.25){try{v.currentTime=f.a}catch(e){}}
+    if(!f.tex.ok||v.readyState<2||v.paused&&v.currentTime<=f.a)return;f.started=true;
+    // the clip takes over the frame: from the photo when it starts where the photo is, else a quick dissolve
+    pm.ta=pm.k>=.5?pm.tb:pm.ta;pm.tb=f.tex;pm.k=f.kind==='tl'&&f.from===0||f.kind==='mv'?1:0;pm.fade=now;
+    if(f.kind==='mv'){$('#twin').classList.add('pmf');pm.g.visible=false}
+  }
+  const b=f.kind==='tl'?f.b:dur;
+  if(f.kind==='tl'){
+    const q=Math.max(0,Math.min(1,(v.currentTime-f.a)/Math.max(.01,b-f.a)));
+    if(now-f.last>90){f.last=now;setT(f.t0+(f.t1-f.t0)*q);dirty=true;twBuildApply();twPhOcc();twBuildP()}
+  }
+  if(v.currentTime>=b-.04||v.ended){
+    try{v.pause()}catch(e){}
+    pm.film=null;$('#twin').classList.remove('pmf');pm.g.visible=true;
+    if(f.kind==='tl'){const d=TWPH_D[f.to];setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=f.tex;pm.tb=twPhTex(pm.shot,d[0]);pm.k=0;pm.fade=now;twUI()}
+    else{
+      // landed: the fly-in brings you to the tower station, the rise settles back on the street
+      pm.ta=f.tex;pm.k=0;pm.fade=now;
+      if(f.F.land&&f.F.land!==pm.shot){const n=f.F.land;for(const k in pm.tex)if(!k.startsWith(n+'_')&&!k.startsWith(pm.shot+'_')){pm.tex[k].dispose();delete pm.tex[k]}
+        pm.shot=n;pm.tb=twPhTex(n,pm.d);for(const x of TWPH_D)twPhTex(n,x[0]);twShot(n,{dur:10,sweep:0,crane:0,ph:1})}
+      else pm.tb=twPhTex(pm.shot,pm.d);
+      twUI();
+    }
+  }
 }
 // which floor of which tower is under the pointer: the ray against each tower's full height
 function twPhPick(e){
@@ -1105,14 +1188,15 @@ function twPhPtr(e,ty){
   if(ty==='down'){pm.dn=[e.clientX,e.clientY];pm.drag=false;return}
   if(ty==='leave'){pm.hov=null;for(const id in pm.tw)twPhBand(pm.tw[id].hov,pm.tw[id].t,0);twTip(null,null);return}
   if(ty==='move'){
+    if(pm.film&&pm.film.kind==='mv')return;
     if(e.buttons&&pm.dn){if(pm.drag||Math.abs(e.clientX-pm.dn[0])>6){pm.drag=true;pm.anim=null;pm.xd=Math.max(0,Math.min(innerWidth,e.clientX));twTip(null,null)}return}
-    if(pm.pend||TW.tr)return;
+    if(pm.pend||TW.tr||pm.film)return;
     const h=twPhPick(e),key=h?h.t.id+h.k:'';
     if(key!==pm.hov){pm.hov=key;for(const id in pm.tw){const o=pm.tw[id];twPhBand(o.hov,o.t,h&&h.t===o.t&&!(o.t===twT()&&h.k===TW.floor)?h.k:0)}}
     cv.style.cursor=h?'pointer':'ew-resize';twPhTip(e,h);return;
   }
   if(ty==='up'){
-    const dn=pm.dn;pm.dn=null;if(pm.drag||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+    const dn=pm.dn;pm.dn=null;if(pm.film||pm.drag||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
     const h=twPhPick(e);if(!h)return;
     const i=TWT.indexOf(h.t);
     if(i!==TW.ti){const old=twT();old.k=TW.floor;old.u=TW.unit;TW.ti=i;TW.unit=h.t.u;TW.pend=true}
@@ -1129,6 +1213,7 @@ function twRender(){
   // the photo sweeps in once the camera has landed on its station and the image is in
   if(pm.pend&&!TW.tr&&pm.tb&&(pm.tb.ok||pm.tb.err)){pm.pend=false;pm.anim={t0:now,from:cw,to:0,dur:1200}}
   if(pm.anim){const k=Math.min(1,(now-pm.anim.t0)/pm.anim.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pm.xd=pm.anim.from+(pm.anim.to-pm.anim.from)*e;if(k>=1)pm.anim=null}
+  twFilmStep(now);
   if(pm.k<1){pm.k=Math.min(1,(now-pm.fade)/650);if(pm.k>=1)pm.ta=pm.tb}
   const W=$('#twWipe'),show=!pm.pend&&pm.xd>1&&pm.xd<cw-1;
   if(W){if(W.hidden===show)W.hidden=!show;if(show)W.style.transform=`translate3d(${pm.xd.toFixed(1)}px,0,0)`}
@@ -1240,6 +1325,7 @@ function twBind(){
     if(b.id==='twBPlay'){twBuildPlay();return}
     if(b.dataset.twp){if(TW.pm&&TW.pm.on)twPhOff();else twPhOn();return}
     if(b.dataset.twpd){twPhDate(b.dataset.twpd);return}
+    if(b.dataset.twpm){twFilmMove();return}
     if(b.dataset.twm){twMode(b.dataset.twm);return}
     if(b.dataset.twsd){TW.sun.pre=b.dataset.twsd;twSunApply(true);for(const t of TWT)twTowerFill(t);twWash();twLabelsPlace();twUI();return}
     if(b.dataset.tw){twShot(b.dataset.tw);return}
@@ -1322,8 +1408,8 @@ function twUI(){
     +`<button type="button" class="ph" data-twp="1" aria-pressed="${pmo}" title="AI render of this 3D model, from the same camera"><i></i>Photo</button>`;
   const PP=$('#twPhotoP');PP.hidden=!pmo;
   if(pmo)PP.innerHTML=`<div class="hd"><b>AI render</b><span>of this 3D model, from the same camera · not a photograph</span></div>
-    <div class="dt">${TWPH_D.map(([id,l])=>`<button type="button" data-twpd="${id}" aria-pressed="${TW.pm.d===id}">${l}</button>`).join('')}</div>
-    <p>${TW.phone?'Drag sideways to compare with the 3D model · tap a floor':'Drag sideways to compare with the 3D model · point at a floor, tap to select it'}</p>`;
+    <div class="dt">${TWPH_D.map(([id,l])=>`<button type="button" data-twpd="${id}" aria-pressed="${TW.pm.d===id}">${l}</button>`).join('')}${TWFILM[TW.pm.shot]&&TWFILM[TW.pm.shot].mv?`<button type="button" class="mv" data-twpm="1">&#9654; ${TWFILM[TW.pm.shot].mv.l}</button>`:''}</div>
+    <p>${TW.pm.film?(TW.pm.film.kind==='tl'?`&#9654; Time-lapse · ${TWPH_D[TW.pm.film.from][1]} to ${TWPH_D[TW.pm.film.to][1]}`:`&#9654; ${TWFILM[TW.pm.shot].mv.l} · AI camera move`):TWFILM[TW.pm.shot]&&TWFILM[TW.pm.shot].tl?'Pick a later date to watch it being built · drag sideways to compare with the 3D model':TW.phone?'Drag sideways to compare with the 3D model · tap a floor':'Drag sideways to compare with the 3D model · point at a floor, tap to select it'}</p>`;
   const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
   lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
   lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
