@@ -14,7 +14,7 @@ const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
-const XRW=[24,18,14,11,8,7,5],XRB=[1,.95,.82,.68,.52,.55,.32],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
+const XRW=[24,18,14,11,8,7,5],XRB=[1.1,1,.9,.75,.6,.65,.45],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
 const XLUC=[[.357,.549,1],[.97,.44,.44],[.62,.62,.76],[.961,.647,.141],[.133,.773,.545],[.91,.93,.97]];
 const XLUN=['Residential','Commercial','Industrial','Under construction','Recreation','Education'];
 const XHEX=220;                                   // grid cell: hexagon, 220 m to the corner (0.126 km²)
@@ -167,21 +167,21 @@ function xmRibbon(lines){
 const XRV2=`attribute vec4 aR,aP;attribute vec2 aD;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
 void main(){vR=aR;vP=aP;vD=aD;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xmRoads(){
-  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1),c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
+  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
   const m=xrMat(`uniform float uTraf,uSelRoad,uDataA;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     float xh(float n){return fract(sin(n*91.7)*43758.55);}
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
-      float core=exp(-v*v*4.5);
-      vec3 col=vec3(.18,.62,.92)*(.1+.9*core)*br*br*1.5;
-      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow((abs(v)-.42)*3.2,2.)):exp(-pow((abs(v)-.5)*4.,2.));
+      float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
+      vec3 col=vec3(.45,.8,1.)*(core*.8+glow)*br*br;
+      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow(v*5.,2.)):exp(-pow((abs(v)-.18)*10.,2.));
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(m/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
       col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
-      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*.9+.15);
+      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
     }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0}}},XRV2);
@@ -312,7 +312,7 @@ function xmGrid(){
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
       vec3 col=c*(v*v*.55+.04)+c*ln*(.25+.6*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
-      float a=(.12+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.32+(sel?.3:0.);
+      float a=(.08+.4*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.24+(sel?.3:0.);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
