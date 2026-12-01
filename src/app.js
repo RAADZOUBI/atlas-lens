@@ -243,6 +243,7 @@ function updMarks(C,j,lv0){
   for(const k in SPOT)delete SPOT[k];
   const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);
   const cb=twCTABox();if(cb)placed.push(cb);
+  if(TW.on&&LM.flBox)placed.push(LM.flBox);   // the 3D model's floor tape
   let nl=0,ne=0;const edges=[],marks=[];
   const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge

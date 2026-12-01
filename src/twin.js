@@ -96,14 +96,14 @@ function twBuild(){
   // daylight: smooth edges and sun shadows on phones too
   const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
   ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?2:1.75));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.96;
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.92;
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
   // the lens's light: a hazy Gulf afternoon, the far city fading into the haze as on the film
-  const scene=new T.Scene();scene.fog=new T.FogExp2(TWHAZE,.00021);
+  const scene=new T.Scene();scene.fog=new T.FogExp2(TWHAZE,.0003);
   const cam=new T.PerspectiveCamera(40,1,.1,60000);
   TW.ren=ren;TW.scene=scene;TW.cam=cam;
   twSky();
-  scene.add(new T.HemisphereLight(0xc9d5df,0x7d7568,.62));
+  scene.add(new T.HemisphereLight(0xc4cfd8,0x6f675b,.44));
   twMaterials();twGround();twCity();twBurj();twLights();
   twT().open=true;
   for(const t of TWT)twTowerBuild(t);
@@ -119,7 +119,7 @@ function twBuild(){
 // (plain radians: this runs before app.js defines D2R)
 const TWSUN=(()=>{const r=Math.PI/180,az=204*r,el=34*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
 // the haze at the horizon: the sky's horizon band and the fog are this one colour, so the city fades into the sky
-const TWHAZE=0xcdc8bd;
+const TWHAZE=0xc8c1b3;
 function twSky(dir){
   const T=TW.T,tex=twSkyTex(dir);
   const old=[TW.scene.background,TW.scene.environment];TW.scene.background=tex;
@@ -131,7 +131,7 @@ function twSkyTex(dir){
   const T=TW.T,S=dir||TWSUN,low=Math.max(0,1-Math.asin(S[1])*180/Math.PI/18),tex=twCanvas(1024,512,(x,w,h)=>{
     // a hazy Gulf sky, as on the film: muted steel blue overhead, a warm dust haze at the horizon (the fog's colour)
     const g=x.createLinearGradient(0,0,0,h);
-    g.addColorStop(0,'#6d879d');g.addColorStop(.2,'#8399ab');g.addColorStop(.36,'#a5b2bb');g.addColorStop(.45,'#c0c3c0');g.addColorStop(.5,'#cdc8bd');
+    g.addColorStop(0,'#6d879d');g.addColorStop(.2,'#8399ab');g.addColorStop(.36,'#a5b2bb');g.addColorStop(.45,'#bdbfba');g.addColorStop(.5,'#c8c1b3');
     g.addColorStop(.54,'#bfb7a8');g.addColorStop(1,'#8f8676');
     x.fillStyle=g;x.fillRect(0,0,w,h);
     // the sun's glow
@@ -215,7 +215,7 @@ function twGround(){
     const tex=new T.TextureLoader().load(url,()=>{TW.satOk++;const a=document.getElementById('twAttr');if(a)a.hidden=!TW.on},undefined,
       ()=>{(window.__lensErr=window.__lensErr||[]).push('satellite z'+z);if(!TW.flat)twGroundFlat()});
     tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,TW.ren.capabilities.getMaxAnisotropy());
-    const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshLambertMaterial({map:tex,color:0xf2ede4}));
+    const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshLambertMaterial({map:tex,color:0xa8a39b}));
     m.rotation.x=-Math.PI/2;m.position.set(c[0],y,-c[1]);m.receiveShadow=true;TW.scene.add(m);TW.sat.push(m);
   }
 }
@@ -255,8 +255,28 @@ function twCity(){
     B.push({b,ce,cn,w:Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),d:Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]),a:Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]),h:BI[i+8]});
   }
   const geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);
-  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84,metalness:.04,envMapIntensity:.5});
-  const im=new T.InstancedMesh(geo,mat,B.length),c=new T.Color(),PAL=[0xdcd6cb,0xd0d5d8,0xe2ded6,0xc2c9ce,0xd6cec0,0xbcc4c9,0xcfc9bf];
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.82,metalness:.06,envMapIntensity:.45});
+  TW.los={cam:{value:new T.Vector3()},tgt:{value:new T.Vector3()},r:{value:60}};
+  mat.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,{uCam:TW.los.cam,uTgt:TW.los.tgt,uR:TW.los.r});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uCam;uniform vec3 uTgt;uniform float uR;varying vec3 vW3;varying float vRf;varying float vHide;')
+      .replace('#include <project_vertex>',`#include <project_vertex>
+{vec4 q=vec4(transformed,1.);vec3 n3=objectNormal;mat4 im=mat4(1.);
+#ifdef USE_INSTANCING
+im=instanceMatrix;q=im*q;n3=mat3(im)*n3;
+#endif
+vW3=(modelMatrix*q).xyz;vRf=normalize(mat3(modelMatrix)*n3).y;
+vec3 c=(modelMatrix*im*vec4(0.,0.,0.,1.)).xyz;float h=length(im[1].xyz),rr=.5*max(length(im[0].xyz),length(im[2].xyz));
+vec2 a=uCam.xz,ab=uTgt.xz-a;float t=clamp(dot(c.xz-a,ab)/max(dot(ab,ab),1.),0.,1.);float d=length(c.xz-(a+ab*t));
+vHide=(d<uR+rr&&h>mix(uCam.y,uTgt.y,t)-18.&&t<.97)?1.:0.;}`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW3;varying float vRf;varying float vHide;')
+      .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHide>.5)discard;')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+{float roof=step(.5,vRf),f=fract(vW3.y/3.6),band=(smoothstep(.42,.48,f)-smoothstep(.86,.92,f))*(1.-roof);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.24,.27),band*.62);
+diffuseColor.rgb*=mix(.7,1.,smoothstep(0.,36.,vW3.y))*(1.-roof*.18);}`);
+  };
+  const im=new T.InstancedMesh(geo,mat,B.length),c=new T.Color(),PAL=[0xb5a993,0xa39b8d,0xc0b5a2,0x8e959a,0x99a2a7,0xada392,0x7d858a,0xb9ae9b];
   B.forEach((x,k)=>{c.setHex(PAL[Math.floor(twHash('b'+x.b)*PAL.length)]);im.setColorAt(k,c)});
   im.castShadow=true;im.receiveShadow=true;TW.scene.add(im);
   TW.city={im,B,key:''};twCityAt(true);
@@ -281,7 +301,7 @@ function twBurj(){
 }
 function twLights(){
   // the sun; its shadows are fitted to the shot (see twKeyAim)
-  const T=TW.T,k=new T.DirectionalLight(0xfff0da,2.35),n=TW.phone?1024:2048;k.castShadow=true;
+  const T=TW.T,k=new T.DirectionalLight(0xffe4c4,2.5),n=TW.phone?1024:2048;k.castShadow=true;
   k.shadow.mapSize.set(n,n);k.shadow.bias=-.0003;k.shadow.normalBias=.05;
   TW.key=k;TW.scene.add(k,k.target);TW.sunMode='site';
 }
@@ -883,7 +903,7 @@ function twSunUI(){
   const r=$('#twSunR');if(r&&document.activeElement!==r)r.value=TW.sun.min;
   $('#twSunTx').innerHTML=`<b>${fmT(TW.sun.min)}</b> · sun at ${Math.round(p.az)}° and ${Math.round(p.el)}° high · rises ${fmT(D.rise)}, sets ${fmT(D.set)}`;
 }
-function twSunReset(){clearTimeout(TW.skyT);TW.sunDir=null;if(!TW.key)return;TW.key.intensity=2.35;TW.key.color.setHex(0xfff0da);twKeyAim();twSky()}
+function twSunReset(){clearTimeout(TW.skyT);TW.sunDir=null;if(!TW.key)return;TW.key.intensity=2.5;TW.key.color.setHex(0xffe4c4);twKeyAim();twSky()}
 
 // -- view: open bearings within 60° of each glass wall, minus the other tower where it stands taller --
 function twViewOf(t,k,no){
@@ -1280,6 +1300,8 @@ function twOffset(off){
   if(off>.5)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
   TW.cam.updateProjectionMatrix();
 }
+// the city's buildings between the camera and its subject step aside (eye-level shots keep a small clear bubble)
+function twLos(){if(!TW.los)return;TW.los.cam.value.copy(TW.cam.position);TW.los.tgt.value.copy(TW.ctl.target);TW.los.r.value=TW.shot==='project'?90:TW.shot==='tower'||TW.shot==='cone'?70:40}
 // the lens's time rail drives the model: the city's buildings, and both towers in the Build layer
 function twTimeSync(){
   if(TW.lt===S.t)return;TW.lt=S.t;twCityAt();
@@ -1289,7 +1311,7 @@ function twLoop(now){
   if(!TW.on)return;
   TW.raf=requestAnimationFrame(twLoop);
   twStep(now);if(!TW.tr)TW.ctl.update();
-  twAnim(now);twTimeSync();twRender();twLabels();l3Frame(now);
+  twAnim(now);twTimeSync();twLos();twRender();twLabels();l3Frame(now);
 }
 function twRay(e){
   const T=TW.T,r=TW.ren.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);

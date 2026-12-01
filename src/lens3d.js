@@ -128,7 +128,7 @@ function l3Intel(){
   const sub=['','','Emaar · Creek Island, Dubai Creek Harbour · two towers, 104 floors',`Emaar · ${t.floors} floors · ${bp(t.id)}% built · handover ${t.hand}`,
     `8 homes · ${av} available from Emaar · ${rs} resale`,`${u.type} · ${u.ft.toLocaleString('en-US')} ft² · ${esc(twFace(t,u))}`][j];
   const kind=['City','District','Project','Tower','Floor','Home'][j];
-  ih.innerHTML=`<p class="k"><span>Layer ${j+1} / 6 · ${kind} · 3D model</span><span>${dateF.format(new Date())}</span></p><h2>${esc(nm)}</h2><p>${sub}</p>
+  ih.innerHTML=`<p class="k"><span>Layer ${j+1} / 6 · ${kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(nm)}</h2><p>${sub}</p>
     <div class="l3tw"><div class="seg" role="group" aria-label="Tower">${[TWT[1],TWT[0]].map(x=>`<button type="button" data-twt="${x.id}" aria-pressed="${x===t}" title="${x.name}, ${x.floors} floors">${x.short}</button>`).join('')}</div><span>${sh==='view'?'The view from '+no:sh==='street'?'Eye level on the promenade':'Tap a tower in the model, or switch here'}</span></div>`;
   const row=(a,b,i)=>rw(a,b,i);
   const hero=`<div class="hero l3h"><p class="hk"><span>Selected home · ${t.short} · Level ${TW.floor}</span><i class="tm">◆ ${fmY(S.t)}</i></p><h3>${no}</h3>
@@ -152,7 +152,8 @@ function l3Intel(){
     X.push(l3Sec('T3-fit','grav','Who it suits',H.big?'View buyer 9.2':H.one?'Investor 8.6':'Investor 8.3',row('View buyer',H.big?'9.2':H.one?'6.8':'7.1')+row('Family',H.big?'8.0':H.one?'3.9':'5.2')+row('Investor',H.big?'7.4':H.one?'8.6':'8.3')));
   }
   const same=ib._j==='tw'+j,sc=ib.scrollTop;
-  ib.innerHTML=(j>2?hero:'')+`<div class="kp">${K.map(x=>x.h).join('')}</div>`+X.join('')+`<p id="note">DEMO DATA. The 3D model is drawn from published plans; positions are approximate. Click a section to open it.</p>`;
+  const act=`<div class="hero l3a"><p class="hk"><span>Selected home · ${t.short} · Level ${TW.floor}</span><i class="tm">◆ ${fmY(S.t)}</i></p><h3>${no} <small>${u.type} · ${fmAED(pr.aed)}</small></h3><p class="l3b"><button type="button" class="btn pri sm" data-tw="view">See the view</button><button type="button" class="btn sm" data-tw="home">Walk the plan</button></p></div>`;
+  ib.innerHTML=(j>2?(!isPhone()&&['tower','floor','cone'].includes(sh)?act:hero):'')+`<div class="kp">${K.map(x=>x.h).join('')}</div>`+X.join('')+`<p id="note">DEMO DATA. The 3D model is drawn from published plans; positions are approximate. Click a section to open it.</p>`;
   ib._j='tw'+j;ib.scrollTop=same?sc:0;
 }
 
