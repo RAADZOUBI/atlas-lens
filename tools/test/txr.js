@@ -1,6 +1,6 @@
 // X-ray at Creek Harbour on the real film: node txr.js <tag> <desk|phone|vid> [lens.html] [first frame] [frames]
 // Shots: the photo, the wave half way, the X-ray on (with and without the HUD). Mode vid (1280x720): frames of the switch
-// (2.1 s) and 4.5 s of the X-ray, 24 fps, written to $OUT/<tag>_vid/ with P, the X-ray's clock and the lens's clock pinned
+// (2.1 s) and 3.5 s of the X-ray, 24 fps, written to $OUT/<tag>_vid/ with P, the X-ray's clock and the lens's clock pinned
 // per frame, so SwiftShader's speed does not matter; [first frame] [frames] split the work into jobs under 15 minutes.
 // Needs /home/user/prod/asm/webmap.json (film ids -> WebM, Chromium here has no H.264).
 const {chromium,devices}=require('playwright');
@@ -47,11 +47,12 @@ const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursiv
     const c0=await pg.evaluate(()=>{const c=document.querySelector('#clk'),s=document.createElement('b');s.id='clkv';c.style.display='none';c.after(s);return c.textContent});
     const [h,m,sec]=c0.split(':').map(Number),base=h*3600+m*60+sec;
     const D=`${OUT}/${tag}_vid`;fs.mkdirSync(D,{recursive:true});
-    const F=24,on=2.1,N1=Math.round(on*F),list=[];
-    for(let i=0;i<=N1;i++)list.push([i/N1,1000+i/F]);
-    for(let i=1;i<=4.5*F;i++)list.push([1,1000+on+i/F]);
+    // the X-ray's clock starts so that a pulse leaves 4503 just as the switch completes (pulses at multiples of 4.5 s)
+    const F=24,on=2.1,T0=1003.5-on,N1=Math.round(on*F),list=[];
+    for(let i=0;i<=N1;i++)list.push([i/N1,T0+i/F]);
+    for(let i=1;i<=3.5*F;i++)list.push([1,T0+on+i/F]);
     for(let n=f0;n<Math.min(list.length,f0+fn);n++){
-      const [P,t]=list[n],k=Math.floor(base+(t-1000)),cl=[Math.floor(k/3600)%24,Math.floor(k/60)%60,k%60].map(v=>String(v).padStart(2,'0')).join(':');
+      const [P,t]=list[n],k=Math.floor(base+(t-T0)),cl=[Math.floor(k/3600)%24,Math.floor(k/60)%60,k%60].map(v=>String(v).padStart(2,'0')).join(':');
       await setP(P,t);await pg.evaluate(cl=>{document.querySelector('#clkv').textContent=cl},cl);await raf();
       await pg.screenshot({path:`${D}/f${String(n).padStart(4,'0')}.jpg`,type:'jpeg',quality:90,timeout:150000});
       if(n%10===0)console.log(T(),'frame',n,'/',list.length);
