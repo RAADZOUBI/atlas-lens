@@ -49,7 +49,7 @@ const H45=(()=>{const t=TWT[0],u=twUnit('03'),y0=twY(t,45),c=[[u.r[0],u.r[2]],[u
 const UNIT45=H45.box;
 const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNIT45,TOWER1],[],[UNIT45],[],[]];
 // the two towers of the complex: their tags open the 3D world on that tower
-const TW3={cw2:1,cw1:1,cwx:1};
+const TW3=ONE?{}:{cw2:1,cw1:1,cwx:1};   // one mode: no 'Open in 3D' badges
 
 // ---------- categories and place notes (sources live in intel.js) ----------
 const CAT={land:'Landmarks',water:'Water',move:'Transport',life:'Daily life',sun:'Sun & light',mkt:'Market'};
@@ -63,7 +63,7 @@ const PX={
   cw2:['54 floors, 82% built at the July 2026 DLD inspection, handover December 2027.','dub1'],
   cw1:['Creek Waters, phase one: the twin tower 70 m south-west of Creek Waters 2. 50 floors, handover Q3 2027 (demo).','baycw'],
   cwx:['Creek Waters, phases one and two: two Emaar towers on Creek Island, 50 and 54 floors (demo).','baycw'],
-  unit:['DC Creek Waters 2-B2-B203. Balcony faces 54° north-east.','geo'],
+  unit:['Creek Waters 2, level 45, the west corner. Its glass faces south-west and north-west.','geo'],
   sea:['Nearest open sea: where Dubai Creek meets the Arabian Gulf at Shindagha.','geo'],
   lamer:['Public beach in Jumeirah 1.','geo'],mamzar:['Beach park on the Gulf, Al Mamzar.','geo'],
   creek:['The creek channel west of Creek Island.','geo'],
@@ -232,7 +232,7 @@ const ARR='<svg viewBox="0 0 22 22"><path d="M8 5l7 6-7 6"/></svg>';
 function line2(q){
   if(MKT[q.id]){const m=MKT[q.id];return `AED ${fmI(m[0])}/ft²${m[1]!=null?` <em>${pct(m[1])}</em>`:''}`}
   if(q.room)return `${q.dims} m · ${q.area.toFixed(1)} m²`;
-  if(q.id==='unit')return 'Target';
+  if(q.id==='unit')return 'Home · level 45';
   if(q.id==='harbour')return 'District · Emaar';
   if(q.id==='cw2')return `54 floors · ${progTxt('cw2',S.t)}`;
   if(q.id==='cw1')return `50 floors · ${progTxt('cw1',S.t)} · demo`;
@@ -246,7 +246,7 @@ function mkEl(q){
   el._lb=el.querySelector('.lb');el._ld=el.querySelector('.ld');el._ar=el.querySelector('.ar');el._on=false;el._w=0;
   marksEl.appendChild(el);MK[q.id]=el;return el;
 }
-POIS.forEach(mkEl);RM.forEach(mkEl);
+POIS.forEach(mkEl);RM.forEach(mkEl);RM45.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
 function updMarks(C,j,lv0){
   const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
@@ -741,8 +741,8 @@ function placeHTML(id){
   const q=PI[id];if(!q)return '';
   if(q.room){const r=q.room;return `${tagH('model')}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${q.dims} m · ${q.area.toFixed(1)} m²</p><h4>The numbers behind it</h4><table><tr><th>Width × depth</th><td>${q.dims} m</td></tr><tr><th>Floor area</th><td>${q.area.toFixed(1)} m² · ${fmI(q.area*10.764)} ft²</td></tr><tr><th>Ceiling</th><td>3.0 m</td></tr></table><h4>How it was produced</h4><p>Measured from the room rectangle in the 3D model of ${q.h45?'home 4503':'B203'}.</p><button class="lk" data-m="layout">Open the whole layout →</button><h4>Sources</h4>${srcList(['geo'])}`}
   const px=PX[id]||[],cs=CSRC[id],scn=SCENEP.has(id),g=q.ax?'approx':scn?'model':'calc',de=q.w[0],dn=q.w[1];
-  const rows=id==='unit'?[['Position','25.2099° N, 55.3483° E'],['Reference','DC Creek Waters 2-B2-B203'],['Facade direction','54° NE']]:
-    [['From','B203 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
+  const rows=id==='unit'?[['Position','25.2097° N, 55.3477° E'],['Tower','Creek Waters 2 · level 45'],['Glass','234° SW · 324° NW']]:
+    [['From','Creek Waters 2 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
   if(MKT[id])rows.unshift(['Median, ready apartments',`AED ${fmI(MKT[id][0])}/ft²`+(MKT[id][1]!=null?` · ${pct(MKT[id][1])} since spring`:'')]);
   const fly=LIVE.act&&id!=='unit'&&!TW3[id]&&q.ll?`<button class="lk" data-act="visit" data-id="${id}">Fly there on the live map →</button>`:'';
   return `${tagH(g)}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${id==='unit'?'Target':`${fmD(q.d)} · ${fmB(q.b)}`}</p>${px[0]?`<p class="cw">${px[0]}</p>`:''}${fly}<h4>The numbers behind it</h4><table>${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`+
@@ -878,7 +878,7 @@ function measOut(){
   const M=S.meas;
   if(!M.on)measR.innerHTML='';
   else if(!M.a)measR.innerHTML='<b>Pick point A</b>a place, the radar or the ground';
-  else if(!M.b){const d=Math.hypot(M.a.w[0],M.a.w[1]);measR.innerHTML=`<b>A · ${esc(M.a.n)}</b>${d>2?fmD(d)+' from B203 · ':''}now pick B`}
+  else if(!M.b){const d=Math.hypot(M.a.w[0],M.a.w[1]);measR.innerHTML=`<b>A · ${esc(M.a.n)}</b>${d>2?fmD(d)+' from Creek Waters 2 · ':''}now pick B`}
   else{const de=M.b.w[0]-M.a.w[0],dn=M.b.w[1]-M.a.w[1];measR.innerHTML=`<b>${esc(M.a.n)} → ${esc(M.b.n)}</b><span>${fmD(Math.hypot(de,dn))}</span> · ${fmB(norm(Math.atan2(de,dn)*R2D))}`}
 }
 function measToggle(on){

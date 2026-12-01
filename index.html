@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atlas Lens · Creek Waters 2 · B203</title>
+<title>Atlas Lens · Creek Waters 2 · 4503</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -780,7 +780,7 @@ body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
     <div id="twWipe" hidden><span class="l">3D model</span><span class="r">AI render</span></div>
     <div id="twFl" class="gl" hidden aria-label="Floors"></div>
     <p id="twAttr" hidden>© Mapbox © Maxar</p>
-    <div id="load"><div class="bx2"><p><b>ATLAS LENS</b> · Creek Waters 2 · B203</p><div class="bar"><i id="bar"></i></div><p id="lmsg">Calibrating the lens</p></div></div>
+    <div id="load"><div class="bx2"><p><b>ATLAS LENS</b> · Creek Waters 2 · 4503</p><div class="bar"><i id="bar"></i></div><p id="lmsg">Calibrating the lens</p></div></div>
   </div>
   <div id="road" role="dialog" aria-modal="true" aria-labelledby="roadT" hidden>
     <div class="rm gl br">
@@ -818,7 +818,7 @@ body.mv #marks,body.mv #geo,body.mv #sunm{opacity:0!important}
     <div id="lg"></div>
     <div id="lg3" hidden></div>
   </aside>
-  <div id="radar" class="gl br"><canvas id="rdr" aria-label="Radar map around unit B203, north up"></canvas><div class="rl k"><span>Range <b id="rrng">10 km</b></span><span id="rmode">N up</span></div></div>
+  <div id="radar" class="gl br"><canvas id="rdr" aria-label="Radar map around home 4503, north up"></canvas><div class="rl k"><span>Range <b id="rrng">10 km</b></span><span id="rmode">N up</span></div></div>
   <div id="tele" aria-hidden="true"></div>
   <div id="depth" class="gl br">
    <div class="drow">
@@ -978,8 +978,8 @@ const CSRC={
 // ---------- the numbers behind every row: value, raw figures, method, sources ----------
 // t title · v value · g tag · p period · w what it means · r raw rows · c chart · h how it was produced · n caveat · s sources
 const MET={
-  qibla:{t:'Qibla direction',v:'258.3° WSW',g:'calc',w:'The direction of the Kaaba in Makkah from B203, as a bearing from true north. From the unit it runs within 1° of the line to Burj Khalifa.',
-    r:[['From','B203 · 25.2099° N, 55.3483° E'],['To','Kaaba · 21.4225° N, 39.8262° E'],['Great-circle distance','≈1,640 km'],['Initial bearing','258.3°'],['Burj Khalifa from B203','259.3°']],
+  qibla:{t:'Qibla direction',v:'258.3° WSW',g:'calc',w:'The direction of the Kaaba in Makkah from home 4503, as a bearing from true north. From the unit it runs within 1° of the line to Burj Khalifa.',
+    r:[['From','4503 · 25.2097° N, 55.3477° E'],['To','Kaaba · 21.4225° N, 39.8262° E'],['Great-circle distance','≈1,640 km'],['Initial bearing','258.3°'],['Burj Khalifa from B203','259.3°']],
     h:'Great-circle initial bearing between the two coordinates (spherical trigonometry).',s:['geo']},
   canalDist:{t:'Distance to the water',v:'≈45 m',g:'model',w:'From the balcony edge of B203 to the canal edge in front of it.',
     r:[['Balcony edge','5.7 m north-east of the unit centre'],['Quay edge','≈50 m north-east of the unit centre'],['Distance','≈44 m']],
@@ -992,8 +992,8 @@ const MET={
     r:[['2025','95.2M, +3.1%'],['December 2025','8.7M, a monthly record'],['Q4 2025','25.1M, +5.9%'],['Bags handled','86.75M, +4.95%'],['Network','291 destinations, 110 countries, 108 airlines'],['Load factor','77.6%'],['2026 forecast','99.5M'],['Top markets','India 11.9M · Saudi 7.5M · UK 6.3M · Pakistan 4.3M · USA 3.3M'],['After 2032','traffic moves to Al Maktoum International (150M a year in its first phase)']],
     c:{k:'line',u:'M',d:[['2018',89.1],['2019',86.3],['2023',86.9],['2024',92.3],['2025',95.2],['2026F',99.5]]},
     s:['dmo','tndxb','gndxb','mddxb','apdxb','rte']},
-  runway:{t:'Distance to the DXB runway line',v:'4.8 km',g:'calc',w:'How far B203 sits from the line of the DXB runways. Straight-in approaches fly along this line, and the unit is well to the side of it.',
-    r:[['Runway heading','≈121° / 301° true (runways 12/30)'],['Nearer runway line','4.8 km from B203'],['Farther runway line','5.0 km'],['Closest point','on the runway itself, north-north-east of B203']],
+  runway:{t:'Distance to the DXB runway line',v:'4.8 km',g:'calc',w:'How far home 4503 sits from the line of the DXB runways. Straight-in approaches fly along this line, and the unit is well to the side of it.',
+    r:[['Runway heading','≈121° / 301° true (runways 12/30)'],['Nearer runway line','4.8 km from 4503'],['Farther runway line','5.0 km'],['Closest point','on the runway itself, north-north-east of B203']],
     h:'Runway outlines from the georeferenced scene, then the perpendicular distance from the unit to each runway line.',n:'Aircraft turn onto final several kilometres out. This measures the straight-in line, not noise.',s:['geo','wikidxb']},
   drive:{t:'Drive times from Dubai Creek Harbour',v:'DXB 10 · Downtown 15 · Marina 25 min',g:'pub',w:'The developer\'s drive times, next to two independent guides.',
     r:[['Ras Al Khor sanctuary','5 min (Emaar) · 12 min (Bayut)'],['DXB','10 min (Emaar) · 17 min (Bayut) · 18 min (Engel & Völkers)'],['Burj Khalifa, Downtown','15 min (Emaar) · 20 min (Bayut)'],['Dubai Marina','25 min (Emaar, Bayut) · 30–35 min (E&V)'],['Al Maktoum Intl (DWC)','40 min (Emaar) · 50 min (Bayut)']],
@@ -1027,7 +1027,7 @@ const MET={
   blue:{t:'Dubai Metro Blue Line',v:()=>`opens 9 Sep 2029 · in ${fmI(daysTo(2029,9,9))} days`,g:'pub',
     r:[['Opening','9 September 2029'],['Creek Harbour station','Emaar Properties Station, designed by SOM'],['Height','74 m, the world\'s tallest metro station'],['Size and capacity','11,000 m² · 160,000 passengers a day · 70,000 daily users expected by 2040'],['Creek crossing','1.3 km viaduct to Creek station (Green Line, Al Jaddaf)'],['Line','30 km, 14 stations'],['Cost','AED 20.5B ($5.6B)'],['Progress','30% complete expected by end of 2026']],
     s:['ktblue','zwblue','dmoblue','gnblue']},
-  rakM:{t:'Ras Al Khor Wildlife Sanctuary',v:'3.3 km SW of B203',g:'pub',
+  rakM:{t:'Ras Al Khor Wildlife Sanctuary',v:'3.3 km SW of 4503',g:'pub',
     r:[['Ramsar site','no. 1715, designated 29 Aug 2007'],['Area','620 ha'],['Position','25°11′30″ N, 55°19′20″ E'],['Setting','at the end of the 14 km Dubai Creek'],['Habitats','mangrove, mudflat, sabkha'],['Flamingos','winter visitors; about 2,700 counted in November 2010'],['From B203','3.3 km · 233° SW']],
     n:'Wikipedia gives 1,300 ha for the wider protected area; the Ramsar designation covers 620 ha.',s:['ramsar','ramsum','birdlife','gnrak','wikirak']},
   parks:{t:'Parks and open space, Creek Harbour',v:'≈500,000 m²',g:'pub',r:[['Parks and open space','≈500,000 m²'],['Creek Beach','on the canal between Creek Island and the mainland']],s:['bayparks']},
@@ -1035,13 +1035,13 @@ const MET={
   sisd:{t:'Swiss International Scientific School',v:'IB · KHDA Very Good',g:'pub',
     r:[['Curriculum','IB continuum, ages 3–18; day and boarding'],['KHDA rating','Very Good'],['Fees','AED 62,484 – 124,968 a year'],['Campus','DHCC Phase 2, Al Jaddaf, by the creek near Creek metro'],['From B203','≈1.4 km NW (position approximate)'],['From Creek Marina','1.1 km (Property Finder)']],s:['sisdsy','sisdna','pfs']},
   uas:{t:'Universal American School',v:'American · KHDA Very Good',g:'pub',
-    r:[['Curriculum','American'],['KHDA rating','Very Good'],['Campus','Dubai Festival City'],['From B203','≈1.7 km NNE (position approximate)'],['From Creek Marina','2.4 km (Property Finder)']],s:['pfs','dfc']},
+    r:[['Curriculum','American'],['KHDA rating','Very Good'],['Campus','Dubai Festival City'],['From 4503','≈1.7 km NNE (position approximate)'],['From Creek Marina','2.4 km (Property Finder)']],s:['pfs','dfc']},
   dis:{t:'Deira International School',v:'British + IB · KHDA Outstanding',g:'pub',
     r:[['Curriculum','English National Curriculum and IB Diploma'],['KHDA rating','Outstanding'],['Fees','AED 43,592 – 87,825 a year'],['Students','2,000+, 90+ nationalities; founded 2005'],['IB Diploma pass rate','98%'],['Campus','Al Badia, Dubai Festival City'],['From B203','≈2.6 km NE (position approximate)'],['From Creek Marina','3.3 km (Property Finder)']],s:['disbay','disaf','pfs']},
   mediM:{t:'Mediclinic City Hospital',v:'280 beds · open 24/7',g:'pub',
     r:[['Beds','280'],['Accreditation','JCI, academic medical centre'],['Open','24/7'],['Specialities','30+, with 33 centres of excellence'],['Opened','2008, the first multidisciplinary hospital in DHCC'],['Address','Building 37, 26th St, Umm Hurair 2'],['From B203','≈3.6 km NW (district position)']],s:['medi','wikidhcc']},
   ctowerM:{t:'Dubai Creek Tower',v:'redesign · tender delayed',g:'pub',
-    r:[['Site','≈1.5 km SSE of B203'],['Aug 2023','Emaar confirms a redesign'],['Jan 2026','Alabbar: tender within three months'],['Jun 2026','tender postponed 3–4 months over costs and supply chains'],['Later in 2026','tender held until the regional situation eases']],s:['wikict','ktct','zwct','ktct2']},
+    r:[['Site','≈1.5 km SSE of 4503'],['Aug 2023','Emaar confirms a redesign'],['Jan 2026','Alabbar: tender within three months'],['Jun 2026','tender postponed 3–4 months over costs and supply chains'],['Later in 2026','tender held until the regional situation eases']],s:['wikict','ktct','zwct','ktct2']},
   cw2Prog:{t:'Construction progress, Creek Waters 2',v:'82%',g:'pub',p:'DLD inspection, July 2026',
     r:[['July 2026','82%'],['April 2026','74%'],['Handover (DLD)','December 2027'],['Project status','Active']],c:{k:'line',u:'%',d:[['Apr 26',74],['Jul 26',82]]},
     h:'Completion from the Dubai Land Department project register, shown on DLD-linked listings.',n:'Some agents advertise higher figures (one listing claims 90%). Trust the DLD inspection.',s:['dub1','dub3','dub5','rumavi']},
@@ -3477,7 +3477,7 @@ const H45=(()=>{const t=TWT[0],u=twUnit('03'),y0=twY(t,45),c=[[u.r[0],u.r[2]],[u
 const UNIT45=H45.box;
 const BOX=[[[-35,-35,0,35,35,420]],[TOWER,PODIUM,TOWER1],[TOWER,UNIT45,TOWER1],[],[UNIT45],[],[]];
 // the two towers of the complex: their tags open the 3D world on that tower
-const TW3={cw2:1,cw1:1,cwx:1};
+const TW3=ONE?{}:{cw2:1,cw1:1,cwx:1};   // one mode: no 'Open in 3D' badges
 
 // ---------- categories and place notes (sources live in intel.js) ----------
 const CAT={land:'Landmarks',water:'Water',move:'Transport',life:'Daily life',sun:'Sun & light',mkt:'Market'};
@@ -3491,7 +3491,7 @@ const PX={
   cw2:['54 floors, 82% built at the July 2026 DLD inspection, handover December 2027.','dub1'],
   cw1:['Creek Waters, phase one: the twin tower 70 m south-west of Creek Waters 2. 50 floors, handover Q3 2027 (demo).','baycw'],
   cwx:['Creek Waters, phases one and two: two Emaar towers on Creek Island, 50 and 54 floors (demo).','baycw'],
-  unit:['DC Creek Waters 2-B2-B203. Balcony faces 54° north-east.','geo'],
+  unit:['Creek Waters 2, level 45, the west corner. Its glass faces south-west and north-west.','geo'],
   sea:['Nearest open sea: where Dubai Creek meets the Arabian Gulf at Shindagha.','geo'],
   lamer:['Public beach in Jumeirah 1.','geo'],mamzar:['Beach park on the Gulf, Al Mamzar.','geo'],
   creek:['The creek channel west of Creek Island.','geo'],
@@ -3660,7 +3660,7 @@ const ARR='<svg viewBox="0 0 22 22"><path d="M8 5l7 6-7 6"/></svg>';
 function line2(q){
   if(MKT[q.id]){const m=MKT[q.id];return `AED ${fmI(m[0])}/ft²${m[1]!=null?` <em>${pct(m[1])}</em>`:''}`}
   if(q.room)return `${q.dims} m · ${q.area.toFixed(1)} m²`;
-  if(q.id==='unit')return 'Target';
+  if(q.id==='unit')return 'Home · level 45';
   if(q.id==='harbour')return 'District · Emaar';
   if(q.id==='cw2')return `54 floors · ${progTxt('cw2',S.t)}`;
   if(q.id==='cw1')return `50 floors · ${progTxt('cw1',S.t)} · demo`;
@@ -3674,7 +3674,7 @@ function mkEl(q){
   el._lb=el.querySelector('.lb');el._ld=el.querySelector('.ld');el._ar=el.querySelector('.ar');el._on=false;el._w=0;
   marksEl.appendChild(el);MK[q.id]=el;return el;
 }
-POIS.forEach(mkEl);RM.forEach(mkEl);
+POIS.forEach(mkEl);RM.forEach(mkEl);RM45.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
 function updMarks(C,j,lv0){
   const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
@@ -4169,8 +4169,8 @@ function placeHTML(id){
   const q=PI[id];if(!q)return '';
   if(q.room){const r=q.room;return `${tagH('model')}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${q.dims} m · ${q.area.toFixed(1)} m²</p><h4>The numbers behind it</h4><table><tr><th>Width × depth</th><td>${q.dims} m</td></tr><tr><th>Floor area</th><td>${q.area.toFixed(1)} m² · ${fmI(q.area*10.764)} ft²</td></tr><tr><th>Ceiling</th><td>3.0 m</td></tr></table><h4>How it was produced</h4><p>Measured from the room rectangle in the 3D model of ${q.h45?'home 4503':'B203'}.</p><button class="lk" data-m="layout">Open the whole layout →</button><h4>Sources</h4>${srcList(['geo'])}`}
   const px=PX[id]||[],cs=CSRC[id],scn=SCENEP.has(id),g=q.ax?'approx':scn?'model':'calc',de=q.w[0],dn=q.w[1];
-  const rows=id==='unit'?[['Position','25.2099° N, 55.3483° E'],['Reference','DC Creek Waters 2-B2-B203'],['Facade direction','54° NE']]:
-    [['From','B203 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
+  const rows=id==='unit'?[['Position','25.2097° N, 55.3477° E'],['Tower','Creek Waters 2 · level 45'],['Glass','234° SW · 324° NW']]:
+    [['From','Creek Waters 2 · 25.2099° N, 55.3483° E'],['To',`${q.ll[0].toFixed(4)}° N, ${q.ll[1].toFixed(4)}° E`],['East / west',`${de>=0?'+':'−'}${fmI(Math.abs(de))} m`],['North / south',`${dn>=0?'+':'−'}${fmI(Math.abs(dn))} m`],['Straight line',fmD(q.d)+(q.ax?' (approximate)':'')],['Bearing',`${q.b.toFixed(1)}° ${card(q.b)}`],['Position from',cs?cs[0]:scn?'the georeferenced 3D scene (±20 m)':'published map coordinates']];
   if(MKT[id])rows.unshift(['Median, ready apartments',`AED ${fmI(MKT[id][0])}/ft²`+(MKT[id][1]!=null?` · ${pct(MKT[id][1])} since spring`:'')]);
   const fly=LIVE.act&&id!=='unit'&&!TW3[id]&&q.ll?`<button class="lk" data-act="visit" data-id="${id}">Fly there on the live map →</button>`:'';
   return `${tagH(g)}<h3 id="cdt">${esc(q.n)}</h3><p class="cv">${id==='unit'?'Target':`${fmD(q.d)} · ${fmB(q.b)}`}</p>${px[0]?`<p class="cw">${px[0]}</p>`:''}${fly}<h4>The numbers behind it</h4><table>${rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`+
@@ -4306,7 +4306,7 @@ function measOut(){
   const M=S.meas;
   if(!M.on)measR.innerHTML='';
   else if(!M.a)measR.innerHTML='<b>Pick point A</b>a place, the radar or the ground';
-  else if(!M.b){const d=Math.hypot(M.a.w[0],M.a.w[1]);measR.innerHTML=`<b>A · ${esc(M.a.n)}</b>${d>2?fmD(d)+' from B203 · ':''}now pick B`}
+  else if(!M.b){const d=Math.hypot(M.a.w[0],M.a.w[1]);measR.innerHTML=`<b>A · ${esc(M.a.n)}</b>${d>2?fmD(d)+' from Creek Waters 2 · ':''}now pick B`}
   else{const de=M.b.w[0]-M.a.w[0],dn=M.b.w[1]-M.a.w[1];measR.innerHTML=`<b>${esc(M.a.n)} → ${esc(M.b.n)}</b><span>${fmD(Math.hypot(de,dn))}</span> · ${fmB(norm(Math.atan2(de,dn)*R2D))}`}
 }
 function measToggle(on){
