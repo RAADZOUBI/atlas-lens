@@ -3881,7 +3881,7 @@ function compassMarks(C,j){
   if(subOn('air'))m.push({b:brgFrom(C,PI.dxb),c:'--move',t:'DXB',s:fmD(PI.dxb.d)});
   if(subOn('icons'))m.push({b:brgFrom(C,PI.burj),c:'--land',t:'BURJ',s:fmD(PI.burj.d)});
   if(subOn('sea'))m.push({b:brgFrom(C,PI.sea),c:'--water',t:'SEA',s:fmD(PI.sea.d)});
-  if(j>=3)m.push({b:FAC,c:'--lock',t:'FACADE',s:'54°'});
+  if(j>=3)m.push({b:259,c:'--lock',t:'VIEW',s:'259°'});
   if(fxOn('qibla'))m.push({b:QIBLA,c:'--qibla',t:'QIBLA',s:'258°'});
   if(subOn('metro')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.metro),c:'--move',t:'METRO',s:fmD(PI.metro.d)});
   if(subOn('wetland')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.rak),c:'--water',t:'RAS AL KHOR',s:fmD(PI.rak.d)});
@@ -3927,7 +3927,7 @@ const RAD={key:'',map:document.createElement('canvas'),hits:[]};
 function niceStep(r){const t=r/3,p=Math.pow(10,Math.floor(Math.log10(t))),f=t/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
 function drawMap(range,sz,d){
   const m=RAD.map;m.width=Math.round(sz*d);m.height=Math.round(sz*d);const x=m.getContext('2d');x.setTransform(d,0,0,d,0,0);
-  const c=sz/2,R0=c-3,k=R0/range,T=(e,n)=>[c+e*k,c-n*k];
+  const c=sz/2,R0=c-3,k=R0/range,O=RAD.c||[0,0],T=(e,n)=>[c+(e-O[0])*k,c-(n-O[1])*k];
   x.save();x.beginPath();x.arc(c,c,R0,0,Math.PI*2);x.clip();
   x.fillStyle='#04101d';x.fillRect(0,0,sz,sz);
   const poly=(arr,fill,stroke,sc=1)=>{for(const L2 of arr){if(L2.length<6)continue;x.beginPath();for(let i=0;i<L2.length;i+=2){const [X,Y]=T(L2[i]/sc,L2[i+1]/sc);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=1;x.stroke()}}};
@@ -3936,8 +3936,8 @@ function drawMap(range,sz,d){
   // buildings
   if(!YB)ybuild();const tq=S.t;
   x.fillStyle=range>3200?'#26364f':'#1f2d45';
-  if(range>3200){for(let i=0,b=0;i<BI.length;i+=9,b++){if(YB[b]>tq)continue;const e=BI[i],n=BI[i+1];if(Math.abs(e)>range||Math.abs(n)>range)continue;const [X,Y]=T(e,n);x.fillRect(X-.6,Y-.6,1.3,1.3)}}
-  else{const shape=i=>{for(let v=0;v<8;v+=2){const [X,Y]=T(BI[i+v],BI[i+v+1]);v?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()},near=i=>Math.abs(BI[i])<=range*1.1&&Math.abs(BI[i+1])<=range*1.1;
+  if(range>3200){for(let i=0,b=0;i<BI.length;i+=9,b++){if(YB[b]>tq)continue;const e=BI[i],n=BI[i+1];if(Math.abs(e-O[0])>range||Math.abs(n-O[1])>range)continue;const [X,Y]=T(e,n);x.fillRect(X-.6,Y-.6,1.3,1.3)}}
+  else{const shape=i=>{for(let v=0;v<8;v+=2){const [X,Y]=T(BI[i+v],BI[i+v+1]);v?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()},near=i=>Math.abs(BI[i]-O[0])<=range*1.1&&Math.abs(BI[i+1]-O[1])<=range*1.1;
     x.beginPath();for(let i=0,b=0;i<BI.length;i+=9,b++){if(YB[b]>tq||!near(i))continue;shape(i)}x.fill();
     x.beginPath();for(let i=0,b=0;i<BI.length;i+=9,b++){if(!(YB[b]>tq)||!near(i))continue;shape(i)}x.setLineDash([2,2]);x.strokeStyle='rgba(150,205,255,.42)';x.lineWidth=.8;x.stroke();x.setLineDash([])}
   poly(MAP.apron,'#1a2433');poly(MAP.runways,'#5b6b84');poly(MAP.festival,'#2a3a55');
@@ -3950,13 +3950,13 @@ function drawMap(range,sz,d){
     if(range<16){x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='center';x.fillStyle='rgba(238,243,250,.85)';
       PLAN.rooms.forEach(r=>{const q=r.r;let e=0,n=0;for(let i=0;i<8;i+=2){e+=q[i]/400;n+=q[i+1]/400}const [X,Y]=T(e,n);const nm=r.n.replace('Kitchen + dining','Kitchen').replace('Master bedroom','Master').replace('Master bath','M. bath');if(r.d.startsWith('1.')||r.d.startsWith('2.5')||r.d.startsWith('3.50 × 1'))return;x.fillText(nm.toUpperCase(),X,Y)})}
   }
-  x.restore();RAD.key=range.toFixed(2)+'|'+sz+'|'+Math.floor(S.t*4);
+  x.restore();RAD.key=range.toFixed(2)+'|'+sz+'|'+Math.floor(S.t*4)+'|'+O[0];
 }
 function drawRadar(ts){
   const c=rdr,d=c._d||1,sz=c.clientWidth,C=S.cam;if(!sz||!C)return;
-  const range=S.rr;if(RAD.key!==range.toFixed(2)+'|'+sz+'|'+Math.floor(S.t*4))drawMap(range,sz,d);
+  const range=S.rr;RAD.c=!LIVE.act&&Math.round(lf(C.p))>=3?PI.unit.w:[0,0];if(RAD.key!==range.toFixed(2)+'|'+sz+'|'+Math.floor(S.t*4)+'|'+RAD.c[0])drawMap(range,sz,d);
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(RAD.map,0,0);x.setTransform(d,0,0,d,0,0);
-  const cx=sz/2,R0=cx-3,k=R0/range,T=(e,n)=>[cx+e*k,cx-n*k];
+  const cx=sz/2,R0=cx-3,k=R0/range,O=RAD.c,T=(e,n)=>[cx+(e-O[0])*k,cx-(n-O[1])*k];
   x.save();x.beginPath();x.arc(cx,cx,R0,0,Math.PI*2);x.clip();
   // range rings
   const st=niceStep(range);x.strokeStyle='rgba(191,234,255,.16)';x.lineWidth=1;x.font='500 8.5px "IBM Plex Mono",monospace';x.fillStyle='rgba(191,234,255,.55)';x.textAlign='left';
@@ -3972,14 +3972,14 @@ function drawRadar(ts){
   if(fxOn('sunnow')){const s=sunSel();
     if(s.el>-1){ray(s.az,R0,'rgba(245,165,36,.9)',1.4);const a=s.az*D2R;x.fillStyle=cv('--sun');x.beginPath();x.arc(cx+Math.sin(a)*(R0-7),cx-Math.cos(a)*(R0-7),4,0,Math.PI*2);x.fill()}}
   // facade normal at unit scale
-  if(range<200){const a=FAC*D2R,l=Math.min(R0*.8,R0);x.strokeStyle=cv('--lock');x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*l,cx-Math.cos(a)*l);x.stroke();
-    x.fillStyle=cv('--lock');x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText('FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
+  if(range<200){const a=(O[0]?259:FAC)*D2R,l=Math.min(R0*.8,R0);x.strokeStyle=cv('--lock');x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*l,cx-Math.cos(a)*l);x.stroke();
+    x.fillStyle=cv('--lock');x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
   // blips
   RAD.hits=[];const j=Math.round(lf(C.p));let nlab=0;const labIds=new Set([...LV[j].m,...LV[j].e]);
   x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';
   for(const q of POIS){
     if(q.id==='unit'||!poiOn(q))continue;
-    const dd=Math.hypot(q.w[0],q.w[1]);if(dd>range*.97||dd<range*.02)continue;
+    const dd=Math.hypot(q.w[0]-O[0],q.w[1]-O[1]);if(dd>range*.97||dd<range*.02)continue;
     const [X,Y]=T(q.w[0],q.w[1]);x.fillStyle=cv('--'+q.c);x.globalAlpha=q.ax?.75:1;
     if(q.c==='mkt'){x.strokeStyle=x.fillStyle;x.lineWidth=1;x.strokeRect(X-3,Y-3,6,6)}else x.fillRect(X-2,Y-2,4,4);
     x.globalAlpha=1;RAD.hits.push([X,Y,q.id]);
