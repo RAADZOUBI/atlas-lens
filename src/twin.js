@@ -686,7 +686,7 @@ function twLabelsPlace(){
   for(const L of TW.labs){
     if(L.id==='unit'){L.P.copy(at((u.r[0]+u.r[1])/2,(u.r[2]+u.r[3])/2,y+t.ftf+6));
       const st=twStatus(t,TW.floor,TW.unit),pr=twPrice(t,TW.floor,u);
-      L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} · L${TW.floor}</b><i>${u.type} · ${fmAED(pr.aed)} · ${TWST[st]}</i>`;L.w=L.h=0}
+      L.in.innerHTML=`<b>${twNo(TW.floor,TW.unit)} · L${TW.floor} · ${t.short}</b><i>${u.type} · ${fmAED(pr.aed)} · ${{sold:'Sold',resale:'Resale',avail:'Available'}[st]}</i>`;L.w=L.h=0}
     else if(L.id[0]==='u'&&L.id.length===3){const U=twUnit(L.id.slice(1)),st=twStatus(t,TW.floor,U.no);
       L.P.copy(at((U.r[0]+U.r[1])/2,(U.r[2]+U.r[3])/2,y+3.2));L.el.className='twlb badge '+(U.no===TW.unit?'hero':st);
       L.in.innerHTML=`<b>${twNo(TW.floor,U.no)}</b><i>${twLayerTxt(t,TW.floor,U.no,1)}</i>`}
@@ -704,7 +704,7 @@ function twLabels(){
     v.copy(L.P).project(TW.cam);
     if(v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
     const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;L.el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
-    if(!/badge|room/.test(L.el.className)){const w=L.w||(L.w=L.in.offsetWidth),h=L.h||(L.h=L.in.offsetHeight),fl=X+21+w>W-6,fd=Y-19-h<LW.t;
+    if(!/badge|room/.test(L.el.className)){const w=L.w||(L.w=L.in.offsetWidth),h=L.h||(L.h=L.in.offsetHeight),fl=X+21+w>W-6&&X>W/2,fd=Y-19-h<LW.t;
       L.el.classList.toggle('fl',fl);L.el.classList.toggle('fd',fd);if(L.id==='unit')TW.uBox={x:fl?X-21-w:X+19,y:fd?Y+17:Y-17-h,w,h}}
     if(!L.vis){L.el.style.opacity=1;L.el.classList.add('on');L.vis=true}
   }
