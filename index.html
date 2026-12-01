@@ -787,7 +787,12 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
 .xmet{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
 .xmet button{flex:1 1 auto;height:28px;padding:0 8px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
 .xmet button[aria-pressed="true"]{border-color:var(--lock);color:#eaf9ff;background:rgba(95,224,255,.14)}
-@media (max-width:899px),(max-aspect-ratio:1/1){#xhint,#xback{bottom:12px;font-size:8.5px;padding:7px 10px}}
+#xchip{display:none}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xhint,#xback{bottom:12px;font-size:8.5px;padding:7px 10px}
+  #xchip{position:absolute;left:8px;right:8px;bottom:10px;z-index:10;display:grid;grid-template-columns:1fr auto;gap:1px 10px;text-align:left;padding:8px 12px;border-color:var(--lock);cursor:pointer}
+  #xchip[hidden]{display:none}#xchip b{font:600 13px "IBM Plex Sans",sans-serif;color:#fff}#xchip span{grid-column:1;font:500 10px "IBM Plex Mono",monospace;color:var(--hud)}
+  #xchip em{grid-column:2;grid-row:1/3;align-self:center;font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--lock);font-style:normal}
+  body:not(.xr2) #xchip{display:none}#xchip:not([hidden])~#xhint,#xchip:not([hidden])~#xback{bottom:62px}}
 </style>
 </head>
 <body>
@@ -798,6 +803,7 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
     <div id="mapw" aria-hidden="true"></div>
     <div id="twin" hidden><canvas id="twc" aria-label="Creek Waters 1 + 2 as a 3D model: drag to orbit, scroll to zoom"></canvas></div>
     <canvas id="xr" hidden aria-hidden="true"></canvas>
+    <button id="xchip" class="gl" type="button" hidden></button>
     <div id="xhint" class="gl" hidden></div>
     <button id="xback" class="gl" type="button" hidden>Back to the stop</button>
     <div id="tint" aria-hidden="true"></div>
@@ -5100,7 +5106,7 @@ function xrFrame(ts){
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
-  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2')}return}
+  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
@@ -5534,7 +5540,7 @@ function xmPick(X,Y){
   if(!sel&&g){const [e,n]=xmW(g[0],g[1]);sel={k:'spot',e,n}}
   if(!sel)return;
   XM.sel=sel;xmHL();
-  if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;
+  if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;xmChip();
   say(xmTitle(sel));
 }
 function xmHL(){
@@ -5589,11 +5595,24 @@ function xmKeyHTML(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;
   if(b.dataset.xm){if(XM.metric!==b.dataset.xm){XM.prev=XM.metric;XM.metric=b.dataset.xm;XM.mt0=performance.now()}if(shownL>=0)renderIntel(shownL,false);return}
-  if(b.dataset.xsel){XM.sel=null;xmHL();if(shownL>=0)renderIntel(shownL,false);return}
+  if(b.dataset.xsel){XM.sel=null;xmHL();xmChip();if(shownL>=0)renderIntel(shownL,false);return}
   if(b.id==='xback')xfBack(cur);
 });
 function xmHint(on){const h=$('#xhint');if(!h)return;if(on){h.textContent=isPhone()?'Drag · pinch · two fingers to turn · tap':'Drag to move · scroll to zoom · right-drag to turn · tap anything';h.hidden=false;clearTimeout(XM.hint);XM.hint=setTimeout(()=>{h.hidden=true},6000)}else h.hidden=true}
 function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim}
+// phones: the panel sits below the map, so what was tapped also shows in a chip on the map; tap it for the card
+function xmChip(){
+  const c=$('#xchip');if(!c)return;const s=XM.sel;
+  if(!s||!XR.want||!isPhone()){c.hidden=true;return}
+  const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};
+  let sub='';
+  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)} · Asset ${q.asset.toFixed(1)} DEMO`}
+  else if(s.k==='bld'){const b=XR.B[s.i];sub=`${Math.round(b[5])} m · ${xmWalk(Math.hypot(b[0]-H.x,b[1]-H.y))} min walk from 4503`}
+  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c];
+  else if(s.k==='home')sub='3 bed · level 45 · Dec 2027';else if(s.k==='burj')sub='828 m';
+  c.innerHTML=`<b>${esc(xmTitle(s))}</b><span>${esc(sub)}</span><em>Details ↓</em>`;c.hidden=false;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#xchip'))return;const el=document.querySelector('.xsel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
 // Layout and position come from the 3D model (twin.js). Prices are demo.

@@ -395,7 +395,7 @@ function xmPick(X,Y){
   if(!sel&&g){const [e,n]=xmW(g[0],g[1]);sel={k:'spot',e,n}}
   if(!sel)return;
   XM.sel=sel;xmHL();
-  if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;
+  if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;xmChip();
   say(xmTitle(sel));
 }
 function xmHL(){
@@ -450,8 +450,21 @@ function xmKeyHTML(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;
   if(b.dataset.xm){if(XM.metric!==b.dataset.xm){XM.prev=XM.metric;XM.metric=b.dataset.xm;XM.mt0=performance.now()}if(shownL>=0)renderIntel(shownL,false);return}
-  if(b.dataset.xsel){XM.sel=null;xmHL();if(shownL>=0)renderIntel(shownL,false);return}
+  if(b.dataset.xsel){XM.sel=null;xmHL();xmChip();if(shownL>=0)renderIntel(shownL,false);return}
   if(b.id==='xback')xfBack(cur);
 });
 function xmHint(on){const h=$('#xhint');if(!h)return;if(on){h.textContent=isPhone()?'Drag · pinch · two fingers to turn · tap':'Drag to move · scroll to zoom · right-drag to turn · tap anything';h.hidden=false;clearTimeout(XM.hint);XM.hint=setTimeout(()=>{h.hidden=true},6000)}else h.hidden=true}
 function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim}
+// phones: the panel sits below the map, so what was tapped also shows in a chip on the map; tap it for the card
+function xmChip(){
+  const c=$('#xchip');if(!c)return;const s=XM.sel;
+  if(!s||!XR.want||!isPhone()){c.hidden=true;return}
+  const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};
+  let sub='';
+  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)} · Asset ${q.asset.toFixed(1)} DEMO`}
+  else if(s.k==='bld'){const b=XR.B[s.i];sub=`${Math.round(b[5])} m · ${xmWalk(Math.hypot(b[0]-H.x,b[1]-H.y))} min walk from 4503`}
+  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c];
+  else if(s.k==='home')sub='3 bed · level 45 · Dec 2027';else if(s.k==='burj')sub='828 m';
+  c.innerHTML=`<b>${esc(xmTitle(s))}</b><span>${esc(sub)}</span><em>Details ↓</em>`;c.hidden=false;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#xchip'))return;const el=document.querySelector('.xsel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
