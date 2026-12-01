@@ -1,5 +1,7 @@
 # Atlas Lens
 
+**Picking this up in a new chat? Read [HANDOFF.md](HANDOFF.md) first.**
+
 An intelligence lens over a flight into Creek Waters 2, Dubai Creek Harbour, ending in unit B203.
 Six levels: Dubai → Creek Harbour → Creek Waters 2 → Creekside Park → Unit B203 → Living room.
 
@@ -20,7 +22,10 @@ when it serves the page. Live 3D only works when the page is opened from a web a
 
 ```
 python3 build.py
+node tools/check.js
 ```
+
+`tools/test/` holds the browser tests (Playwright, run in the Higgsfield sandbox; see HANDOFF.md).
 
 ## Files
 
