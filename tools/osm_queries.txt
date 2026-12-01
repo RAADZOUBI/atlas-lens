@@ -1,0 +1,10 @@
+Overpass queries for tools/osm_xray.py (bbox 25.1646,55.2490,25.2913,55.4078; run on https://maps.mail.ru/osm/tools/overpass/api/interpreter,
+overpass-api.de answered 406 from the sandbox). Save each answer as o1.json .. o7.json, then: python3 osm_xray.py -> xmap.json
+
+o1  [out:json][timeout:240];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"](BBOX);out tags geom;
+o2  [out:json][timeout:240];way["highway"~"^(residential|unclassified|living_street)$"](BBOX);out tags geom;
+o3  [out:json][timeout:240];(way["railway"~"^(subway|light_rail|monorail|rail|tram|construction)$"](BBOX);relation["route"~"^(subway|light_rail|monorail|tram)$"](BBOX);node["railway"~"^(station|halt)$"](BBOX);node["public_transport"="station"](BBOX););out tags geom;
+o4  [out:json][timeout:240];(nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|doctors|pharmacy|place_of_worship)$"](BBOX);nwr["leisure"~"^(park|garden|playground|sports_centre|fitness_centre|nature_reserve)$"](BBOX);nwr["shop"~"^(supermarket|mall)$"](BBOX););out tags center;
+o5  [out:json][timeout:240];(way["landuse"~"^(residential|commercial|retail|industrial|construction|recreation_ground|education|religious)$"](BBOX);relation["boundary"="administrative"]["admin_level"~"^(8|9|10)$"](BBOX);node["place"~"^(suburb|neighbourhood|quarter)$"](BBOX););out tags geom;
+o6  [out:json][timeout:240];(relation["boundary"="administrative"]["admin_level"~"^(8|10)$"](BBOX);relation["place"~"^(suburb|neighbourhood|quarter)$"](BBOX););out geom;
+o7  [out:json][timeout:240];relation["route"="subway"](BBOX);out geom;
