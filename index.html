@@ -2152,22 +2152,29 @@ function twCity(){
   TW.los={cam:{value:new T.Vector3()},tgt:{value:new T.Vector3()},r:{value:60}};
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{uCam:TW.los.cam,uTgt:TW.los.tgt,uR:TW.los.r});
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uCam;uniform vec3 uTgt;uniform float uR;varying vec3 vW3;varying float vRf;varying float vHide;')
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uCam;uniform vec3 uTgt;uniform float uR;varying vec3 vW3;varying vec3 vN3;varying float vHide;varying float vSeed;')
       .replace('#include <project_vertex>',`#include <project_vertex>
 {vec4 q=vec4(transformed,1.);vec3 n3=objectNormal;mat4 im=mat4(1.);
 #ifdef USE_INSTANCING
 im=instanceMatrix;q=im*q;n3=mat3(im)*n3;
 #endif
-vW3=(modelMatrix*q).xyz;vRf=normalize(mat3(modelMatrix)*n3).y;
+vW3=(modelMatrix*q).xyz;vN3=normalize(mat3(modelMatrix)*n3);
 vec3 c=(modelMatrix*im*vec4(0.,0.,0.,1.)).xyz;float h=length(im[1].xyz),rr=.5*max(length(im[0].xyz),length(im[2].xyz));
+vSeed=fract(sin(dot(c.xz,vec2(12.9898,78.233)))*43758.5453);
 vec2 a=uCam.xz,ab=uTgt.xz-a;float t=clamp(dot(c.xz-a,ab)/max(dot(ab,ab),1.),0.,1.);float d=length(c.xz-(a+ab*t));
 vHide=(d<uR+rr&&h>mix(uCam.y,uTgt.y,t)-18.&&t<.97)?1.:0.;}`);
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW3;varying float vRf;varying float vHide;')
+    // facades: a grid of windows (curtain-wall glass on about a third of the buildings), darker at the base, plain roofs;
+    // the glass is smoother and a little metallic, so it catches the hazy sky
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW3;varying vec3 vN3;varying float vHide;varying float vSeed;')
       .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vHide>.5)discard;')
       .replace('#include <color_fragment>',`#include <color_fragment>
-{float roof=step(.5,vRf),f=fract(vW3.y/3.6),band=(smoothstep(.42,.48,f)-smoothstep(.86,.92,f))*(1.-roof);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.24,.27),band*.62);
-diffuseColor.rgb*=mix(.7,1.,smoothstep(0.,36.,vW3.y))*(1.-roof*.18);}`);
+vec3 nW=normalize(vN3);float roofW=step(.5,nW.y),glassW=step(vSeed,.34);
+vec3 tgW=normalize(vec3(-nW.z,0.,nW.x)+1e-5);float uW=dot(vW3,tgW),fyW=fract(vW3.y/3.6),fxW=fract(uW/mix(3.4,1.6,glassW));
+float winW=(smoothstep(.40,.46,fyW)-smoothstep(.86,.92,fyW))*(smoothstep(.12,.18,fxW)-smoothstep(.82,.88,fxW));
+winW=mix(winW,(smoothstep(.06,.1,fyW)-smoothstep(.9,.94,fyW))*(smoothstep(.02,.05,fxW)-smoothstep(.95,.98,fxW)),glassW)*(1.-roofW);
+diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.16,.2,.23),vec3(.27,.33,.37),fract(vSeed*7.)),winW*mix(.62,.9,glassW));
+diffuseColor.rgb*=mix(.68,1.,smoothstep(0.,36.,vW3.y))*(1.-roofW*.2);`)
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.2,winW);metalnessFactor=mix(metalnessFactor,.55,winW*glassW);');
   };
   const im=new T.InstancedMesh(geo,mat,B.length),c=new T.Color(),PAL=[0xb5a993,0xa39b8d,0xc0b5a2,0x8e959a,0x99a2a7,0xada392,0x7d858a,0xb9ae9b];
   B.forEach((x,k)=>{c.setHex(PAL[Math.floor(twHash('b'+x.b)*PAL.length)]);im.setColorAt(k,c)});

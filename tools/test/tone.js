@@ -16,14 +16,15 @@ const [tag,mode,list]=[process.argv[2]||'o',process.argv[3]||'desk',(process.arg
   await pg.goto('http://lens.local/index.html?mbt='+TOKEN+'#dubai');
   await pg.waitForFunction("document.querySelector('#load').hidden",null,{timeout:150000});
   await pg.waitForTimeout(2500);await shot('lens');
-  await pg.evaluate("twinOpen('cw2')");
+  await pg.click('#w3d');
   await pg.waitForFunction('window.__tw&&__tw.on&&__tw.built',null,{timeout:150000});console.log(T(),'model open');
   const settle=async()=>{await pg.waitForFunction('!__tw.tr',null,{timeout:150000,polling:500});
     await pg.waitForFunction('__tw.satOk>=3||__tw.flat',null,{timeout:90000,polling:500}).catch(()=>console.log('satellite not loaded'));
     await pg.evaluate(()=>{__tw.user=true;__tw.ctl.autoRotate=false});await pg.waitForTimeout(2500)};
   for(const s of list){
-    if(s!=='tower')await pg.evaluate(s=>twShot(s),s);
+    await settle();await pg.click(`#dstops [data-i3="${{project:2,tower:3,floor:4,home:5}[s]}"]`);await pg.waitForTimeout(600);
     await settle();await shot(s);
+    console.log('  holo',await pg.evaluate("(()=>{const h=document.querySelector('#holo');return h.className+' '+h.style.transform+' '+getComputedStyle(h).opacity})()"));
     console.log('  rail',await pg.evaluate("[...document.querySelectorAll('#dstops li')].map(l=>(l.classList.contains('cur')?'*':'')+l.querySelector('span').textContent).join(' | ')"));
     console.log('  crumbs',await pg.evaluate("document.querySelector('#crumbs').innerText.replace(/\\n/g,' ')"),'| panel',await pg.evaluate("document.querySelector('#ih h2').textContent"));
   }
