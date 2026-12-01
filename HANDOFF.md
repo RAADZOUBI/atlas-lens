@@ -8,7 +8,7 @@ Last updated: 1 Dec 2026.
 | What | Where |
 |---|---|
 | Live site | https://atlas-lens.replit.app |
-| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves |
+| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves. **`xray`** holds the X-ray (see below), not live |
 | Hosting | Replit app, replId `1b75fd9a-e840-4942-87e2-05cfe78745f0`. Its `serve.mjs` / `fetch-page.mjs` fetch `index.html` from GitHub `main`, put the Mapbox token in, and serve only `/` |
 | Mapbox token | Only in the Replit secret `MAPBOX_TOKEN`. Never in the repo: the page keeps the placeholder `%%MAPBOX_TOKEN%%` |
 | Photos and clips | Higgsfield CDN `https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/<id>.jpg|.mp4` (CORS open, byte ranges) |
@@ -164,9 +164,21 @@ How they were made (repeat this for new ones):
 - Photos exist only for those three stations and three dates; moving the camera or the Build timeline returns to 3D.
 - On satellite the landmarks (Burj Khalifa…) are plain blocks; `?map=std` has the 3D landmark models.
 
+## X-ray (branch `xray`, 1 Dec 2026) — step 1 of 5, not live
+
+Raed (with three smart-city dashboard references): "a xray featuer where map become a full data lines, waves, effects and show how the city moves". Agreed plan, code only, 0 credits: **1 the look** at Creek Harbour · 2 real layers (roads, metro, zones, projects, quality-of-life rings, flight path) · 3 movement (traffic, wind, water; people as DEMO) · 4 data columns and money flows · 5 all seven stops and phone.
+
+- **A filter on the lens, not a world:** `X-ray` button in the top bar (key **X**). Same camera (`S.cam`), HUD, rail and panels. The photo dims (`body.xr`), a glowing twin of the same view spreads out from 4503 (`body.xr2` hides the photo when it is complete). One number drives it: `XR.P` 0 → 1 (on in 2.1 s, off in 1.3 s; reversing mid-way is seamless).
+- **Code:** `src/xray.js` (after `app.js`, before `home.js` in the build). Three.js through the 3D model's loader (`twLoad`) plus EffectComposer + UnrealBloomPass; the bloom's blend keeps the canvas alpha so the photo shows outside the wave. Everything is built in **scene metres** (`w2s`), so the camera is the lens's own matrix (`xrCam`, `setViewOffset` for the cover crop) and the film's seam warp near f240 is applied to the canvas.
+- **What it draws (all real geometry):** the radar's 3,311 footprints with heights (risen as the wave passes; edges, floors, taller = brighter; Creek Island buildings brighter), land with a north-up grid (100 m / 1 km), water with drifting current lines, coast and zones from `MAP` (Creek Harbour, Ras Al Khor mangroves and parks, DXB), Creek Waters 1 + 2 + podiums from the lens's own boxes (`TOWER`, `TOWER1`, `PODIUM`) in amber with a construction scan, Burj Khalifa (the 3D model's stepped hexagon), home 4503 in gold through the walls with a beam (fades within ~250 m). A pulse runs out from 4503 every 4.5 s. Key at the top of the intel panel (`xrKey`).
+- **Tests:** `tools/test/txr.js <tag> desk|phone` (Creek Harbour on the real film: photo, half way, on, clean) and `vid` mode (frames of the switch at 1280×720, pinned P/clock; run in two jobs: `0 80` then `80 80`, XL sandbox ≈6 s a frame). Test hooks: `__lens.xr(on)`, `__lens.xrP`, `window.__xrHold` (pins P), `window.__xrT` (pins the X-ray clock).
+- **Phones:** the full-screen button is hidden where the page cannot go full screen (iPhone), which makes room for X-ray in the top bar.
+
 ## Where we stopped (1 Dec 2026)
 
-**Latest:** the film to home 4503 is live (Raed: "go", 1 Dec 2026). `film4503`, `live3d` and `main` are level; published on Replit. Tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap), no errors. Open: the quarter-second background morph in the push to level 45 (redo ≈95 credits if Raed wants it).
+**Latest:** X-ray step 1 (the look) built on `xray` from `main`, shown to Raed for approval; not live. Still waiting for his go on the film fixes from the same evening: re-shoot the turn to the view to remove the second, fake Burj on the right (≈95 credits, up to ≈190 with a middle keyframe), tags moving with the picture in the new moves (0), colour match of the level-45 blend (0), optional re-shoot of the push (≈95).
+
+Before that: the film to home 4503 is live (Raed: "go", 1 Dec 2026). `film4503`, `live3d` and `main` are level; published on Replit. Tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap), no errors. Open: the quarter-second background morph in the push to level 45 (redo ≈95 credits if Raed wants it).
 
 Before that: one-look step 1 (Tower view) on `one-look`; superseded by the one-film direction.
 
