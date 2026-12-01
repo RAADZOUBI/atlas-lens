@@ -34,7 +34,7 @@ Last updated: 1 Dec 2026.
 
 ## The film to home 4503 (branch `film4503`, 1 Dec 2026) — current direction
 
-Raed: "yes this direction 1080 quailty". One photographic film top to bottom, one mode, story home **4503** (CW2, level 45, west corner). Branch `film4503` (from `one-look`). Not on `main`, not published: show Raed first.
+Raed: "yes this direction 1080 quailty". One photographic film top to bottom, one mode, story home **4503** (CW2, level 45, west corner). Built on `film4503` (from `one-look`); live since 1 Dec 2026 (`main` = `live3d` = `film4503`).
 
 - **Seven stops:** Dubai (f0) · Creek Harbour (120) · Creek Waters 2 (240) · The tower (372) · Level 45 (492) · Home 4503 (612) · The view (732). `LAST=732`. Frames 0–240 are the approved film; 240–732 are four new 1080p Seedance 2.5 moves (orbit round CW2, push in to level 45, through the glass, turn to the Burj view). Each move starts with a short blend from the stop it leaves (8 frames; 14 at level 45, where the light changes from the backlit hold to the front-lit facade).
 - **Under every new stop is a known camera** (`tools/cam4503.js` rewrites `CAM` in `src/data.js` after frame 240 and prints the poses): stops 5–7 are the 3D model's own cameras (the stills were made from clean model frames, `cf.js` in the sandbox), so the 4503 box, room tags and city tags sit exactly on the picture. Stop 4 (the tower) is where the orbit was trimmed: an AI frame, camera fitted by eye (tower 1.6° left of centre, crown at y≈110/1080), so its tags are close, not exact. The film's lens changes with the stills (`FOVK` in `app.js`: 45.75° to 40° at level 45, 55° inside). In the new moves the tags stand down (`body.mv`) and come back at the stop.
@@ -166,7 +166,7 @@ How they were made (repeat this for new ones):
 
 ## Where we stopped (1 Dec 2026)
 
-**Latest:** the film to home 4503 is built on `film4503` and tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap). Screenshots sent to Raed. Waiting for his go before merging to `live3d` and `main` and publishing. `main` (live) is unchanged.
+**Latest:** the film to home 4503 is live (Raed: "go", 1 Dec 2026). `film4503`, `live3d` and `main` are level; published on Replit. Tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap), no errors. Open: the quarter-second background morph in the push to level 45 (redo ≈95 credits if Raed wants it).
 
 Before that: one-look step 1 (Tower view) on `one-look`; superseded by the one-film direction.
 
