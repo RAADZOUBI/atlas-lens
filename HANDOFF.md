@@ -8,7 +8,7 @@ Last updated: 1 Dec 2026.
 | What | Where |
 |---|---|
 | Live site | https://atlas-lens.replit.app |
-| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level) |
+| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves |
 | Hosting | Replit app, replId `1b75fd9a-e840-4942-87e2-05cfe78745f0`. Its `serve.mjs` / `fetch-page.mjs` fetch `index.html` from GitHub `main`, put the Mapbox token in, and serve only `/` |
 | Mapbox token | Only in the Replit secret `MAPBOX_TOKEN`. Never in the repo: the page keeps the placeholder `%%MAPBOX_TOKEN%%` |
 | Photos and clips | Higgsfield CDN `https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/<id>.jpg|.mp4` (CORS open, byte ranges) |
@@ -20,7 +20,8 @@ Last updated: 1 Dec 2026.
 - **Quote Higgsfield credits before any spend**, and stay inside the agreed amount. Balance on 1 Dec 2026: **266.78 credits**.
 - **Short, direct answers.** No long explanations.
 - Demo numbers stay tagged **DEMO**. AI images stay labelled **"AI render of this 3D model · not a photograph"**.
-- He judges by eye: show screenshots (desktop and phone) after every visual change.
+- He judges by eye: show screenshots (desktop and phone) after every visual change, **next to the lens**.
+- **One look (1 Dec 2026, his rule):** the lens is the only approved look and the only app. Nothing gets its own bars, tabs or style. `LOOK.md` is the rulebook: check every screen against it before showing it.
 - The pitch is for an agency CEO: one project, Creek Waters 1 + 2 (Emaar, Dubai Creek Harbour), story home **4503** (CW2, level 45).
 
 ## What is built
@@ -30,6 +31,18 @@ Last updated: 1 Dec 2026.
 3. **3D world** (`src/twin.js`) — both towers, every floor, every home. Shots: Project, Tower, Floor, Home, View, Street. Layers: Status, Price, Sun, View, **Build** (timeline + play: frame, glass, cranes, crown).
 4. **Photo mode** (3D world → **Photo**) — 9 AI renders (aerial, tower, street × Jan 2025, Nov 2026, Handover) laid exactly over the model from the same cameras. Drag sideways to wipe 3D ↔ render; floors glow on the photo under the pointer, tap selects (gold), the chosen home lights up; date buttons change photo and build state together.
 5. **The film inside Photo mode** — picking a later date plays a construction **time-lapse** on the photo's own frame while the 3D model and the floor band build along; **Fly in** (aerial → lands on the tower view) and **Rise** (street) camera moves. Clips are 720p.
+
+## One look (branch `one-look`, 1 Dec 2026)
+
+Raed rejected the 3D world as a second app (its own bars, a bright toy-model look, its own story home). Plan he approved: one rulebook, one look, one set of controls, one story home. Done so far on `one-look` (step 1, the Tower view):
+
+- The 3D model is the third world under the lens: **Film · Live 3D · Model** on the top bar's world switch. It draws in the lens's stage (`#twin` inside `#stage`) under the lens's own HUD and chrome. Its own bars, tabs, chips, floor list, card and floating panels are gone.
+- The rail's stops in the model: 01 Dubai · 02 Creek Harbour (both go back to the lens) · 03 Creek Waters · 04 tower · 05 floor · 06 home. Crumbs follow. Descend walks tower → floor → home → view.
+- The intel panel shows the model in the lens's own hero, tiles and sections; the layers panel lists the model's six layers (Status, Price, Sun, View, Build, Photo) with their controls; Build uses the lens's own time rail. The floor list is a lens-style floor tape at the window's right edge. On a desktop the lens's holo card sits on the chosen home.
+- The lens's tags, edge arrows, rings, scanner wireframes, data lines, sun, compass, radar and telemetry are projected from the 3D camera (`camTwin`, `l3Geom`).
+- The world: hazy Gulf light and fog matching the film, Mapbox satellite ground (3 static images, near to far; flat colours without a token), the real building footprints from the radar data (`BI`) with window grids and curtain-wall glass, buildings between the camera and its subject step aside. No modelled lawn, palms or lamps.
+- Framing: square pixels, subject centred in the lens window (phone: below the top bar). Photo mode keeps its photos' original framing (tower station 11% left, stretched as captured), so the photos still line up.
+- Open: Raed's approval of the Tower view; the story home (**B203** = film already ends there, 0 credits, or **4503** = re-render the film's last levels, quote credits first); then Floor, Home, View, Street and Photo mode passes, then merge to `live3d` and `main` and publish.
 
 ## Code map
 
@@ -43,8 +56,9 @@ Last updated: 1 Dec 2026.
 | `src/live.js` | Live map: `MAPSTD/MAPSAT`, satellite buildings `bld`, `liveTowers` (simple extrusions, then the `cw-3d` three.js layer via `live3d`), `liveClick` (tower → 3D world, building → chip), `liveVisit` (fly to a landmark) |
 | `src/twin.js` | 3D world: `TWT` towers, `twStations` (the camera for each shot), `twShot`, layers, Build (`twCMBuild/twCMApply`, `twBuildN`), Photo mode (`TWPH_*`, `twPhOn/Off/Shot/Date`, `twPhPick`, `twRender`), film (`TWFILM`, `twFilmTL`, `twFilmMove`, `twFilmStep`) |
 | `src/app.js` | Lens engine: levels, labels, time rail (`setT`), cards, panel |
+| `src/lens3d.js` | The model under the lens (`one-look`): world switch (`l3World`), camera bridge (`camTwin`, `l3Geom`), rail (`l3Rail`, `l3Go`), intel (`l3Intel`), layers (`l3Layers`), floor tape, holo, rings and wireframes (`l3Geo`), per-frame HUD (`l3Frame`) |
 
-Scripts run in one `{ }` block in this order: data, intel, demo, charts, live, twin, app. Top-level code in an early file must not use a `const` from a later file.
+Scripts run in one `{ }` block in this order: data, intel, demo, charts, live, twin, app, lens3d (on `one-look`). Top-level code in an early file must not use a `const` from a later file.
 Debug handles in the page: `window.__lens` (`t`, `setT`, `live`), `window.__tw` (the 3D world state: `pm` = Photo mode, `pm.film` = clip playing).
 
 ## Build, check, publish
@@ -79,6 +93,7 @@ Run long tests with `background:true` and poll with `sleep` ≤ 55 s (a foregrou
 | `tfilm.js desk|phone` | Time-lapses, Fly in, Rise (needs the WebM map below) |
 | `rshot.js project:now,...` | Clean 1920×1080 frames (no UI) for new renders, camera pinned on the station |
 | `live.js desk|phone` | The published site |
+| `tone.js <tag> desk|phone [tower,project,floor,home]` | One look: the lens, then the model under the lens via the world switch and the rail (`one-look`) |
 
 Gotchas learnt:
 - Test Chromium cannot play H.264: `tfilm.js` answers the CDN MP4 requests with local WebM transcodes (with byte ranges). Make them with `ffmpeg -i clip.mp4 -an -c:v libvpx-vp9 -b:v 0 -crf 34 -deadline realtime -cpu-used 8 clip.webm`, and list them in `/home/user/lens/vid/webmap.json` (see `tools/test/webmap.example.json`).
@@ -124,5 +139,9 @@ How they were made (repeat this for new ones):
 - On satellite the landmarks (Burj Khalifa…) are plain blocks; `?map=std` has the 3D landmark models.
 
 ## Where we stopped (1 Dec 2026)
+
+**Latest:** one-look step 1 (Tower view) built and tested on `one-look`, desktop and phone, no errors; screenshots sent to Raed next to the lens. Waiting for his approval and the story-home decision. `main` (live) is unchanged.
+
+Earlier the same day:
 
 Everything above is live and tested on desktop and phone with no errors. Nothing is pending. Ideas Raed has seen but not ordered: re-render the aerial time-lapse, Full HD clips, more stations or dates, a stitched showreel of the clips for social.
