@@ -1,15 +1,16 @@
-// X-ray at Creek Harbour on the real film: node txr.js <tag> <desk|phone> [lens.html] [video]
-// Shots: the photo, the wave half way, the X-ray on (with and without the HUD). With "video" (desk only), frames of the switch
-// are written to $OUT/<tag>_vid/ (P and the X-ray's clock pinned per frame, so SwiftShader's speed does not matter).
+// X-ray at Creek Harbour on the real film: node txr.js <tag> <desk|phone|vid> [lens.html] [first frame] [frames]
+// Shots: the photo, the wave half way, the X-ray on (with and without the HUD). Mode vid (1280x720): frames of the switch
+// (2.1 s) and 4.5 s of the X-ray, 24 fps, written to $OUT/<tag>_vid/ with P, the X-ray's clock and the lens's clock pinned
+// per frame, so SwiftShader's speed does not matter; [first frame] [frames] split the work into jobs under 15 minutes.
 // Needs /home/user/prod/asm/webmap.json (film ids -> WebM, Chromium here has no H.264).
 const {chromium,devices}=require('playwright');
 const fs=require('fs');
-const [tag,mode,file,vid]=[process.argv[2]||'x',process.argv[3]||'desk',process.argv[4]||'/home/user/prod/xr/lens.html',process.argv[5]==='video'];
+const [tag,mode,file,f0,fn]=[process.argv[2]||'x',process.argv[3]||'desk',process.argv[4]||'/home/user/prod/xr/lens.html',+(process.argv[5]||0),+(process.argv[6]||999)];const vid=mode==='vid';
 const MAP=JSON.parse(fs.readFileSync('/home/user/prod/asm/webmap.json','utf8'));
 const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursive:true});
 (async()=>{
   const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
-  const ctx=mode==='phone'?await b.newContext({...devices['iPhone 13'],deviceScaleFactor:2}):await b.newContext({viewport:{width:1440,height:900}});
+  const ctx=mode==='phone'?await b.newContext({...devices['iPhone 13'],deviceScaleFactor:2}):await b.newContext({viewport:vid?{width:1280,height:720}:{width:1440,height:900}});
   const pg=await ctx.newPage();
   await pg.route('http://lens.local/**',r=>r.fulfill({path:file,contentType:'text/html'}));
   await pg.route(/d2ol7oe51mr4n9\.cloudfront\.net\/.*\.mp4/,r=>{const id=r.request().url().split('/').pop().replace('.mp4','');const f=MAP[id];
@@ -27,7 +28,7 @@ const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursiv
   await pg.waitForFunction(()=>{const v=document.querySelector('#vin');return v.readyState>=2&&!v.seeking},null,{timeout:60000}).catch(()=>console.log('video not ready'));
   await pg.waitForTimeout(2500);
   console.log(T(),'loaded',await pg.evaluate('__lens.cur'));
-  await shot('photo');
+  if(!vid)await shot('photo');
   // the photo's dimming is a CSS transition in real time: pin it per frame instead
   await pg.addStyleTag({content:'#stage video{transition:none!important}'});
   const setP=(P,t)=>pg.evaluate(([P,t])=>{window.__xrHold=P;window.__xrT=t;const k=Math.min(1,P/.333),e=k*k*(3-2*k);
@@ -36,17 +37,25 @@ const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursiv
   await pg.evaluate(()=>__lens.xr(true));
   await pg.waitForFunction(()=>document.body.classList.contains('xr')||(window.__lensErr||[]).length,null,{timeout:120000});
   console.log(T(),'x-ray built',await pg.evaluate('JSON.stringify(window.__lensErr||[])'));
-  await setP(.45,1000);await raf();await pg.waitForTimeout(300);await shot('mid');
-  await setP(1,1000);await raf();await pg.waitForTimeout(300);await shot('on');
-  await pg.addStyleTag({content:'#top,#layers,#intel,#radar,#depth,#marks,#geo,#tele,#compass,#win,#sunm,#sweep,#twl{visibility:hidden!important}'});await raf();await shot('clean');
-  await pg.addStyleTag({content:'#top,#layers,#intel,#radar,#depth,#marks,#geo,#tele,#compass,#win,#sunm,#sweep,#twl{visibility:visible!important}'});await raf();
-  if(vid&&mode==='desk'){
-    const D=`${OUT}/${tag}_vid`;fs.mkdirSync(D,{recursive:true});let n=0;
-    const fr=async(P,t)=>{await setP(P,t);await raf();await pg.screenshot({path:`${D}/f${String(n++).padStart(4,'0')}.jpg`,type:'jpeg',quality:88,timeout:150000})};
-    const F=24,on=2.1;
-    for(let i=0;i<=Math.round(on*F);i++)await fr(i/(on*F),1000+i/F);
-    for(let i=1;i<=4.5*F;i++)await fr(1,1000+on+i/F);
-    console.log(T(),'video frames',n);
+  if(!vid){
+    await setP(.45,1000);await raf();await pg.waitForTimeout(300);await shot('mid');
+    await setP(1,1000);await raf();await pg.waitForTimeout(300);await shot('on');
+    await pg.addStyleTag({content:'#top,#layers,#intel,#radar,#depth,#marks,#geo,#tele,#compass,#win,#sunm,#sweep,#twl{visibility:hidden!important}'});await raf();await shot('clean');
+  }else{
+    // the lens's clock runs in real time: show a pinned copy that moves with the frames
+    const c0=await pg.evaluate(()=>{const c=document.querySelector('#clk'),s=document.createElement('b');s.id='clkv';c.style.display='none';c.after(s);return c.textContent});
+    const [h,m,sec]=c0.split(':').map(Number),base=h*3600+m*60+sec;
+    const D=`${OUT}/${tag}_vid`;fs.mkdirSync(D,{recursive:true});
+    const F=24,on=2.1,N1=Math.round(on*F),list=[];
+    for(let i=0;i<=N1;i++)list.push([i/N1,1000+i/F]);
+    for(let i=1;i<=4.5*F;i++)list.push([1,1000+on+i/F]);
+    for(let n=f0;n<Math.min(list.length,f0+fn);n++){
+      const [P,t]=list[n],k=Math.floor(base+(t-1000)),cl=[Math.floor(k/3600)%24,Math.floor(k/60)%60,k%60].map(v=>String(v).padStart(2,'0')).join(':');
+      await setP(P,t);await pg.evaluate(cl=>{document.querySelector('#clkv').textContent=cl},cl);await raf();
+      await pg.screenshot({path:`${D}/f${String(n).padStart(4,'0')}.jpg`,type:'jpeg',quality:90,timeout:150000});
+      if(n%10===0)console.log(T(),'frame',n,'/',list.length);
+    }
+    console.log(T(),'frames done',f0,'to',Math.min(list.length,f0+fn)-1);
   }
   console.log(errs.slice(0,10).join('\n')||'no page errors');console.log('lensErr',await pg.evaluate('JSON.stringify((window.__lensErr||[]).slice(0,6))'));
   await b.close();
