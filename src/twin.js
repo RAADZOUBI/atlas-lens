@@ -704,8 +704,12 @@ function twLabels(){
     v.copy(L.P).project(TW.cam);
     if(v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
     const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;L.el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
-    if(!/badge|room/.test(L.el.className)){const w=L.w||(L.w=L.in.offsetWidth),h=L.h||(L.h=L.in.offsetHeight),fl=X+21+w>W-6&&X>W/2,fd=Y-19-h<LW.t;
-      L.el.classList.toggle('fl',fl);L.el.classList.toggle('fd',fd);if(L.id==='unit')TW.uBox={x:fl?X-21-w:X+19,y:fd?Y+17:Y-17-h,w,h}}
+    // the tag goes up and to the right of its point, or to the side with more room, and stays clear of the floor tape
+    if(!/badge|room/.test(L.el.className)){
+      const w=L.w||(L.w=L.in.offsetWidth),h=L.h||(L.h=L.in.offsetHeight),fb=LM.flBox,rl=(fb&&Y>fb.y-12&&Y<fb.y+fb.h+12&&X<fb.x?fb.x:W)-6;
+      const fl=w>rl-(X+19)&&X-25>rl-(X+19),fd=Y-19-h<LW.t,lx=Math.max(6-X,Math.min(rl-X-w,fl?-19-w:19)),ly=fd?17:-17-h;
+      if(L.lx!==lx||L.ly!==ly){L.lx=lx;L.ly=ly;L.in.style.left=lx.toFixed(1)+'px';L.in.style.top=ly+'px';L.in.style.bottom='auto'}
+      L.el.classList.toggle('fl',fl);L.el.classList.toggle('fd',fd);if(L.id==='unit')TW.uBox={x:X+lx,y:Y+ly,w,h}}
     if(!L.vis){L.el.style.opacity=1;L.el.classList.add('on');L.vis=true}
   }
 }
