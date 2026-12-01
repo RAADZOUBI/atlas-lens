@@ -2951,9 +2951,10 @@ function twPhTex(shot,d){
 function twPhInit(){
   const T=TW.T,pm={on:false,tex:{},xd:0,k:1,ta:null,tb:null,hov:null,dn:null,drag:false,pend:false,anim:null,fade:0};
   // the photo: a full-frame quad drawn only in the photo pass (layer 4), cross-fading between two dates
-  const qm=new T.ShaderMaterial({uniforms:{ta:{value:null},tb:{value:null},k:{value:1},r:{value:new T.Vector4(1,1,0,0)}},
+  // video frames arrive sRGB-encoded (three.js keeps video in a linear format), so the shader decodes them; photos decode in hardware
+  const qm=new T.ShaderMaterial({uniforms:{ta:{value:null},tb:{value:null},k:{value:1},r:{value:new T.Vector4(1,1,0,0)},va:{value:0},vb:{value:0}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:'uniform sampler2D ta,tb;uniform float k;uniform vec4 r;varying vec2 vUv;void main(){vec2 p=vUv*r.xy+r.zw;gl_FragColor=mix(texture2D(ta,p),texture2D(tb,p),k);\n#include <colorspace_fragment>\n}',
+    fragmentShader:'uniform sampler2D ta,tb;uniform float k,va,vb;uniform vec4 r;varying vec2 vUv;vec3 s2l(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}void main(){vec2 p=vUv*r.xy+r.zw;vec4 a=texture2D(ta,p),b=texture2D(tb,p);if(va>.5)a.rgb=s2l(a.rgb);if(vb>.5)b.rgb=s2l(b.rgb);gl_FragColor=mix(a,b,k);\n#include <colorspace_fragment>\n}',
     depthTest:false,depthWrite:false,toneMapped:false});
   const q=new T.Mesh(new T.PlaneGeometry(2,2),qm);q.frustumCulled=false;q.renderOrder=-1e6;q.layers.set(4);TW.scene.add(q);pm.q=q;
   // the live layer over it: glowing floor bands and the chosen home (layer 2, also over the 3D); each tower and podium hides what is
@@ -3169,6 +3170,7 @@ function twRender(){
   if(!ok){c.layers.mask=1|4;r.render(sc,c);return}
   const kk=ch/1080,o=TW.vo||0,pw=1920*kk,xl=(cw/2-o)-kk*(960-(TWPH_OC[pm.shot]||0));
   const U=pm.q.material.uniforms;U.ta.value=pm.ta;U.tb.value=pm.tb;U.k.value=pm.k;U.r.value.set(cw/pw,1,-xl/pw,0);
+  U.va.value=pm.ta.isVideoTexture?1:0;U.vb.value=pm.tb.isVideoTexture?1:0;
   const a=Math.max(0,Math.min(cw,Math.max(xl,pm.xd))),b=Math.max(a,Math.min(cw,xl+pw));
   if(a>.5||b<cw-.5){c.layers.mask=1|4;r.render(sc,c)}
   if(b-a>.5){
