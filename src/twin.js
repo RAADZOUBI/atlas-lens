@@ -1452,7 +1452,7 @@ function twCTA(force){
   const near=()=>cur<=2,show=ready&&near()&&!flying&&!scrubbing&&!TW.on;
   if(b.hidden===!show&&!force)return;
   b.hidden=!show;b.disabled=!!TW.err;b.classList.toggle('busy',TW.loading||!!TW.opening);
-  b.innerHTML=TW.err?TW.err:TW.loading?'Loading the 3D world':'<b>Enter Creek Waters in 3D</b><i>Both towers · every floor · homes · the view</i>';
+  b.innerHTML=TW.err?TW.err:TW.loading?'Loading the 3D model':'<b>Enter Creek Waters in 3D</b><i>Both towers · every floor · homes · the view</i>';
   dirty=true;   // the labels make room for the button
   // load the 3D world quietly while the visitor looks at the district or the project
   if(show&&!TW.ok&&!TW.loading&&!TW.err)setTimeout(()=>{if(near()&&!TW.ok&&!TW.loading)twLoad()},1200);
