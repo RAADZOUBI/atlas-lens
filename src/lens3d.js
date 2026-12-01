@@ -32,8 +32,9 @@ function l3World(){
 
 // ---- the lens camera rebuilt from the 3D camera, and the lens's projection set to the 3D camera's lens ----
 function l3Geom(){
-  const cv=TW.ren.domElement,W=cv.clientWidth||G0.W,H=cv.clientHeight||G0.H,off=TW.vo||0,Wf=W+2*off;
-  KY=.5/Math.tan(TW.cam.fov*D2R/2);KX=KY*H/Wf;G={W,H,dw:Wf,dh:H,ox:-2*off,oy:0};
+  // three.js: the full frame is (W+2x) by (H+2y) pixels, the stage the window at (2x, 0) in it; vertical fov, the camera's aspect
+  const cv=TW.ren.domElement,W=cv.clientWidth||G0.W,H=cv.clientHeight||G0.H,ox=TW.vo||0,oy=TW.voy||0;
+  KY=.5/Math.tan(TW.cam.fov*D2R/2);KX=KY/TW.cam.aspect;G={W,H,dw:W+2*ox,dh:H+2*oy,ox:-2*ox,oy:0};
 }
 function camTwin(){
   const c=TW.cam,p=c.position,d=c.getWorldDirection(LM.v||(LM.v=new TW.T.Vector3()));
@@ -226,14 +227,14 @@ function l3Frame(now){
   if(LM.tr&&!TW.tr&&!reduce){geo.classList.remove('scan');void geo.getBoundingClientRect();geo.classList.add('scan');S.ping=performance.now();LM.key=''}
   LM.tr=!!TW.tr;
   // nothing moved: skip the work (redrawn at least once a second for the clock-driven parts)
-  const k=[C.x,C.y,C.z,C.hd,C.pitch,TW.cam.fov,TW.vo||0,G.W,G.H].map(v=>(+v).toFixed(2)).join()+'|'+TW.shot+TW.floor+TW.unit+TW.ti+TW.mode+'|'+S.t.toFixed(3)+'|'+(TW.pm&&TW.pm.on?1:0)+S.dens+(S.sunMin??'');
+  const k=[C.x,C.y,C.z,C.hd,C.pitch,TW.cam.fov,TW.vo||0,TW.voy||0,TW.vs||0,G.W,G.H].map(v=>(+v).toFixed(2)).join()+'|'+TW.shot+TW.floor+TW.unit+TW.ti+TW.mode+'|'+S.t.toFixed(3)+'|'+(TW.pm&&TW.pm.on?1:0)+S.dens+(S.sunMin??'');
   if(k===LM.key&&now-LM.kt<1000)return;LM.key=k;LM.kt=now;
   l3FlPos();l3Holo(C);updMarks(C,2,LMLV[TW.shot]||LMLV.tower);progTags();l3Geo(C);drawCompass(C,2);updTele(C);
 }
 // the holographic tag on the chosen home (desktop), with its line to the home
 function l3HoloHTML(){
   const H=l3Home(),{t,u,no,st,pr}=H;
-  return `<p class="hk"><span>Home · ${t.short} · Level ${TW.floor}</span><i class="tm">◆ ${fmY(S.t)}</i></p><h3>${no}</h3>
+  return `<p class="hk"><span>Home · ${t.short} · L${TW.floor}</span><i class="tm">◆ ${fmY(S.t)}</i></p><h3>${no}</h3>
     <div class="hb"><div><p class="big">AED ${(pr.aed/1e6).toFixed(2)}<small>M</small></p><p class="sub">AED ${pr.ft.toLocaleString('en-US')}/ft² · ${TWST[st]}</p><p class="dlt">+${H.up}% since launch</p></div></div>
     <dl><dt>Type</dt><dd>${u.type} · ${u.ft.toLocaleString('en-US')} ft²</dd><dt>Faces</dt><dd>${esc(twFace(t,u).split(' · ')[0])}</dd><dt>View</dt><dd>${H.vw.score.toFixed(1)} / 10</dd><dt>Burj Khalifa</dt><dd>${H.vw.burj?'in view':'not in view'}</dd></dl>${htag(['demo'])}`;
 }

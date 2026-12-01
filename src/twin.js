@@ -686,7 +686,7 @@ function twLabelsPlace(){
   for(const L of TW.labs){
     if(L.id==='unit'){L.P.copy(at((u.r[0]+u.r[1])/2,(u.r[2]+u.r[3])/2,y+t.ftf+6));
       const st=twStatus(t,TW.floor,TW.unit),pr=twPrice(t,TW.floor,u);
-      L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} · LEVEL ${TW.floor}</b><i>${u.type} · ${u.ft.toLocaleString('en-US')} ft² · ${TWST[st]} · ${fmAED(pr.aed)}</i>`}
+      L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} · L${TW.floor}</b><i>${u.type} · ${fmAED(pr.aed)} · ${TWST[st]}</i>`;L.w=L.h=0}
     else if(L.id[0]==='u'&&L.id.length===3){const U=twUnit(L.id.slice(1)),st=twStatus(t,TW.floor,U.no);
       L.P.copy(at((U.r[0]+U.r[1])/2,(U.r[2]+U.r[3])/2,y+3.2));L.el.className='twlb badge '+(U.no===TW.unit?'hero':st);
       L.in.innerHTML=`<b>${twNo(TW.floor,U.no)}</b><i>${twLayerTxt(t,TW.floor,U.no,1)}</i>`}
@@ -695,6 +695,7 @@ function twLabelsPlace(){
 }
 function twLabels(){
   const T=TW.T,cv=TW.ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,v=new T.Vector3(),moving=!!TW.tr,id=twT().id;
+  TW.uBox=null;
   for(const L of TW.labs){
     const only=L.tw&&L.tw[TW.shot];
     // the chosen home's tag gives way to the lens's holographic card when that is up
@@ -702,7 +703,9 @@ function twLabels(){
     if(!show){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
     v.copy(L.P).project(TW.cam);
     if(v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
-    L.el.style.transform=`translate(${((v.x+1)/2*W).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px)`;
+    const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;L.el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
+    if(!/badge|room/.test(L.el.className)){const w=L.w||(L.w=L.in.offsetWidth),h=L.h||(L.h=L.in.offsetHeight),fl=X+21+w>W-6,fd=Y-19-h<LW.t;
+      L.el.classList.toggle('fl',fl);L.el.classList.toggle('fd',fd);if(L.id==='unit')TW.uBox={x:fl?X-21-w:X+19,y:fd?Y+17:Y-17-h,w,h}}
     if(!L.vis){L.el.style.opacity=1;L.el.classList.add('on');L.vis=true}
   }
 }
@@ -765,7 +768,7 @@ function twShot(name,o={}){
   const crane=o.crane??Math.min(26,7+10*span);
   const dur=o.dur??Math.max(2100,Math.min(4300,1900+700*span+6*Math.abs(dAz)));
   const l1=TWOPEN[name]?1:0;
-  TW.tr={from,to,dAz,sweep,crane,dur,t0:performance.now(),k:0,l0:TW.lift,l1,name,v0:TW.vo||0,v1:twOffFor(name)};
+  TW.tr={from,to,dAz,sweep,crane,dur,t0:performance.now(),k:0,l0:TW.lift,l1,name,v0:{x:TW.vo||0,y:TW.voy||0,s:TW.vs||0},v1:twOffFor(o.ph?1:0)};
   TW.shot=name;TW.ctl.enabled=false;TW.ctl.autoRotate=false;TW.user=false;
   twUI();
 }
@@ -775,7 +778,7 @@ function twStep(now){
   const o={tg:R.from.tg.clone().lerp(R.to.tg,e),az:R.from.az+R.dAz*e+R.sweep*s,
     el:R.from.el+(R.to.el-R.from.el)*e+R.crane*s,dist:Math.exp(Math.log(R.from.dist)+(Math.log(R.to.dist)-Math.log(R.from.dist))*e),fov:R.from.fov+(R.to.fov-R.from.fov)*e};
   o.el=Math.max(-70,Math.min(86,o.el));
-  twOffset(R.v0+(R.v1-R.v0)*e);
+  twOffset({x:R.v0.x+(R.v1.x-R.v0.x)*e,y:R.v0.y+(R.v1.y-R.v0.y)*e,s:R.v0.s+(R.v1.s-R.v0.s)*e});
   twPlace(o);
   // the floors above lift first when the floor opens, and settle last when the camera goes inside
   if(!R.sun&&k>=.5){R.sun=1;twKeyAim(['floor','home','view'].includes(R.name)?'plate':'site')}
@@ -951,8 +954,8 @@ function twCone(){
   sl.rotation.order='YXZ';sl.rotation.set(-Math.PI/2,-bb*D2R,0);{const [x,,z]=pt(bb,3800);sl.position.set(x,y+1,z)}sl.renderOrder=5;g.add(sl);
   TW.scene.add(g);TW.cone=g;
   const LB=TW.labs.find(q=>q.id==='coneb');
-  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*1400,v.n+Math.cos(bb*D2R)*1400,y+14));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'not in view'}</i>`}
-  if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`}
+  if(LB){LB.P.copy(twW(v.e+Math.sin(bb*D2R)*1400,v.n+Math.cos(bb*D2R)*1400,y+14));LB.in.innerHTML=`<b>TO BURJ KHALIFA</b><i>7.6 km · ${v.burj?'in view':'not in view'}</i>`;LB.w=LB.h=0}
+  if(L){L.P.copy(twW(v.e,v.n,y+16));L.in.innerHTML=`<b>${t.short} · ${twNo(TW.floor,TW.unit)} SEES</b><i>${v.open.length*2}° open · view ${v.score.toFixed(1)} / 10 · Burj ${v.burj?'in view':'hidden'}</i>`;L.w=L.h=0}
 }
 // switch layer: recolour both towers, move the sun, draw or clear the cone
 function twMode(m){
@@ -1105,7 +1108,7 @@ function twPhOff(){
   twFilmStop(true);
   pm.on=false;pm.g.visible=false;pm.hov=null;pm.anim=null;
   $('#twin').classList.remove('pm');$('#twWipe').hidden=true;twTip(null,null);
-  if(!TW.tr)TW.ctl.enabled=true;
+  if(!TW.tr){TW.ctl.enabled=true;twOffset(twOffFor())}   // back to the lens's framing
   twUI();
 }
 // another station or date while the photo is up
@@ -1298,13 +1301,22 @@ function twPickHome(hit){
 function twSize(){
   if(!TW.built)return;
   const c=TW.ren.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;TW.ren.setSize(w,h,false);
-  TW.cam.aspect=w/h;
-  twOffset(twOffFor(TW.shot));
+  twOffset(twOffFor());
 }
-const twOffFor=()=>TW.on&&!isPhone()?Math.max(0,Math.round(stage.clientWidth/2-(LW.l+LW.r)/2)):0;
-function twOffset(off){
-  const c=TW.ren.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;TW.vo=off;
-  if(off>.5)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
+// where the subject sits: on a desktop in the middle of the lens's window (between the panels), on a phone below the
+// top bar and compass. Photo mode keeps the framing its photos were made with (the tower station: 11% to the left, and
+// the same horizontal stretch as the frame they came from), so the photo still lands exactly on the model.
+function twOffFor(ph){
+  if(!TW.on)return {x:0,y:0,s:0};
+  if(ph||(TW.pm&&TW.pm.on))return {x:innerWidth>1180&&TW.pm&&TW.pm.shot==='tower'?Math.round(Math.min(220,innerWidth*.11)):0,y:0,s:1};
+  if(isPhone())return {x:0,y:Math.max(0,Math.round((LW.t-(stage.clientHeight-LW.b))/2)),s:0};
+  return {x:Math.max(0,Math.round(stage.clientWidth/2-(LW.l+LW.r)/2)),y:0,s:0};
+}
+function twOffset(o){
+  const c=TW.ren.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight,W=w+2*o.x,H=h+2*o.y;
+  TW.vo=o.x;TW.voy=o.y;TW.vs=o.s;
+  TW.cam.aspect=o.s*(w/h)+(1-o.s)*(W/H);   // square pixels, except in Photo mode
+  if(o.x>.5||o.y>.5)TW.cam.setViewOffset(W,H,2*o.x,0,w,h);else TW.cam.clearViewOffset();
   TW.cam.updateProjectionMatrix();
 }
 // the city's buildings between the camera and its subject step aside (eye-level shots keep a small clear bubble)

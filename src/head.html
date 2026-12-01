@@ -666,7 +666,7 @@ body:not(.twin) #twl,body:not(.twin) #twFl,body:not(.twin) #twWipe,body:not(.twi
 #twFl button[aria-pressed="true"]{color:var(--lock);background:rgba(95,224,255,.14);box-shadow:inset 2px 0 0 var(--lock)}
 #twFl button[aria-pressed="true"] i{color:var(--hud)}
 #twFl button.ar{justify-content:center;height:20px;color:var(--dim);font-size:9px}
-#twAttr{position:absolute;right:calc(var(--rw) + 44px);bottom:128px;z-index:6;margin:0;pointer-events:none;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.04em;color:rgba(238,243,250,.5)}
+#twAttr{position:absolute;right:calc(var(--rw) + 44px);bottom:152px;z-index:6;margin:0;pointer-events:none;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.04em;color:rgba(238,243,250,.5)}
 /* the hover tip on a window or a floor */
 #twTip{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:grid;gap:2px;padding:8px 11px;min-width:190px;font:500 10.5px/1.35 "IBM Plex Mono",monospace;background:var(--glass2)}
 #twTip b{font-size:11.5px;color:var(--ink);letter-spacing:.06em}#twTip span{color:var(--mute)}#twTip i{font-style:normal;color:var(--lock)}
@@ -711,12 +711,15 @@ body.twin .mk .lb u.t3{display:none}
 .hero.l3a h3{margin:6px 0 2px;font:600 20px/1.1 "IBM Plex Sans",sans-serif;text-transform:none;letter-spacing:0}.hero.l3a h3 small{margin-left:8px;font:500 11px "IBM Plex Mono",monospace;color:var(--mute)}
 .l3s{font-style:normal}.l3s.resale{color:var(--sun)}.l3s.avail{color:var(--lock)}.l3s.sold{color:var(--dim)}
 .hero.l3h h3{font:600 26px/1.05 "IBM Plex Sans",sans-serif;letter-spacing:0;text-transform:none;margin:6px 0 4px}
-#w3d{position:relative}
+#w3d{position:relative}#world .ws{display:none}
+.twlb.fl .in{left:auto;right:19px;border-left:0;border-right:2px solid var(--c);border-radius:4px 0 0 4px}.twlb.fl::after{transform:rotate(-138deg)}
+.twlb.fd .in{bottom:auto;top:17px}.twlb.fd::after{transform:rotate(42deg)}.twlb.fl.fd::after{transform:rotate(138deg)}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #twinB,body.live #twinB{top:calc(var(--sh) - 78px);bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;font-size:11px;letter-spacing:.14em}
   #twinB i{font-size:8.5px}
   #twFl{width:82px;padding:4px}#twFl button{height:22px;padding:0 6px}#twFl button i{display:none}#twFl .k{padding:1px 5px 3px}
   #twAttr{left:10px;right:auto;bottom:4px;font-size:8px}
+  #world .wf{display:none}#world .ws{display:inline}#world button{padding:0 6px}
   #lg3{overflow:visible}
 }
 </style>
@@ -760,7 +763,7 @@ body.twin .mk .lb u.t3{display:none}
     <nav id="crumbs" class="gl" aria-label="Layer path"></nav>
     <span id="demob" class="gl" title="Numbers tagged Demo are placeholders for the design pass, not engine output">Demo data</span>
     <span id="modeb" class="gl" hidden></span>
-    <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false">Live 3D</button><button id="w3d" aria-pressed="false">Model</button></div>
+    <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false"><span class="wf">Live 3D</span><span class="ws">Live</span></button><button id="w3d" aria-pressed="false"><span class="wf">Model</span><span class="ws">3D</span></button></div>
     <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b> GST</span>
       <button class="btn" id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
       <button class="btn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
