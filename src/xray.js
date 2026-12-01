@@ -11,7 +11,7 @@ const XRK=1/2.1,XRK2=1/1.3;               // switch speed: on in 2.1 s, off in 1
 const xrR=k=>k<=0?0:k>=1?1e6:12*Math.pow(2500,k);
 
 // ---- shaders: one set of uniforms for every layer ----
-const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog;uniform vec2 uHome,uRot;uniform vec3 uCam;
+const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog,uSelB;uniform vec2 uHome,uRot;uniform vec3 uCam;
 vec2 xrW(vec2 s){return vec2(s.x*uRot.x-s.y*uRot.y,s.x*uRot.y+s.y*uRot.x);}
 const vec3 XFOG=vec3(.018,.07,.11);
 vec3 xrFog(vec3 c,vec3 w,float k){return mix(c,XFOG,(1.-exp(-distance(w,uCam)*uFog))*k);}
@@ -46,7 +46,7 @@ function xrBuild(){
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,16/9,2,60000);cam.matrixAutoUpdate=false;
   const [hx,hy]=xrS(PI.unit.w[0],PI.unit.w[1]);
   XR.U={uTime:{value:0},uReveal:{value:0},uSky:{value:0},uPulse:{value:0},uPulseA:{value:0},uFog:{value:1/16000},
-    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)}};
+    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)},uSelB:{value:-1}};
   XR.ren=ren;XR.scene=scene;XR.cam=cam;
   xrSky();xrGround();xrZones();xrCity();xrBurj();xrHome();
   // bloom that keeps the canvas's alpha: while the wave spreads, the photo still shows outside it, and the glow lies on top
@@ -55,7 +55,7 @@ function xrBuild(){
   const bl=new P.UB(new T.Vector2(512,512),.8,.5,.38);
   Object.assign(bl.blendMaterial,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquationAlpha:T.AddEquation,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
   comp.addPass(bl);comp.addPass(new P.SP(P.CS));
-  XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();
+  XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();xmLoad();
 }
 
 // the sky: a dark dome round the camera, a thin glow at the horizon; it covers the photo last
@@ -140,14 +140,14 @@ function xrCity(){
   }
   // Creek Waters 2 and 1: the lens's own scanner boxes (scene metres, square to the scene axes), and their podiums
   const bx=(b,k,fl)=>B.push([(b[0]+b[3])/2,(b[1]+b[4])/2,b[3]-b[0],b[4]-b[1],0,b[5],k,fl]);
-  bx(TOWER,2,3.35);bx(TOWER1,2,3.35);bx(PODIUM,3,4.25);
+  XR.cw2=B.length;bx(TOWER,2,3.35);XR.cw1=B.length;bx(TOWER1,2,3.35);bx(PODIUM,3,4.25);
   {const t=TWT[1],P=towerPod(t),[e,n]=twWorld(t,P[3],P[4]),[x,y]=xrS(e,n),a=twWorld(t,1,0),o=twWorld(t,0,0),[ax,ay]=dirS(a[0]-o[0],a[1]-o[1]);
     B.push([x,y,P[0],P[2],Math.atan2(ay,ax),P[1],3,4.25])}
   const box=new T.BoxGeometry(1,1,1);box.translate(0,0,.5);
   const n=B.length,aB=new Float32Array(n*4);
   B.forEach((b,k)=>aB.set([b[5],b[6],twHash('x'+k),b[7]],k*4));
   box.setAttribute('aB',new T.InstancedBufferAttribute(aB,4));
-  const m=xrMat(`varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG;
+  const m=xrMat(`varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float H=vS.z*vG;vec3 m=vec3(vL.xy*vS.xy,vL.z*vS.z),an=abs(vNl);
@@ -162,25 +162,26 @@ function xrCity(){
       if(k>.5&&k<1.5){edge=vec3(.6,.9,1.)*.95;body*=1.15;}
       else if(k>1.5){vec3 a=vec3(.961,.647,.141);body=vec3(.07,.04,.012)*(k>2.5?.8:1.);edge=a*(k>2.5?.9:1.35);
         float y=fract(uTime*.09+vB.z)*H;scan=exp(-pow((m.z-y)/clamp(fw*1.6,.25,2.2),2.))*(k>2.5?0.:1.);}
+      if(vSel>.5){edge=vec3(1.,.84,.42)*1.7;body=body*.6+vec3(.08,.06,.02);}
       vec3 c=body*(.55+.95*up)+edge*(ln*1.05+halo*.13+fl*(k>1.5?.4:.05+.07*h01))+(an.z>.5?edge*.1:vec3(0.));
       c+=vec3(1.,.8,.4)*scan*1.4;
       c=xrWave(c,d);
       vec3 cf=xrFog(c,vW,1.),ce=xrFog(c,vW,.55);
       gl_FragColor=vec4(mix(cf,ce,clamp(ln+halo*.4,0.,1.)),1.);
     }`,{dt:true,dw:true,side:T.FrontSide},
-    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG;
+    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
     void main(){
       vec3 c=vec3(instanceMatrix[3].xy,0.);float d=distance(c.xy,uHome);
       float g=clamp((uReveal-d)/(90.+d*.22),0.,1.);g=g*g*(3.-2.*g);
       vec3 p=position;p.z*=max(g,.002);
       vec4 w=modelMatrix*instanceMatrix*vec4(p,1.);
       vS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vW=w.xyz;vB=aB;vG=g;
+      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vW=w.xyz;vB=aB;vG=g;vSel=abs(float(gl_InstanceID)-uSelB)<.5?1.:0.;
       gl_Position=projectionMatrix*viewMatrix*w;
     }`);
   const im=new T.InstancedMesh(box,m,n),M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Zx=new T.Vector3(0,0,1);
   B.forEach((b,k)=>{q.setFromAxisAngle(Zx,b[4]);p.set(b[0],b[1],0);s.set(b[2],b[3],b[5]);M.compose(p,q,s);im.setMatrixAt(k,M)});
-  im.renderOrder=20;im.frustumCulled=false;XR.scene.add(im);XR.city=im;
+  im.renderOrder=20;im.frustumCulled=false;XR.scene.add(im);XR.city=im;XR.B=B;
 }
 // Burj Khalifa: the 3D model's stepped hexagon, in light
 function xrBurj(){
@@ -195,7 +196,7 @@ function xrBurj(){
     float z=vW.z/4.,fz=fwidth(z),fl=(1.-smoothstep(fz*.4,fz*1.4,abs(fract(z+.5)-.5)))*(1.-smoothstep(.2,.55,fz));
     vec3 c=vec3(.03,.1,.17)*(.6+vW.z/828.)+vec3(.62,.93,1.)*(fr*.95+fl*.16)+vec3(.8,.97,1.)*smoothstep(560.,828.,vW.z)*.7;
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.5),1.);}`,{dt:true,dw:true,side:T.FrontSide},vs);
-  const b=new T.Mesh(g,m);b.position.set(bx,by,0);b.renderOrder=21;b.frustumCulled=false;XR.scene.add(b);
+  const b=new T.Mesh(g,m);b.position.set(bx,by,0);b.renderOrder=21;b.frustumCulled=false;XR.scene.add(b);XR.burj=b;
   const em=xrMat(`varying vec3 vW,vN;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(xrFog(vec3(.7,.95,1.)*1.3,vW,.45),1.);}`,{dt:true},vs);
   const e=new T.LineSegments(new T.EdgesGeometry(g,20),em);e.position.copy(b.position);e.renderOrder=22;e.frustumCulled=false;XR.scene.add(e);
 }
@@ -230,14 +231,16 @@ function xrCam(C){
   c.setViewOffset(G.dw,G.dh,-G.ox,-G.oy,G.W,G.H);
   XR.U.uCam.value.set(C.x,C.y,C.z);XR.sky.position.set(C.x,C.y,C.z);
   // the film's seam warp near frame 240 moves the lens's tags: move the twin with them
-  const J=JOIN,p=C.p;let w=0;if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
+  const J=JOIN,p=C.p;let w=0;if(XF.C)w=0;else if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
   const tf=w>0?`translate(${(J.dx*w/100*G.dw).toFixed(1)}px,${(J.dy*w/100*G.dh).toFixed(1)}px) scale(${(1+(J.s-1)*w).toFixed(4)})`:'';
   if(XR.cv.style.transform!==tf)XR.cv.style.transform=tf;
 }
 function xrFrame(ts){
   const now=window.__xrT!=null?window.__xrT:performance.now()/1000,dt=Math.min(.1,now-(XR.tl||now));XR.tl=now;   // __xrT: tests pin the clock
   XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*XRK:-dt*XRK2),0,1);   // __xrHold: tests pin the switch
+  xmFrame(now);
   const P=XR.P,b=document.body.classList;
+  if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
   if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2')}return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
@@ -247,6 +250,7 @@ function xrFrame(ts){
 }
 async function xrToggle(on){
   if(on===undefined)on=!XR.want;
+  if(!on&&(XF.C||XF.anim)){xfBack(cur,()=>xrToggle(false));return}
   if(on&&(!ready||LIVE.act||TW.on))return;
   if(on&&!XR.built){
     if(XR.busy)return;XR.busy=true;XR.err='';xrUI();
@@ -264,10 +268,12 @@ function xrUI(){
 }
 // the key to what the X-ray shows, at the top of the intel panel
 function xrKey(){
-  const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`;
-  return `<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">The city as data</span></button></div><div class="sb">`+
-    r('#5fe0ff','Buildings','3,311 · real footprints and heights')+r('#dff5ff','Creek Harbour','the district on Creek Island')+
-    r('#f5a524','Creek Waters 1 + 2','under construction · handover 2027')+r('#ffd25c','Home 4503','a pulse runs out from it')+
-    r('#36d3f2','Water','Dubai Creek and the sea')+r('#22c58b','Ras Al Khor','wildlife sanctuary and parks')+r('#a78bfa','DXB','runways and apron')+
-    `<p class="sig">Coming next under the X-ray: roads and metro, live traffic, weather and wind, population, quality-of-life zones.</p></div></section>`;
+  const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,dm='<span class="xdm">DEMO</span>';
+  return xmSelHTML()+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
+    xmKeyHTML()+
+    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
+    r('#bfeaff','Roads','OpenStreetMap')+r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away')+
+    r('#ff5050','Metro','Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
+    r('#5b8cff','Communities','and land use · OSM')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
+    `</div></section>`;
 }

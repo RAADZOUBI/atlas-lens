@@ -138,7 +138,7 @@ function camAt(p){
 const KX0=1/1.5,KY0=1/(2*.421875),NEAR=.08;let KX=KX0,KY=KY0;
 function toCam(C,P){const dx=P[0]-C.x,dy=P[1]-C.y,dz=P[2]-C.z,M=C.M;return [dx*M[0]+dy*M[3]+dz*M[6],dx*M[1]+dy*M[4]+dz*M[7],-(dx*M[2]+dy*M[5]+dz*M[8])]}
 function corr(p,x,y){
-  if(LIVE.act||TW.on)return [x,y];
+  if(LIVE.act||TW.on||XF.C)return [x,y];
   const J=JOIN;let w=0;
   if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
   if(w<=0)return [x,y];
@@ -603,10 +603,10 @@ function updTele(C){
 const FOVK=[[240,45.75],[372,45.75],[492,40],[612,55],[732,55]];
 function fovAt(p){if(p<=FOVK[0][0])return FOVK[0][1];for(let i=1;i<FOVK.length;i++)if(p<=FOVK[i][0]){const [f0,a]=FOVK[i-1],[f1,b]=FOVK[i];return a+(b-a)*ease((p-f0)/(f1-f0))}return FOVK[FOVK.length-1][1]}
 function render(p){
-  if(!LIVE.act){const v=fovAt(p);KY=.5/Math.tan(v*D2R/2);KX=KY*9/16}
+  if(!LIVE.act&&!XF.C){const v=fovAt(p);KY=.5/Math.tan(v*D2R/2);KX=KY*9/16}
   const mv=!LIVE.act&&p>R[2]+.5&&Math.abs(p-R[Math.round(lf(p))])>.5;
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
-  const C=LIVE.act?camLive(p):camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
+  const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
   placeHolo(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
@@ -797,7 +797,7 @@ async function liveWx(){
 // ---------- layer manager: on/off, solo, density, presets ----------
 const $$=s=>[...document.querySelectorAll(s)];
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
-const GDEF={land:1,move:1};
+const GDEF={land:1,move:1,xr:1};
 function buildLayers(){
   $('#layers .pre').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-pre="${k}" aria-pressed="false">${p.n}</button>`).join('');
   lgEl.innerHTML=LAYERS.map(g=>{
@@ -833,7 +833,7 @@ function layerCounts(){
 function layersChanged(){save();syncLayers();layerCounts();RAD.key='';renderIntel(shownL<0?cur:shownL,false);dirty=true}
 function applyPreset(k){
   const p=PRESETS[k];if(!p)return;
-  for(const id in SUBS)S.vis[id]=p.subs==='*'||p.subs.includes(id);
+  for(const id in SUBS)if(SUBS[id].g!=='xr')S.vis[id]=p.subs==='*'||p.subs.includes(id);
   S.solo=null;S.dens=p.dens||S.dens;S.preset=k;S.buyer=p.buyer||null;buyerUI();if(shownL>=0)renderHolo(shownL);layersChanged();
 }
 
@@ -868,7 +868,7 @@ function groundAt(X,Y){
   let u=(X-G.ox)/G.dw*100,v=(Y-G.oy)/G.dh*100;
   const J=JOIN,p=C.p;let w=0;
   if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
-  if(w>0&&!LIVE.act){const s=1+(J.s-1)*w;u=50+(u-50-J.dx*w)/s;v=50+(v-50-J.dy*w)/s}
+  if(w>0&&!LIVE.act&&!XF.C){const s=1+(J.s-1)*w;u=50+(u-50-J.dx*w)/s;v=50+(v-50-J.dy*w)/s}
   const xs=(u/100-.5)/KX,ys=(.5-v/100)/KY,M=C.M;
   const dx=M[0]*xs+M[1]*ys-M[2],dy=M[3]*xs+M[4]*ys-M[5],dz=M[6]*xs+M[7]*ys-M[8];
   if(dz>=-1e-6)return null;const t=-C.z/dz;if(!(t>0)||t*Math.hypot(dx,dy,dz)>60000)return null;
@@ -914,6 +914,7 @@ function start(v){const p=v.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedEr
 function stamp(j){try{history.replaceState(null,'','#'+L[j].id)}catch(e){}}
 function go(j,o={}){
   if(!ready)return;
+  if((XF.C||XF.anim)&&!o.xf){xfBack(cur,()=>go(j,Object.assign({},o,{xf:1})));return}
   j=clamp(j,0,TOP);
   if(reduce||o.jump)return jump(j);
   if(LIVE.act){
@@ -1098,7 +1099,7 @@ stage.addEventListener('wheel',wheel,{passive:false});depthEl.addEventListener('
 let sy=null,sx=0;
 stage.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
 stage.addEventListener('touchend',e=>{
-  if(sy===null)return;if(LIVE.act||TW.on){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
+  if(sy===null)return;if(LIVE.act||TW.on||XR.P>0){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}
 },{passive:true});
 addEventListener('keydown',e=>{
@@ -1115,7 +1116,7 @@ addEventListener('keydown',e=>{
   else if(k===' '){e.preventDefault();tour();return}
   else if(k==='f'){fs();return}else if(k==='m'){sound();return}
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
-  else if(k==='Escape'){if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
+  else if(k==='Escape'){if(XF.C){xfBack(cur);return}if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
   else if(k==='r'){measToggle();return}
   else if(k==='x'){xrToggle();return}
   else if(k==='c'&&LIVE.act){liveRecentre();return}

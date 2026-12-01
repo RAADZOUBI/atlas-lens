@@ -1,5 +1,13 @@
 // ---------- data layers: what the layer manager controls ----------
 const LAYERS=[
+  {g:'xr',n:'X-ray',sub:[
+    {id:'xbld',n:'Buildings',fx:1},
+    {id:'xroad',n:'Roads & traffic',fx:1},
+    {id:'xmetro',n:'Metro',fx:1},
+    {id:'xgrid',n:'Data grid',fx:1},
+    {id:'xlife',n:'Daily life',fx:1},
+    {id:'xzone',n:'Communities',fx:1},
+    {id:'xwind',n:'Wind · live',fx:1}]},
   {g:'land',n:'Landmarks',sub:[
     {id:'icons',n:'Icons',ids:['burj','frame','etowers','ctower']},
     {id:'districts',n:'Districts & malls',ids:['difc','marina','festival','dcc','harbour']},

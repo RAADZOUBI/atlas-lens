@@ -767,6 +767,27 @@ body.xr #holo{opacity:0;transition:opacity .4s}
 .xrk .xk b{justify-self:end;text-align:right;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute)}
 @media (max-width:899px),(max-aspect-ratio:1/1){#xrB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#live .tz{display:none}#demob,#xrB,#roadB{letter-spacing:.05em}}
 body.nofs #fs{display:none}
+
+/* X-ray map (src/xmap.js): the free camera, tap for data, the grid's metric */
+:root{--xr:#5fe0ff}
+.grp[data-g="xr"]{display:none}body.xr .grp[data-g="xr"]{display:block}
+body.xr #holo{pointer-events:none}
+body.xr2 #stage{touch-action:none;cursor:grab}body.xr2.xfree #stage:active{cursor:grabbing}
+#xhint,#xback{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:9;white-space:nowrap;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--hud);padding:9px 14px;pointer-events:none}
+#xhint[hidden],#xback[hidden]{display:none}
+#xback{pointer-events:auto;cursor:pointer;color:var(--lock);border-color:var(--lock);bottom:150px}
+body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
+.xdm{display:inline-block;padding:1px 5px;border:1px solid rgba(244,114,182,.55);border-radius:3px;color:#f472b6;font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.12em;vertical-align:1px}
+.xsel .sb .rw b{font-size:12px}
+.xsc{display:grid;gap:5px;margin:8px 0 4px}
+.xsc>div{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:12px}
+.xsc>div span{color:var(--ink);font-weight:600}.xsc>div span i{font-style:normal;font:500 9px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em}
+.xsc .t{height:6px;border-radius:3px;background:rgba(150,205,255,.1);overflow:hidden;display:block}.xsc .t b{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.xsc>div>b{justify-self:end;font:600 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.xmet{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
+.xmet button{flex:1 1 auto;height:28px;padding:0 8px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
+.xmet button[aria-pressed="true"]{border-color:var(--lock);color:#eaf9ff;background:rgba(95,224,255,.14)}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xhint,#xback{bottom:12px;font-size:8.5px;padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -777,6 +798,8 @@ body.nofs #fs{display:none}
     <div id="mapw" aria-hidden="true"></div>
     <div id="twin" hidden><canvas id="twc" aria-label="Creek Waters 1 + 2 as a 3D model: drag to orbit, scroll to zoom"></canvas></div>
     <canvas id="xr" hidden aria-hidden="true"></canvas>
+    <div id="xhint" class="gl" hidden></div>
+    <button id="xback" class="gl" type="button" hidden>Back to the stop</button>
     <div id="tint" aria-hidden="true"></div>
     <svg id="geo" aria-hidden="true">
       <defs><clipPath id="lwc"><rect id="lwr" x="0" y="0" width="10" height="10"/></clipPath></defs>
