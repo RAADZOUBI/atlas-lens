@@ -5152,7 +5152,7 @@ const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
-const XRW=[24,18,14,11,8,7,5],XRB=[1.1,1,.9,.75,.6,.65,.45],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
+const XRW=[24,18,14,11,8,7,5],XRB=[1.15,1.05,.95,.85,.75,.7,.58],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
 const XLUC=[[.357,.549,1],[.97,.44,.44],[.62,.62,.76],[.961,.647,.141],[.133,.773,.545],[.91,.93,.97]];
 const XLUN=['Residential','Commercial','Industrial','Under construction','Recreation','Education'];
 const XHEX=220;                                   // grid cell: hexagon, 220 m to the corner (0.126 km²)
@@ -5312,7 +5312,7 @@ function xmRoads(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.8+glow)*br*br;
+      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow(v*5.,2.)):exp(-pow((abs(v)-.18)*10.,2.));
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(m/Lc,1.6):0.,fu=fwidth(u);
