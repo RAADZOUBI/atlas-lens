@@ -1358,8 +1358,11 @@ load.addEventListener('click',()=>{
   prime(vin,()=>tIn(R[cur]));prime(vout,()=>tOut(R[cur]));
   setTimeout(()=>{if(!ready)markReady()},3000);
 });
+// start-up runs from the end of home.js, once every part of the page is defined (a link straight to a 4503 stop needs home.js)
+function boot(){
 buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});
 vin.poster=SRC.poster;vin.src=hi?SRC.in.hi:SRC.in.lo;vout.src=hi?SRC.out.hi:SRC.out.lo;
 requestAnimationFrame(main);
+}

@@ -68,3 +68,5 @@ function hero45(j,kk){
   if(j===5)return kk('Inside 4503')+`<h3>Living & dining · 45 m²</h3><dl><dt>Bedrooms</dt><dd>3 · walk-in</dd><dt>Glass</dt><dd>corner, two sides</dd><dt>Sun on it</dt><dd>${winTxt(D.glass)}</dd></dl>`+htag(['model']);
   return kk('View axis')+`<h3>Burj Khalifa · 259° W</h3><dl><dt>Distance</dt><dd>7.5 km</dd><dt>Sunset</dt><dd>${fmT(D.set)} · ${fmB(D.setAz)}</dd><dt>At ${fmT(s.t)}</dt><dd>${glassLit(s)?'sun on the glass':'no direct sun'}</dd></dl>`+htag(['calc']);
 }
+
+boot();   // start the lens now that home 4503's data exists

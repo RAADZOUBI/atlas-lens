@@ -4786,11 +4786,14 @@ load.addEventListener('click',()=>{
   prime(vin,()=>tIn(R[cur]));prime(vout,()=>tOut(R[cur]));
   setTimeout(()=>{if(!ready)markReady()},3000);
 });
+// start-up runs from the end of home.js, once every part of the page is defined (a link straight to a 4503 stop needs home.js)
+function boot(){
 buildDepth();buildLayers();buildTime();buyerUI();liveInit();show('in');measure();renderPath(cur);renderIntel(cur,false);shownL=-1;
 clock();setInterval(clock,1000);liveWx();setInterval(liveWx,15*6e4);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const el of Object.values(MK))el._w=0;RAD.key='';fitDepth();dirty=true});
 vin.poster=SRC.poster;vin.src=hi?SRC.in.hi:SRC.in.lo;vout.src=hi?SRC.out.hi:SRC.out.lo;
 requestAnimationFrame(main);
+}
 
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
 // Layout and position come from the 3D model (twin.js). Prices are demo.
@@ -4862,6 +4865,8 @@ function hero45(j,kk){
   if(j===5)return kk('Inside 4503')+`<h3>Living & dining · 45 m²</h3><dl><dt>Bedrooms</dt><dd>3 · walk-in</dd><dt>Glass</dt><dd>corner, two sides</dd><dt>Sun on it</dt><dd>${winTxt(D.glass)}</dd></dl>`+htag(['model']);
   return kk('View axis')+`<h3>Burj Khalifa · 259° W</h3><dl><dt>Distance</dt><dd>7.5 km</dd><dt>Sunset</dt><dd>${fmT(D.set)} · ${fmB(D.setAz)}</dd><dt>At ${fmT(s.t)}</dt><dd>${glassLit(s)?'sun on the glass':'no direct sun'}</dd></dl>`+htag(['calc']);
 }
+
+boot();   // start the lens now that home 4503's data exists
 
 // ---------- the 3D model under the lens: the third world (Film · Live 3D · Model) ----------
 // One app. The 3D model of Creek Waters 1 + 2 is drawn in the lens's own stage, under the lens's own HUD and chrome:
