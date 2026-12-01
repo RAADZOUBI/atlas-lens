@@ -118,6 +118,14 @@ const xmIn=(x,y,P)=>{let c=false;for(let i=0,k=P.length-1;i<P.length;k=i++){cons
 const xmW=(x,y)=>s2w(x,y);                         // scene to world metres
 const xmHome=()=>XR.U.uHome.value;
 const xmWalk=m=>Math.max(1,Math.round(m*1.3/80));  // minutes on foot: straight line x 1.3, 80 m a minute
+const xmDrive=m=>Math.max(1,Math.round(m*1.4/450)); // minutes by car in town: x 1.4, 27 km/h with lights
+// quality of life, 0-10, calculated from OpenStreetMap places: metro, park, shop and mosque on foot; school and clinic by car.
+// The buyer lens changes the weights (End-user: school and park first; Investor: metro and shops)
+function xmLife(c,b){
+  const fw=t=>clamp((30-t)/22,0,1),fd=t=>clamp((20-t)/14,0,1),f=[fw(c.walk[0]),fd(c.drive[1]),fd(c.drive[2]),fw(c.walk[3]),fw(c.walk[4]),fw(c.walk[5])];
+  const w=b==='enduser'?[.12,.3,.2,.23,.12,.03]:b==='investor'||b==='yield'||b==='flipper'?[.35,.12,.12,.13,.23,.05]:[.25,.2,.17,.18,.15,.05];
+  return 10*f.reduce((a,x,i)=>a+x*w[i],0);
+}
 
 function xmBuild(){
   const D=XM.d,T=TW.T,nm=i=>i>=0?D.nm[i]:'';
@@ -166,13 +174,13 @@ function xmRoads(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*4.5);
-      vec3 col=vec3(.14,.52,.76)*(.07+.42*core)*br;
+      vec3 col=vec3(.18,.62,.92)*(.1+.9*core)*br*br*1.5;
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow((abs(v)-.42)*3.2,2.)):exp(-pow((abs(v)-.5)*4.,2.));
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(m/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
-      col+=cc*car*lc*2.1*clamp(uTraf,0.,1.6)*(.55+.45*br);
+      col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
       if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*.9+.15);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
@@ -214,7 +222,7 @@ function xmDots(list,px,ro){
       vec3 col=c*a*1.5;
       if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+dot)*1.4;
       gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);
-    }`,{add:true,dt:true,u:{uPC:{value:PC},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
+    }`,{add:true,u:{uPC:{value:PC},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI;varying vec3 vW;
     void main(){
       vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float dist=distance(aC.xyz,uCam);
@@ -223,7 +231,7 @@ function xmDots(list,px,ro){
     }`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
 }
-function xmPois(){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),6.5,28))}
+function xmPois(){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),7.5,28))}
 
 // communities (outlines) and land use (fills: residential, commercial, industrial, under construction, recreation, education)
 function xmZones(){
@@ -274,13 +282,11 @@ function xmGrid(){
   const W=(x,y)=>{const [e,n]=xmW(x,y);return [e,n]};
   const byCat=[0,1,2,3,4].map(k=>XM.po.filter(p=>p.c===k).map(p=>{const [e,n]=W(p.x,p.y);return {e,n,name:p.n}}));
   const metro=XM.sts.filter(s=>!s.con).map(s=>{const [e,n]=W(s.x,s.y);return {e,n,name:s.n,l:s.l}});
-  const sc=t=>clamp((20-t)/15,0,1);
   const burj=[-7467,-1405];
   for(const c of cells){
     const nm=[near(c,metro)].concat(byCat.map(L=>near(c,L)));
-    c.walk=nm.map(x=>xmWalk(x[0]));c.near=nm.map(x=>x[1]&&x[1].name);
-    const f=c.walk.map(sc);                                     // metro school health park shop mosque
-    c.life=10*(.25*f[0]+.2*f[1]+.17*f[2]+.18*f[3]+.15*f[4]+.05*f[5]);
+    c.walk=nm.map(x=>xmWalk(x[0]));c.drive=nm.map(x=>xmDrive(x[0]));c.near=nm.map(x=>x[1]&&x[1].name);
+    c.life=xmLife(c,null);
     const far=c.fa/(1.5*W3*R0*R0);c.far=far;c.dens=clamp(far/2.5,0,1);
     const hs=(twHash('c'+c.q+','+c.r)-.5);
     c.asset=clamp(10*(.42*(1-clamp(Math.hypot(c.e-burj[0],c.n-burj[1])/11000,0,1))+.22*clamp(c.hm/180,0,1)+.18*c.dens+.12*c.isl)+hs*1.6+2,1,10);
@@ -306,7 +312,7 @@ function xmGrid(){
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
       vec3 col=c*(v*v*.55+.04)+c*ln*(.25+.6*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
-      float a=(.12+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.5+(sel?.3:0.);
+      float a=(.12+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.32+(sel?.3:0.);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
@@ -354,7 +360,7 @@ function xmFrame(now){
   if(XR.city)XR.city.visible=subOn('xbld');
   // traffic by hour (DEMO): morning and evening peaks, quiet at night
   const h=dxbNow().min/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
-  XM.roadMat.uniforms.uTraf.value=.32+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.75*pk(8,1.1)+.85*pk(18.3,1.5);
+  XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
   // the dots keep their size on screen
@@ -415,9 +421,8 @@ function xmSelHTML(){
   const bars=(o)=>`<div class="xsc">${[['Asset','mkt',o.asset,1],['Life','life',o.life,0],['Pulse','sun',o.pulse,1],['Alpha','move',o.alpha,1]].map(([n,c,v,d])=>
     `<div style="--c:var(--${c})"><span>${n}${d?'':' <i>calculated</i>'}</span><i class="t"><b style="width:${(v*10).toFixed(0)}%"></b></i><b>${v.toFixed(1)}</b></div>`).join('')}</div>`;
   const cellAt=(x,y)=>{const [e,n]=xmW(x,y),c=XM.ckey&&XM.ckey[XM.ax(e,n).join(',')];return c};
-  const lifeOf=c=>{if(!c)return null;const b=S.buyer,w=b==='enduser'?[.12,.3,.2,.23,.12,.03]:b==='investor'||b==='yield'||b==='flipper'?[.35,.12,.12,.13,.23,.05]:[.25,.2,.17,.18,.15,.05];
-    return 10*c.walk.map(t=>clamp((20-t)/15,0,1)).reduce((a,f,i)=>a+f*w[i],0)};
-  const scores=c=>c?bars({asset:c.asset,life:lifeOf(c),pulse:c.pulse,alpha:c.alpha})+`<p class="sig">Atlas scores ${dm} · Life is calculated from real walk times${S.buyer?' for the '+BUY[S.buyer].n+' lens':''}.</p>`:'';
+  const lifeOf=c=>c?xmLife(c,S.buyer):null;
+  const scores=c=>c?bars({asset:c.asset,life:lifeOf(c),pulse:c.pulse,alpha:c.alpha})+`<p class="sig">Atlas scores ${dm} · Life is calculated from OpenStreetMap places${S.buyer?' for the '+BUY[S.buyer].n+' lens':''}; new districts can be missing some.</p>`:'';
   let t=xmTitle(s),sub='',h='';
   if(s.k==='home'){sub='Creek Waters 2 · level 45';const c=cellAt(H.x,H.y);
     h=R2('Home','3 bed · 1,552 ft² · west corner')+R2('Tower','54 floors · 82% built (DLD, Jul 2026)')+R2('Handover','Dec 2027')+scores(c)}
@@ -431,7 +436,7 @@ function xmSelHTML(){
     sub=XRDN[q.c]+(q.one?' · one way':'');h=R2('Length in view',fmD(q.L))+R2('From 4503',fmD(dist(mid[0],mid[1])))+R2('Traffic now',`${tr>1.2?'Heavy':tr>.8?'Busy':tr>.5?'Moving':'Light'} ${dm}`)}
   else if(s.k==='cell'){const c=XM.cells[s.i],nm=c.near;sub=(xmCommunity(c.e,c.n)||'Dubai')+' · 0.13 km²';
     h=R2('Buildings',`${c.nb} · tallest ${Math.round(c.hm)} m`)+R2('Built density',`${c.far.toFixed(2)} floor area ratio`)+
-      R2('Metro',`${c.walk[0]} min · ${esc(nm[0]||'')}`)+R2('School',`${c.walk[1]} min`)+R2('Clinic',`${c.walk[2]} min`)+R2('Park',`${c.walk[3]} min`)+R2('Supermarket',`${c.walk[4]} min`)+
+      R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
       R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
