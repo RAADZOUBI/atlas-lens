@@ -3066,7 +3066,7 @@ function twFilmStop(land){
 function twFilmTL(F,from,to){
   const pm=TW.pm,tex=twFilmTex(F.id),v=tex.v,dur=v.duration||5,at=i=>i===0?0:i===1?F.now*dur:dur;
   if(tex.err){pm.d=TWPH_D[to][0];setT(TWPH_D[to][2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=pm.tb;pm.tb=twPhTex(pm.shot,pm.d);pm.k=0;pm.fade=performance.now();twUI();return}
-  pm.film={kind:'tl',tex,from,to,a:at(from),b:at(to),t0:TWPH_D[from][2],t1:TWPH_D[to][2],last:0,started:false};
+  pm.film={kind:'tl',tex,from,to,a:at(from),b:at(to),t0:TWPH_D[from][2],t1:TWPH_D[to][2],last:0,started:false,w0:performance.now()};
   pm.d=TWPH_D[to][0];
   try{v.currentTime=pm.film.a}catch(e){}
   const p=v.play();if(p&&p.catch)p.catch(()=>{twFilmStop()});
@@ -3078,7 +3078,7 @@ function twFilmMove(){
   twFilmStop();
   if(pm.d!=='now'){const d=TWPH_D[1];pm.d='now';setT(d[2]);dirty=true;twBuildApply(true);twPhOcc();pm.ta=pm.tb=twPhTex(pm.shot,'now');pm.k=1}
   const tex=twFilmTex(F.id),v=tex.v;if(tex.err)return;
-  pm.film={kind:'mv',tex,F,a:0,b:0,started:false};pm.xd=0;pm.anim=null;
+  pm.film={kind:'mv',tex,F,a:0,b:0,started:false,w0:performance.now()};pm.xd=0;pm.anim=null;
   for(const id in pm.tw)twPhBand(pm.tw[id].hov,pm.tw[id].t,0);twTip(null,null);
   try{v.currentTime=0}catch(e){}
   const p=v.play();if(p&&p.catch)p.catch(()=>{twFilmStop()});
@@ -3089,7 +3089,8 @@ function twFilmStep(now){
   const pm=TW.pm,f=pm.film;if(!f)return;
   const v=f.tex.v,dur=v.duration||5;
   if(!f.started){
-    if(v.readyState>=1&&f.a>0&&v.currentTime<f.a-.25){try{v.currentTime=f.a}catch(e){}}
+    if(now-f.w0>6000){twFilmStop();return}
+    if(v.readyState>=1&&f.a>0&&v.currentTime<f.a-.25&&!v.seeking){try{v.currentTime=f.a}catch(e){}}
     if(!f.tex.ok||v.readyState<2||v.paused&&v.currentTime<=f.a)return;f.started=true;
     // the clip takes over the frame: from the photo when it starts where the photo is, else a quick dissolve
     pm.ta=pm.k>=.5?pm.tb:pm.ta;pm.tb=f.tex;pm.k=f.kind==='tl'&&f.from===0||f.kind==='mv'?1:0;pm.fade=now;
