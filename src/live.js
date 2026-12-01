@@ -455,6 +455,7 @@ function liveUI(){
     n.textContent=msg;n.hidden=!msg;n.classList.toggle('err',!!LIVE.err);
     if(LIVE.act&&LIVE.off&&!LIVE.err){const r=document.createElement('button');r.type='button';r.dataset.act='recentre';r.textContent='Re-centre';r.title='Back to this level (C)';n.append(' · ',r)}
   }
+  l3World();   // the third world, the 3D model, on the same switch
 }
 function liveInit(){
   liveBind();

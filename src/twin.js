@@ -96,13 +96,14 @@ function twBuild(){
   // daylight: smooth edges and sun shadows on phones too
   const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
   ren.setPixelRatio(Math.min(devicePixelRatio||1,TW.phone?2:1.75));
-  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.9;
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.96;
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
-  const scene=new T.Scene();scene.fog=new T.FogExp2(0xdce3e7,.000105);
-  const cam=new T.PerspectiveCamera(40,1,.1,40000);
+  // the lens's light: a hazy Gulf afternoon, the far city fading into the haze as on the film
+  const scene=new T.Scene();scene.fog=new T.FogExp2(TWHAZE,.00021);
+  const cam=new T.PerspectiveCamera(40,1,.1,60000);
   TW.ren=ren;TW.scene=scene;TW.cam=cam;
   twSky();
-  scene.add(new T.HemisphereLight(0xd3e0ec,0xb9a88c,.3));
+  scene.add(new T.HemisphereLight(0xc9d5df,0x7d7568,.62));
   twMaterials();twGround();twCity();twBurj();twLights();
   twT().open=true;
   for(const t of TWT)twTowerBuild(t);
@@ -114,9 +115,11 @@ function twBuild(){
   twLabelsBuild();twBind();
   TW.built=true;window.__tw=TW;
 }
-// the sun: early afternoon, high in the south-south-east, so both towers' faces and the plate are lit
+// the sun: mid-afternoon in the south-south-west, low enough for long shadows, so the faces the shots look at are lit
 // (plain radians: this runs before app.js defines D2R)
-const TWSUN=(()=>{const r=Math.PI/180,az=158*r,el=52*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
+const TWSUN=(()=>{const r=Math.PI/180,az=204*r,el=34*r;return [Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)]})();
+// the haze at the horizon: the sky's horizon band and the fog are this one colour, so the city fades into the sky
+const TWHAZE=0xcdc8bd;
 function twSky(dir){
   const T=TW.T,tex=twSkyTex(dir);
   const old=[TW.scene.background,TW.scene.environment];TW.scene.background=tex;
@@ -126,10 +129,10 @@ function twSky(dir){
 }
 function twSkyTex(dir){
   const T=TW.T,S=dir||TWSUN,low=Math.max(0,1-Math.asin(S[1])*180/Math.PI/18),tex=twCanvas(1024,512,(x,w,h)=>{
-    // clear Gulf sky, a pale haze band at the horizon, warm dust below it
+    // a hazy Gulf sky, as on the film: muted steel blue overhead, a warm dust haze at the horizon (the fog's colour)
     const g=x.createLinearGradient(0,0,0,h);
-    g.addColorStop(0,'#3f7fc4');g.addColorStop(.22,'#6aa0d6');g.addColorStop(.4,'#a9c9e6');g.addColorStop(.48,'#d3e0ea');g.addColorStop(.5,'#e4e8e8');
-    g.addColorStop(.53,'#d8d2c6');g.addColorStop(1,'#b6ab98');
+    g.addColorStop(0,'#6d879d');g.addColorStop(.2,'#8399ab');g.addColorStop(.36,'#a5b2bb');g.addColorStop(.45,'#c0c3c0');g.addColorStop(.5,'#cdc8bd');
+    g.addColorStop(.54,'#bfb7a8');g.addColorStop(1,'#8f8676');
     x.fillStyle=g;x.fillRect(0,0,w,h);
     // the sun's glow
     const u=(Math.atan2(S[2],S[0])/(2*Math.PI)+.5)*w,v=(.5-Math.asin(S[1])/Math.PI)*h;
@@ -137,12 +140,12 @@ function twSkyTex(dir){
       // a low sun warms its side of the sky
       if(low>0){const r2=x.createRadialGradient(u+off,h*.5,0,u+off,h*.5,w*.3);r2.addColorStop(0,`rgba(255,176,104,${.55*low})`);r2.addColorStop(1,'rgba(255,176,104,0)');
         x.save();x.translate(u+off,h*.5);x.scale(1,.45);x.translate(-(u+off),-h*.5);x.fillStyle=r2;x.fillRect(0,0,w,h);x.restore()}
-      const r=x.createRadialGradient(u+off,v,0,u+off,v,w*.16);
-      r.addColorStop(0,'rgba(255,252,240,1)');r.addColorStop(.06,'rgba(255,248,228,.85)');r.addColorStop(.3,'rgba(255,244,222,.22)');r.addColorStop(1,'rgba(255,244,222,0)');
+      const r=x.createRadialGradient(u+off,v,0,u+off,v,w*.2);
+      r.addColorStop(0,'rgba(255,246,226,1)');r.addColorStop(.05,'rgba(255,238,210,.8)');r.addColorStop(.3,'rgba(255,228,190,.2)');r.addColorStop(1,'rgba(255,228,190,0)');
       x.fillStyle=r;x.fillRect(0,0,w,h);
     }
-    // a few high streaks of cloud
-    const rnd=twRng(3);x.globalAlpha=.12;
+    // a few high streaks of haze
+    const rnd=twRng(3);x.globalAlpha=.08;
     for(let i=0;i<22;i++){const cx=rnd()*w,cy=h*(.3+rnd()*.14),cw=60+rnd()*180,ch=3+rnd()*6;
       const c=x.createRadialGradient(cx,cy,0,cx,cy,cw/2);c.addColorStop(0,'#fff');c.addColorStop(1,'rgba(255,255,255,0)');
       x.save();x.translate(cx,cy);x.scale(1,ch/cw);x.translate(-cx,-cy);x.fillStyle=c;x.fillRect(cx-cw,cy-cw,cw*2,cw*2);x.restore()}
@@ -162,16 +165,17 @@ function twMats(){
   const pane=twCanvas(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff');g.addColorStop(1,'#d9d9d9');
     x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<5;i++)x.fillRect(4+i*13,0,2,h)});
   const M={
-    band:S(0xf2f0eb,{roughness:.55}),
-    glass:S(0x3d6178,{roughness:.05,metalness:.88,envMapIntensity:1.25}),
-    pane:new T.MeshBasicMaterial({map:pane,transparent:true,opacity:.9,depthWrite:false}),
+    band:S(0xe8e5de,{roughness:.55}),
+    glass:S(0x2e4758,{roughness:.07,metalness:.9,envMapIntensity:1.15}),
+    pane:new T.MeshBasicMaterial({map:pane,transparent:true,opacity:.86,depthWrite:false}),
     crown:S(0x8b7a66,{roughness:.35,metalness:.7}),
     crownLit:S(0xe7e3dc,{roughness:.4}),
-    land:S(0xcdbfa6,{roughness:.95}),water:S(0x2f7e9c,{roughness:.12,metalness:.55,envMapIntensity:1.1}),
-    stone:S(0xece6dc,{roughness:.7}),stoneD:S(0xb9b1a3,{roughness:.85}),lawn:S(0x6f9b4c,{roughness:1}),
+    // the ground where there is no satellite image: muted desert and a dark, hazy sea
+    land:new T.MeshLambertMaterial({color:0x8e8675}),water:S(0x2c4a58,{roughness:.2,metalness:.4,envMapIntensity:.9}),
+    stone:S(0xd2cbbf,{roughness:.75}),stoneD:S(0xa49c8f,{roughness:.85}),lawn:S(0x6f9b4c,{roughness:1}),
     trunk:S(0x8a6b4f,{roughness:1}),frond:S(0x4c7d3a,{roughness:.9,side:T.DoubleSide}),post:S(0x5d6168,{roughness:.5,metalness:.6}),
     bulb:S(0xf1efe8,{roughness:.3}),
-    poolW:S(0x45b8d6,{roughness:.06,metalness:.2,emissive:0x0c6f8f,emissiveIntensity:.3}),
+    poolW:S(0x3d8aa0,{roughness:.06,metalness:.25,emissive:0x0a4a5e,emissiveIntensity:.25}),
     led:S(0x9aa3ad,{roughness:.35,metalness:.7}),
     sel:new T.LineBasicMaterial({color:new T.Color(.05,.72,1),transparent:true}),
     stat:new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}),
@@ -195,8 +199,29 @@ function twMats(){
   };
   return {M,MI};
 }
+// the ground: the real city from above (Mapbox satellite) in three rings, near to far, centred between the towers;
+// past them the desert plain under the haze. Without a token, or if the images cannot load, muted flat land and water.
+const TWSAT=[[16,0],[13.4,-.45],[10.8,-.95]];   // zoom, height (the nearer image lies on top)
 function twGround(){
-  const T=TW.T,M=TW.M,b=54*D2R;
+  const T=TW.T,M=TW.M;
+  const base=new T.Mesh(new T.CircleGeometry(60000,48),M.land);base.rotation.x=-Math.PI/2;base.position.y=-1.6;TW.scene.add(base);
+  TW.sat=[];TW.satOk=0;
+  const tok=typeof liveToken==='function'?liveToken():'';
+  if(!tok){twGroundFlat();return}
+  const c=[(TWT[0].e+TWT[1].e)/2,(TWT[0].n+TWT[1].n)/2],lon=LON0+c[0]/MLON,lat=LAT0+c[1]/MLAT,px=1280,hi=!TW.phone;
+  const mpp=z=>40075016.686*Math.cos(lat*D2R)/(512*2**z);   // metres per pixel at a zoom (512 px tiles)
+  for(const [z,y] of TWSAT){
+    const size=px*mpp(z),url=`https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/${lon.toFixed(6)},${lat.toFixed(6)},${z},0/${px}x${px}${hi?'@2x':''}?access_token=${tok}&attribution=false&logo=false`;
+    const tex=new T.TextureLoader().load(url,()=>{TW.satOk++;const a=document.getElementById('twAttr');if(a)a.hidden=!TW.on},undefined,
+      ()=>{(window.__lensErr=window.__lensErr||[]).push('satellite z'+z);if(!TW.flat)twGroundFlat()});
+    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,TW.ren.capabilities.getMaxAnisotropy());
+    const m=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshLambertMaterial({map:tex,color:0xf2ede4}));
+    m.rotation.x=-Math.PI/2;m.position.set(c[0],y,-c[1]);m.receiveShadow=true;TW.scene.add(m);TW.sat.push(m);
+  }
+}
+function twGroundFlat(){
+  const T=TW.T,M=TW.M,b=54*D2R;TW.flat=true;
+  for(const m of TW.sat||[])m.visible=false;
   const water=new T.Mesh(new T.CircleGeometry(30000,48),M.water);water.rotation.x=-Math.PI/2;water.position.y=-.6;TW.scene.add(water);
   // land on both sides of the canal (a straight band 100–160 m north-east of B203), with Dubai Creek cut out further west
   const slab=(d0,d1)=>{const g=new T.PlaneGeometry(9000,d1-d0);g.rotateX(-Math.PI/2);g.translate(0,0,-(d0+d1)/2);g.rotateY(-b);return g};
@@ -217,29 +242,32 @@ function twTowerGeo(w,h,d,x,z,ry){
   for(let i=0;i<uv.count;i++){let u=uv.getX(i),v=uv.getY(i);if(Math.abs(nn.getY(i))>.5){u=0;v=0}else{u*=(Math.abs(nn.getX(i))>.5?d:w)/24;v*=h/27.2}uv.setXY(i,u,v)}
   g.rotateY(ry);g.translate(x,h/2,z);return g;
 }
+// the city: the real buildings round Creek Harbour, Downtown and Deira (the radar's own footprints, with their heights),
+// standing on the satellite ground where they really are. Creek Waters 1 + 2 and Burj Khalifa are modelled on their own.
+// Buildings the lens's time rail has not reached yet (its demo build-up of the island) are left out, as on the radar.
 function twCity(){
-  const T=TW.T,rnd=twRng(7),A=[],B=[];
-  const far=(e,n)=>Math.hypot(e-TWT[0].e,n-TWT[0].n)>190&&Math.hypot(e-TWT[1].e,n-TWT[1].n)>150;
-  const c0=[(TWT[0].e+TWT[1].e)/2,(TWT[0].n+TWT[1].n)/2],lanes=[[100,640],[262,420],[52,380],[300,300]].map(([az,d])=>[c0[0]+Math.sin(az*D2R)*d,c0[1]+Math.cos(az*D2R)*d]);
-  const clear=(e,n)=>lanes.every(([le,ln])=>{const vx=le-c0[0],vy=ln-c0[1],t=Math.max(0,Math.min(1,((e-c0[0])*vx+(n-c0[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(e-c0[0]-vx*t,n-c0[1]-vy*t)>150});
-  // the rest of Creek Harbour and the island, and the far shores
-  for(let i=0;i<420;i++){
-    const a=rnd()*Math.PI*2,r=200+Math.pow(rnd(),.75)*2600,e=-60+Math.cos(a)*r,n=-60+Math.sin(a)*r;
-    if(!twLand(e,n)||!twLand(e+30,n+30)||!far(e,n)||!clear(e,n))continue;
-    const [lx,lz]=twLocal(TWT[0],e,n);if(lz<-40&&lz>-215&&lx>-160&&lx<240)continue;   // keep the park and the canal clear
-    const near=r<700,h=near?30+Math.pow(rnd(),1.6)*150:18+Math.pow(rnd(),2)*150,w=16+rnd()*28,d=14+rnd()*24;
-    (i%2?A:B).push(twTowerGeo(w,h,d,e,-n,rnd()*Math.PI));
+  const T=TW.T,B=[];
+  const inRect=(t,e,n,w,d,cx,cz,m)=>{const [x,z]=twLocal(t,e,n);return Math.abs(x-cx)<w/2+m&&Math.abs(z-cz)<d/2+m};
+  const skip=(e,n)=>TWT.some(t=>{const P=towerPod(t);return inRect(t,e,n,t.len,t.dep,0,0,14)||inRect(t,e,n,P[0],P[2],P[3],P[4],8)})||Math.hypot(e+7467,n+1405)<85;
+  for(let i=0,b=0;i<BI.length;i+=9,b++){
+    const P=[[BI[i],BI[i+1]],[BI[i+2],BI[i+3]],[BI[i+4],BI[i+5]],[BI[i+6],BI[i+7]]],ce=(P[0][0]+P[2][0])/2,cn=(P[0][1]+P[2][1])/2;
+    if(skip(ce,cn))continue;
+    B.push({b,ce,cn,w:Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),d:Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]),a:Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]),h:BI[i+8]});
   }
-  // Downtown around Burj Khalifa
-  for(let i=0;i<140;i++){
-    const a=rnd()*Math.PI*2,r=110+Math.pow(rnd(),.8)*1700,e=-7467+Math.cos(a)*r,n=-1405+Math.sin(a)*r;
-    const h=70+Math.pow(rnd(),1.25)*340,w=22+rnd()*30,d=20+rnd()*28;(i%2?A:B).push(twTowerGeo(w,h,d,e,-n,rnd()*Math.PI));
-  }
-  // the city as a light architectural model: pale cladding, blue-grey glass, soft shadows
-  const mk=(tex)=>new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:.15,envMapIntensity:.7});
-  const a=new T.Mesh(TW.X.merge(A,false),mk(twRepeat(twWinTex('#e2dcd1','#5f7787',11)))),b=new T.Mesh(TW.X.merge(B,false),mk(twRepeat(twWinTex('#d2cfc8','#4d6574',23))));
-  for(const m of [a,b]){m.castShadow=true;m.receiveShadow=true}
-  TW.scene.add(a,b);
+  const geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84,metalness:.04,envMapIntensity:.5});
+  const im=new T.InstancedMesh(geo,mat,B.length),c=new T.Color(),PAL=[0xdcd6cb,0xd0d5d8,0xe2ded6,0xc2c9ce,0xd6cec0,0xbcc4c9,0xcfc9bf];
+  B.forEach((x,k)=>{c.setHex(PAL[Math.floor(twHash('b'+x.b)*PAL.length)]);im.setColorAt(k,c)});
+  im.castShadow=true;im.receiveShadow=true;TW.scene.add(im);
+  TW.city={im,B,key:''};twCityAt(true);
+}
+// show the buildings standing at the time rail's date
+function twCityAt(force){
+  const C=TW.city;if(!C)return;if(!YB)ybuild();
+  const key=Math.floor(S.t*4);if(!force&&C.key===key)return;C.key=key;
+  const T=TW.T,m=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Y=new T.Vector3(0,1,0);
+  C.B.forEach((x,k)=>{const up=!(YB[x.b]>S.t);q.setFromAxisAngle(Y,x.a);p.set(x.ce,0,-x.cn);s.set(up?x.w:0,up?x.h:0,up?x.d:0);m.compose(p,q,s);C.im.setMatrixAt(k,m)});
+  C.im.instanceMatrix.needsUpdate=true;C.im.boundingSphere=null;C.im.boundingBox=null;
 }
 function twBurj(){
   const T=TW.T,g=new T.Group(),gs=[],leds=[];g.position.copy(twW(-7467,-1405,0));
@@ -354,12 +382,7 @@ function twSite(t,full,P){
     for(const y of [3.2,7.4,11.6])put('led',twBox(106,.18,.2,22.5,y,-46.1));
     put('poolW',twBox(26,.3,11,52,16.3,-34));put('led',twBox(26.4,.12,.12,52,16.5,-28.4));
     for(let i=0;i<6;i++)put('stone',twBox(.8,.35,2,42+i*3.6,16.6,-40.5));
-    put('lawn',twBox(200,.3,94,45,.15,-95));
-    for(const z of [-50,-96,-139])put('stoneD',twBox(200,.36,4,45,.18,z));
-    for(let x=-50;x<=140;x+=38)put('stoneD',twBox(3,.37,94,x,.19,-95));
-    put('stone',twBox(200,1.2,5,45,.6,-145.5));put('led',twBox(200,.12,.12,45,1.25,-148));
-    for(let x=-54;x<=144;x+=2.2)put('post',twBox(.06,1.1,.06,x,1.75,-147.6));
-    put('post',twBox(200,.06,.08,45,2.3,-147.6));
+    // the park and the promenade are the satellite ground's own: no modelled lawn, palms or lamps
   }else{
     put('stone',twBox(70,14,48,6,7,-6));put('stoneD',twBox(70.6,.5,48.6,6,14.2,-6));
     for(const y of [3.2,7.4,11.6])put('led',twBox(70.6,.18,.2,6,y,-30.1));
@@ -367,21 +390,6 @@ function twSite(t,full,P){
   twMeshes(bag,{...M,...P.MI},g,false,true);
   if(own)t.siteG=g;
   if(!full)return g;
-  // palms along the promenade
-  const rnd=twRng(5),trunks=[],fronds=[];
-  for(let x=-48;x<=138;x+=11)for(const z of [-58,-88,-118,-134]){
-    if(rnd()<.18)continue;const px=x+(rnd()-.5)*4,pz=z+(rnd()-.5)*4,h=7+rnd()*5;
-    const tr=new T.CylinderGeometry(.18,.3,h,6);tr.translate(px,h/2,pz);trunks.push(tr);
-    for(let f=0;f<9;f++){const a=f/9*Math.PI*2+rnd(),fr=new T.BoxGeometry(.5,.05,3.4);fr.translate(0,0,1.6);fr.rotateX(.55+rnd()*.35);fr.rotateY(a);fr.translate(px,h,pz);fronds.push(fr)}
-  }
-  g.add(new T.Mesh(TW.X.merge(trunks,false),M.trunk),new T.Mesh(TW.X.merge(fronds,false),M.frond));
-  // lamps with pools of light
-  const posts=[],bulbs=[];
-  for(let x=-44;x<=136;x+=18)for(const z of [-52,-98,-141]){
-    const p=new T.CylinderGeometry(.06,.09,4.2,6);p.translate(x,2.1,z);posts.push(p);
-    const b=new T.SphereGeometry(.22,8,6);b.translate(x,4.3,z);bulbs.push(b);
-  }
-  g.add(new T.Mesh(TW.X.merge(posts,false),M.post),new T.Mesh(TW.X.merge(bulbs,false),M.bulb));
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
   if(own)TW.site=g;
   return g;
@@ -630,14 +638,9 @@ function twLab(id,html,shots,cls,P,tw,twt){
 function twLabelsBuild(){
   const t=TWT[0],t1=TWT[1],T=TW.T;
   $('#twl').textContent='';TW.labs=[];
-  const top=k=>twY(k,k.floors)+k.ftf+14;
-  twLab('cw2',`<b>CREEK WATERS 2</b><i>54 floors · ${t.sold}% sold · handover ${t.hand}</i>`,['project','street'],'big tap',twW(t.e,t.n,top(t)+18),{street:'cw2'},'cw2');
-  twLab('cw1',`<b>CREEK WATERS</b><i>50 floors · ${t1.sold}% sold · handover ${t1.hand}</i>`,['project','street'],'big tap',twW(t1.e,t1.n,top(t1)),{street:'cw1'},'cw1');
-  twLab('burj','<b>BURJ KHALIFA</b><i>7.6 km · 259° W</i>',['project','view','cone'],'',twW(-7467,-1405,860));
-  twLab('cone','',['cone'],'big',new T.Vector3());twLab('coneb','',['cone'],'',new T.Vector3());
-  twLab('difc','<b>DIFC</b><i>6.6 km</i>',['view'],'',twW(-6602,182,330));
-  twLab('creek','<b>DUBAI CREEK</b>',['project','view','cone'],'w',twW(-885,-200,30));
-  twLab('canal','<b>CANAL</b><i>120 m from B203</i>',['project','street'],'w',twW(130,92,6),{street:'cw2'});
+  // the towers, Burj Khalifa, DIFC, the Creek and the canal are the lens's own tags (drawn from this camera);
+  // these are the model's own: the chosen home, the view, the street, the homes on a floor and the rooms in a home
+  twLab('cone','',['cone'],'cone',new T.Vector3());twLab('coneb','',['cone'],'',new T.Vector3());
   twLab('cw1v','<b>CREEK WATERS</b><i>73 m · blocks 181°–215°</i>',['view'],'',twW(t1.e,t1.n,170),{view:'cw2'});
   twLab('cw2v','<b>CREEK WATERS 2</b><i>71 m · blocks 12°–52°</i>',['view'],'',twW(t.e,t.n,170),{view:'cw1'});
   twLab('b203','<b>B203</b><i>2 Bed · podium · our first home</i>',['street'],'',twW(0,0,6),{street:'cw2'});
@@ -664,10 +667,11 @@ function twLabelsPlace(){
   }
 }
 function twLabels(){
-  const T=TW.T,W=innerWidth,H=innerHeight,v=new T.Vector3(),moving=!!TW.tr,id=twT().id;
+  const T=TW.T,cv=TW.ren.domElement,W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,v=new T.Vector3(),moving=!!TW.tr,id=twT().id;
   for(const L of TW.labs){
     const only=L.tw&&L.tw[TW.shot];
-    const show=L.shots.includes(TW.shot)&&(!only||only===id)&&!(moving&&TW.tr.k<.82);
+    // the chosen home's tag gives way to the lens's holographic card when that is up
+    const show=L.shots.includes(TW.shot)&&(!only||only===id)&&!(moving&&TW.tr.k<.82)&&!(L.id==='unit'&&LM.holo);
     if(!show){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
     v.copy(L.P).project(TW.cam);
     if(v.z>1||Math.abs(v.x)>1.15||Math.abs(v.y)>1.15){if(L.vis){L.el.style.opacity=0;L.el.classList.remove('on');L.vis=false}continue}
@@ -773,7 +777,8 @@ function twAnim(now){
     t.up.position.y=L*L*46;
     const op=Math.max(0,1-L*1.25);for(const k in t.Mu)t.Mu[k].opacity=op;
     t.up.visible=op>.01;
-    t.selBox.visible=t===cur&&(TW.shot==='tower'||TW.shot==='cone'||(TW.shot==='project'&&!TW.tr));
+    // the lens's scanner outlines the chosen home in the wide shots; the model's own box is kept for the view cone
+    t.selBox.visible=t===cur&&TW.shot==='cone';
   }
   // once the old tower has closed, the open floor moves into the new one
   if(TW.pend&&!TWT.some(t=>t!==cur&&t.open))twSettle();
@@ -863,13 +868,19 @@ function twSunApply(skyNow){
   TW.sunDir=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)];
   twSunLight(p.el);twKeyAim();
   clearTimeout(TW.skyT);if(skyNow)twSky(TW.sunDir);else TW.skyT=setTimeout(()=>{if(TW.mode==='sun')twSky(TW.sunDir)},220);
-  const P=$('#twSunP');if(!P)return;
+  twSunUI();
+}
+// the Sun layer's day and clock, in the lens's layers panel
+function twSunUI(){
+  const P=$('#l3sun');if(!P||!TW.sun)return;
+  const D=twSunDayOf(),lo=Math.ceil((D.rise+25)/5)*5,hi=Math.floor((D.set-25)/5)*5,p=D.at(TW.sun.min);
   if(!P.dataset.key||P.dataset.key!==D.key+TW.sun.pre){
     P.dataset.key=D.key+TW.sun.pre;
-    P.innerHTML=`<div class="dd">${[['jun','21 Jun'],['today','Today'],['dec','21 Dec']].map(([k,l])=>`<button type="button" data-twsd="${k}" aria-pressed="${TW.sun.pre===k}">${l}</button>`).join('')}</div>
+    P.innerHTML=`<p class="l3d">${[['jun','21 Jun'],['today','Today'],['dec','21 Dec']].map(([k,l])=>`<button type="button" data-twsd="${k}" aria-pressed="${TW.sun.pre===k}">${l}</button>`).join('')}</p>
       <input id="twSunR" type="range" min="${lo}" max="${hi}" step="5" value="${TW.sun.min}" aria-label="Time of day">
       <p id="twSunTx"></p>`;
   }
+  const r=$('#twSunR');if(r&&document.activeElement!==r)r.value=TW.sun.min;
   $('#twSunTx').innerHTML=`<b>${fmT(TW.sun.min)}</b> · sun at ${Math.round(p.az)}° and ${Math.round(p.el)}° high · rises ${fmT(D.rise)}, sets ${fmT(D.set)}`;
 }
 function twSunReset(){clearTimeout(TW.skyT);TW.sunDir=null;if(!TW.key)return;TW.key.intensity=2.35;TW.key.color.setHex(0xfff0da);twKeyAim();twSky()}
@@ -960,16 +971,10 @@ function twBuildTxt(t){
   const pr=Math.round(st.p*100)+'%',fr=nF>=t.floors?'topped out':`frame at L${nF}`,gl=nG>=t.floors?'glass closed':nG>0?`glass to L${nG}`:'no glass yet';
   return `<b>${t.short}</b> ${pr} · ${fr} · ${gl}${st.crane?' · crane on top':st.crown?' · crown on':''}${dm}`;
 }
+// the Build layer's state in words, in the lens's layers panel (the lens's own time rail drives it)
 function twBuildP(){
-  const P=$('#twBuildP');if(!P)return;
-  if(!P.dataset.on){
-    P.dataset.on='1';
-    P.innerHTML=`<div class="lg"><span class="bg"></span>Glass<span class="bf"></span>Frame<span class="bc"></span>Crane<span class="bo"></span>Finished</div><div class="bt"><button type="button" id="twBPlay" aria-label="Play the build">▶</button><input id="twBR" type="range" min="${TWB0}" max="${TWB1}" step=".01" aria-label="Time"></div>
-      <div class="yr">${[2024,2025,2026,2027,2028].map(y=>`<span style="left:${((y-TWB0)/(TWB1-TWB0)*100).toFixed(1)}%">${y}</span>`).join('')}</div><p id="twBTx"></p>`;
-  }
-  const r=$('#twBR');if(document.activeElement!==r||TW.bplay)r.value=Math.max(TWB0,Math.min(TWB1,S.t));
-  $('#twBPlay').textContent=TW.bplay?'❚❚':'▶';$('#twBPlay').setAttribute('aria-label',TW.bplay?'Pause':'Play the build');
-  $('#twBTx').innerHTML=`<em>${fmY(S.t)}${S.t>NOWT+.02?' · forecast':''}</em>${twBuildTxt(TWT[0])}<br>${twBuildTxt(TWT[1])}`;
+  const P=$('#l3build');if(!P)return;
+  P.innerHTML=`<em>${fmY(S.t)}${S.t>NOWT+.02?' · forecast':''}</em>${twBuildTxt(TWT[0])}<br>${twBuildTxt(TWT[1])}`;
 }
 function twBuildPlay(){
   if(TW.bplay){TW.bplay=null;twBuildP();return}
@@ -1177,7 +1182,7 @@ function twPhPick(e){
 }
 function twPhTip(e,h){
   if(!h){twTip(null,null);return}
-  let el=$('#twTip');if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#twin').appendChild(el)}
+  let el=$('#twTip');if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#stage').appendChild(el)}
   const t=h.t,k=h.k,st=towerBuild(t.id,S.t),[nF,nG]=twBuildN(t,st),sts=TWU.map(U=>twStatus(t,k,U.no));
   const av=sts.filter(x=>x==='avail').length,rs=sts.filter(x=>x==='resale').length,fts=TWU.map(U=>twPrice(t,k,U).ft);
   const lo=Math.min(...fts).toLocaleString('en-US'),hi=Math.max(...fts).toLocaleString('en-US'),d=TWPH_D.find(x=>x[0]===TW.pm.d)[1];
@@ -1252,7 +1257,7 @@ function twPickPane(e){
 function twTip(e,hit){
   let el=$('#twTip');
   if(!hit){if(el)el.hidden=true;return}
-  if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#twin').appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='twTip';el.className='gl';$('#stage').appendChild(el)}
   el.hidden=false;el.innerHTML=`<b>${hit.t.short} · ${twNo(hit.k,hit.no)}</b><span>Level ${hit.k} · ${twUnit(hit.no).type}</span><i>${twLayerTxt(hit.t,hit.k,hit.no)}</i><em>Tap to select</em>`;
   el.style.transform=`translate(${Math.min(e.clientX+16,innerWidth-250)}px,${Math.min(e.clientY+16,innerHeight-110)}px)`;
 }
@@ -1262,24 +1267,29 @@ function twPickHome(hit){
 }
 
 // ---- the loop, sizes, input ----
+// the model fills the lens's stage; on a desktop its subject sits in the middle of the lens's window, between the panels
 function twSize(){
   if(!TW.built)return;
-  const w=innerWidth,h=innerHeight;TW.ren.setSize(w,h,false);
+  const c=TW.ren.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;TW.ren.setSize(w,h,false);
   TW.cam.aspect=w/h;
   twOffset(twOffFor(TW.shot));
 }
-const TWINTEL={tower:1,floor:1,home:1,cone:1};
-const twOffFor=shot=>innerWidth>1180&&TWINTEL[shot]?Math.round(Math.min(220,innerWidth*.11)):0;
+const twOffFor=()=>TW.on&&!isPhone()?Math.max(0,Math.round(stage.clientWidth/2-(LW.l+LW.r)/2)):0;
 function twOffset(off){
-  const w=innerWidth,h=innerHeight;TW.vo=off;
+  const c=TW.ren.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;TW.vo=off;
   if(off>.5)TW.cam.setViewOffset(w+2*off,h,2*off,0,w,h);else TW.cam.clearViewOffset();
   TW.cam.updateProjectionMatrix();
+}
+// the lens's time rail drives the model: the city's buildings, and both towers in the Build layer
+function twTimeSync(){
+  if(TW.lt===S.t)return;TW.lt=S.t;twCityAt();
+  if(TW.mode==='build'&&!(TW.pm&&TW.pm.film))twBuildApply();
 }
 function twLoop(now){
   if(!TW.on)return;
   TW.raf=requestAnimationFrame(twLoop);
   twStep(now);if(!TW.tr)TW.ctl.update();
-  twAnim(now);twRender();twLabels();
+  twAnim(now);twTimeSync();twRender();twLabels();l3Frame(now);
 }
 function twRay(e){
   const T=TW.T,r=TW.ren.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -1318,14 +1328,14 @@ function twBind(){
     twSelect(no);
   });
   cv.addEventListener('pointerleave',e=>{if(pmo())twPhPtr(e,'leave');else twTip(null,null)});
-  addEventListener('resize',()=>{if(TW.on)twSize()});
-  $('#twin').addEventListener('input',e=>{if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}
-    if(e.target.id==='twBR'){twPhOff();TW.bplay=null;setT(+e.target.value);dirty=true;twBuildApply()}});
-  $('#twin').addEventListener('click',e=>{
+  // the lens's resize handler measures the window first
+  addEventListener('resize',()=>{if(TW.on)setTimeout(twSize,120)});
+  // the model's controls live in the lens's panels and stage
+  document.addEventListener('input',e=>{if(!TW.on)return;if(e.target.id==='twSunR'&&TW.sun){TW.sun.min=+e.target.value;twSunApply(false)}});
+  document.addEventListener('click',e=>{
+    if(!TW.on)return;
     const w=e.target.closest('[data-twt]');if(w){twTower(w.dataset.twt);return}
     const b=e.target.closest('button');if(!b)return;
-    if(b.id==='twBack'){twinClose();return}
-    if(b.id==='twBPlay'){twBuildPlay();return}
     if(b.dataset.twp){if(TW.pm&&TW.pm.on)twPhOff();else twPhOn();return}
     if(b.dataset.twpd){twPhDate(b.dataset.twpd);return}
     if(b.dataset.twpm){twFilmMove();return}
@@ -1381,76 +1391,17 @@ function twFloorTo(k){
 function twKey(e){
   const k=e.key;
   if(k==='Escape'){twinClose();return}
-  const i='123456'.indexOf(k);if(i>=0){twShot(['project','tower','floor','home','view','street'][i]);return}
+  // 1–6: the lens's rail stops (1 and 2 go back to the lens's own levels)
+  const i='123456'.indexOf(k);if(i>=0){l3Go(i);return}
   if(k==='t'||k==='T'){twTower(TWT[1-TW.ti].id);return}
   if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();twFloorTo(TW.floor+1)}else if(k==='ArrowDown'||k==='PageDown'){e.preventDefault();twFloorTo(TW.floor-1)}
 }
 
-// ---- the HUD ----
+// ---- the HUD: the lens's own chrome (lens3d.js) shows the model's state ----
 const TWSHOTS=[['project','Project'],['tower','Tower'],['floor','Floor'],['home','Home'],['view','View'],['street','Street']];
-function twUI(){
-  const tabs=$('#twTabs');if(!tabs)return;
-  tabs.innerHTML=TWSHOTS.map(([id,l])=>`<button type="button" data-tw="${id}" aria-pressed="${TW.shot===id}">${l}</button>`).join('');
-  const t=twT();
-  $('#twCrumb').innerHTML=`<span>Level ${TW.floor}</span><b>${twNo(TW.floor,TW.unit)}</b>`;
-  // the tower switch, and the current tower's tag lit in the wide shots
-  $('#twTw').innerHTML='<span>Creek Waters</span>'+[TWT[1],TWT[0]].map(x=>`<button type="button" data-twt="${x.id}" aria-pressed="${x===t}" title="${x.name}, ${x.floors} floors"><b>${x.short}</b><i>${x.floors} fl</i></button>`).join('');
-  for(const L of TW.labs)if(L.twt)L.el.classList.toggle('cur',L.twt===t.id);
-  // floors
-  const F=$('#twFloors');F.hidden=!['tower','floor','home'].includes(TW.shot)||(TW.phone&&TW.mode==='sun');
-  if(!F.hidden){
-    const rows=[];for(let k=Math.min(t.floors-1,TW.floor+4);k>=Math.max(5,TW.floor-4);k--){
-      const av=TWU.filter(U=>twStatus(t,k,U.no)!=='sold').length;
-      rows.push(`<button type="button" data-twf="${k}" aria-pressed="${k===TW.floor}"><b>L${k}</b><i>${av?av+' open':'sold out'}</i></button>`)}
-    F.innerHTML=`<button type="button" data-twf="${TW.floor+1}" aria-label="Up a floor">▲</button>${rows.join('')}<button type="button" data-twf="${TW.floor-1}" aria-label="Down a floor">▼</button>`;
-  }
-  twCard();twIntel();
-  $('#twIntel').hidden=!TWINTEL[TW.shot];
-  const pmo=!!(TW.pm&&TW.pm.on);
-  $('#twLayers').innerHTML='<span>Layer</span>'+TWMODES.map(([id,l])=>`<button type="button" data-twm="${id}" aria-pressed="${TW.mode===id&&!pmo}"><i style="background:${id==='status'?'linear-gradient(90deg,#f5a524 50%,#22c4f0 50%)':id==='build'?'linear-gradient(90deg,#b3ada3 50%,#f2b705 50%)':TWRAMP[id][2]}"></i>${l}</button>`).join('')
-    +`<button type="button" class="ph" data-twp="1" aria-pressed="${pmo}" title="AI render of this 3D model, from the same camera"><i></i>Photo</button>`;
-  const PP=$('#twPhotoP');PP.hidden=!pmo;
-  if(pmo)PP.innerHTML=`<div class="hd"><b>AI render</b><span>of this 3D model, from the same camera · not a photograph</span></div>
-    <div class="dt">${TWPH_D.map(([id,l])=>`<button type="button" data-twpd="${id}" aria-pressed="${TW.pm.d===id}">${l}</button>`).join('')}${TWFILM[TW.pm.shot]&&TWFILM[TW.pm.shot].mv?`<button type="button" class="mv" data-twpm="1">&#9654; ${TWFILM[TW.pm.shot].mv.l}</button>`:''}</div>
-    <p>${TW.pm.film?(TW.pm.film.kind==='tl'?`&#9654; Time-lapse · ${TWPH_D[TW.pm.film.from][1]} to ${TWPH_D[TW.pm.film.to][1]}`:`&#9654; ${TWFILM[TW.pm.shot].mv.l} · AI camera move`):TWFILM[TW.pm.shot]&&TWFILM[TW.pm.shot].tl?'Pick a later date to watch it being built · drag sideways to compare with the 3D model':TW.phone?'Drag sideways to compare with the 3D model · tap a floor':'Drag sideways to compare with the 3D model · point at a floor, tap to select it'}</p>`;
-  const wide=['project','tower','floor','cone'].includes(TW.shot),lg=$('#twLegend');
-  lg.hidden=TW.mode==='status'?!(TW.phone?TW.shot==='floor':wide):!wide;
-  lg.innerHTML=twLegendHTML();lg.classList.toggle('ramped',TW.mode!=='status');
-  $('#twSunP').hidden=TW.mode!=='sun';$('#twBuildP').hidden=TW.mode!=='build'||pmo;$('#twin').classList.toggle('bm',TW.mode==='build');
-  if(pmo)lg.hidden=true;
-  const vw=TW.mode==='view'?twViewOf(t,TW.floor,TW.unit):null;
-  const hint=TW.mode==='sun'||TW.mode==='build'?'':TW.mode==='price'&&wide?'Every window shows its home’s price per ft² · tap one to select it':TW.mode==='view'&&TW.shot==='cone'?`What ${twNo(TW.floor,TW.unit)} sees: ${vw.open.length*2}° of open view across the city`:({project:'Tap a tower to fly to it · drag to orbit · pick a shot above',tower:'Amber windows are resale listings · cyan are available from Emaar',
-    floor:'Tap a home to select it · tap the selected one to go in',home:'Drag to look around the home',view:'Drag to look around · this is the view from the living room',
-    street:t.id==='cw2'?'Eye level on the promenade':'Eye level at the foot of Creek Waters'}[TW.shot]||'');
-  $('#twHint').textContent=TW.tr?'':hint;$('#twHint').hidden=!hint||!!TW.tr||pmo;
-}
-function twCard(){
-  const c=$('#twCard');if(!c)return;
-  const t=twT(),no=TW.hover||TW.unit,u=twUnit(no),st=twStatus(t,TW.floor,no),pr=twPrice(t,TW.floor,u);
-  const sel=no===TW.unit;
-  c.innerHTML=`<p class="k">${sel?'Selected home':'Home'} · ${t.short} · Level ${TW.floor}</p>
-    <div class="no"><b>${twNo(TW.floor,no)}</b><span>${u.type}<br>${u.ft.toLocaleString('en-US')} ft²</span></div>
-    <p class="f">${twFace(t,u)}</p>
-    <div class="px"><b>${fmAED(pr.aed)}</b><span>AED ${pr.ft.toLocaleString('en-US')}/ft² · <em class="${st}">${TWST[st]}</em></span></div>
-    <div class="bt">${sel?`<button type="button" data-tw="view">See the view</button><button type="button" data-tw="home">Walk the plan</button>`:`<button type="button" data-twu="${no}">Select ${twNo(TW.floor,no)}</button>`}</div>
-    <p class="dm">DEMO DATA</p>`;
-}
-function twIntel(){
-  const el=$('#twIntel');if(!el)return;
-  const t=twT(),o=TWT[1-TW.ti],u=twUnit(TW.unit),st=twStatus(t,TW.floor,TW.unit),pr=twPrice(t,TW.floor,u),up=Math.round((pr.aed/pr.launch-1)*100);
-  const big=u.type==='3 Bed',one=u.type==='1 Bed',yl=one?.066:big?.057:.061,rent=Math.round(pr.aed*yl/1e3)*1e3;
-  // what the glass walls see and how much sun they get, worked out from the two towers' shapes
-  const vw=twViewOf(t,TW.floor,TW.unit),sj=twSunH(t,TW.floor,TW.unit,twSunDayOf('jun')),sd=twSunH(t,TW.floor,TW.unit,twSunDayOf('dec'));
-  const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`;
-  el.innerHTML=`<p class="k">Atlas read · ${t.short} · ${twNo(TW.floor,TW.unit)}</p>
-    <div class="score"><b>${big?'8.4':one?'7.9':'7.6'}</b><span>Atlas Score<br><i>demo</i></span></div>
-    <h4>Price</h4>${row('Asking',fmAED(pr.aed))}${row('Per ft²','AED '+pr.ft.toLocaleString('en-US'))}${row('At launch',fmAED(pr.launch))}${row('Since launch','+'+up+'%')}${row('Status',TWST[st])}
-    <h4>Payment</h4>${row('Plan','90 / 10')}${row('Paid to Emaar so far','40%')}${row('Due at handover, '+t.hand,'60%')}
-    <h4>Rent and yield</h4>${row('Expected rent',fmAED(rent)+' a year')}${row('Gross yield',(yl*100).toFixed(1)+'%')}
-    <h4>View and light</h4>${row('View score',vw.score.toFixed(1)+' / 10')}${row('Open view',vw.open.length*2+'°, '+twFace(t,u).split(' · ')[0].toLowerCase())}${row('Burj Khalifa',vw.burj?'7.6 km, in view':'Not in view')}${row('Direct sun, 21 Jun',sj.toFixed(1)+' h')}${row('Direct sun, 21 Dec',sd.toFixed(1)+' h')}${vw.blk.length?row('Blocked by '+o.name,twArcTxt(twArcs(vw.blk))):row('In front','Nothing taller')}
-    <h4>Who it suits</h4>${row('View buyer',big?'9.2':one?'6.8':'7.1')}${row('Family',big?'8.0':one?'3.9':'5.2')}${row('Investor',big?'7.4':one?'8.6':'8.3')}
-    <p class="dm">DEMO DATA · positions approximate</p>`;
-}
+function twUI(){if(TW.on)l3UI()}
+function twCard(){}
+function twIntel(){}
 function twCTA(force){
   const b=$('#twinB');if(!b)return;
   const near=()=>cur<=2,show=ready&&near()&&!flying&&!scrubbing&&!TW.on;
@@ -1471,16 +1422,16 @@ function twCTABox(){
 async function twinOpen(id){
   if(TW.on||TW.opening)return;
   stopTour();
-  if(!TW.ok){TW.opening=true;twCTA(true);await twLoad();TW.opening=false;if(!TW.ok){twCTA(true);return}}
+  if(!TW.ok){TW.opening=true;twCTA(true);l3World();await twLoad();TW.opening=false;if(!TW.ok){twCTA(true);l3World();return}}
   const box=$('#twin');box.hidden=false;
-  if(!TW.built){try{twBuild()}catch(e){TW.err='The 3D world could not start';(window.__lensErr=window.__lensErr||[]).push('twin build '+String(e).slice(0,200));box.hidden=true;twCTA(true);return}}
-  TW.on=true;document.body.classList.add('twin');twSize();
+  if(!TW.built){try{twBuild()}catch(e){TW.err='The 3D model could not start';(window.__lensErr=window.__lensErr||[]).push('twin build '+String(e).slice(0,200));box.hidden=true;twCTA(true);l3World();return}}
+  TW.on=true;document.body.classList.add('twin');measure();twSize();TW.lt=null;
   if(TW.mode==='build')twBuildApply(true);
-  // match-cut: start where the lens camera is, then sweep out to the project shot
+  // match-cut: start where the lens camera is, then sweep to the shot
   const C=LIVE.act?camLive(pos()):camAt(R[cur]),P=camPose(C),f=lfwd(P.brg,P.pit),T=TW.T;
   const p0=twW(P.e,P.n,P.alt),tg=p0.clone().add(new T.Vector3(f[0]*300,f[2]*300,-f[1]*300));
   TW.cam.fov=2*Math.atan(.421875*G0.H/G0.dh)*R2D;TW.cam.position.copy(p0);TW.ctl.target.copy(tg);TW.cam.lookAt(tg);TW.cam.updateProjectionMatrix();
-  TW.shot='';
+  TW.shot='';l3Open();
   if(id&&TWT.some(t=>t.id===id))twTower(id,{shot:'tower',mv:{dur:4600,sweep:-30,crane:16}});else twShot('project',{dur:4200,sweep:-38,crane:14});
   requestAnimationFrame(()=>box.classList.add('on'));
   TW.raf=requestAnimationFrame(twLoop);
@@ -1491,5 +1442,5 @@ function twinClose(){
   if(!TW.on)return;
   TW.on=false;cancelAnimationFrame(TW.raf);
   const box=$('#twin');box.classList.remove('on');setTimeout(()=>{if(!TW.on)box.hidden=true},600);
-  document.body.classList.remove('twin');dirty=true;twCTA(true);
+  document.body.classList.remove('twin');l3Close();dirty=true;twCTA(true);
 }

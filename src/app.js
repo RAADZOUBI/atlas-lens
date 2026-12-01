@@ -126,7 +126,7 @@ function camAt(p){
 const KX0=1/1.5,KY0=1/(2*.421875),NEAR=.08;let KX=KX0,KY=KY0;
 function toCam(C,P){const dx=P[0]-C.x,dy=P[1]-C.y,dz=P[2]-C.z,M=C.M;return [dx*M[0]+dy*M[3]+dz*M[6],dx*M[1]+dy*M[4]+dz*M[7],-(dx*M[2]+dy*M[5]+dz*M[8])]}
 function corr(p,x,y){
-  if(LIVE.act)return [x,y];
+  if(LIVE.act||TW.on)return [x,y];
   const J=JOIN;let w=0;
   if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
   if(w<=0)return [x,y];
@@ -236,10 +236,10 @@ function mkEl(q){
 }
 POIS.forEach(mkEl);RM.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
-function updMarks(C,j){
-  const lv=LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
+function updMarks(C,j,lv0){
+  const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
   const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
-  const foc=L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
+  const foc=lv0?null:L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
   const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);
   const cb=twCTABox();if(cb)placed.push(cb);
@@ -319,6 +319,7 @@ function setEdge(el,X,Y,ang,side){
 
 // ---------- hero tag: one big answer per layer (built in the v4 section) ----------
 function renderHolo(j){
+  if(TW.on)return;
   if(holo._j!==j)holo._opt=null;
   holo.innerHTML=heroHTML(j);
   holo._w=holo.offsetWidth;holo._h=holo.offsetHeight;holo._j=j;holo._t=S.t;
@@ -598,7 +599,7 @@ function main(ts){
   if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
   const p=ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];
-  if(dirty||Math.abs(p-lastP)>.002){render(p);lastP=p;dirty=false}
+  if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   drawRadar(ts);twCTA();
 }
 
@@ -691,6 +692,7 @@ function intelOf(j){
   return {K,X};
 }
 function renderIntel(j,anim){
+  if(TW.on){l3Intel();return}
   const l=L[j],st=ib.scrollTop,same=ib._j===j;
   ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
@@ -986,7 +988,7 @@ vin.addEventListener('seeked',()=>{if(scrubbing)seekWant()});
     }
     seekWant()};
   el.addEventListener('pointerdown',e=>{
-    if(!ready)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
+    if(!ready||TW.on)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
     stopTour();const q=pos();LIVE.fly=null;LIVE.blend=null;LIVE.pend=-1;token++;target=-1;setFlying(false);V(active).pause();
     if(active!=='in'){vin.currentTime=tIn(q);show('in')}
     scrubbing=true;document.body.classList.add('scrub');at(e);dirty=true;
@@ -1078,7 +1080,7 @@ rdr.addEventListener('click',e=>{
 });
 let wt=0,armed=true,acc=0;
 function wheel(e){
-  if(isPhone())return;
+  if(isPhone()||TW.on)return;
   // at rest on the live map the wheel zooms the map, like Google Earth; the level bar still flies between levels
   if(LIVE.act&&LIVE.hands&&e.currentTarget===stage){if(!e.target.closest('#mapw')){e.preventDefault();liveWheel(e)}return}
   e.preventDefault();if(!ready)return;
@@ -1090,7 +1092,7 @@ stage.addEventListener('wheel',wheel,{passive:false});depthEl.addEventListener('
 let sy=null,sx=0;
 stage.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
 stage.addEventListener('touchend',e=>{
-  if(sy===null)return;if(LIVE.act){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
+  if(sy===null)return;if(LIVE.act||TW.on){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}
 },{passive:true});
 addEventListener('keydown',e=>{
