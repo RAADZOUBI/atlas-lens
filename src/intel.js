@@ -8,6 +8,7 @@ const LAYERS=[
     {id:'xgrid',n:'Data grid',fx:1},
     {id:'xlife',n:'Daily life',fx:1},
     {id:'xzone',n:'Communities',fx:1},
+    {id:'xair',n:'Flights & noise',fx:1},
     {id:'xwind',n:'Wind · live',fx:1}]},
   {g:'land',n:'Landmarks',sub:[
     {id:'icons',n:'Icons',ids:['burj','frame','etowers','ctower']},

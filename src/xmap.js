@@ -5,11 +5,12 @@
 // Calculated: walk times and the quality of life of each grid cell. DEMO: traffic (a pattern by road type and hour of day
 // until live traffic is wired) and the Atlas scores Asset, Pulse and Alpha.
 const XMAP_URL=CDN+'289023e7-2c1b-47c4-8be2-18a1f843283a.json';
+const XPOP_URL=CDN+'660bee5e-820e-4492-8f20-81988d6cc80d.json';      // people per 100 m round the home: WorldPop 2026 (tools/xr_data.py)
 const XM={st:0,d:null,rd:[],cells:[],cm:[],po:[],sts:[],sel:null,metric:'life',prev:'life',mt0:0,hint:0,obj:{},hl:null};
 const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null};
-const XMET=['life','dens','asset','pulse','alpha'];
-const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha'};
-const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98]};
+const XMET=['life','dens','asset','pulse','alpha','pop'];
+const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
+const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98],pop:[1,.55,.45]};
 const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769,.549],[.655,.545,.98]];
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
@@ -108,8 +109,10 @@ stage.addEventListener('wheel',e=>{
 // ---- data: OpenStreetMap layers from the CDN, built once ----
 async function xmLoad(){
   if(XM.st)return;XM.st=1;
+  const pp=fetch(XPOP_URL).then(r=>r.ok?r.json():null).catch(()=>null);
   try{const r=await fetch(XMAP_URL);if(!r.ok)throw new Error('http '+r.status);XM.d=await r.json();xmBuild();XM.st=2}
   catch(e){XM.st=-1;(window.__lensErr=window.__lensErr||[]).push('xmap '+String(e).slice(0,160))}
+  const pj=await pp;if(XM.st===2&&pj&&pj.b64)try{xmPop(pj)}catch(e){(window.__lensErr=window.__lensErr||[]).push('xpop '+String(e).slice(0,160))}
   if(shownL>=0&&XR.want)renderIntel(shownL,false);
 }
 const xmPts=(a,i)=>{const P=[];let x=0,y=0;for(let k=i;k+1<a.length;k+=2){if(k===i){x=a[k];y=a[k+1]}else{x+=a[k];y+=a[k+1]}P.push([x,y])}return P};
@@ -140,7 +143,7 @@ function xmBuild(){
   xmPois();
   XM.cm=D.cm.map(c=>({n:nm(c[0]),P:xmPts(c,1)}));      // communities stay in world metres (point-in-polygon)
   XM.lu=D.lu.map(l=>({c:l[0],P:xmPts(l,1)}));
-  xmZones();xmGrid();xmWind();
+  xmZones();xmGrid();xmWind();xaBuild();
   XM.t0=performance.now();
 }
 function xmGroup(id,ro){const g=new TW.T.Group();g.renderOrder=ro||0;XR.scene.add(g);XM.obj[id]=g;return g}
@@ -168,13 +171,13 @@ const XRV2=`attribute vec4 aR,aP;attribute vec2 aD;varying vec4 vR,vP;varying ve
 void main(){vR=aR;vP=aP;vD=aD;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xmRoads(){
   const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
-  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
+  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     float xh(float n){return fract(sin(n*91.7)*43758.55);}
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit);
+      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.6*uLiveDim);
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
@@ -184,7 +187,7 @@ function xmRoads(){
       if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
-    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0}}},XRV2);
+    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0}}},XRV2);
   XM.roadMat=m;const me=new TW.T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=12;xmGroup('xroad',12).add(me);
 }
 // metro: Red and Green lines on their viaducts, trains as light (DEMO timing); the Blue Line dashed, opens 2029
@@ -302,8 +305,8 @@ function xmGrid(){
   const aC=new Float32Array(cells.length*4),aV=new Float32Array(cells.length*4),aV2=new Float32Array(cells.length*4);
   cells.forEach((c,i)=>{const [x,y]=xrS(c.e,c.n);aC.set([x,y,i,c.isl],i*4);aV.set([c.life/10,c.dens,c.asset/10,c.pulse/10],i*4);aV2.set([c.alpha/10,0,0,0],i*4)});
   for(const g of [tg]){g.setAttribute('aC',new T.InstancedBufferAttribute(aC,4));g.setAttribute('aV',new T.InstancedBufferAttribute(aV,4));g.setAttribute('aV2',new T.InstancedBufferAttribute(aV2,4));g.instanceCount=cells.length}
-  const pick=`float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:v2.x;}
-    vec3 xmCol(float m){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.373,.878,1.):m<2.5?vec3(.357,.549,1.):m<3.5?vec3(.961,.647,.141):vec3(.655,.545,.98);}`;
+  const pick=`float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
+    vec3 xmCol(float m){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.373,.878,1.):m<2.5?vec3(.357,.549,1.):m<3.5?vec3(.961,.647,.141):m<4.5?vec3(.655,.545,.98):vec3(1.,.55,.45);}`;
   const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0}};
   const tm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){
@@ -335,7 +338,16 @@ function xmGrid(){
       vec4 w=vec4(position.xy+aC.xy,position.z*(6.+170.*v*v),1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
     }`);
   const cols=new T.Mesh(cg,cm);cols.frustumCulled=false;cols.renderOrder=29;
-  const grp=xmGroup('xgrid',4);grp.add(tiles);grp.add(cols);XM.gridU=U;
+  const grp=xmGroup('xgrid',4);grp.add(tiles);grp.add(cols);XM.gridU=U;XM.gridAV2=tg.getAttribute('aV2');
+}
+// people: each 100 m cell of the WorldPop grid goes into the hexagon under its centre; the grid's value is linear in people
+function xmPop(pj){
+  const b=atob(pj.b64),n=pj.nx,H=pj.H,dx=pj.dx;
+  for(const c of XM.cells)c.pop=0;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*2,v=b.charCodeAt(k)|(b.charCodeAt(k+1)<<8);if(!v)continue;
+    const c=XM.ckey[XM.ax(-H+(i+.5)*dx,-H+(j+.5)*dx).join(',')];if(c)c.pop+=v}
+  const a=XM.gridAV2;XM.cells.forEach((c,i)=>a.setY(i,Math.sqrt(Math.min(1,c.pop/3150))));a.needsUpdate=true;XM.pop=pj;
+  if(shownL>=0&&XR.want)renderIntel(shownL,false);
 }
 // wind: live direction and speed from the lens's weather; streaks drift over the city
 function xmWind(){
@@ -362,6 +374,8 @@ function xmFrame(now){
   // traffic by hour (DEMO): morning and evening peaks, quiet at night; the hour is the day bar's
   const h=sunT()/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
   XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
+  xtFrame(now);
+  xaFrame(now);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
   // the dots keep their size on screen
@@ -434,20 +448,23 @@ function xmSelHTML(){
     h=R2('Height',`${Math.round(b[5])} m · about ${Math.max(1,Math.round(b[5]/3.5))} floors`)+R2('Footprint',`${Math.round(b[2]*b[3]).toLocaleString('en-US')} m²`)+R2('From 4503',wk(dist(b[0],b[1])))+
       (s.i===XR.cw2?R2('Status','54 floors · 82% built (DLD, Jul 2026) · handover Dec 2027'):s.i===XR.cw1?R2('Status','Handover Q3 2027'):'')+scores(c)}
   else if(s.k==='road'){const q=XM.rd[s.i],mid=q.P[Math.floor(q.P.length/2)],tr=XM.roadMat.uniforms.uTraf.value;
-    sub=XRDN[q.c]+(q.one?' · one way':'');h=R2('Length in view',fmD(q.L))+R2('From 4503',fmD(dist(mid[0],mid[1])))+R2('Traffic now',`${tr>1.2?'Heavy':tr>.8?'Busy':tr>.5?'Moving':'Light'} ${dm}`)}
+    const cg=XT.live?xtNear(mid[0],mid[1]):-1;
+    sub=XRDN[q.c]+(q.one?' · one way':'');h=R2('Length in view',fmD(q.L))+R2('From 4503',fmD(dist(mid[0],mid[1])))+
+      (XT.live?R2('Traffic now',cg>=0?`${XTC[cg]} · live, Mapbox`:'no live reading here'):R2('Traffic now',`${tr>1.2?'Heavy':tr>.8?'Busy':tr>.5?'Moving':'Light'} ${dm}`))}
   else if(s.k==='cell'){const c=XM.cells[s.i],nm=c.near;sub=(xmCommunity(c.e,c.n)||'Dubai')+' · 0.13 km²';
     h=R2('Buildings',`${c.nb} · tallest ${Math.round(c.hm)} m`)+R2('Built density',`${c.far.toFixed(2)} floor area ratio`)+
       R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
-      R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+scores(c)}
+      R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+
+      (XM.pop?rw('People',`≈ ${Math.round(c.pop).toLocaleString('en-US')} · ${Math.round(c.pop/.1258).toLocaleString('en-US')} a km²`,'Modelled: WorldPop 2026, 100 m; tower districts can be undercounted'):'')+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
-  h+=xsRows(s);
+  h+=xsRows(s)+xaRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
 // the grid's metric, the way back to the stop, and what is loading
 function xmKeyHTML(){
   const st=XM.st===1?'<p class="sig">Loading the map data…</p>':XM.st<0?'<p class="sig">Map data could not load: buildings and water only.</p>':'';
   return `<div class="xmet" role="group" aria-label="The data grid shows">${XMET.map(k=>`<button data-xm="${k}" aria-pressed="${XM.metric===k}">${k==='life'?'Life':k==='dens'?'Density':XMN[k]}</button>`).join('')}</div>`+
-    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
+    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;

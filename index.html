@@ -778,6 +778,7 @@ body.xr2 #stage{touch-action:none;cursor:grab}body.xr2.xfree #stage:active{curso
 #xback{pointer-events:auto;cursor:pointer;color:var(--lock);border-color:var(--lock);bottom:150px}
 body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
 .xdm{display:inline-block;padding:1px 5px;border:1px solid rgba(244,114,182,.55);border-radius:3px;color:#f472b6;font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.12em;vertical-align:1px}
+.xdm.xes{border-color:rgba(255,154,60,.6);color:#ffb067}
 .xsel .sb .rw b{font-size:12px}
 .xsc{display:grid;gap:5px;margin:8px 0 4px}
 .xsc>div{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:12px}
@@ -785,7 +786,7 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
 .xsc .t{height:6px;border-radius:3px;background:rgba(150,205,255,.1);overflow:hidden;display:block}.xsc .t b{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .xsc>div>b{justify-self:end;font:600 12px "IBM Plex Mono",monospace;color:var(--ink)}
 .xmet{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
-.xmet button{flex:1 1 auto;height:28px;padding:0 8px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
+.xmet button{flex:1 1 30%;height:28px;padding:0 6px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
 .xmet button[aria-pressed="true"]{border-color:var(--lock);color:#eaf9ff;background:rgba(95,224,255,.14)}
 #xchip{display:none}
 /* X-ray sun and shade (src/xsun.js): in X-ray the time rail gives its place to the day bar */
@@ -938,6 +939,7 @@ const LAYERS=[
     {id:'xgrid',n:'Data grid',fx:1},
     {id:'xlife',n:'Daily life',fx:1},
     {id:'xzone',n:'Communities',fx:1},
+    {id:'xair',n:'Flights & noise',fx:1},
     {id:'xwind',n:'Wind · live',fx:1}]},
   {g:'land',n:'Landmarks',sub:[
     {id:'icons',n:'Icons',ids:['burj','frame','etowers','ctower']},
@@ -2015,7 +2017,7 @@ function liveUI(){
 function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
-  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
+  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
     return {o,rd:XM.rd.length,po:XM.po.length,sts:XM.sts.length,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XM.po[0],rd0:XM.rd[0]&&XM.rd[0].P.slice(0,2),home:[XR.U.uHome.value.x,XR.U.uHome.value.y],cam:S.cam&&[S.cam.x,S.cam.y,S.cam.z]}}};
   try{LIVE.on=!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
@@ -5225,9 +5227,9 @@ function xrKey(){
   return xmSelHTML()+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
     r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
-    r('#bfeaff','Roads','OpenStreetMap')+r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away')+
+    r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#ffe9cc','Traffic · live','Mapbox congestion · © Mapbox'):r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away'))+
     r('#ff5050','Metro','Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
-    r('#5b8cff','Communities','and land use · OSM')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
+    r('#5b8cff','Communities','and land use · OSM')+r('#e8f4ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
     `</div></section>`;
 }
 
@@ -5238,11 +5240,12 @@ function xrKey(){
 // Calculated: walk times and the quality of life of each grid cell. DEMO: traffic (a pattern by road type and hour of day
 // until live traffic is wired) and the Atlas scores Asset, Pulse and Alpha.
 const XMAP_URL=CDN+'289023e7-2c1b-47c4-8be2-18a1f843283a.json';
+const XPOP_URL=CDN+'660bee5e-820e-4492-8f20-81988d6cc80d.json';      // people per 100 m round the home: WorldPop 2026 (tools/xr_data.py)
 const XM={st:0,d:null,rd:[],cells:[],cm:[],po:[],sts:[],sel:null,metric:'life',prev:'life',mt0:0,hint:0,obj:{},hl:null};
 const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null};
-const XMET=['life','dens','asset','pulse','alpha'];
-const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha'};
-const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98]};
+const XMET=['life','dens','asset','pulse','alpha','pop'];
+const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
+const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98],pop:[1,.55,.45]};
 const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769,.549],[.655,.545,.98]];
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
@@ -5341,8 +5344,10 @@ stage.addEventListener('wheel',e=>{
 // ---- data: OpenStreetMap layers from the CDN, built once ----
 async function xmLoad(){
   if(XM.st)return;XM.st=1;
+  const pp=fetch(XPOP_URL).then(r=>r.ok?r.json():null).catch(()=>null);
   try{const r=await fetch(XMAP_URL);if(!r.ok)throw new Error('http '+r.status);XM.d=await r.json();xmBuild();XM.st=2}
   catch(e){XM.st=-1;(window.__lensErr=window.__lensErr||[]).push('xmap '+String(e).slice(0,160))}
+  const pj=await pp;if(XM.st===2&&pj&&pj.b64)try{xmPop(pj)}catch(e){(window.__lensErr=window.__lensErr||[]).push('xpop '+String(e).slice(0,160))}
   if(shownL>=0&&XR.want)renderIntel(shownL,false);
 }
 const xmPts=(a,i)=>{const P=[];let x=0,y=0;for(let k=i;k+1<a.length;k+=2){if(k===i){x=a[k];y=a[k+1]}else{x+=a[k];y+=a[k+1]}P.push([x,y])}return P};
@@ -5373,7 +5378,7 @@ function xmBuild(){
   xmPois();
   XM.cm=D.cm.map(c=>({n:nm(c[0]),P:xmPts(c,1)}));      // communities stay in world metres (point-in-polygon)
   XM.lu=D.lu.map(l=>({c:l[0],P:xmPts(l,1)}));
-  xmZones();xmGrid();xmWind();
+  xmZones();xmGrid();xmWind();xaBuild();
   XM.t0=performance.now();
 }
 function xmGroup(id,ro){const g=new TW.T.Group();g.renderOrder=ro||0;XR.scene.add(g);XM.obj[id]=g;return g}
@@ -5401,13 +5406,13 @@ const XRV2=`attribute vec4 aR,aP;attribute vec2 aD;varying vec4 vR,vP;varying ve
 void main(){vR=aR;vP=aP;vD=aD;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xmRoads(){
   const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
-  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
+  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     float xh(float n){return fract(sin(n*91.7)*43758.55);}
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit);
+      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.6*uLiveDim);
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
@@ -5417,7 +5422,7 @@ function xmRoads(){
       if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
-    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0}}},XRV2);
+    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0}}},XRV2);
   XM.roadMat=m;const me=new TW.T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=12;xmGroup('xroad',12).add(me);
 }
 // metro: Red and Green lines on their viaducts, trains as light (DEMO timing); the Blue Line dashed, opens 2029
@@ -5535,8 +5540,8 @@ function xmGrid(){
   const aC=new Float32Array(cells.length*4),aV=new Float32Array(cells.length*4),aV2=new Float32Array(cells.length*4);
   cells.forEach((c,i)=>{const [x,y]=xrS(c.e,c.n);aC.set([x,y,i,c.isl],i*4);aV.set([c.life/10,c.dens,c.asset/10,c.pulse/10],i*4);aV2.set([c.alpha/10,0,0,0],i*4)});
   for(const g of [tg]){g.setAttribute('aC',new T.InstancedBufferAttribute(aC,4));g.setAttribute('aV',new T.InstancedBufferAttribute(aV,4));g.setAttribute('aV2',new T.InstancedBufferAttribute(aV2,4));g.instanceCount=cells.length}
-  const pick=`float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:v2.x;}
-    vec3 xmCol(float m){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.373,.878,1.):m<2.5?vec3(.357,.549,1.):m<3.5?vec3(.961,.647,.141):vec3(.655,.545,.98);}`;
+  const pick=`float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
+    vec3 xmCol(float m){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.373,.878,1.):m<2.5?vec3(.357,.549,1.):m<3.5?vec3(.961,.647,.141):m<4.5?vec3(.655,.545,.98):vec3(1.,.55,.45);}`;
   const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0}};
   const tm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){
@@ -5568,7 +5573,16 @@ function xmGrid(){
       vec4 w=vec4(position.xy+aC.xy,position.z*(6.+170.*v*v),1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
     }`);
   const cols=new T.Mesh(cg,cm);cols.frustumCulled=false;cols.renderOrder=29;
-  const grp=xmGroup('xgrid',4);grp.add(tiles);grp.add(cols);XM.gridU=U;
+  const grp=xmGroup('xgrid',4);grp.add(tiles);grp.add(cols);XM.gridU=U;XM.gridAV2=tg.getAttribute('aV2');
+}
+// people: each 100 m cell of the WorldPop grid goes into the hexagon under its centre; the grid's value is linear in people
+function xmPop(pj){
+  const b=atob(pj.b64),n=pj.nx,H=pj.H,dx=pj.dx;
+  for(const c of XM.cells)c.pop=0;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*2,v=b.charCodeAt(k)|(b.charCodeAt(k+1)<<8);if(!v)continue;
+    const c=XM.ckey[XM.ax(-H+(i+.5)*dx,-H+(j+.5)*dx).join(',')];if(c)c.pop+=v}
+  const a=XM.gridAV2;XM.cells.forEach((c,i)=>a.setY(i,Math.sqrt(Math.min(1,c.pop/3150))));a.needsUpdate=true;XM.pop=pj;
+  if(shownL>=0&&XR.want)renderIntel(shownL,false);
 }
 // wind: live direction and speed from the lens's weather; streaks drift over the city
 function xmWind(){
@@ -5595,6 +5609,8 @@ function xmFrame(now){
   // traffic by hour (DEMO): morning and evening peaks, quiet at night; the hour is the day bar's
   const h=sunT()/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
   XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
+  xtFrame(now);
+  xaFrame(now);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
   // the dots keep their size on screen
@@ -5667,20 +5683,23 @@ function xmSelHTML(){
     h=R2('Height',`${Math.round(b[5])} m · about ${Math.max(1,Math.round(b[5]/3.5))} floors`)+R2('Footprint',`${Math.round(b[2]*b[3]).toLocaleString('en-US')} m²`)+R2('From 4503',wk(dist(b[0],b[1])))+
       (s.i===XR.cw2?R2('Status','54 floors · 82% built (DLD, Jul 2026) · handover Dec 2027'):s.i===XR.cw1?R2('Status','Handover Q3 2027'):'')+scores(c)}
   else if(s.k==='road'){const q=XM.rd[s.i],mid=q.P[Math.floor(q.P.length/2)],tr=XM.roadMat.uniforms.uTraf.value;
-    sub=XRDN[q.c]+(q.one?' · one way':'');h=R2('Length in view',fmD(q.L))+R2('From 4503',fmD(dist(mid[0],mid[1])))+R2('Traffic now',`${tr>1.2?'Heavy':tr>.8?'Busy':tr>.5?'Moving':'Light'} ${dm}`)}
+    const cg=XT.live?xtNear(mid[0],mid[1]):-1;
+    sub=XRDN[q.c]+(q.one?' · one way':'');h=R2('Length in view',fmD(q.L))+R2('From 4503',fmD(dist(mid[0],mid[1])))+
+      (XT.live?R2('Traffic now',cg>=0?`${XTC[cg]} · live, Mapbox`:'no live reading here'):R2('Traffic now',`${tr>1.2?'Heavy':tr>.8?'Busy':tr>.5?'Moving':'Light'} ${dm}`))}
   else if(s.k==='cell'){const c=XM.cells[s.i],nm=c.near;sub=(xmCommunity(c.e,c.n)||'Dubai')+' · 0.13 km²';
     h=R2('Buildings',`${c.nb} · tallest ${Math.round(c.hm)} m`)+R2('Built density',`${c.far.toFixed(2)} floor area ratio`)+
       R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
-      R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+scores(c)}
+      R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+
+      (XM.pop?rw('People',`≈ ${Math.round(c.pop).toLocaleString('en-US')} · ${Math.round(c.pop/.1258).toLocaleString('en-US')} a km²`,'Modelled: WorldPop 2026, 100 m; tower districts can be undercounted'):'')+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
-  h+=xsRows(s);
+  h+=xsRows(s)+xaRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
 // the grid's metric, the way back to the stop, and what is loading
 function xmKeyHTML(){
   const st=XM.st===1?'<p class="sig">Loading the map data…</p>':XM.st<0?'<p class="sig">Map data could not load: buildings and water only.</p>':'';
   return `<div class="xmet" role="group" aria-label="The data grid shows">${XMET.map(k=>`<button data-xm="${k}" aria-pressed="${XM.metric===k}">${k==='life'?'Life':k==='dens'?'Density':XMN[k]}</button>`).join('')}</div>`+
-    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
+    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;
@@ -5827,6 +5846,201 @@ function xsRows(s){
   if(!s.sun||s.sun.key!==D.key)s.sun={key:D.key,v:xsDay(P,1.5,null,false)};const v=s.sun.v;
   return rw(`Direct sun today${s.k==='cell'?', average':''}`,`${xsH(v.min)} of ${xsH(v.dl)}`,'Street level · NOAA sun every 10 minutes against the real building heights')+rw(at,xsNowAt(P,1.5,null,false));
 }
+
+// ---------- X-ray flights and noise (step 4 of the X-ray plan) ----------
+// DXB's two runways come from the radar's map (MAP.runways, world metres). The runway direction in use follows the live wind:
+// aircraft land and take off into the wind, so a wind from the north-west means runway 30, otherwise 12. Arrivals come down a
+// 3° glide path; departures climb out straight at about 5° (real departures turn after a few km). The planes are DEMO timing:
+// an arrival and a departure every 150 s on each runway. Noise is an ESTIMATE of the yearly day-evening-night level (Lden)
+// from the slant distance to the flight paths in both directions (60% runway 30, 40% runway 12) and about 1,100 movements a
+// day, not a measured contour: each path's level at 300 m, then -20 log10(r/300) and 2 dB a km of air.
+const XA={rw:[],seg:[],dir:30,planes:null,trail:null,paths:null,noise:null,P:[]};
+const XA_N=1100,XA_W30=.6,XA_ARR=253,XA_DEP=216,XA_GAP=150;   // movements a day, share on 30, seconds on approach / climb, spacing
+const XA_GS=Math.tan(3*D2R),XA_CL=Math.tan(5*D2R);
+function xaUnit(b){const [x,y]=dirS(Math.sin(b*D2R),Math.cos(b*D2R));return [x,y]}
+function xaBuild(){
+  const T=TW.T;
+  // the runways: each polygon's short sides give its two ends; a = north-west end, b = south-east end
+  XA.rw=MAP.runways.map(r=>{
+    const P=[];for(let i=0;i+1<r.length;i+=2)P.push(xrS(r[i],r[i+1]));
+    const L=k=>Math.hypot(P[(k+1)%4][0]-P[k][0],P[(k+1)%4][1]-P[k][1]),s=L(0)<L(1)?0:1,m=k=>[(P[k%4][0]+P[(k+1)%4][0])/2,(P[k%4][1]+P[(k+1)%4][1])/2];
+    let a=m(s),b=m(s+2);const [ae,an]=xmW(a[0],a[1]),[be,bn]=xmW(b[0],b[1]);
+    if(Math.abs(rel(Math.atan2(ae-be,an-bn)*R2D-300))>60){const t=a;a=b;b=t}
+    return {a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1])};
+  });
+  // the flight paths of both directions: [from, to] in scene metres with height, kind 0 arrival / 1 departure, direction 30 / 12
+  const u30=xaUnit(300),u12=xaUnit(120),at=(p,u,d,z)=>[p[0]+u[0]*d,p[1]+u[1]*d,z];
+  XA.seg=[];
+  for(const r of XA.rw){
+    XA.seg.push({k:0,dir:30,A:at(r.b,u12,19000,19000*XA_GS+15),B:[r.b[0],r.b[1],15]});
+    const l30=at(r.b,u30,r.len*.6,0);XA.seg.push({k:1,dir:30,A:l30,B:at(l30,u30,15000,15000*XA_CL)});
+    XA.seg.push({k:0,dir:12,A:at(r.a,u30,19000,19000*XA_GS+15),B:[r.a[0],r.a[1],15]});
+    const l12=at(r.a,u12,r.len*.6,0);XA.seg.push({k:1,dir:12,A:l12,B:at(l12,u12,15000,15000*XA_CL)});
+  }
+  // each path's yearly level at 300 m: SEL at 300 m (arrival 92, departure 97 dB(A)) + 10 log10 of the weighted movements
+  // (evening and night weigh 3.16 and 10: about 3 on average here) - 49.4 (a day's seconds)
+  for(const s of XA.seg){const n=XA_N/2/XA.rw.length*(s.dir===30?XA_W30:1-XA_W30)*3;s.K=(s.k?97:92)+10*Math.log10(n)-49.4}
+  const grp=xmGroup('xair',3);
+  // noise: a ground layer, bands of 5 dB from 55 dB
+  const ctr=XA.rw.reduce((o,r)=>[o[0]+(r.a[0]+r.b[0])/4,o[1]+(r.a[1]+r.b[1])/4],[0,0]);
+  const nm=xrMat(`uniform vec3 uA[8],uB[8];uniform float uK[8],uDataA;varying vec3 vW;
+    float xaL(vec3 p){float e=0.;for(int i=0;i<8;i++){vec3 ab=uB[i]-uA[i];float t=clamp(dot(p-uA[i],ab)/dot(ab,ab),0.,1.);float r=max(distance(p,uA[i]+ab*t),30.);
+      e+=pow(10.,(uK[i]-20.*log(r/300.)/log(10.)-.002*(r-300.))/10.);}return 10.*log(max(e,1e-9))/log(10.);}
+    void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
+      float L=xaL(vec3(vW.xy,0.));if(L<53.)discard;
+      float b=floor((L-55.)/5.),f=(L-55.)/5.-b,fw=fwidth((L-55.)/5.);
+      vec3 c=b>=3.?vec3(1.,.3,.25):b>=2.?vec3(1.,.55,.2):b>=1.?vec3(1.,.78,.3):vec3(1.,.93,.55);
+      float ln=(1.-smoothstep(0.,fw*1.5+1e-4,min(f,1.-f)))*(1.-step(72.5,L)),a=L<55.?smoothstep(53.,55.,L)*.08:.14+.07*min(b,3.);
+      gl_FragColor=vec4(xrFog(c*(.6+.6*ln),vW,.6),(a+ln*.45)*uDataA);}`,
+    {u:{uA:{value:XA.seg.map(s=>xv3(s.A))},uB:{value:XA.seg.map(s=>xv3(s.B))},uK:{value:XA.seg.map(s=>s.K)},uDataA:{value:0}}});
+  const nq=new T.Mesh(new T.PlaneGeometry(44000,44000),nm);nq.position.set(ctr[0],ctr[1],1.6);nq.renderOrder=3;nq.frustumCulled=false;grp.add(nq);XA.noise=nq;
+  // the flight paths in use: dashed light in the sky (arrivals white, departures amber)
+  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2*3),3));
+  pg.setAttribute('aK',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2),1));
+  const pm=xrMat(`uniform float uDataA;varying vec3 vW;varying float vK;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
+      float s=step(.45,fract(length(vW.xy)/90.));vec3 c=vK>.5?vec3(1.,.72,.35):vec3(.85,.95,1.);
+      gl_FragColor=vec4(xrFog(c*(.25+.5*s),vW,.5)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
+    `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
+  const pl=new T.LineSegments(pg,pm);pl.frustumCulled=false;pl.renderOrder=44;grp.add(pl);XA.paths=pl;
+  // planes: a light with a blinking strobe, kept a size on screen, and a short trail
+  const N=16,g=new T.InstancedBufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(N*4),4));g.instanceCount=0;
+  const qm=xrMat(`uniform float uDataA;varying vec2 vQ;varying float vS;varying vec3 vW;
+    void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
+      float bl=step(.86,fract(uTime*.9+vS*.37));vec3 c=vec3(1.,.97,.9)*(smoothstep(.45,.2,r)*1.6+exp(-r*r*4.)*.35)+vec3(1.,.35,.3)*bl*smoothstep(.7,.3,r)*1.2;
+      gl_FragColor=vec4(xrFog(c,vW,.35)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0},uVP:{value:new T.Vector2(1,1)}}},
+    `attribute vec4 aC;uniform vec2 uVP;varying vec2 vQ;varying float vS;varying vec3 vW;
+    void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float s=9.*clamp(5000./distance(aC.xyz,uCam),.85,1.8);
+      c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vS=aC.w;vW=aC.xyz;gl_Position=c;}`);
+  const pq=new T.Mesh(g,qm);pq.frustumCulled=false;pq.renderOrder=46;grp.add(pq);XA.planes=pq;
+  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));tg.setAttribute('aE',new T.Float32BufferAttribute(new Float32Array(N*2).map((_,i)=>i%2),1));
+  const tm=xrMat(`uniform float uDataA;varying float vE;varying vec3 vW;void main(){gl_FragColor=vec4(xrFog(vec3(.9,.95,1.)*vE*vE*.7,vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
+    `attribute float aE;varying float vE;varying vec3 vW;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
+  const tl=new T.LineSegments(tg,tm);tl.frustumCulled=false;tl.renderOrder=45;grp.add(tl);XA.trail=tl;
+}
+// the runway direction in use: into the wind
+function xaDir(){if(!S.wx)return 30;return Math.cos((S.wx.wd-300)*D2R)>=0?30:12}
+// every frame: the paths in use and where each plane is (DEMO timing on the X-ray clock)
+function xaFrame(now){
+  if(!XA.planes)return;
+  const dir=xaDir();
+  if(dir!==XA.dir||!XA.pathsSet){XA.dir=dir;XA.pathsSet=1;const S2=XA.seg.filter(s=>s.dir===dir),p=XA.paths.geometry.attributes.position,k=XA.paths.geometry.attributes.aK;
+    S2.forEach((s,i)=>{p.setXYZ(i*2,...s.A);p.setXYZ(i*2+1,...s.B);k.setX(i*2,s.k);k.setX(i*2+1,s.k)});p.needsUpdate=true;k.needsUpdate=true}
+  const P=[],tr=[],lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  XA.seg.filter(s=>s.dir===dir).forEach((s,i)=>{
+    const dur=s.k?XA_DEP:XA_ARR,off=i*37+(s.k?XA_GAP/2:0);
+    for(let n=0;n<3;n++){const t=((now+off)%XA_GAP+n*XA_GAP)/dur;if(t>1)continue;
+      const tt=s.k?Math.pow(t,1.15):t,p=lerp3(s.A,s.B,tt),q=lerp3(s.A,s.B,Math.max(0,tt-(s.k?.012:.008)));P.push([...p,i*3+n]);tr.push(q,p)}
+  });
+  const a=XA.planes.geometry.attributes.aC,N=Math.min(P.length,16);for(let i=0;i<N;i++)a.setXYZW(i,...P[i]);a.needsUpdate=true;XA.planes.geometry.instanceCount=N;
+  const tp=XA.trail.geometry.attributes.position;for(let i=0;i<16;i++){const A=tr[i*2]||[0,0,-1e4],B=tr[i*2+1]||[0,0,-1e4];tp.setXYZ(i*2,...A);tp.setXYZ(i*2+1,...B)}tp.needsUpdate=true;
+}
+// the yearly noise estimate at a ground point (scene metres), the same sum as the ground layer
+function xaNoise(x,y){
+  let e=0;for(const s of XA.seg){const ab=[s.B[0]-s.A[0],s.B[1]-s.A[1],s.B[2]-s.A[2]],ap=[x-s.A[0],y-s.A[1],-s.A[2]],L2=ab[0]**2+ab[1]**2+ab[2]**2,t=clamp((ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/L2,0,1);
+    const r=Math.max(30,Math.hypot(ap[0]-ab[0]*t,ap[1]-ab[1]*t,ap[2]-ab[2]*t));e+=Math.pow(10,(s.K-20*Math.log10(r/300)-.002*(r-300))/10)}
+  return 10*Math.log10(Math.max(e,1e-9));
+}
+function xaRows(s){
+  if(!XA.seg.length||!subOn('xair'))return '';
+  let x,y;
+  if(s.k==='spot')[x,y]=xrS(s.e,s.n);else if(s.k==='po'){x=XM.po[s.i].x;y=XM.po[s.i].y}else if(s.k==='cell')[x,y]=xrS(XM.cells[s.i].e,XM.cells[s.i].n);
+  else if(s.k==='home'){const H=xmHome();x=H.x;y=H.y}else if(s.k==='bld'){x=XR.B[s.i][0];y=XR.B[s.i][1]}else return '';
+  const L=xaNoise(x,y),w=L>=65?'loud':L>=55?'noticeable':L>=45?'some aircraft heard':'quiet';
+  return rw('Aircraft noise',`≈ ${Math.round(L)} dB Lden · ${w} <span class="xdm xes">ESTIMATE</span>`,'From the DXB flight paths, both directions, a year\'s average; not a measured contour');
+}
+
+// ---------- X-ray live traffic (step 4 of the X-ray plan) ----------
+// With a Mapbox token (the live site injects one; tests pass ?mbt=), the X-ray reads Mapbox Traffic v1 round the home every
+// 5 minutes: vector tiles, layer "traffic", congestion low / moderate / heavy / severe on each direction of each road. It is
+// drawn over the roads: a ribbon per direction (offset to its right), coloured by congestion, its car streaks as slow and
+// dense as the congestion; the DEMO streaks on the OpenStreetMap roads stop. Without a token, or if the tiles do not load,
+// the roads keep the DEMO pattern. Attribution: © Mapbox, in the key.
+const XT={st:0,t:0,lines:[],mesh:null,live:false,n:0,err:''};
+const XT_Z=13,XT_R=6500,XT_EVERY=300;                       // zoom, radius round the home (m), seconds between reads
+const XTC=['low','moderate','heavy','severe'],XTSP=[22,12,5,1.6],XTGAP=[62,40,26,17];
+// a vector tile's layers (protobuf, Mapbox Vector Tile 2.1): names, keys, values, features (tags, type, geometry)
+function mvtLayers(buf){
+  let p=0;const td=new TextDecoder(),rd=()=>{let v=0,s=1,b;do{b=buf[p++];v+=(b&127)*s;s*=128}while(b&128);return v};
+  const str=()=>{const l=rd(),t=td.decode(buf.subarray(p,p+l));p+=l;return t},end=()=>{const l=rd();return p+l};   // the length first, then where it ends
+  const skip=w=>{if(w===0)rd();else if(w===1)p+=8;else if(w===2){const l=rd();p+=l}else if(w===5)p+=4};
+  const out={};
+  while(p<buf.length){const k=rd();
+    if((k>>3)!==3||(k&7)!==2){skip(k&7);continue}
+    const e=end(),L={name:'',keys:[],vals:[],ext:4096,features:[]};
+    while(p<e){const k2=rd(),f2=k2>>3,w2=k2&7;
+      if(f2===1)L.name=str();
+      else if(f2===3)L.keys.push(str());
+      else if(f2===5)L.ext=rd();
+      else if(f2===2){const e2=end(),F={tags:[],type:0,geom:[]};
+        while(p<e2){const k3=rd(),f3=k3>>3;
+          if((f3===2||f3===4)&&(k3&7)===2){const e3=end(),a=[];while(p<e3)a.push(rd());if(f3===2)F.tags=a;else F.geom=a}
+          else if(f3===3)F.type=rd();else skip(k3&7)}
+        L.features.push(F)}
+      else if(f2===4){const e2=end();let v=null;
+        while(p<e2){const k3=rd(),f3=k3>>3,w3=k3&7;
+          if(f3===1)v=str();else if(w3===0){const x=rd();v=f3===7?!!x:f3===6?(x%2?-(x+1)/2:x/2):x}
+          else if(w3===5){v=new DataView(buf.buffer,buf.byteOffset+p,4).getFloat32(0,true);p+=4}else if(w3===1){v=new DataView(buf.buffer,buf.byteOffset+p,8).getFloat64(0,true);p+=8}else skip(w3)}
+        L.vals.push(v)}
+      else skip(w2)}
+    out[L.name]=L}
+  return out;
+}
+function mvtLines(g){const L=[];let x=0,y=0,i=0,cur=null;const zz=v=>v%2?-(v+1)/2:v/2;
+  while(i<g.length){const c=g[i++],id=c&7,n=c>>3;if(id===1||id===2){for(let k=0;k<n&&i+1<g.length;k++){x+=zz(g[i++]);y+=zz(g[i++]);if(id===1){cur=[];L.push(cur)}if(cur)cur.push([x,y])}}}
+  return L}
+// the tiles round the home at zoom 13 (about 4.4 km a tile here)
+function xtTiles(){
+  const n=2**XT_Z,tx=l=>Math.floor((l+180)/360*n),ty=a=>{const r=a*D2R;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+  const T=[];for(let x=tx(LON0-XT_R/MLON);x<=tx(LON0+XT_R/MLON);x++)for(let y=ty(LAT0+XT_R/MLAT);y<=ty(LAT0-XT_R/MLAT);y++)T.push([XT_Z,x,y]);return T;
+}
+async function xtLoad(){
+  const tok=liveToken();if(!tok||XT.st===1)return;XT.st=1;XT.t=performance.now()/1000;
+  try{
+    const L=[],n=2**XT_Z;
+    await Promise.all(xtTiles().map(async([z,x,y])=>{
+      const r=await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-traffic-v1/${z}/${x}/${y}.vector.pbf?access_token=${encodeURIComponent(tok)}`);
+      if(r.status===404||r.status===204)return;if(!r.ok)throw new Error('http '+r.status);
+      const lay=mvtLayers(new Uint8Array(await r.arrayBuffer())).traffic;if(!lay)return;
+      const ci=lay.keys.indexOf('congestion');
+      for(const f of lay.features){
+        if(f.type!==2)continue;let cg=0;for(let k=0;k+1<f.tags.length;k+=2)if(f.tags[k]===ci)cg=Math.max(0,XTC.indexOf(lay.vals[f.tags[k+1]]));
+        for(const line of mvtLines(f.geom)){
+          const P=[];for(const [px,py] of line){const X=x+px/lay.ext,Y=y+py/lay.ext,lon=X/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*R2D;
+            const e=(lon-LON0)*MLON,nn=(lat-LAT0)*MLAT;P.push(xrS(e,nn))}
+          if(P.length<2||Math.min(...P.map(q=>Math.hypot(q[0]-xmHome().x,q[1]-xmHome().y)))>XT_R)continue;
+          // to the right of the direction of travel, 3.5 m, so the two directions sit side by side
+          const Q=P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [q[0]+dy/l*3.5,q[1]-dx/l*3.5]});
+          L.push({P:Q,c:cg});
+        }
+      }
+    }));
+    XT.lines=L;xtBuild();XT.st=2;XT.live=true;XT.n=L.length;
+  }catch(e){XT.st=-1;XT.live=false;XT.err=String(e).slice(0,120);(window.__lensErr=window.__lensErr||[]).push('traffic '+XT.err)}
+  if(shownL>=0&&XR.want)renderIntel(shownL,false);
+}
+function xtBuild(){
+  const T=TW.T,grp=XM.obj.xroad;if(!grp)return;
+  if(XT.mesh){grp.remove(XT.mesh);XT.mesh.geometry.dispose()}
+  const g=xmRibbon(XT.lines.map((l,i)=>({P:l.P,w:9,c:l.c,one:1,z:.6,p:[XTSP[l.c],XTGAP[l.c],1,i]})));
+  if(!XT.mat)XT.mat=xrMat(`uniform float uDataA;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
+    void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
+      float u=vR.x,v=vR.y;int cg=int(vR.z+.5);
+      vec3 c=cg==0?vec3(.2,.9,.5):cg==1?vec3(1.,.72,.22):cg==2?vec3(1.,.32,.25):vec3(.95,.1,.3);
+      float core=exp(-v*v*3.5),gap=vP.y,s=u-uTime*vP.x+fract(vP.w*.618)*gap,m=mod(s,gap),Lc=7.;
+      float car=m<Lc?pow(max(m,0.)/Lc,1.4):0.;car=mix(car,.4*Lc/gap,smoothstep(.4,1.6,fwidth(u)/Lc));
+      gl_FragColor=vec4(xrFog(xrWave(c*core*(.75+1.4*car),d),vW,.55)*uDataA,1.);}`,{add:true,u:{uDataA:{value:1}}},XRV2);
+  XT.mesh=new T.Mesh(g,XT.mat);XT.mesh.frustumCulled=false;XT.mesh.renderOrder=13;grp.add(XT.mesh);
+}
+// every X-ray frame: read again every 5 minutes; while live, the DEMO streaks on the roads stop
+function xtFrame(now){
+  if(XM.st!==2)return;
+  const n=performance.now()/1000;if(liveToken()&&(XT.st===0||(XT.st===2&&n-XT.t>XT_EVERY)))xtLoad();
+  XM.roadMat.uniforms.uLiveDim.value=XT.live?1:0;if(XT.live)XM.roadMat.uniforms.uTraf.value=0;
+}
+// traffic on a road now: the congestion of the nearest live segment to the road's middle
+function xtNear(x,y){let b=60,c=-1;for(const l of XT.lines)for(const q of l.P){const d=Math.hypot(q[0]-x,q[1]-y);if(d<b){b=d;c=l.c}}return c}
 
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
 // Layout and position come from the 3D model (twin.js). Prices are demo.
