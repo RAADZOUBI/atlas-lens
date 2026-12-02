@@ -35,7 +35,8 @@ const ISL=w2s(-330,-470),CW2=w2s(-31.6,-29.3);
     await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;__lens.xr(true)});
     await pg.waitForFunction(()=>document.body.classList.contains('xr2')&&__lens.xm.st===2,null,{timeout:150000});
   }
-  await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;if(__lens.xrP>=1)__lens.bnMood(true);else __lens.bones(true)});
+  // the test clock is pinned (dt 0), so the X-ray to Bones crossfade is pinned too
+  await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;if(__lens.xrP>=1){window.__bnHold=1;__lens.bnMood(true)}else __lens.bones(true)});
   await pg.waitForFunction(()=>__lens.bn.built&&__lens.bn.st===2&&__lens.bn.M>=1,null,{timeout:150000}).catch(async()=>console.log('bones not ready',await pg.evaluate('JSON.stringify(__lens.bn)')));
   await pg.evaluate(()=>{const h=document.querySelector('#xhint');if(h)h.hidden=true});
   console.log(T(),'bones',await pg.evaluate('JSON.stringify(__lens.bn)'),'classes',await pg.evaluate('document.body.className'));
@@ -46,7 +47,7 @@ const ISL=w2s(-330,-470),CW2=w2s(-31.6,-29.3);
   if(want('tap')){await pg.evaluate(()=>__lens.bnSel({k:'cw1'}));await raf();await pg.waitForTimeout(700);
     console.log(T(),'card',await pg.evaluate(()=>{const e=document.querySelector('.bsel');return e?e.innerText.replace(/\s+/g,' ').slice(0,400):'none'}));await shot('tap')}
   if(want('night')){await pg.evaluate(()=>__lens.bnSel(null));await at(1170,{T:[ISL[0],ISL[1],0],d:ph?4200:3300,az:azB(222),el:.5});await shot('night')}
-  if(want('mix')){await pg.evaluate(()=>{window.__bnHold=.5});await at(615,{T:[ISL[0],ISL[1],0],d:3300,az:azB(222),el:.5});await shot('mix');await pg.evaluate(()=>{window.__bnHold=null})}
+  if(want('mix')){await pg.evaluate(()=>{window.__bnHold=.5});await at(615,{T:[ISL[0],ISL[1],0],d:3300,az:azB(222),el:.5});await shot('mix');await pg.evaluate(()=>{window.__bnHold=1})}
   console.log(errs.length?errs.slice(0,8).join('\n'):'no page errors');
   console.log('lensErr',await pg.evaluate('JSON.stringify(window.__lensErr||[])'));
   await b.close();
