@@ -140,7 +140,7 @@ const bnIn=(x,y,f)=>{let c=false;for(let i=0,k=f.length-2;i<f.length;k=i,i+=2){c
 function bnBuild(){
   const T=TW.T,cv=$('#bn');BN.cv=cv;
   const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
-  ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.AgXToneMapping;ren.toneMappingExposure=1.05;ren.setClearColor(0x000000,0);
+  ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.NeutralToneMapping;ren.toneMappingExposure=.94;ren.setClearColor(0x000000,0);
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,16/9,2,60000);cam.matrixAutoUpdate=false;
   BN.ren=ren;BN.scene=scene;BN.cam=cam;
@@ -180,7 +180,7 @@ function bnGround(){
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
     for(const f of T.ShapeUtils.triangulateShape(pts,[]))for(const k of f)pos.push(pts[k].x,pts[k].y,0)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-  const l=new T.Mesh(g,bnStd(0xdcdad3,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
+  const l=new T.Mesh(g,bnStd(0xd3d0c8,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
 }
 // the rest of Dubai: one white box per radar footprint (hidden inside the island's disc once the island has loaded)
 function bnCity(){
@@ -241,7 +241,7 @@ function bnMarks(){
       float a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265),inW=(1.-smoothstep(uWH-.006,uWH,da))*uViewK;
       float f=1.-smoothstep(uWR*.5,uWR,L);vec2 g=vW.xy/50.,gg=abs(fract(g-.5)-.5)/fwidth(g);float gl=1.-min(min(gg.x,gg.y),1.);
       float rr=abs(fract(L/250.+.5)-.5)*250.,rl=1.-smoothstep(0.,fwidth(L)*1.5+.6,rr),ed=1.-smoothstep(0.,fwidth(da)*1.5,abs(da-uWH));
-      float al=(.045+.085*inW+gl*.05*(1.-smoothstep(300.,1400.,L))+rl*.22+ed*.3*uViewK*step(30.,L))*f*uPlaneK;
+      float al=(.012+.04*inW+gl*.035*(1.-smoothstep(300.,1400.,L))+rl*.2+ed*.3*uViewK*step(30.,L))*f*uPlaneK;
       gl_FragColor=vec4(mix(vec3(.30,.82,1.),vec3(.18,.74,.98),inW),al);}`});
   const pl=new T.Mesh(new T.CircleGeometry(BN_WR,160),pm);pl.position.set(U.uHome.value.x,U.uHome.value.y,bnFZ());pl.renderOrder=30;pl.frustumCulled=false;BN.scene.add(pl);BN.plane=pl;
   const dm=new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:.85,depthTest:false,fog:false});
@@ -265,7 +265,7 @@ function bnIsland(){
   const A=new BnAcc();
   for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
-  const GM={rest:bnStd(0xe6e4de,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xdedcd6,{rings:true}),park:bnStd(0xdfe4d6,{rings:true},{roughness:.95}),
+  const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
     water:bnStd(0x1446c4,{water:true,rings:true},{roughness:.22}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x0c2c7c,{},{roughness:.5})};
   for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m)}
   // buildings: one mesh; parapets and roof plant in their own
@@ -346,9 +346,9 @@ function bnRender(C,now){
   const s=sunSel(),d=sunDir(s.az,s.el),el=s.el,day=clamp((el+6)/12,0,1),up=clamp(el/12,0,1);
   U.uDay.value=day;U.uSunV.value.set(d[0],d[1],d[2]).normalize();U.uNight.value=1-clamp((el+4)/8,0,1);
   const sun=BN.sun,warm=1-clamp((el-2)/22,0,1);
-  sun.color.setRGB(1,1-.2*warm,1-.42*warm);sun.intensity=3.1*clamp((el+.5)/6,0,1);sun.castShadow=on&&el>.5;
-  BN.hemi.intensity=.22+.35*(1-day);BN.hemi.color.setRGB(.9-.45*(1-day),.94-.38*(1-day),1-.2*(1-day));
-  BN.scene.environmentIntensity=.16+.72*day;BN.scene.fog.color.setRGB(.13+.74*day,.16+.73*day,.22+.7*day);
+  sun.color.setRGB(1,1-.2*warm,1-.42*warm);sun.intensity=3*clamp((el+.5)/6,0,1);sun.castShadow=on&&el>.5;
+  BN.hemi.intensity=.1+.4*(1-day);BN.hemi.color.setRGB(.9-.45*(1-day),.94-.38*(1-day),1-.2*(1-day));
+  BN.scene.environmentIntensity=.12+.46*day;BN.scene.fog.color.setRGB(.13+.74*day,.16+.73*day,.22+.7*day);
   // the shadow's reach follows what the camera looks at
   let F;if(XF.C)F=[XF.T[0],XF.T[1],0];else{const f=[-C.M[2],-C.M[5],-C.M[8]],t=f[2]<-.03?clamp(-C.z/f[2],50,6000):900;F=[C.x+f[0]*t,C.y+f[1]*t,0]}
   const dist=Math.hypot(C.x-F[0],C.y-F[1],C.z),ext=clamp(dist*.8,320,3600),sn=ext/256;F[0]=Math.round(F[0]/sn)*sn;F[1]=Math.round(F[1]/sn)*sn;
@@ -373,7 +373,7 @@ function bnDim(C){
   const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1;for(const i of [2,3,4,5]){const s=i%2?1:-1;v[i][0]=C2[0]+s*T*r[0]/rl;v[i][1]=C2[1]+s*T*r[1]/rl}
   const seg=[0,1,2,3,4,5];let j=0;for(const i of seg){a[j++]=v[i][0];a[j++]=v[i][1];a[j++]=v[i][2]}
   L.geometry.setDrawRange(0,6);L.geometry.attributes.position.needsUpdate=true;
-  if(lab){lab.dataset.x=x;lab.dataset.y=y;lab.dataset.z=h;const ht=`${esc(t[4])}<span>${Math.round(h-z0)} m${t[5]?' · '+t[5]:''}</span>`;if(lab.dataset.k!==ht){lab.dataset.k=ht;lab.innerHTML=ht}}
+  if(lab){lab.dataset.x=x;lab.dataset.y=y;lab.dataset.z=h;const ht=`${Math.round(h-z0)} m${t[5]?`<span>${t[5]}</span>`:''}`;if(lab.dataset.k!==ht){lab.dataset.k=ht;lab.innerHTML=ht}}
 }
 function bnDimOf(s){
   const C=S.cam;if(!C)return null;
