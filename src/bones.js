@@ -392,16 +392,20 @@ function bnLabels(C,on){
   const fit=(el,q)=>q.front&&q.X>=LW.l+8&&q.X+(el._w||(el._w=el.offsetWidth)||170)+14<=LW.r&&q.Y>=LW.t+40&&q.Y<=LW.b-30;
   const bx=[];
   const put=(el,ps,show)=>{if(!el)return;if(!show){el.hidden=true;return}if(el.hidden){el.hidden=false;el._w=0;el._h=0}
-    for(const p of (Array.isArray(ps[0])?ps:[ps])){const q=prj(C,p);if(fit(el,q)){el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`;
-      const dm=el.classList.contains('dm');bx.push({x:q.X+(dm?9:7)-4,y:q.Y-(dm?30:11)-4,w:el._w+8,h:(el._h||(el._h=el.offsetHeight)||34)+8});return}}el.hidden=true};
+    const dm=el.classList.contains('dm');
+    for(const p of (Array.isArray(ps[0])?ps:[ps])){const q=prj(C,p);if(!fit(el,q))continue;
+      const r={x:q.X+(dm?9:7)-4,y:q.Y-(dm?30:11)-4,w:el._w+8,h:(el._h||(el._h=el.offsetHeight)||34)+8};
+      if(bx.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y))continue;   // Bones labels never sit on each other
+      el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`;bx.push(r);return}
+    el.hidden=true};
   const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1,f=[-C.M[2],-C.M[5]],fl=Math.hypot(f[0],f[1])||1,R2=[r[0]/rl,r[1]/rl],F2=[f[0]/fl,f[1]/fl];
   const nA=BN.above.length,nV=BN.above.filter(a=>a.view).length;
+  const dl=L.dim;if(dl&&BN.dim.visible){if(dl.dataset.k!==dl._k){dl._k=dl.dataset.k;dl._w=0}put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true)}else if(dl)dl.hidden=true;
   if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m up · ${nA} tower${nA===1?'':'s'} rise above it${subOn('bview')&&nV?` · ${nV} in your view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht;L.floor._w=0}}
   const fr=BN_WR*.55,fp=(u,v)=>[H.x+(R2[0]*u-F2[0]*v)*fr,H.y+(R2[1]*u-F2[1]*v)*fr,FZ];
   put(L.floor,[fp(.62,.2),fp(-.7,.2),fp(.4,.5),fp(-.5,.5),fp(.3,-.3),fp(-.4,-.3)],on&&subOn('bfloor'));
   [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
     put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
-  const dl=L.dim;if(dl&&BN.dim.visible){if(dl.dataset.k!==dl._k){dl._k=dl.dataset.k;dl._w=0}put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true)}else if(dl)dl.hidden=true;
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
     const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
   BNBOX=on&&bx.length&&document.body.classList.contains('bn2')?bx:null;
