@@ -11,10 +11,13 @@ const LAYERS=[
     {id:'xair',n:'Flights & noise',fx:1},
     {id:'xwind',n:'Wind · live',fx:1}]},
   {g:'bn',n:'Bones',sub:[
+    {id:'btag',n:'Heights',fx:1},
+    {id:'bproj',n:'Projects',fx:1},
+    {id:'bstat',n:'Status',fx:1},
+    {id:'bdist',n:'Distances',fx:1},
     {id:'bfloor',n:'Your floor',fx:1},
-    {id:'bview',n:'Your view',fx:1},
-    {id:'bring',n:'Rings',fx:1},
-    {id:'bdim',n:'Heights',fx:1},
+    {id:'bview',n:'Your view',fx:1,off:1},
+    {id:'bring',n:'Rings',fx:1,off:1},
     {id:'btree',n:'Trees',fx:1},
     {id:'bcity',n:'Rest of Dubai',fx:1}]},
   {g:'land',n:'Landmarks',sub:[

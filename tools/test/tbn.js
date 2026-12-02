@@ -46,6 +46,8 @@ const ISL=w2s(-330,-470),CW2=w2s(-31.6,-29.3);
   if(want('floor')){await at(615,{T:[CW2[0],CW2[1],0],d:ph?3600:2700,az:azB(205),el:.7});await shot('floor')}
   if(want('tap')){await pg.evaluate(()=>__lens.bnSel({k:'cw1'}));await raf();await pg.waitForTimeout(700);
     console.log(T(),'card',await pg.evaluate(()=>{const e=document.querySelector('.bsel');return e?e.innerText.replace(/\s+/g,' ').slice(0,400):'none'}));await shot('tap')}
+  if(want('filter')){await pg.evaluate(()=>{__lens.bnSel(null);__lens.bnHF(1)});await at(615,{T:[ISL[0],ISL[1],0],d:ph?4200:3300,az:azB(222),el:.5});await shot('filter');
+    await pg.evaluate(()=>__lens.bnHF(2));await at(615);await shot('above');await pg.evaluate(()=>__lens.bnHF(0))}
   if(want('night')){await pg.evaluate(()=>__lens.bnSel(null));await at(1170,{T:[ISL[0],ISL[1],0],d:ph?4200:3300,az:azB(222),el:.5});await shot('night')}
   if(want('mix')){await pg.evaluate(()=>{window.__bnHold=.5});await at(615,{T:[ISL[0],ISL[1],0],d:3300,az:azB(222),el:.5});await shot('mix');await pg.evaluate(()=>{window.__bnHold=1})}
   console.log(errs.length?errs.slice(0,8).join('\n'):'no page errors');

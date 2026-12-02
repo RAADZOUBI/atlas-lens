@@ -6,7 +6,7 @@
 // what is around it, what will block my view): your floor as a plane with the towers that rise above it, the view from 4503
 // tinted where a tower stands above your floor, rings round the home and heights drawn like an architect's drawing.
 // Its own canvas (#bn), lit with three.js's standard materials; X-ray's canvas fades under it (BN.M, 0 = X-ray, 1 = Bones).
-const BONES_URL=CDN+'82821806-64f8-4c78-b208-be5a324c9cb3.json';   // tools/bones_data.py: island_geo.json (OSM) to this file
+const BONES_URL=CDN+'3a668d9e-1a3f-460f-9fbb-4b240a2cff5b.json';   // v3: tools/bones (bones_data.py + proj.py): the island and its projects
 const BN={want:false,M:0,built:false,busy:false,err:'',st:0,d:null,ren:null,scene:null,cam:null,cv:null,sun:null,hemi:null,U:null,sel:null,
   isl:null,ib:[],city:null,ci:[],cw:{},burj:null,trees:null,plane:null,dim:null,lab:{},dc:[0,0],tl:0,above:[],cnt:{isl:0,map:0,est:0,box:0,city:0}};
 const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; the model's base; your floor's reach round the home
@@ -62,7 +62,7 @@ vBW=(modelMatrix*bw).xyz;vBN=normalize(mat3(modelMatrix)*bq);}
 ${o.h==='attr'?'vH=aH;':o.h==='inst'?'vH=1.;\n#ifdef USE_INSTANCING\nvH=length(instanceMatrix[2].xyz);\n#endif\n':typeof o.h==='number'?`vH=${o.h.toFixed(1)};`:'vH=0.;'}
 ${o.sel==='attr'?'vId=aId;':''}${o.sel==='inst'?'vSelI=abs(float(gl_InstanceID)-uSelI)<.5?1.:0.;':''}`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;varying float vH;
+uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK,uHF;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;varying float vH;
 ${o.sel==='attr'?'varying float vId;':''}${o.sel==='inst'?'varying float vSelI;':''}
 float bnLine(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.5,abs(d));}`)
     .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -82,6 +82,10 @@ ${o.fac?`{float wall=1.-smoothstep(.3,.6,abs(vBN.z));
   float gm=(1.-smoothstep(.022,.022+fwu*1.4,du))*(1.-smoothstep(.22,.55,fwu))*.42;
   float gg=max(gf,gm)*wall;diffuseColor.rgb*=1.-.3*gg;
   diffuseColor.rgb*=mix(1.,mix(.7,1.,smoothstep(0.,11.,vBW.z)),wall);}`:''}
+${o.hf?`if(uHF>.5&&vH>0.){vec3 c=vec3(1.);
+  if(uHF<1.5)c=vH<30.?vec3(1.):vH<80.?vec3(.86,.93,.98):vH<150.?vec3(.66,.84,.96):vH<200.?vec3(.44,.7,.93):vec3(.24,.52,.88);
+  else c=vH>uPlaneZ?vec3(.44,.77,.95):vec3(1.);
+  diffuseColor.rgb*=c;bnGlass*=.4;}`:''}
 ${o.view?`if(uViewK>0.&&vBW.z>uPlaneZ+.4){vec2 v=vBW.xy-uHome;float L=length(v),a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265);
   float k=(1.-smoothstep(uWH-.004,uWH,da))*(1.-smoothstep(uWR*.82,uWR,L))*step(60.,L)*uViewK;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.80,.95),.55*k);}`:''}
 ${o.sel==='attr'?'if(abs(vId-uSelA)<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.74,.38),.5);':''}
@@ -164,7 +168,7 @@ function bnBuild(){
   const wc=d=>{const [x,y]=dirS(Math.sin(d*D2R),Math.cos(d*D2R));return Math.atan2(y,x)};
   BN.U={uReveal:{value:0},uHome:{value:new T.Vector2(hx,hy)},uTime:{value:0},uPlaneZ:{value:bnFZ()},uPlaneK:{value:0},uViewK:{value:0},
     uWC:{value:wc((BN_VIEW[0]+BN_VIEW[1])/2)},uWH:{value:(BN_VIEW[1]-BN_VIEW[0])/2*D2R},uWR:{value:BN_WR},uNight:{value:0},uRingK:{value:0},uRimK:{value:0},
-    uDiscR:{value:0},uDC:{value:new T.Vector2()},uSelA:{value:-9},uSelI:{value:-1},uSky:{value:0},uDay:{value:1},uSunV:{value:new T.Vector3(0,0,1)},uCam:{value:new T.Vector3()}};
+    uDiscR:{value:0},uDC:{value:new T.Vector2()},uHF:{value:bnHFget()},uSelA:{value:-9},uSelI:{value:-1},uSky:{value:0},uDay:{value:1},uSunV:{value:new T.Vector3(0,0,1)},uCam:{value:new T.Vector3()}};
   // light: the sun (shadows), a soft sky and an image of the sky for reflections
   const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;const ss=isPhone()?2048:4096;sun.shadow.mapSize.set(ss,ss);
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.9;scene.add(sun,sun.target);BN.sun=sun;
@@ -216,7 +220,7 @@ function bnCity(){
       a:Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),h:Math.max(3,BI[i+8])});
   }
   const box=new T.BoxGeometry(1,1,1);box.translate(0,0,.5);
-  const im=new T.InstancedMesh(box,bnStd(0xebebe7,{grow:'inst',h:'inst',fac:true,view:true,plane:true,sel:'inst'},{roughness:.78,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),B.length);
+  const im=new T.InstancedMesh(box,bnStd(0xebebe7,{grow:'inst',h:'inst',hf:true,fac:true,view:true,plane:true,sel:'inst'},{roughness:.78,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),B.length);
   BN.ci=B;bnCityMat(im,false);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;BN.scene.add(im);BN.city=im;BN.cnt.city=B.length;
 }
 function bnCityMat(im,hideDisc){
@@ -240,7 +244,7 @@ function bnBurj(){
   for(const [r,h] of segs){const c=new T.CylinderGeometry(r*.9,r,h,6,1);c.rotateX(Math.PI/2);c.translate(0,0,z+h/2);gs.push(c);z+=h}
   const sp=new T.CylinderGeometry(.5,3,828-z,6,1);sp.rotateX(Math.PI/2);sp.translate(0,0,z+(828-z)/2);gs.push(sp);
   const g=TW.X.merge(gs,false),[bx,by]=xrS(-7467,-1405);
-  const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true,h:828},{roughness:.55,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
+  const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true,h:828,hf:true},{roughness:.55,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
   BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e)e.position.copy(b.position);
 }
 // Creek Waters 2 and 1 from the lens's own model: podium, floor slabs with glass balconies, a glass core set back, a two-step crown;
@@ -256,13 +260,14 @@ function bnHero(){
     A.prism('crown',[bnRing(t,-L/2+1.2,L/2-1.2,-W/2+1.2,W/2-1.2)],top,top+cr*.62,{h:top+cr});
     A.prism('crown',[bnRing(t,-L/2+4.5,L/2-4.5,-W/2+4.5,W/2-4.5)],top+cr*.62,top+cr,{h:top+cr});
     if(t.id==='cw2'){const u=twUnit('03'),zb=twY(t,45)+.17;A.prism('home',[bnRing(t,Math.max(u.r[0],-L/2+ins-.05),u.r[1],u.r[2],Math.min(u.r[3],W/2-ins+.05))],zb,zb+f-.36)}
-    const o={view:t.id!=='cw2',plane:t.id!=='cw2'},G=new T.Group();
-    const mats={pod:bnStd(0xecece8,Object.assign({fac:true,ftf:4.25,h:P[1]},o),PO),
+    const o={view:t.id!=='cw2',plane:t.id!=='cw2',hf:true,h:top+cr},G=new T.Group();
+    const mats={pod:bnStd(0xecece8,Object.assign({},o,{fac:true,ftf:4.25,h:P[1]}),PO),
       core:bnStd(0xd0d9e1,o,Object.assign({roughness:.2,metalness:.04},PO)),
       slab:bnStd(0xfbfbf9,o,Object.assign({roughness:.7},PO)),crown:bnStd(0xe9e5dc,o,Object.assign({roughness:.5},PO)),
       rail:new T.MeshStandardMaterial({color:0xe4edf3,roughness:.08,metalness:0,transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide}),
       home:new T.MeshStandardMaterial({color:0x2fc6f0,emissive:0x3fd6ff,emissiveIntensity:2.4,roughness:.35})};mats.home.userData.home=true;
     const ED={pod:.4,slab:.3,crown:.42,rail:.16};
+    for(const k in mats){mats[k].userData.part=k;mats[k].userData.c0=mats[k].color.getHex()}
     for(const k in mats){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='home'&&k!=='rail';m.receiveShadow=true;m.frustumCulled=false;m.userData.tw=t.id;
       if(k==='rail'){m.userData.noAO=true;m.renderOrder=3}G.add(m);if(ED[k]){const e=bnEdges(g,ED[k],25);if(e){BN.scene.remove(e);e.userData.tw=t.id;G.add(e)}}}
     BN.scene.add(G);BN.cw[t.id]=G;
@@ -284,6 +289,7 @@ function bnMarks(){
   const dm=new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:.85,depthTest:false,fog:false});
   const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(30),3));
   const dl=new T.LineSegments(dg,dm);dl.renderOrder=40;dl.frustumCulled=false;BN.scene.add(dl);BN.dim=dl;
+  bnDist();
   const L=$('#bnl');if(L){L.innerHTML='<div class="bl cy" data-b="floor"></div><div class="bl" data-b="r250"></div><div class="bl" data-b="r500"></div><div class="bl" data-b="r1000"></div><div class="bl dm" data-b="dim"></div><div class="bl ed" data-b="rim"></div>';
     L.querySelectorAll('.bl').forEach(e=>{BN.lab[e.dataset.b]=e})}
 }
@@ -311,7 +317,7 @@ function bnIsland(){
   const H=BN.U.uHome.value;
   D.b.forEach((b,i)=>{
     const [h,mh,est,ni]=b,rings=b.slice(4).map(P),ex=rings[0],[bx,by]=bnCtr(ex),ar=bnArea(ex);
-    BN.ib.push({h,mh,est,n:ni>=0?D.nm[ni]:'',x:bx,y:by,a:ar,r:ex});
+    BN.ib.push({h,mh,est,n:ni>=0?D.nm[ni]:'',x:bx,y:by,a:ar,r:ex,p:D.bp?D.bp[i]:-1});
     B.prism('b',rings,mh,h,{c:[bx,by],id:i,cut:'b'});
     if(ar>140&&h-mh>6)B.prism('par',[ex],h,h+.9,{top:false,c:[bx,by],id:i});
     if(h>40&&ar>300){
@@ -324,9 +330,9 @@ function bnIsland(){
       }
     }
   });
-  const bo={grow:'attr',h:'attr',fac:true,view:true,plane:true,sel:'attr'},gb=B.geo('b');
+  const bo={grow:'attr',h:'attr',hf:true,fac:true,view:true,plane:true,sel:'attr'},gb=B.geo('b');
   const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;bnEdges(gb,.34,30);
-  for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
+  for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',h:'attr',hf:true,view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',h:'attr',hf:true,sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
     const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);bnEdges(g,op,30)}
   // trees: white spheres on stalks, three sizes
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
@@ -337,7 +343,7 @@ function bnIsland(){
   bnCityMat(BN.city,true);BN.U.uDiscR.value=D.R;
   // counts for the key, and the towers that rise above your floor within reach
   const c=BN.cnt;c.isl=D.b.length;c.map=D.b.filter(b=>b[2]===0).length;c.est=D.b.filter(b=>b[2]===2).length;c.box=D.b.filter(b=>b[2]===3).length;
-  bnAbove();
+  bnAbove();bnProj();bnTagCands();
 }
 // what rises above level 45 within 2 km, and which of it stands in the view from 4503 (bearing span as seen from the home)
 function bnAbove(){
@@ -401,13 +407,14 @@ function bnRender(C,now){
   U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=dk;
   const cv=subOn('bcity'),tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
   for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv);
+  bnLayersFrame(on);
   bnDim(C);bnLabels(C,on);
   if(BN.comp&&on&&!window.__bnNoAO)BN.comp.render();else BN.ren.render(BN.scene,BN.cam);
 }
 // the height dimension: the tapped building, else Creek Waters 2
 function bnDim(C){
   const L=BN.dim,lab=BN.lab.dim;if(!L)return;
-  const t=bnDimOf(BN.sel);L.visible=!!t&&subOn('bdim')&&XR.P>=1;if(!L.visible){if(lab)lab.hidden=true;return}
+  const t=BN.sel?bnDimOf(BN.sel):null;L.visible=!!t&&XR.P>=1;if(!L.visible){if(lab)lab.hidden=true;return}
   const [x,y,h,z0]=t,a=L.geometry.attributes.position.array,T=9,C2=[x,y];
   const v=[[C2[0],C2[1],z0],[C2[0],C2[1],h],[C2[0]-T,C2[1],z0],[C2[0]+T,C2[1],z0],[C2[0]-T,C2[1],h],[C2[0]+T,C2[1],h]];
   // ticks drawn across the line, square to the camera
@@ -427,6 +434,55 @@ function bnDimOf(s){
   if(s.k==='burj'){const [x,y]=xrS(-7467,-1405);return [x+44,y,828,0,'Burj Khalifa','']}
   return null;
 }
+// ---- the layers on the white model: heights on the roofs, the projects on their plots, their status, the height filter, distances ----
+const BN_LM=['burj','difc','frame','dxb','metro','festival','ctower','rak'];   // what the distances layer measures to, from 4503
+function bnHFget(){try{return Math.min(2,Math.max(0,+(localStorage.getItem('atlas.bhf')||0)||0))}catch(e){return 0}}
+function bnDens(){const d=S.dens||'mid',p=isPhone(),k=d==='low'?0:d==='high'?2:1;
+  return {tags:(p?[4,7,11]:[8,15,26])[k],pj:(p?[3,5,8]:[6,11,18])[k],dl:(p?[3,4,6]:[4,6,8])[k]}}
+// Raed's projects (bones.json v3: plots from OpenStreetMap, status and floors from his register and named sources); Creek Waters 1 + 2 from the lens's model
+function bnProj(){
+  const T=TW.T,D=BN.d,P=f=>{const o=[];for(let i=0;i+1<f.length;i+=2){const [x,y]=xrS(f[i],f[i+1]);o.push(x,y)}return o};
+  const pj=(D.p||[]).map(p=>{const r=P(p.plot),[cx,cy]=xrS(p.c[0],p.c[1]);return Object.assign({},p,{r,cx,cy})});
+  TWT.forEach(t=>{const P0=towerPod(t),r=bnRing(t,P0[3]-P0[0]/2-4,P0[3]+P0[0]/2+4,P0[4]-P0[2]/2-4,P0[4]+P0[2]/2+4),[cx,cy]=bnCtr(r);
+    pj.push({n:t.id==='cw2'?'Creek Waters 2':'Creek Waters',st:'uc',hero:t.id,fl:String(t.floors),fs:'Emaar',nt:1,ns:'Emaar',nk:'towers',b:[],r,cx,cy,
+      pr:t.id==='cw2'?'DLD 82% (31 Jul 2026) · Emaar 95% (Sep 2026)':'DLD 81% (3 Aug 2026) · Emaar 94% (Sep 2026)'})});
+  BN.pj=pj;
+  const segs={ink:[],cy:[],pl:[]};
+  pj.forEach(p=>{const a=segs[p.st==='uc'?'cy':p.st==='planned'?'pl':'ink'],r=p.r,n=r.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a.push(r[2*i],r[2*i+1],.9,r[2*j],r[2*j+1],.9)}});
+  BN.pjL={};
+  for(const [k,col,op,dash] of [['ink',0x1b2130,.62,0],['cy',0x1b2130,.9,0],['pl',0x3a4c66,.8,1]]){
+    if(!segs[k].length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(segs[k],3));
+    const m=dash?new T.LineDashedMaterial({color:col,transparent:true,opacity:op,dashSize:10,gapSize:7,depthWrite:false}):new T.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false});
+    const L=new T.LineSegments(g,m);if(dash)L.computeLineDistances();L.frustumCulled=false;L.renderOrder=4;L.userData.noAO=true;BN.scene.add(L);BN.pjL[k]=L}
+}
+// what gets a height on its roof: towers of 45 m and more with a mapped or radar height, Creek Waters 1 + 2, Burj Khalifa
+function bnTagCands(){
+  const c=[];BN.ib.forEach((b,i)=>{if(b.h>=45&&b.est!==2)c.push({x:b.x,y:b.y,z:b.h,h:b.h,e:b.est,k:'isl',i})});
+  TWT.forEach(t=>{const [e,n]=twWorld(t,0,0),[x,y]=xrS(e,n),hh=twY(t,t.floors+1)+(t.id==='cw2'?11.4:10.3);c.push({x,y,z:hh,h:hh,e:0,k:t.id})});
+  {const [x,y]=xrS(-7467,-1405);c.push({x,y,z:828,h:828,e:0,k:'burj'})}
+  BN.tc=c;
+}
+// distances drawn on the ground like a site plan: a dashed line from 4503 to each landmark, a tick at the end
+function bnDist(){
+  const T=TW.T,H=BN.U.uHome.value,pos=[];BN.dlm=[];
+  for(const id of BN_LM){const q=PI[id];if(!q)continue;const [x,y]=xrS(q.w[0],q.w[1]);pos.push(H.x,H.y,1.2,x,y,1.2);
+    const dx=x-H.x,dy=y-H.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,tk=Math.min(70,l*.025);pos.push(x-nx*tk,y-ny*tk,1.2,x+nx*tk,y+ny*tk,1.2);
+    BN.dlm.push({id,x,y,d:q.d,b:q.b,s:q.n})}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  const L=new T.LineSegments(g,new T.LineDashedMaterial({color:0x1b2130,transparent:true,opacity:.6,dashSize:24,gapSize:15,depthWrite:false}));L.computeLineDistances();
+  L.frustumCulled=false;L.renderOrder=4;L.userData.noAO=true;BN.scene.add(L);BN.dist=L;
+}
+// every frame: which layers show, and Creek Waters in cyan while the status layer is on
+function bnLayersFrame(on){
+  const pv=on&&BN.st===2&&subOn('bproj');if(BN.pjL)for(const k in BN.pjL)BN.pjL[k].visible=pv;
+  if(BN.dist)BN.dist.visible=on&&subOn('bdist');
+  const st=on&&subOn('bstat');
+  if(st!==BN.stOn){BN.stOn=st;const TI={core:0x9fd6ec,rail:0xb7e6f6,slab:0xeef8fc,crown:0xdcecf3,pod:0xe8f1f5};
+    for(const id in BN.cw)BN.cw[id].children.forEach(o=>{const m=o.material,pt=m&&m.userData&&m.userData.part;if(!pt||pt==='home'||!m.color)return;m.color.setHex(st&&TI[pt]?TI[pt]:m.userData.c0)});
+    if(BN.pjL&&BN.pjL.cy)BN.pjL.cy.material.color.setHex(st?0x0e9fd8:0x1b2130);BN.dirty=1}
+  if(BN.U.uHF.value!==BN.hf){BN.hf=BN.hf==null?bnHFget():BN.hf;BN.U.uHF.value=BN.hf}
+}
+
 // labels in ink: your floor, the rings, the dimension, the island's rim
 function bnLabels(C,on){
   const L=BN.lab,H=BN.U.uHome.value,FZ=bnFZ();if(!L.floor)return;
@@ -445,6 +501,37 @@ function bnLabels(C,on){
   if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m · ${nA} tower${nA===1?'':'s'} above${subOn('bview')&&nV?` · ${nV} in view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht;L.floor._w=0}}
   const fr=BN_WR*.55,fp=(u,v)=>[H.x+(R2[0]*u-F2[0]*v)*fr,H.y+(R2[1]*u-F2[1]*v)*fr,FZ];
   put(L.floor,[fp(.62,.2),fp(-.7,.2),fp(.4,.5),fp(-.5,.5),fp(.3,-.3),fp(-.4,-.3),fp(.25,.1),fp(-.35,.1),fp(.15,.6),fp(-.25,.6)],on&&subOn('bfloor'));
+  // the layers' labels: sizes from the text (no layout per frame), centred on a point or above it
+  const PL=BN.pool||(BN.pool={}),root=$('#bnl');
+  const get=(k,cls)=>i=>{const a=PL[k]||(PL[k]=[]);if(!a[i]){const e=document.createElement('div');e.className=cls;e.hidden=true;root.appendChild(e);a[i]=e}return a[i]};
+  const hideFrom=(k,n)=>{for(const e of (PL[k]||[]).slice(n))e.hidden=true};
+  const setT=(el,ht,cls,w,h)=>{if(el.dataset.k!==ht){el.dataset.k=ht;el.innerHTML=ht}if(el.className!==cls)el.className=cls;el._W=w;el._H=h};
+  const putC=(el,q,up)=>{if(!q.front){el.hidden=true;return false}const w=el._W,h=el._H,x=q.X-w/2,y=up?q.Y-h-9:q.Y-h/2;
+    if(x<LW.l+6||x+w>LW.r-6||y<LW.t+36||y+h>LW.b-26){el.hidden=true;return false}
+    const r={x:x-3,y:y-3,w:w+6,h:h+6};if(bx.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y)){el.hidden=true;return false}
+    el.hidden=false;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;bx.push(r);return true};
+  const lw=(a,b)=>Math.ceil(Math.max(a.length*7.7,(b||'').length*6.2))+22,dn=bnDens(),r2=on&&BN.st===2;
+  let np=0;
+  if(r2&&subOn('bproj')&&BN.pj){const st=subOn('bstat'),g=get('p','bp');
+    const os=BN.pj.map(p=>({p,q:prj(C,[p.cx,p.cy,1]),d:Math.hypot(p.cx-H.x,p.cy-H.y)-(p.st==='uc'?1e5:0)})).filter(o=>o.q.front).sort((a,b)=>a.d-b.d);
+    for(const o of os){if(np>=dn.pj)break;const p=o.p,el=g(np),pa=[];
+      if(st&&p.st==='uc')pa.push('under construction');if(st&&p.st==='planned')pa.push('planned');if(p.st==='hotel')pa.push('hotel');
+      if(p.nt)pa.push(`${p.nt} ${p.nk==='buildings'?(p.nt===1?'building':'buildings'):(p.nt===1?'tower':'towers')}`);if(p.fl)pa.push(`${p.fl} floors`);
+      const sub=pa.join(' · ');setT(el,`${esc(p.n)}${sub?`<span>${sub}</span>`:''}`,'bp'+(st&&p.st==='uc'?' uc':st&&p.st==='planned'?' pl':''),lw(p.n,sub),sub?32:19);
+      if(putC(el,o.q,false))np++}}
+  hideFrom('p',np);
+  let nd=0;
+  if(on&&subOn('bdist')&&BN.dlm){const g=get('d','bd');
+    for(const m of BN.dlm){if(nd>=dn.dl)break;const el=g(nd),sub=`${fmD(m.d)} · ${fmB(m.b)}`;setT(el,`${esc(m.s)}<span>${sub}</span>`,'bd',lw(m.s,sub),32);
+      for(const t of [.5,.38,.62,.28,.72,.2,.8,.14,.86])if(putC(el,prj(C,[H.x+(m.x-H.x)*t,H.y+(m.y-H.y)*t,1.2]),false)){nd++;break}}}
+  hideFrom('d',nd);
+  let nt=0;
+  if(r2&&subOn('btag')&&BN.tc){const g=get('t','bt');
+    const os=BN.tc.map(c=>({c,q:prj(C,[c.x,c.y,c.z]),s:c.h/Math.sqrt(Math.hypot(c.x-C.x,c.y-C.y,c.z-C.z)+250)})).filter(o=>o.q.front).sort((a,b)=>b.s-a.s);
+    for(const o of os){if(nt>=dn.tags)break;const c=o.c,el=g(nt),rd=c.e===1||c.e===3,tx=`${rd?'≈ ':''}${Math.round(c.h)} m`;
+      setT(el,tx,'bt'+(rd?' r':'')+(c.k==='cw1'||c.k==='cw2'?' cy':''),Math.ceil(tx.length*6.3)+14,19);
+      if(putC(el,o.q,true))nt++}}
+  hideFrom('t',nt);
   [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
     put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
@@ -481,7 +568,7 @@ function bnHL(){
 }
 function bnTitle(s){
   if(s.k==='home')return 'Home 4503';if(s.k==='cw2')return 'Creek Waters 2';if(s.k==='cw1')return 'Creek Waters';if(s.k==='burj')return 'Burj Khalifa';
-  if(s.k==='isl'){const b=BN.ib[s.i];return b.n||'Building'}if(s.k==='city')return 'Building';return 'This spot';
+  if(s.k==='isl'){const b=BN.ib[s.i],p=BN.pj&&b.p>=0?BN.pj[b.p]:null;return p?p.n:b.n||'Building'}if(s.k==='city')return 'Building';return 'This spot';
 }
 const bnBear=(x,y)=>{const H=BN.U.uHome.value,[e,n]=s2w(x-H.x,y-H.y);return norm(Math.atan2(e,n)*R2D)};
 const bnInView=b=>Math.abs(rel(b-(BN_VIEW[0]+BN_VIEW[1])/2))<=(BN_VIEW[1]-BN_VIEW[0])/2;
@@ -503,13 +590,17 @@ function bnSelHTML(){
       rw('Above your floor',`${BN.above.length} towers within ${fmD(BN_WR)} · ${nV.length} in your view`)+
       (nV.length?rw('In your view',nV.slice(0,3).map(a=>`${esc(a.n||'Tower')} ${Math.round(a.a0)}°–${Math.round(a.a1)}°`).join(' · ')):'')}
   else if(s.k==='cw2'){const t2=TWT[0];sub='Emaar · under construction';
-    h=rw('Height',`${t2.floors} floors · ${Math.round(twY(t2,t2.floors+1)+11.4)} m with the crown`)+rw('Status',`${progTxt('cw2',S.t)} · handover Dec 2027`)+rw('Home 4503',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Source','the lens\'s model of the tower')}
+    h=rw('Height',`${t2.floors} floors · ${Math.round(twY(t2,t2.floors+1)+11.4)} m with the crown`)+rw('Status',`${progTxt('cw2',S.t)} · handover Dec 2027`)+rw('Progress','DLD 82% (31 Jul 2026) · Emaar 95% (Sep 2026)')+rw('Home 4503',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Source','the lens\'s model of the tower')}
   else if(s.k==='cw1'){const t1=TWT[1],x=ab('cw1',0),[e,n]=twWorld(t1,0,0),[cx,cy]=xrS(e,n),hh=twY(t1,t1.floors+1)+10.3;sub='Emaar · under construction';
-    h=rw('Height',`${t1.floors} floors · ${Math.round(hh)} m with the crown`)+rw('Status','Handover Q3 2027')+bnFloorRow(hh)+bnViewRow(cx,cy,hh,x)+from(cx,cy)}
+    h=rw('Height',`${t1.floors} floors · ${Math.round(hh)} m with the crown`)+rw('Status','Handover Q3 2027')+rw('Progress','DLD 81% (3 Aug 2026) · Emaar 94% (Sep 2026)')+bnFloorRow(hh)+bnViewRow(cx,cy,hh,x)+from(cx,cy)}
   else if(s.k==='burj'){const [x,y]=xrS(-7467,-1405);sub='828 m · Downtown Dubai';h=from(x,y)+bnFloorRow(828)+bnViewRow(x,y,828,null)}
-  else if(s.k==='isl'){const b=BN.ib[s.i],x=ab('isl',s.i);sub='Creek Island · '+(b.est===3?'shape from the radar':'OpenStreetMap');
-    h=rw('Height',b.est===0?`${Math.round(b.h)} m · mapped`:b.est===2?`≈ ${Math.round(b.h)} m ${es}`:`${Math.round(b.h)} m · radar`,b.est===2?'OpenStreetMap has no height for this building: it stands at 12 m until it is surveyed':'')+
-      rw('Floors',`about ${Math.max(1,Math.round((b.h-b.mh)/3.4))}`)+rw('Footprint',`${Math.round(b.a).toLocaleString('en-US')} m²`)+from(b.x,b.y)+bnFloorRow(b.h)+bnViewRow(b.x,b.y,b.h,x)}
+  else if(s.k==='isl'){const b=BN.ib[s.i],x=ab('isl',s.i),p=BN.pj&&b.p>=0?BN.pj[b.p]:null;
+    sub=p?`Creek Island · ${p.st==='hotel'?'hotel':'Emaar'} · ${p.st==='built'||p.st==='hotel'?'completed':p.st}`:'Creek Island · '+(b.est===3?'shape from the radar':'OpenStreetMap');
+    h=rw('Height',b.est===0?`${Math.round(b.h)} m · OpenStreetMap`:b.est===2?`≈ ${Math.round(b.h)} m ${es}`:`≈ ${Math.round(b.h)} m · radar`,b.est===2?'OpenStreetMap has no height for this building: it stands at 12 m until it is surveyed':'')+
+      (p&&p.fl?rw('Floors',`${esc(p.fl)} · ${esc(p.fs)}`):rw('Floors',`about ${Math.max(1,Math.round((b.h-b.mh)/3.4))}`))+
+      (p&&p.nt?rw('Project',`${p.nt} ${p.nk==='buildings'?'buildings':p.nt===1?'tower':'towers'} · ${esc(p.ns)}`):'')+
+      rw('Footprint',`${Math.round(b.a).toLocaleString('en-US')} m²`)+from(b.x,b.y)+bnFloorRow(b.h)+bnViewRow(b.x,b.y,b.h,x)+
+      (p?rw('Source','Raed\'s register (1 Dec 2026) · plot OpenStreetMap'):'')}
   else if(s.k==='city'){const b=BN.ci[s.i],x=ab('city',s.i),[e,n]=s2w(b.x,b.y);sub=(XM.st===2?xmCommunity(e,n):'')||'Dubai';
     h=rw('Height',`${Math.round(b.h)} m · radar`)+rw('Floors',`about ${Math.max(1,Math.round(b.h/3.4))}`)+rw('Footprint',`${Math.round(b.w*b.d).toLocaleString('en-US')} m²`)+from(b.x,b.y)+bnFloorRow(b.h)+bnViewRow(b.x,b.y,b.h,x)}
   else{sub='Ground';h=from(s.x,s.y)}
@@ -519,20 +610,26 @@ function bnSelHTML(){
 function bnKey(){
   const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,es='<span class="xdm xes">ESTIMATE</span>',c=BN.cnt;
   const st=BN.st===1?'<p class="sig">Loading Creek Island…</p>':BN.st<0?'<p class="sig">Creek Island could not load: the city model only.</p>':'';
-  const tg=(id,n)=>`<button data-bn="${id}" aria-pressed="${subOn(id)}">${n}</button>`;
+  const tg=(id,n)=>`<button data-bn="${id}" aria-pressed="${subOn(id)}">${n}</button>`,hf=BN.hf==null?bnHFget():BN.hf;
+  const hb=(v,n)=>`<button data-bhf="${v}" aria-pressed="${hf===v}">${n}</button>`;
+  const leg=hf===1?`<div class="bnleg">${[['#ffffff','under 30 m'],['#dbecf8','30–80'],['#a8d6f5','80–150'],['#70b3ed','150–200'],['#3d85e0','200 m +']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`:
+    hf===2?`<div class="bnleg"><span><i style="background:#70c4f2"></i>taller than your floor (${Math.round(bnFZ())} m)</span><span><i style="background:#ffffff"></i>lower</span></div>`:'';
+  const np=BN.pj?BN.pj.filter(p=>!p.hero&&p.st!=='planned').length:0;
   return bnSelHTML()+`<section class="sc xrk bnk" data-sec="bn" style="--c:#f4f6f9"><div class="sh"><button class="tg" data-tg="bn" aria-expanded="true"><i class="chev"></i><span class="st">Bones</span><span class="ss">The city as a white model · tap any building</span></button></div><div class="sb">`+
-    `<div class="xmet bnt" role="group" aria-label="Bones shows">${tg('bfloor','Your floor')}${tg('bview','Your view')}${tg('bring','Rings')}${tg('bdim','Heights')}</div>`+st+
+    `<div class="xmet bnt" role="group" aria-label="Bones shows">${tg('btag','Heights')}${tg('bproj','Projects')}${tg('bstat','Status')}${tg('bdist','Distances')}${tg('bfloor','Your floor')}${tg('bview','Your view')}${tg('bring','Rings')}</div>`+
+    `<div class="bnhf" role="group" aria-label="Height filter"><span>Height filter</span>${hb(0,'Off')}${hb(1,'By height')}${hb(2,'Above your floor')}</div>${leg}`+st+
     r('#ffffff','Creek Island',BN.st===2?`${c.isl} buildings · ${c.map} mapped heights`:'OpenStreetMap')+
-    r('#d9dde3','Rest of Dubai',`${c.city.toLocaleString('en-US')} boxes · radar heights`)+
-    r('#e9e3d7','Creek Waters 1 + 2','the lens\'s model · floor by floor')+r('#3fd6ff','Home 4503','the one colour')+
+    (BN.st===2?r('#1b2130','Projects',`${np} placed from your register · Creek Palace, Palace Residences North and The Cove II not placed yet`):'')+
+    r('#9fd6ec','Under construction','Creek Waters 1 + 2 · the lens\'s model, floor by floor')+r('#3a4c66','Planned','the Dubai Creek Tower site')+
+    r('#d9dde3','Rest of Dubai',`${c.city.toLocaleString('en-US')} boxes · radar heights`)+r('#3fd6ff','Home 4503','the one colour')+
     r('#5fd2ff','Your floor',`level 45 · ${Math.round(bnFZ())} m · ${BN.above.length} towers above it`)+
-    r('#9fdcf2','Your view','west and north · tinted where a tower is above your floor')+
-    r('#f5a524','Sun & shadows','NOAA sun · drag the day bar')+r('#1446c4','Water','the creek, the canal and the marina')+
-    (BN.st===2?r('#f2f2ee',`Trees ${es}`,'placed in parks and streets')+r('#c8cace',`Heights ${es}`,`${c.est} low buildings with no mapped height stand at 12 m · ${c.box} shapes from the radar`):'')+
-    `<p class="sig">Sources: OpenStreetMap contributors (ODbL), the lens radar's footprints, the lens's model of Creek Waters.</p></div></section>`;
+    r('#f5a524','Sun & shadows','the day bar\'s sun · a studio light after dark')+
+    (BN.st===2?r('#c8cace',`Heights ${es}`,`on the roofs: as mapped, ≈ from the radar · ${c.est} small buildings with no height stand at 12 m`):'')+
+    `<p class="sig">Sources: OpenStreetMap contributors (ODbL), the lens radar, Raed's Creek Island register (1 Dec 2026), CTBUH and Emaar for floors, the lens's model of Creek Waters.</p></div></section>`;
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-bn],[data-bsel]');if(!b)return;
+  const b=e.target.closest('[data-bn],[data-bsel],[data-bhf]');if(!b)return;
+  if(b.dataset.bhf){BN.hf=+b.dataset.bhf;try{localStorage.setItem('atlas.bhf',String(BN.hf))}catch(x){}if(BN.U)BN.U.uHF.value=BN.hf;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false);dirty=true;return}
   if(b.dataset.bn){const k=b.dataset.bn;S.vis[k]=!subOn(k);save();syncLayers();BN.dirty=1;if(shownL>=0)renderIntel(shownL,false);dirty=true;return}
   if(b.dataset.bsel){BN.sel=null;bnHL();bnChip();if(shownL>=0)renderIntel(shownL,false)}
 });

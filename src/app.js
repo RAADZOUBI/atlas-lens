@@ -114,9 +114,10 @@ const phoneQ=matchMedia('(max-width:899px),(max-aspect-ratio:1/1)');
 const isPhone=()=>phoneQ.matches;
 const KEY='atlas-lens-v3';
 const SUBS={},SUBOF={};LAYERS.forEach(g=>g.sub.forEach(s=>{s.g=g.g;SUBS[s.id]=s;(s.ids||[]).forEach(id=>{SUBOF[id]=s.id})}));
-const S={vis:Object.fromEntries(Object.keys(SUBS).map(k=>[k,true])),solo:null,dens:'mid',preset:'all',gx:{},open:{},cnt:{},sunMin:null,cam:null,rr:L[0].rr,ping:0,wx:null,sea:null,hl:null,meas:{on:false,a:null,b:null},t:NOWT,play:false,tDirty:true,buyer:null};
-try{const o=JSON.parse(localStorage.getItem(KEY+'.2')||'{}');if(o.vis)Object.assign(S.vis,o.vis);if(o.dens)S.dens=o.dens;if(o.preset&&PRESETS[o.preset])S.preset=o.preset;if(o.gx)S.gx=o.gx;if(o.buyer&&BUY[o.buyer])S.buyer=o.buyer}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY+'.2',JSON.stringify({vis:S.vis,dens:S.dens,preset:S.preset,gx:S.gx,buyer:S.buyer}))}catch(e){}};
+const S={vis:Object.fromEntries(Object.keys(SUBS).map(k=>[k,!SUBS[k].off])),solo:null,dens:'mid',preset:'all',gx:{},open:{},cnt:{},sunMin:null,cam:null,rr:L[0].rr,ping:0,wx:null,sea:null,hl:null,meas:{on:false,a:null,b:null},t:NOWT,play:false,tDirty:true,buyer:null};
+try{const o=JSON.parse(localStorage.getItem(KEY+'.2')||'{}');if(o.vis)Object.assign(S.vis,o.vis);if(o.bnv!==2)for(const k in SUBS)if(SUBS[k].g==='bn')S.vis[k]=!SUBS[k].off;   // Bones' layers start from their new defaults
+  if(o.dens)S.dens=o.dens;if(o.preset&&PRESETS[o.preset])S.preset=o.preset;if(o.gx)S.gx=o.gx;if(o.buyer&&BUY[o.buyer])S.buyer=o.buyer}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY+'.2',JSON.stringify({vis:S.vis,dens:S.dens,preset:S.preset,gx:S.gx,buyer:S.buyer,bnv:2}))}catch(e){}};
 const isHud=k=>SUBS[k]&&SUBS[k].g==='hud';
 const subOn=k=>{if(!k)return true;if(S.solo)return k===S.solo||(isHud(k)&&!!S.vis[k]);return !!S.vis[k]};
 const poiOn=q=>q.room?true:subOn(SUBOF[q.id]);
@@ -839,7 +840,7 @@ function layerCounts(){
 function layersChanged(){save();syncLayers();layerCounts();RAD.key='';renderIntel(shownL<0?cur:shownL,false);dirty=true}
 function applyPreset(k){
   const p=PRESETS[k];if(!p)return;
-  for(const id in SUBS)if(SUBS[id].g!=='xr')S.vis[id]=p.subs==='*'||p.subs.includes(id);
+  for(const id in SUBS)if(SUBS[id].g!=='xr'&&SUBS[id].g!=='bn')S.vis[id]=p.subs==='*'||p.subs.includes(id);
   S.solo=null;S.dens=p.dens||S.dens;S.preset=k;S.buyer=p.buyer||null;buyerUI();if(shownL>=0)renderHolo(shownL);layersChanged();
 }
 
