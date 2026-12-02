@@ -35,7 +35,7 @@ const ISL=w2s(-330,-470),CW2=w2s(-31.6,-29.3);
     await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;__lens.xr(true)});
     await pg.waitForFunction(()=>document.body.classList.contains('xr2')&&__lens.xm.st===2,null,{timeout:150000});
   }
-  await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;if(__lens.xrP>=1)__lens.bnMood(true);else __lens.bn(true)});
+  await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;if(__lens.xrP>=1)__lens.bnMood(true);else __lens.bones(true)});
   await pg.waitForFunction(()=>__lens.bn.built&&__lens.bn.st===2&&__lens.bn.M>=1,null,{timeout:150000}).catch(async()=>console.log('bones not ready',await pg.evaluate('JSON.stringify(__lens.bn)')));
   await pg.evaluate(()=>{const h=document.querySelector('#xhint');if(h)h.hidden=true});
   console.log(T(),'bones',await pg.evaluate('JSON.stringify(__lens.bn)'),'classes',await pg.evaluate('document.body.className'));
