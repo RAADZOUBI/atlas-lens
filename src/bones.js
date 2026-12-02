@@ -435,7 +435,7 @@ function bnDimOf(s){
   return null;
 }
 // ---- the layers on the white model: heights on the roofs, the projects on their plots, their status, the height filter, distances ----
-const BN_LM=['burj','difc','frame','dxb','metro','festival','ctower','rak'];   // what the distances layer measures to, from 4503
+const BN_LM=['burj','difc','frame','dxb','metro','festival','rak'];   // (the Creek Tower site is on the projects layer, as planned)   // what the distances layer measures to, from 4503
 function bnHFget(){try{return Math.min(2,Math.max(0,+(localStorage.getItem('atlas.bhf')||0)||0))}catch(e){return 0}}
 function bnDens(){const d=S.dens||'mid',p=isPhone(),k=d==='low'?0:d==='high'?2:1;
   return {tags:(p?[4,7,11]:[8,15,26])[k],pj:(p?[3,5,8]:[6,11,18])[k],dl:(p?[3,4,6]:[4,6,8])[k]}}
@@ -516,14 +516,14 @@ function bnLabels(C,on){
     const os=BN.pj.map(p=>({p,q:prj(C,[p.cx,p.cy,1]),d:Math.hypot(p.cx-H.x,p.cy-H.y)-(p.st==='uc'?1e5:0)})).filter(o=>o.q.front).sort((a,b)=>a.d-b.d);
     for(const o of os){if(np>=dn.pj)break;const p=o.p,el=g(np),pa=[];
       if(st&&p.st==='uc')pa.push('under construction');if(st&&p.st==='planned')pa.push('planned');if(p.st==='hotel')pa.push('hotel');
-      if(p.nt)pa.push(`${p.nt} ${p.nk==='buildings'?(p.nt===1?'building':'buildings'):(p.nt===1?'tower':'towers')}`);if(p.fl)pa.push(`${p.fl} floors`);
+      if(p.nt&&!p.hero)pa.push(`${p.nt} ${p.nk==='buildings'?(p.nt===1?'building':'buildings'):(p.nt===1?'tower':'towers')}`);if(p.fl)pa.push(`${p.fl} floors`);
       const sub=pa.join(' · ');setT(el,`${esc(p.n)}${sub?`<span>${sub}</span>`:''}`,'bp'+(st&&p.st==='uc'?' uc':st&&p.st==='planned'?' pl':''),lw(p.n,sub),sub?32:19);
       if(putC(el,o.q,false))np++}}
   hideFrom('p',np);
   let nd=0;
   if(on&&subOn('bdist')&&BN.dlm){const g=get('d','bd');
     for(const m of BN.dlm){if(nd>=dn.dl)break;const el=g(nd),sub=`${fmD(m.d)} · ${fmB(m.b)}`;setT(el,`${esc(m.s)}<span>${sub}</span>`,'bd',lw(m.s,sub),32);
-      for(const t of [.5,.38,.62,.28,.72,.2,.8,.14,.86])if(putC(el,prj(C,[H.x+(m.x-H.x)*t,H.y+(m.y-H.y)*t,1.2]),false)){nd++;break}}}
+      for(const t of [.92,.84,.76,.68,.6,.52,.44,.36])if(putC(el,prj(C,[H.x+(m.x-H.x)*t,H.y+(m.y-H.y)*t,1.2]),false)){nd++;break}}}   // labels towards the far end: they point where the line goes
   hideFrom('d',nd);
   let nt=0;
   if(r2&&subOn('btag')&&BN.tc){const g=get('t','bt');
