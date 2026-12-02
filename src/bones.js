@@ -174,7 +174,7 @@ function bnSky(){
 }
 // the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
 function bnGround(){
-  const T=TW.T,S=BN.scene,wm=bnStd(0x2a5fc0,{water:true,rings:true,disc:-1},{roughness:.34});
+  const T=TW.T,S=BN.scene,wm=bnStd(0x2f6fc4,{water:true,rings:true,disc:-1},{roughness:.34});
   const w=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);w.position.z=-2.4;w.receiveShadow=true;w.frustumCulled=false;S.add(w);BN.water=w;
   const pos=[];for(const r of MAP.land){const pts=[];for(let i=0;i<r.length;i+=2){const [x,y]=xrS(r[i],r[i+1]);pts.push(new T.Vector2(x,y))}
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
@@ -266,7 +266,7 @@ function bnIsland(){
   for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
-    water:bnStd(0x2a5fc0,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
+    water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
   for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m)}
   // buildings: one mesh; parapets and roof plant in their own
   const B=new BnAcc(),rng=twRng(4503),FZ=bnFZ();BN.ib=[];
@@ -318,7 +318,7 @@ function bnAbove(){
 function bnSize(){if(!BN.built)return;const pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);BN.ren.setPixelRatio(pr);BN.ren.setSize(G0.W,G0.H,false)}
 function bnOff(){
   if(!BN.built)return;BN.want=false;BN.M=0;if(!BN.cv.hidden)BN.cv.hidden=true;
-  const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';bnUI();
+  const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';BNBOX=null;bnUI();
 }
 // the blend between X-ray (0) and Bones (1); returns it
 function bnStep(dt){
@@ -326,7 +326,7 @@ function bnStep(dt){
   BN.M=window.__bnHold!=null?window.__bnHold:clamp(BN.M+(BN.want?dt*BNK:-dt*BNK),0,1);
   const b=document.body.classList,m=BN.M;
   b.toggle('bn',BN.want||m>.5);b.toggle('bn2',m>=1&&XR.P>=1);
-  if(m<=0){if(!BN.cv.hidden)BN.cv.hidden=true;return 0}
+  if(m<=0){if(!BN.cv.hidden)BN.cv.hidden=true;BNBOX=null;return 0}
   if(BN.cv.hidden){BN.cv.hidden=false;bnSize()}
   BN.cv.style.opacity=m>=1?'':m.toFixed(3);
   return m;
@@ -390,8 +390,10 @@ function bnDimOf(s){
 function bnLabels(C,on){
   const L=BN.lab,H=BN.U.uHome.value,FZ=bnFZ();if(!L.floor)return;
   const fit=(el,q)=>q.front&&q.X>=LW.l+8&&q.X+(el._w||(el._w=el.offsetWidth)||170)+14<=LW.r&&q.Y>=LW.t+40&&q.Y<=LW.b-30;
-  const put=(el,ps,show)=>{if(!el)return;if(!show){el.hidden=true;return}if(el.hidden){el.hidden=false;el._w=0}
-    for(const p of (Array.isArray(ps[0])?ps:[ps])){const q=prj(C,p);if(fit(el,q)){el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`;return}}el.hidden=true};
+  const bx=[];
+  const put=(el,ps,show)=>{if(!el)return;if(!show){el.hidden=true;return}if(el.hidden){el.hidden=false;el._w=0;el._h=0}
+    for(const p of (Array.isArray(ps[0])?ps:[ps])){const q=prj(C,p);if(fit(el,q)){el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`;
+      const dm=el.classList.contains('dm');bx.push({x:q.X+(dm?9:7)-4,y:q.Y-(dm?30:11)-4,w:el._w+8,h:(el._h||(el._h=el.offsetHeight)||34)+8});return}}el.hidden=true};
   const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1,f=[-C.M[2],-C.M[5]],fl=Math.hypot(f[0],f[1])||1,R2=[r[0]/rl,r[1]/rl],F2=[f[0]/fl,f[1]/fl];
   const nA=BN.above.length,nV=BN.above.filter(a=>a.view).length;
   if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m up · ${nA} tower${nA===1?'':'s'} rise above it${subOn('bview')&&nV?` · ${nV} in your view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht;L.floor._w=0}}
@@ -402,6 +404,7 @@ function bnLabels(C,on){
   const dl=L.dim;if(dl&&BN.dim.visible){if(dl.dataset.k!==dl._k){dl._k=dl.dataset.k;dl._w=0}put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true)}else if(dl)dl.hidden=true;
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
     const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
+  BNBOX=on&&bx.length&&document.body.classList.contains('bn2')?bx:null;
 }
 
 // ---- tap: what is it, how high, what does it do to your view ----

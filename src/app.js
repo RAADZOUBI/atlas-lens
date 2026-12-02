@@ -248,6 +248,7 @@ function mkEl(q){
 }
 POIS.forEach(mkEl);RM.forEach(mkEl);RM45.forEach(mkEl);
 const SPOT={}; // where each mark landed this frame, for data lines
+let BNBOX=null;   // Bones's own labels this frame (bones.js): the marks keep clear of them
 function updMarks(C,j,lv0){
   const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
   const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
@@ -257,6 +258,7 @@ function updMarks(C,j,lv0){
   const cb=twCTABox();if(cb)placed.push(cb);
   if(TW.on&&LM.flBox)placed.push(LM.flBox);   // the 3D model's floor tape
   if(TW.on&&TW.uBox)placed.push(TW.uBox);     // and the chosen home's tag
+  if(BNBOX)for(const b of BNBOX)placed.push(b);
   let nl=0,ne=0;const edges=[],marks=[];
   const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else if(id==='@rooms45')RM45.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge
