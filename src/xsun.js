@@ -5,7 +5,7 @@
 // (R8, 4096² on desktop, 2048² on phones) whenever the sun moves; the land, water, zones and grid read it (xrSh).
 // After sunset a share of the windows (by hour) and the streets light up. Tap a spot, a place or a grid cell for its hours
 // of direct sun today at street level: the sun every 10 minutes against every building's box and Burj Khalifa's steps.
-const XS={rt:null,scene:null,cam:null,mat:null,city:null,key:'',a:0,B:null};
+const XS={rt:null,scene:null,cam:null,mat:null,city:null,key:'',a:0,tl:0,B:null};
 const XOCC=[[0,.3],[2,.18],[4,.14],[6,.3],[7,.25],[17,.42],[19,.6],[22,.5],[24,.3]];   // share of windows lit, by hour
 function xsOcc(h){for(let i=1;i<XOCC.length;i++)if(h<=XOCC[i][0]){const [a,p]=XOCC[i-1],[b,q]=XOCC[i];return p+(q-p)*(h-a)/(b-a)}return .3}
 function xsSm(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
@@ -41,8 +41,8 @@ function xsRender(s){
   const r=XR.ren,p=r.getRenderTarget();r.setRenderTarget(XS.rt);r.clear(true,false,false);r.render(XS.scene,XS.cam);r.setRenderTarget(p);
 }
 // every X-ray frame: the sun, day and night, the lights, the shadows
-function xsFrame(dt){
-  const U=XR.U,s=sunSel(),d=sunDir(s.az,s.el),el=s.el;
+function xsFrame(){
+  const U=XR.U,s=sunSel(),d=sunDir(s.az,s.el),el=s.el,n=performance.now()/1000,dt=Math.min(.1,n-(XS.tl||n));XS.tl=n;   // real time: tests pin the X-ray clock
   U.uSun.value.set(d[0],d[1],d[2]).normalize();
   U.uDay.value=xsSm(-6,6,el);
   const dark=1-xsSm(-3,7,el);U.uLit.value=dark;U.uWin.value=dark*xsOcc(s.t/60);

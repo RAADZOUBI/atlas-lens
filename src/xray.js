@@ -273,7 +273,7 @@ function xrFrame(ts){
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
-  xsFrame(dt);
+  xsFrame();
   const C=S.cam;if(!C)return;xrCam(C);XR.comp.render();
 }
 async function xrToggle(on){
