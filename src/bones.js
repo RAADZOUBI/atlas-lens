@@ -373,7 +373,7 @@ function bnDim(C){
   const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1;for(const i of [2,3,4,5]){const s=i%2?1:-1;v[i][0]=C2[0]+s*T*r[0]/rl;v[i][1]=C2[1]+s*T*r[1]/rl}
   const seg=[0,1,2,3,4,5];let j=0;for(const i of seg){a[j++]=v[i][0];a[j++]=v[i][1];a[j++]=v[i][2]}
   L.geometry.setDrawRange(0,6);L.geometry.attributes.position.needsUpdate=true;
-  if(lab){lab.dataset.x=x;lab.dataset.y=y;lab.dataset.z=h;const ht=`${Math.round(h-z0)} m${t[5]?`<span>${t[5]}</span>`:''}`;if(lab.dataset.k!==ht){lab.dataset.k=ht;lab.innerHTML=ht}}
+  if(lab){lab.dataset.x=x;lab.dataset.y=y;lab.dataset.z=h;const sub=[t[4]!=='Building'?esc(t[4]):'',t[5]].filter(Boolean).join(' · '),ht=`${Math.round(h-z0)} m${sub?`<span>${sub}</span>`:''}`;if(lab.dataset.k!==ht){lab.dataset.k=ht;lab.innerHTML=ht}}
 }
 function bnDimOf(s){
   const C=S.cam;if(!C)return null;
