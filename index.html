@@ -789,7 +789,7 @@ body:not(.bn2) #bnl{display:none}
 #bnB.busy i{animation:blink 1s steps(2) infinite}
 #bnB:disabled{opacity:.45;cursor:default}
 .grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}body.bn.xr .grp[data-g="xr"]{display:none}
-body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}body.bn2 .mk.mkt{display:none!important}
+body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}body.bn2 .mk.mkt{display:none!important}body.bn2 .mk .rt{opacity:.5}
 .bnk .xk i{box-shadow:none;border:1px solid rgba(255,255,255,.3)}
 .bnt button{flex:1 1 22%}
 body.bn2 .mk .lb{background:rgba(250,250,247,.93);border-left-color:#1b2130;box-shadow:0 1px 8px rgba(20,30,45,.16)}
@@ -6182,12 +6182,12 @@ ${o.plane?`if(uPlaneK>0.){float L=distance(vBW.xy,uHome),ln=bnLine(vBW.z-uPlaneZ
 ${o.night?`if(uNight>.01&&abs(vBN.z)<.5&&vBW.z>4.){vec2 t=normalize(vec2(vBN.y,-vBN.x)+1e-5);vec2 g=vec2(dot(vBW.xy,t)/4.2,(vBW.z-2.)/3.4),f=fract(g),id=floor(g);
   float h=fract(sin(dot(id+floor(vBW.xy/29.),vec2(12.9898,78.233)))*43758.5453);
   float bx=smoothstep(.12,.2,f.x)*smoothstep(.88,.8,f.x)*smoothstep(.22,.32,f.y)*smoothstep(.86,.76,f.y),fg=max(fwidth(g.x),fwidth(g.y));
-  float w=mix(step(.6,h)*bx,.12,smoothstep(.2,.6,fg));totalEmissiveRadiance+=mix(vec3(1.,.66,.36),vec3(.8,.9,1.),step(.86,fract(h*7.1)))*w*uNight*.85;}`:''}`)
+  float sw=smoothstep(.2,.6,fg),w=mix(step(.6,h)*bx*1.6,.07,sw);totalEmissiveRadiance+=mix(mix(vec3(1.,.66,.36),vec3(.8,.9,1.),step(.86,fract(h*7.1))),vec3(1.,.86,.7),sw)*w*uNight;}`:''}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 ${o.water?`{vec2 w=vBW.xy;float e=.6;float n1=sin(w.x*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+w.y)*.11+uTime*1.1)*sin((w.x-w.y)*.09-uTime*.8);
   float n2=sin((w.x+e)*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+e+w.y)*.11+uTime*1.1)*sin((w.x+e-w.y)*.09-uTime*.8);
   float n3=sin(w.x*.045+uTime*.6)*sin((w.y+e)*.038-uTime*.45)+.6*sin((w.x+w.y+e)*.11+uTime*1.1)*sin((w.x-w.y-e)*.09-uTime*.8);
-  vec3 dn=vec3((n1-n2)/e,(n1-n3)/e,0.)*.9;normal=normalize(normal+(viewMatrix*vec4(dn,0.)).xyz*.35);}`:''}`);
+  float fz=1.-smoothstep(.04,.2,length(fwidth(w*.11)));vec3 dn=vec3((n1-n2)/e,(n1-n3)/e,0.)*.9*fz;normal=normalize(normal+(viewMatrix*vec4(dn,0.)).xyz*.3);}`:''}`);
   };
   m.customProgramCacheKey=()=>'bn'+JSON.stringify(o);
   return m;
@@ -6271,7 +6271,7 @@ function bnSky(){
 }
 // the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
 function bnGround(){
-  const T=TW.T,S=BN.scene,wm=bnStd(0x1446c4,{water:true,rings:true,disc:-1},{roughness:.22});
+  const T=TW.T,S=BN.scene,wm=bnStd(0x2a5fc0,{water:true,rings:true,disc:-1},{roughness:.34});
   const w=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);w.position.z=-2.4;w.receiveShadow=true;w.frustumCulled=false;S.add(w);BN.water=w;
   const pos=[];for(const r of MAP.land){const pts=[];for(let i=0;i<r.length;i+=2){const [x,y]=xrS(r[i],r[i+1]);pts.push(new T.Vector2(x,y))}
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
@@ -6363,7 +6363,7 @@ function bnIsland(){
   for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
-    water:bnStd(0x1446c4,{water:true,rings:true},{roughness:.22}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x0c2c7c,{},{roughness:.5})};
+    water:bnStd(0x2a5fc0,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
   for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m)}
   // buildings: one mesh; parapets and roof plant in their own
   const B=new BnAcc(),rng=twRng(4503),FZ=bnFZ();BN.ib=[];
@@ -6444,7 +6444,7 @@ function bnRender(C,now){
   U.uDay.value=day;U.uSunV.value.set(d[0],d[1],d[2]).normalize();U.uNight.value=1-clamp((el+4)/8,0,1);
   const sun=BN.sun,warm=1-clamp((el-2)/22,0,1);
   sun.color.setRGB(1,1-.2*warm,1-.42*warm);sun.intensity=3*clamp((el+.5)/6,0,1);sun.castShadow=on&&el>.5;
-  BN.hemi.intensity=.1+.4*(1-day);BN.hemi.color.setRGB(.9-.45*(1-day),.94-.38*(1-day),1-.2*(1-day));
+  BN.hemi.intensity=.1+.4*(1-day);BN.hemi.color.setRGB(.9-.6*(1-day),.94-.56*(1-day),1-.4*(1-day));BN.hemi.groundColor.setRGB(.08+.64*day,.09+.61*day,.12+.53*day);
   BN.scene.environmentIntensity=.12+.46*day;BN.scene.fog.color.setRGB(.13+.74*day,.16+.73*day,.22+.7*day);
   // the shadow's reach follows what the camera looks at
   let F;if(XF.C)F=[XF.T[0],XF.T[1],0];else{const f=[-C.M[2],-C.M[5],-C.M[8]],t=f[2]<-.03?clamp(-C.z/f[2],50,6000):900;F=[C.x+f[0]*t,C.y+f[1]*t,0]}
@@ -6486,17 +6486,19 @@ function bnDimOf(s){
 // labels in ink: your floor, the rings, the dimension, the island's rim
 function bnLabels(C,on){
   const L=BN.lab,H=BN.U.uHome.value,FZ=bnFZ();if(!L.floor)return;
-  const put=(el,p,show)=>{if(!el)return;if(!show){el.hidden=true;return}const q=prj(C,p);if(!q.front||q.X<-200||q.Y<-80||q.X>G.W+200||q.Y>G.H+80){el.hidden=true;return}
-    el.hidden=false;el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`};
+  const fit=(el,q)=>q.front&&q.X>=LW.l+8&&q.X+(el._w||(el._w=el.offsetWidth)||170)+14<=LW.r&&q.Y>=LW.t+40&&q.Y<=LW.b-30;
+  const put=(el,ps,show)=>{if(!el)return;if(!show){el.hidden=true;return}if(el.hidden){el.hidden=false;el._w=0}
+    for(const p of (Array.isArray(ps[0])?ps:[ps])){const q=prj(C,p);if(fit(el,q)){el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`;return}}el.hidden=true};
   const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1,f=[-C.M[2],-C.M[5]],fl=Math.hypot(f[0],f[1])||1,R2=[r[0]/rl,r[1]/rl],F2=[f[0]/fl,f[1]/fl];
   const nA=BN.above.length,nV=BN.above.filter(a=>a.view).length;
-  if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m up · ${nA} tower${nA===1?'':'s'} rise above it${subOn('bview')&&nV?` · ${nV} in your view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht}}
-  put(L.floor,[H.x+(R2[0]*.62-F2[0]*.2)*BN_WR*.55,H.y+(R2[1]*.62-F2[1]*.2)*BN_WR*.55,FZ],on&&subOn('bfloor'));
+  if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m up · ${nA} tower${nA===1?'':'s'} rise above it${subOn('bview')&&nV?` · ${nV} in your view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht;L.floor._w=0}}
+  const fr=BN_WR*.55,fp=(u,v)=>[H.x+(R2[0]*u-F2[0]*v)*fr,H.y+(R2[1]*u-F2[1]*v)*fr,FZ];
+  put(L.floor,[fp(.62,.2),fp(-.7,.2),fp(.4,.5),fp(-.5,.5),fp(.3,-.3),fp(-.4,-.3)],on&&subOn('bfloor'));
   [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
-    put(L[k],[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],on&&subOn('bring'))});
-  const dl=L.dim;if(dl&&BN.dim.visible)put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true);else if(dl)dl.hidden=true;
+    put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
+  const dl=L.dim;if(dl&&BN.dim.visible){if(dl.dataset.k!==dl._k){dl._k=dl.dataset.k;dl._w=0}put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true)}else if(dl)dl.hidden=true;
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
-    const D=BN.dc;put(L.rim,[D[0]+R2[0]*D[2]*.98,D[1]+R2[1]*D[2]*.98,0],on&&BN.st===2&&D[2]>0)}
+    const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
 }
 
 // ---- tap: what is it, how high, what does it do to your view ----
