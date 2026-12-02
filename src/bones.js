@@ -24,7 +24,7 @@ async function bnToggle(on){
   if(!ready||LIVE.act||TW.on)return;
   if(!BN.built){
     if(BN.busy)return;BN.busy=true;BN.err='';bnUI();
-    try{await xrLoad();bnBuild()}catch(e){BN.err='Bones needs a newer browser';(window.__lensErr=window.__lensErr||[]).push('bones '+String(e).slice(0,200))}
+    try{await xrLoad();await bnLoadPP();bnBuild()}catch(e){BN.err='Bones needs a newer browser';(window.__lensErr=window.__lensErr||[]).push('bones '+String(e).slice(0,200))}
     BN.busy=false;if(!BN.built){bnUI();return}
   }
   const fromPhoto=!XR.want&&XR.P<=.05;
@@ -51,7 +51,7 @@ function bnPatch(m,o={}){
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,BN.U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
-uniform float uReveal;uniform vec2 uHome;varying vec3 vBW,vBN;${o.grow==='attr'?'attribute vec2 aC;':''}${o.sel==='attr'?'attribute float aId;varying float vId;':''}${o.sel==='inst'?'uniform float uSelI;varying float vSelI;':''}`)
+uniform float uReveal;uniform vec2 uHome;varying vec3 vBW,vBN;varying float vH;${o.h==='attr'?'attribute float aH;':''}${o.grow==='attr'?'attribute vec2 aC;':''}${o.sel==='attr'?'attribute float aId;varying float vId;':''}${o.sel==='inst'?'uniform float uSelI;varying float vSelI;':''}`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
 ${o.grow?`{vec2 c=${o.grow==='inst'?'(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xy':'aC'};float d=distance(c,uHome);float g=clamp((uReveal-d)/(90.+d*.22),0.,1.);g=g*g*(3.-2.*g);transformed.z*=max(g,.002);}`:''}
 {vec4 bw=vec4(transformed,1.);vec3 bq=normal;
@@ -59,22 +59,29 @@ ${o.grow?`{vec2 c=${o.grow==='inst'?'(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1
 bw=instanceMatrix*bw;bq=mat3(instanceMatrix)*bq;
 #endif
 vBW=(modelMatrix*bw).xyz;vBN=normalize(mat3(modelMatrix)*bq);}
+${o.h==='attr'?'vH=aH;':o.h==='inst'?'vH=1.;\n#ifdef USE_INSTANCING\nvH=length(instanceMatrix[2].xyz);\n#endif\n':typeof o.h==='number'?`vH=${o.h.toFixed(1)};`:'vH=0.;'}
 ${o.sel==='attr'?'vId=aId;':''}${o.sel==='inst'?'vSelI=abs(float(gl_InstanceID)-uSelI)<.5?1.:0.;':''}`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;
+uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;varying float vH;
 ${o.sel==='attr'?'varying float vId;':''}${o.sel==='inst'?'varying float vSelI;':''}
 float bnLine(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.5,abs(d));}`)
     .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+float bnGlass=0.;
 if(distance(vBW.xy,uHome)>uReveal)discard;
 ${o.disc>0?'if(uDiscR>0.&&distance(vBW.xy,uDC)>uDiscR+.6)discard;':o.disc<0?'if(uDiscR>0.&&distance(vBW.xy,uDC)<uDiscR-.6)discard;':''}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
 ${o.fac?`{float wall=1.-smoothstep(.3,.6,abs(vBN.z));
-  float fz=(vBW.z-2.)/${(o.ftf||3.4).toFixed(2)},fr=fract(fz),df=min(fr,1.-fr),fw=fwidth(fz);
-  float gf=${o.floors===false?'0.':'(1.-smoothstep(.03,.03+fw*1.4,df))*(1.-smoothstep(.22,.55,fw))'};
+  // towers (24 m and up): a white slab at each floor and pale glass between, like a sales-gallery model; the rest: etched floor lines
+  float fz=(vBW.z-2.)/${(o.ftf||3.4).toFixed(2)},fr=fract(fz),df=min(fr,1.-fr),fw=fwidth(fz),far=smoothstep(.34,.85,fw);
+  float tall=${o.floors===false?'0.':'step(24.,vH)'}*step(2.,vBW.z);
+  float sl=1.-smoothstep(.17,.17+fw*1.3,fr);
+  bnGlass=tall*wall*mix(1.-sl,.78,far);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.9),bnGlass*.62);
+  float gf=${o.floors===false?'0.':'(1.-tall)*(1.-smoothstep(.03,.03+fw*1.4,df))*(1.-smoothstep(.45,.9,fw))'};
   vec2 t=normalize(vec2(vBN.y,-vBN.x)+1e-5);float u=dot(vBW.xy,t)/1.75,fu=fract(u),du=min(fu,1.-fu),fwu=fwidth(u);
   float gm=(1.-smoothstep(.022,.022+fwu*1.4,du))*(1.-smoothstep(.22,.55,fwu))*.42;
   float gg=max(gf,gm)*wall;diffuseColor.rgb*=1.-.3*gg;
-  diffuseColor.rgb*=mix(1.,mix(.66,1.,smoothstep(0.,11.,vBW.z)),wall);}`:''}
+  diffuseColor.rgb*=mix(1.,mix(.7,1.,smoothstep(0.,11.,vBW.z)),wall);}`:''}
 ${o.view?`if(uViewK>0.&&vBW.z>uPlaneZ+.4){vec2 v=vBW.xy-uHome;float L=length(v),a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265);
   float k=(1.-smoothstep(uWH-.004,uWH,da))*(1.-smoothstep(uWR*.82,uWR,L))*step(60.,L)*uViewK;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.80,.95),.55*k);}`:''}
 ${o.sel==='attr'?'if(abs(vId-uSelA)<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.74,.38),.5);':''}
@@ -86,10 +93,9 @@ if(uRimK>0.&&uDiscR>0.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.13,.18),b
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 ${o.plane?`if(uPlaneK>0.){float L=distance(vBW.xy,uHome),ln=bnLine(vBW.z-uPlaneZ,.32)*(1.-smoothstep(uWR*.85,uWR,L))*(1.-smoothstep(.3,.6,abs(vBN.z)));
   totalEmissiveRadiance+=vec3(.12,.7,1.)*ln*2.6*uPlaneK;}`:''}
-${o.night?`if(uNight>.01&&abs(vBN.z)<.5&&vBW.z>4.){vec2 t=normalize(vec2(vBN.y,-vBN.x)+1e-5);vec2 g=vec2(dot(vBW.xy,t)/4.2,(vBW.z-2.)/3.4),f=fract(g),id=floor(g);
-  float h=fract(sin(dot(id+floor(vBW.xy/29.),vec2(12.9898,78.233)))*43758.5453);
-  float bx=smoothstep(.12,.2,f.x)*smoothstep(.88,.8,f.x)*smoothstep(.22,.32,f.y)*smoothstep(.86,.76,f.y),fg=max(fwidth(g.x),fwidth(g.y));
-  float sw=smoothstep(.2,.6,fg),w=mix(step(.6,h)*bx*1.6,.07,sw);totalEmissiveRadiance+=mix(mix(vec3(1.,.66,.36),vec3(.8,.9,1.),step(.86,fract(h*7.1))),vec3(1.,.86,.7),sw)*w*uNight;}`:''}`)
+`)
+    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=mix(roughnessFactor,.2,bnGlass);`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 ${o.water?`{vec2 w=vBW.xy;float e=.6;float n1=sin(w.x*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+w.y)*.11+uTime*1.1)*sin((w.x-w.y)*.09-uTime*.8);
   float n2=sin((w.x+e)*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+e+w.y)*.11+uTime*1.1)*sin((w.x+e-w.y)*.09-uTime*.8);
@@ -104,43 +110,49 @@ function bnStd(hex,o={},p={}){const T=TW.T;return bnPatch(new T.MeshStandardMate
 // ---- geometry: prisms from rings (scene metres), grouped by key ----
 class BnAcc{
   constructor(){this.g={}}
-  arr(k){return this.g[k]||(this.g[k]={p:[],c:[],id:[]})}
-  push(k,a,b,c,cx,cy,id){const A=this.arr(k);A.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);A.c.push(cx,cy,cx,cy,cx,cy);A.id.push(id,id,id)}
+  arr(k){return this.g[k]||(this.g[k]={p:[],c:[],id:[],h:[]})}
+  push(k,a,b,c,cx,cy,id,h=0){const A=this.arr(k);A.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);A.c.push(cx,cy,cx,cy,cx,cy);A.id.push(id,id,id);A.h.push(h,h,h)}
   // rings: [[x,y,x,y,...], hole, ...]; o: {top (default true), wall (default true), cut (key for walls on the disc's rim), c:[cx,cy], id}
   prism(k,rings,z0,z1,o={}){
     const T=TW.T,sa=v=>{let s=0;for(let i=0,j=v.length-1;i<v.length;j=i++)s+=v[j].x*v[i].y-v[i].x*v[j].y;return s/2};
     let R=rings.map(r=>{const v=[];for(let i=0;i+1<r.length;i+=2)v.push(new T.Vector2(r[i],r[i+1]));return v}).filter(v=>v.length>=3);
     if(!R.length)return;
     if(sa(R[0])<0)R[0].reverse();for(let i=1;i<R.length;i++)if(sa(R[i])>0)R[i].reverse();
-    const cx=o.c?o.c[0]:0,cy=o.c?o.c[1]:0,id=o.id==null?-1:o.id;
+    const cx=o.c?o.c[0]:0,cy=o.c?o.c[1]:0,id=o.id==null?-1:o.id,hh=o.h==null?z1:o.h;
     if(o.top!==false){
       const ct=R[0].slice(),hs=R.slice(1).map(h=>h.slice());
       let F;try{F=T.ShapeUtils.triangulateShape(ct,hs)}catch(e){F=[]}
       const V=ct.concat(...hs);
       for(const f of F){const a=V[f[0]],b=V[f[1]],c=V[f[2]];if(!a||!b||!c)continue;
         const cr=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
-        if(cr>=0)this.push(k,[a.x,a.y,z1],[b.x,b.y,z1],[c.x,c.y,z1],cx,cy,id);else this.push(k,[a.x,a.y,z1],[c.x,c.y,z1],[b.x,b.y,z1],cx,cy,id)}
+        if(cr>=0)this.push(k,[a.x,a.y,z1],[b.x,b.y,z1],[c.x,c.y,z1],cx,cy,id,hh);else this.push(k,[a.x,a.y,z1],[c.x,c.y,z1],[b.x,b.y,z1],cx,cy,id,hh)}
     }
     if(o.wall===false)return;
     const D=BN.dc,rim=(p)=>Math.abs(Math.hypot(p.x-D[0],p.y-D[1])-D[2])<1.2;
     for(const r of R)for(let i=0;i<r.length;i++){
       const a=r[i],b=r[(i+1)%r.length];if(a.x===b.x&&a.y===b.y)continue;
       const kk=o.cut&&D[2]&&rim(a)&&rim(b)?o.cut:k;
-      this.push(kk,[a.x,a.y,z0],[b.x,b.y,z0],[b.x,b.y,z1],cx,cy,id);this.push(kk,[a.x,a.y,z0],[b.x,b.y,z1],[a.x,a.y,z1],cx,cy,id);
+      this.push(kk,[a.x,a.y,z0],[b.x,b.y,z0],[b.x,b.y,z1],cx,cy,id,hh);this.push(kk,[a.x,a.y,z0],[b.x,b.y,z1],[a.x,a.y,z1],cx,cy,id,hh);
     }
   }
   geo(k){
     const T=TW.T,A=this.g[k];if(!A||!A.p.length)return null;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(A.p,3));
-    g.setAttribute('aC',new T.Float32BufferAttribute(A.c,2));g.setAttribute('aId',new T.Float32BufferAttribute(A.id,1));g.computeVertexNormals();return g;
+    g.setAttribute('aC',new T.Float32BufferAttribute(A.c,2));g.setAttribute('aId',new T.Float32BufferAttribute(A.id,1));g.setAttribute('aH',new T.Float32BufferAttribute(A.h,1));g.computeVertexNormals();return g;
   }
 }
+// thin ink lines on every edge sharper than 30°: what makes a white model read like an architect's model
+function bnEdges(g,op,ang=30){const T=TW.T;if(!g)return null;const L=new T.LineSegments(new T.EdgesGeometry(g,ang),new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:op,depthWrite:false}));
+  L.frustumCulled=false;L.renderOrder=2;L.userData.noAO=true;L.userData.op=op;BN.scene.add(L);(BN.edges=BN.edges||[]).push(L);return L}
 const bnRing=(t,x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].flatMap(([X,Z])=>{const [e,n]=twWorld(t,X,Z);return xrS(e,n)});
 const bnArea=f=>{let s=0;for(let i=0,j=f.length-2;i<f.length;j=i,i+=2)s+=f[j]*f[i+1]-f[i]*f[j+1];return Math.abs(s/2)};
 const bnCtr=f=>{let x=0,y=0,n=f.length/2;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1]}return [x/n,y/n]};
 const bnIn=(x,y,f)=>{let c=false;for(let i=0,k=f.length-2;i<f.length;k=i,i+=2){const xi=f[i],yi=f[i+1],xk=f[k],yk=f[k+1];if((yi>y)!==(yk>y)&&x<(xk-xi)*(y-yi)/(yk-yi)+xi)c=!c}return c};
 
 // ---- building ----
+// ambient occlusion (GTAO) on desktop only; phones draw straight to the screen
+async function bnLoadPP(){if(BN.PP!==undefined)return;BN.PP=null;if(isPhone())return;
+  try{const [GT,OP]=await Promise.all(['postprocessing/GTAOPass.js','postprocessing/OutputPass.js'].map(f=>import('three/addons/'+f)));BN.PP={GT:GT.GTAOPass,OP:OP.OutputPass}}catch(e){BN.PP=null}}
 function bnBuild(){
   const T=TW.T,cv=$('#bn');BN.cv=cv;
   const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
@@ -160,7 +172,13 @@ function bnBuild(){
   {const es=new T.Scene(),em=new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec3 vP;void main(){float e=normalize(vP).y;vec3 c=e>0.?mix(vec3(1.05,1.06,1.08),vec3(.46,.58,.78),pow(e,.6)):mix(vec3(1.,.98,.95),vec3(.42,.4,.37),clamp(-e*4.,0.,1.));gl_FragColor=vec4(c,1.);}'});
     es.add(new T.Mesh(new T.SphereGeometry(10,32,16),em));const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(es,.02).texture;scene.environmentIntensity=.85;pm.dispose()}
-  scene.fog=new T.Fog(0xdfe4ea,3500,36000);
+  scene.fog=new T.Fog(0xdfe4ea,6000,42000);
+  if(BN.PP){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),comp=new XR.PP.EC(ren,rt);comp.addPass(new XR.PP.RP(scene,cam));
+    const gt=new BN.PP.GT(scene,cam,4,4);gt.output=BN.PP.GT.OUTPUT.Default;gt.blendIntensity=.92;
+    gt.updateGtaoMaterial({radius:10,distanceExponent:1.3,thickness:8,scale:1.3,samples:16,distanceFallOff:1,screenSpaceRadius:false});
+    gt.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:5,rings:2,samples:16});
+    const ov=gt.overrideVisibility;gt.overrideVisibility=function(){ov.call(this);this.scene.traverse(o=>{if(o.userData.noAO)o.visible=false})};
+    comp.addPass(gt);comp.addPass(new BN.PP.OP());BN.comp=comp;BN.gt=gt}catch(e){BN.comp=null;(window.__lensErr=window.__lensErr||[]).push('bones ao '+String(e).slice(0,120))}}
   bnSky();bnGround();bnCity();bnBurj();bnHero();bnMarks();
   BN.built=true;bnSize();bnLoad();
 }
@@ -174,7 +192,7 @@ function bnSky(){
       vec2 hs=uSunV.xy/max(length(uSunV.xy),1e-4),hd=d.xy/max(length(d.xy),1e-4);
       c+=vec3(.55,.30,.12)*(1.-smoothstep(.0,.35,uSunV.z))*step(-.12,uSunV.z)*pow(max(dot(hd,hs),0.),6.)*exp(-abs(e)*5.);
       gl_FragColor=vec4(c,uSky);}`});
-  const s=new T.Mesh(new T.SphereGeometry(30000,48,24),m);s.renderOrder=-10;s.frustumCulled=false;BN.scene.add(s);BN.sky=s;
+  const s=new T.Mesh(new T.SphereGeometry(30000,48,24),m);s.renderOrder=-10;s.frustumCulled=false;s.userData.noAO=true;BN.scene.add(s);BN.sky=s;
 }
 // the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
 function bnGround(){
@@ -198,14 +216,23 @@ function bnCity(){
       a:Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),h:Math.max(3,BI[i+8])});
   }
   const box=new T.BoxGeometry(1,1,1);box.translate(0,0,.5);
-  const im=new T.InstancedMesh(box,bnStd(0xebebe7,{grow:'inst',fac:true,view:true,plane:true,night:true,sel:'inst'},{roughness:.78}),B.length);
+  const im=new T.InstancedMesh(box,bnStd(0xebebe7,{grow:'inst',h:'inst',fac:true,view:true,plane:true,sel:'inst'},{roughness:.78,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),B.length);
   BN.ci=B;bnCityMat(im,false);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;BN.scene.add(im);BN.city=im;BN.cnt.city=B.length;
 }
 function bnCityMat(im,hideDisc){
   const T=TW.T,M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Z=new T.Vector3(0,0,1),D=BN.d;let n=0;
   BN.ci.forEach((b,k)=>{const inD=hideDisc&&D&&Math.hypot(b.e-D.C[0],b.n-D.C[1])<D.R-4;b.hid=inD;if(!inD)n++;
     q.setFromAxisAngle(Z,b.a);p.set(b.x,b.y,0);s.set(inD?1e-4:b.w,inD?1e-4:b.d,inD?1e-4:b.h);M.compose(p,q,s);im.setMatrixAt(k,M)});
-  im.instanceMatrix.needsUpdate=true;BN.cnt.city=n;
+  im.instanceMatrix.needsUpdate=true;BN.cnt.city=n;bnCityEdges();
+}
+function bnCityEdges(){
+  const T=TW.T,pos=[];
+  for(const b of BN.ci){if(b.hid)continue;const ca=Math.cos(b.a),sa=Math.sin(b.a),c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[b.x+ca*u*b.w/2-sa*v*b.d/2,b.y+sa*u*b.w/2+ca*v*b.d/2]);
+    for(let i=0;i<4;i++){const a=c[i],q=c[(i+1)%4];pos.push(a[0],a[1],b.h,q[0],q[1],b.h, a[0],a[1],0,q[0],q[1],0, a[0],a[1],0,a[0],a[1],b.h)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  if(BN.cityE){BN.cityE.geometry.dispose();BN.cityE.geometry=g;return}
+  const L=new T.LineSegments(g,new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:.13,depthWrite:false}));L.frustumCulled=false;L.renderOrder=2;L.userData.noAO=true;L.userData.op=.13;
+  BN.scene.add(L);(BN.edges=BN.edges||[]).push(L);BN.cityE=L;
 }
 // Burj Khalifa: the stepped hexagon, in white
 function bnBurj(){
@@ -213,25 +240,31 @@ function bnBurj(){
   for(const [r,h] of segs){const c=new T.CylinderGeometry(r*.9,r,h,6,1);c.rotateX(Math.PI/2);c.translate(0,0,z+h/2);gs.push(c);z+=h}
   const sp=new T.CylinderGeometry(.5,3,828-z,6,1);sp.rotateX(Math.PI/2);sp.translate(0,0,z+(828-z)/2);gs.push(sp);
   const g=TW.X.merge(gs,false),[bx,by]=xrS(-7467,-1405);
-  const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true},{roughness:.55}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
-  BN.scene.add(b);BN.burj=b;
+  const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true,h:828},{roughness:.55,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
+  BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e)e.position.copy(b.position);
 }
-// Creek Waters 2 and 1 from the lens's own model: podium, floor slabs, core, crown; home 4503 in cyan
+// Creek Waters 2 and 1 from the lens's own model: podium, floor slabs with glass balconies, a glass core set back, a two-step crown;
+// home 4503 in cyan. The finest detail in the model: these are the towers the lens is about
 function bnHero(){
-  const T=TW.T;
+  const T=TW.T,PO={polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1};
   TWT.forEach(t=>{
-    const A=new BnAcc(),P=towerPod(t),L=t.len,W=t.dep,f=t.ftf,k0=TWG0,top=k0+t.floors*f,cr=t.id==='cw2'?11.4:10.3;
-    A.prism('pod',[bnRing(t,P[3]-P[0]/2,P[3]+P[0]/2,P[4]-P[2]/2,P[4]+P[2]/2)],0,P[1]);
-    A.prism('core',[bnRing(t,-L/2+.85,L/2-.85,-W/2+.85,W/2-.85)],k0,top);
-    for(let k=0;k<=t.floors;k++){const z=k0+k*f-.16;A.prism('slab',[bnRing(t,-L/2,L/2,-W/2,W/2)],z,z+.32)}
-    A.prism('crown',[bnRing(t,-L/2+1.2,L/2-1.2,-W/2+1.2,W/2-1.2)],top,top+cr*.62);
-    A.prism('crown',[bnRing(t,-L/2+4.5,L/2-4.5,-W/2+4.5,W/2-4.5)],top+cr*.62,top+cr);
-    if(t.id==='cw2'){const u=twUnit('03'),zb=twY(t,45)+.17;A.prism('home',[bnRing(t,Math.max(u.r[0],-L/2+.8),u.r[1],u.r[2],Math.min(u.r[3],W/2-.8))],zb,zb+f-.36)}
+    const A=new BnAcc(),P=towerPod(t),L=t.len,W=t.dep,f=t.ftf,k0=TWG0,top=k0+t.floors*f,cr=t.id==='cw2'?11.4:10.3,ins=1.35;
+    A.prism('pod',[bnRing(t,P[3]-P[0]/2,P[3]+P[0]/2,P[4]-P[2]/2,P[4]+P[2]/2)],0,P[1],{h:P[1]});
+    A.prism('core',[bnRing(t,-L/2+ins,L/2-ins,-W/2+ins,W/2-ins)],k0,top,{h:top});
+    for(let k=0;k<=t.floors;k++){const z=k0+k*f-.17;A.prism('slab',[bnRing(t,-L/2,L/2,-W/2,W/2)],z,z+.34,{h:top});
+      if(k>0&&k<t.floors)A.prism('rail',[bnRing(t,-L/2+.08,L/2-.08,-W/2+.08,W/2-.08)],z+.34,z+1.36,{top:false,h:top})}
+    A.prism('crown',[bnRing(t,-L/2+1.2,L/2-1.2,-W/2+1.2,W/2-1.2)],top,top+cr*.62,{h:top+cr});
+    A.prism('crown',[bnRing(t,-L/2+4.5,L/2-4.5,-W/2+4.5,W/2-4.5)],top+cr*.62,top+cr,{h:top+cr});
+    if(t.id==='cw2'){const u=twUnit('03'),zb=twY(t,45)+.17;A.prism('home',[bnRing(t,Math.max(u.r[0],-L/2+ins-.05),u.r[1],u.r[2],Math.min(u.r[3],W/2-ins+.05))],zb,zb+f-.36)}
     const o={view:t.id!=='cw2',plane:t.id!=='cw2'},G=new T.Group();
-    const mats={pod:bnStd(0xecece8,Object.assign({fac:true,ftf:4.25},o)),core:bnStd(0xf2f2ef,Object.assign({fac:true,floors:false,night:true},o),{roughness:.6}),
-      slab:bnStd(0xfbfbf9,o,{roughness:.7}),crown:bnStd(0xe9e3d7,o,{roughness:.5}),
+    const mats={pod:bnStd(0xecece8,Object.assign({fac:true,ftf:4.25,h:P[1]},o),PO),
+      core:bnStd(0xbcc8d3,o,Object.assign({roughness:.16,metalness:.12},PO)),
+      slab:bnStd(0xfbfbf9,o,Object.assign({roughness:.7},PO)),crown:bnStd(0xe9e5dc,o,Object.assign({roughness:.5},PO)),
+      rail:new T.MeshStandardMaterial({color:0xe4edf3,roughness:.08,metalness:0,transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide}),
       home:new T.MeshStandardMaterial({color:0x2fc6f0,emissive:0x3fd6ff,emissiveIntensity:2.4,roughness:.35})};mats.home.userData.home=true;
-    for(const k in mats){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='home';m.receiveShadow=true;m.frustumCulled=false;m.userData.tw=t.id;G.add(m)}
+    const ED={pod:.4,slab:.3,crown:.42,rail:.16};
+    for(const k in mats){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='home'&&k!=='rail';m.receiveShadow=true;m.frustumCulled=false;m.userData.tw=t.id;
+      if(k==='rail'){m.userData.noAO=true;m.renderOrder=3}G.add(m);if(ED[k]){const e=bnEdges(g,ED[k],25);if(e){BN.scene.remove(e);e.userData.tw=t.id;G.add(e)}}}
     BN.scene.add(G);BN.cw[t.id]=G;
   });
 }
@@ -247,7 +280,7 @@ function bnMarks(){
       float rr=abs(fract(L/250.+.5)-.5)*250.,rl=1.-smoothstep(0.,fwidth(L)*1.5+.6,rr),ed=1.-smoothstep(0.,fwidth(da)*1.5,abs(da-uWH));
       float al=(.012+.04*inW+gl*.035*(1.-smoothstep(300.,1400.,L))+rl*.2+ed*.3*uViewK*step(30.,L))*f*uPlaneK;
       gl_FragColor=vec4(mix(vec3(.30,.82,1.),vec3(.18,.74,.98),inW),al);}`});
-  const pl=new T.Mesh(new T.CircleGeometry(BN_WR,160),pm);pl.position.set(U.uHome.value.x,U.uHome.value.y,bnFZ());pl.renderOrder=30;pl.frustumCulled=false;BN.scene.add(pl);BN.plane=pl;
+  const pl=new T.Mesh(new T.CircleGeometry(BN_WR,160),pm);pl.position.set(U.uHome.value.x,U.uHome.value.y,bnFZ());pl.renderOrder=30;pl.frustumCulled=false;pl.userData.noAO=true;BN.scene.add(pl);BN.plane=pl;
   const dm=new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:.85,depthTest:false,fog:false});
   const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(30),3));
   const dl=new T.LineSegments(dg,dm);dl.renderOrder=40;dl.frustumCulled=false;BN.scene.add(dl);BN.dim=dl;
@@ -271,7 +304,8 @@ function bnIsland(){
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
     water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
-  for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m)}
+  const GE={road:.13,foot:.1,park:.12,pier:.22,bridge:.3,water:.2};   // the site plan: road edges, paths, parks, the shore, piers and bridges in fine ink
+  for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m);if(GE[k])bnEdges(g,GE[k],40)}
   // buildings: one mesh; parapets and roof plant in their own
   const B=new BnAcc(),rng=twRng(4503),FZ=bnFZ();BN.ib=[];
   const H=BN.U.uHome.value;
@@ -290,10 +324,10 @@ function bnIsland(){
       }
     }
   });
-  const bo={grow:'attr',fac:true,view:true,plane:true,night:true,sel:'attr'};
-  const mb=new T.Mesh(B.geo('b'),bnStd(0xeeeeea,bo,{roughness:.76}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;
-  for(const [k,mt] of [['par',bnStd(0xf3f3f0,{grow:'attr',view:true,sel:'attr'},{side:T.DoubleSide})],['roof',bnStd(0xe7e7e3,{grow:'attr',sel:'attr'})]]){
-    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m)}
+  const bo={grow:'attr',h:'attr',fac:true,view:true,plane:true,sel:'attr'},gb=B.geo('b');
+  const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;bnEdges(gb,.34,30);
+  for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
+    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);bnEdges(g,op,30)}
   // trees: white spheres on stalks, three sizes
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
     const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
@@ -319,7 +353,8 @@ function bnAbove(){
 }
 
 // ---- every frame ----
-function bnSize(){if(!BN.built)return;const pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);BN.ren.setPixelRatio(pr);BN.ren.setSize(G0.W,G0.H,false)}
+function bnSize(){if(!BN.built)return;const pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);BN.ren.setPixelRatio(pr);BN.ren.setSize(G0.W,G0.H,false);
+  if(BN.comp){BN.comp.setPixelRatio(pr);BN.comp.setSize(G0.W,G0.H)}}
 function bnOff(){
   if(!BN.built)return;BN.want=false;BN.M=0;if(!BN.cv.hidden)BN.cv.hidden=true;
   const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';if(BNBOX){BNBOX=null;BN.bk='';dirty=true}bnUI();
@@ -346,13 +381,14 @@ function bnRender(C,now){
   bnCam(C);
   const U=BN.U,T=TW.T,P=XR.P,on=P>=1;
   U.uReveal.value=XR.U.uReveal.value;U.uSky.value=XR.U.uSky.value;U.uTime.value=now%1000;
-  // the sun of the day bar: light, colour, shadows; night lights the windows
-  const s=sunSel(),d=sunDir(s.az,s.el),el=s.el,day=clamp((el+6)/12,0,1),up=clamp(el/12,0,1);
-  U.uDay.value=day;U.uSunV.value.set(d[0],d[1],d[2]).normalize();U.uNight.value=1-clamp((el+4)/8,0,1);
-  const sun=BN.sun,warm=1-clamp((el-2)/22,0,1);
-  sun.color.setRGB(1,1-.2*warm,1-.42*warm);sun.intensity=3*clamp((el+.5)/6,0,1);sun.castShadow=on&&el>.5;
-  BN.hemi.intensity=.1+.4*(1-day);BN.hemi.color.setRGB(.9-.6*(1-day),.94-.56*(1-day),1-.4*(1-day));BN.hemi.groundColor.setRGB(.08+.64*day,.09+.61*day,.12+.53*day);
-  BN.scene.environmentIntensity=.12+.46*day;BN.scene.fog.color.setRGB(.13+.74*day,.16+.73*day,.22+.7*day);
+  // Bones is a white model at any hour: the day bar's sun while it is well up; before and after, a studio sun from the south-west
+  const s=sunSel(),d0=sunDir(s.az,s.el),el=s.el,sk=clamp((el-8)/14,0,1),ds=BN.studio||(BN.studio=sunDir(228,36)),d=[0,1,2].map(i=>ds[i]+(d0[i]-ds[i])*sk),dl=Math.hypot(d[0],d[1],d[2])||1;
+  for(let i=0;i<3;i++)d[i]/=dl;
+  U.uDay.value=1;U.uSunV.value.set(d[0],d[1],d[2]);U.uNight.value=0;BN.studioOn=sk<1;
+  const sun=BN.sun,warm=sk*(1-clamp((el-12)/26,0,1));
+  sun.color.setRGB(1,1-.08*warm,1-.2*warm);sun.intensity=3;sun.castShadow=on;
+  BN.hemi.intensity=.12;BN.hemi.color.setRGB(.9,.94,1);BN.hemi.groundColor.setRGB(.72,.7,.65);
+  BN.scene.environmentIntensity=.55;BN.scene.fog.color.setRGB(.87,.89,.92);
   // the shadow's reach follows what the camera looks at
   let F;if(XF.C)F=[XF.T[0],XF.T[1],0];else{const f=[-C.M[2],-C.M[5],-C.M[8]],t=f[2]<-.03?clamp(-C.z/f[2],50,6000):900;F=[C.x+f[0]*t,C.y+f[1]*t,0]}
   const dist=Math.hypot(C.x-F[0],C.y-F[1],C.z),ext=clamp(dist*.8,320,3600),sn=ext/256;F[0]=Math.round(F[0]/sn)*sn;F[1]=Math.round(F[1]/sn)*sn;
@@ -364,8 +400,9 @@ function bnRender(C,now){
   U.uPlaneK.value=lerp(U.uPlaneK.value,k(subOn('bfloor'))*dk,.15);U.uViewK.value=lerp(U.uViewK.value,k(subOn('bview')&&subOn('bfloor'))*dk,.15);
   U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=dk;
   const cv=subOn('bcity'),tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
+  for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv);
   bnDim(C);bnLabels(C,on);
-  BN.ren.render(BN.scene,BN.cam);
+  if(BN.comp&&on&&!window.__bnNoAO)BN.comp.render();else BN.ren.render(BN.scene,BN.cam);
 }
 // the height dimension: the tapped building, else Creek Waters 2
 function bnDim(C){
