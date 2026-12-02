@@ -788,7 +788,8 @@ body:not(.bn2) #bnl{display:none}
 #bnB[aria-pressed="true"] i{background:#f4f6f9;box-shadow:inset 0 0 0 2px rgba(3,6,11,.9),0 0 8px rgba(255,255,255,.7)}
 #bnB.busy i{animation:blink 1s steps(2) infinite}
 #bnB:disabled{opacity:.45;cursor:default}
-.grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}body.bn.xr .grp[data-g="xr"]{display:none}
+.grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}
+body.xov #xr{z-index:4}   /* X-ray's layers in ink over the white model (under Bones' labels) */
 body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}html.nobn #bnB{display:none!important}body.bn2 .mk.mkt{display:none!important}body.bn2 #marks{display:none}
 #bnl .bt,#bnl .bp,#bnl .bd{position:absolute;left:0;top:0;white-space:nowrap;color:#1b2130}
 #bnl [hidden]{display:none}

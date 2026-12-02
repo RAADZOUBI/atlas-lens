@@ -788,7 +788,8 @@ body:not(.bn2) #bnl{display:none}
 #bnB[aria-pressed="true"] i{background:#f4f6f9;box-shadow:inset 0 0 0 2px rgba(3,6,11,.9),0 0 8px rgba(255,255,255,.7)}
 #bnB.busy i{animation:blink 1s steps(2) infinite}
 #bnB:disabled{opacity:.45;cursor:default}
-.grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}body.bn.xr .grp[data-g="xr"]{display:none}
+.grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}
+body.xov #xr{z-index:4}   /* X-ray's layers in ink over the white model (under Bones' labels) */
 body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}html.nobn #bnB{display:none!important}body.bn2 .mk.mkt{display:none!important}body.bn2 #marks{display:none}
 #bnl .bt,#bnl .bp,#bnl .bd{position:absolute;left:0;top:0;white-space:nowrap;color:#1b2130}
 #bnl [hidden]{display:none}
@@ -4285,7 +4286,7 @@ function renderIntel(j,anim){
   ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p class="q45"><b>The question</b><span>${esc(l.q)}</span></p><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
   const keys=[];X.forEach(x=>x.s.forEach(k=>{if(!keys.includes(k))keys.push(k)}));
-  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?(bnOn()?bnKey():xrKey()):'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
+  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?(bnOn()?bnKey()+(bnXL()?xrKey():''):xrKey()):'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
     `<div id="srcs"><p class="k">Sources on this layer</p><ol>${keys.map(k=>{const s=SRCS[k];return `<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`:s[0]}</li>`}).join('')}</ol><p id="note">Demo build, ${SRC.label}. Click any number to see the figures behind it, how it was produced and where it comes from. ≈ marks approximate positions. The film is a rendered draft, not site footage.</p></div>`;
   ib._j=j;if(same)ib.scrollTop=st;else ib.scrollTop=0;
   requestAnimationFrame(()=>{ib.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'})});
@@ -5054,6 +5055,11 @@ function xrBuild(){
   const bl=new P.UB(new T.Vector2(512,512),.8,.5,.38);
   Object.assign(bl.blendMaterial,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquationAlpha:T.AddEquation,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
   comp.addPass(bl);comp.addPass(new P.SP(P.CS));
+  // the ink finish (Bones): each layer keeps its hue, drawn darker as ink, as opaque as it was bright; off in X-ray itself
+  const ink=new P.SP({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);float m=max(max(t.r,t.g),t.b);
+      vec3 h=t.rgb/max(m,1e-4);float a=clamp(m*1.7,0.,.9);vec3 c=mix(vec3(.1,.12,.18),h*.66,.82);gl_FragColor=vec4(c*a,a);}`});
+  ink.enabled=false;comp.addPass(ink);XR.inkPass=ink;
   XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();xmLoad();
 }
 
@@ -5262,15 +5268,28 @@ function xrFrame(ts){
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
-  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();return}
+  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();if(XR.ov){XR.ov=false;b.remove('xov')}return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
   const C=S.cam;if(!C)return;xrCam(C);
-  const m=bnStep(dt);XR.cv.style.opacity=m>0?(1-m).toFixed(3):'';   // Bones (bones.js) fades over X-ray; under it X-ray rests
-  if(m<1)XR.comp.render();if(m>0)bnRender(C,now);
+  const m=bnStep(dt),ov=m>=1&&bnXL();   // Bones (bones.js) fades over X-ray; with X-ray's layers on, they are drawn over Bones in ink
+  XR.cv.style.opacity=ov?'':m>0?(1-m).toFixed(3):'';if(ov!==XR.ov){XR.ov=ov;b.toggle('xov',ov)}
+  if(m<1||ov){if(ov)xrInk(true);XR.comp.render();if(ov)xrInk(false)}
+  if(m>0)bnRender(C,now);
+}
+// X-ray's layers over Bones: only the layers draw (sky, ground, zones and the home stay off), the city writes depth only and first,
+// so roads, grid and dots hide behind buildings as they would on the white model; no bloom, no fog; the ink pass does the finish
+function xrInk(on){
+  const S=XR.scene,K=XR.ink||(XR.ink={v:new Map(),d:new Map()}),cm=XR.city.material,lay=new Set(Object.values(XM.obj));
+  if(on){S.children.forEach(o=>{if(lay.has(o))return;K.v.set(o,o.visible);if(o!==XR.city)o.visible=false});
+    K.c=[cm.colorWrite,cm.depthWrite,XR.city.renderOrder];cm.colorWrite=false;cm.depthWrite=true;XR.city.renderOrder=-20;XR.city.visible=subOn('xbld');
+    S.traverse(o=>{const q=o.material;if(!q||o===XR.city||Array.isArray(q))return;if(!K.d.has(q))K.d.set(q,q.depthTest);q.depthTest=true});
+    K.b=XR.bloom.strength;XR.bloom.strength=0;K.f=XR.U.uFog.value;XR.U.uFog.value=0;XR.inkPass.enabled=true;return}
+  for(const [o,v] of K.v)o.visible=v;K.v.clear();[cm.colorWrite,cm.depthWrite,XR.city.renderOrder]=K.c;
+  for(const [q,d] of K.d)q.depthTest=d;K.d.clear();XR.bloom.strength=K.b;XR.U.uFog.value=K.f;XR.inkPass.enabled=false;
 }
 async function xrToggle(on){
   if(on===undefined)on=!XR.want;
@@ -5692,8 +5711,9 @@ function xmFrame(now){
 }
 
 // ---- tap for data ----
-function xmPick(X,Y){
-  if(bnOn()){bnPick(X,Y);return}
+function xmPick(X,Y,raw){
+  if(bnOn()&&!raw){bnPick(X,Y);return}
+  if(raw&&BN.sel){BN.sel=null;bnHL()}
   const C=S.cam;if(!C)return;
   const r=stage.getBoundingClientRect(),sx=X-r.left,sy=Y-r.top,H=xmHome();
   const near=(pts,max)=>{let b=max,o=-1;pts.forEach((p,i)=>{const s=prj(C,p);if(!s.front)return;const d=Math.hypot(s.X-sx,s.Y-sy);if(d<b){b=d;o=i}});return o};
@@ -5783,7 +5803,7 @@ function xmHint(on){const h=$('#xhint');if(!h)return;if(on){h.textContent=isPhon
 function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim}
 // phones: the panel sits below the map, so what was tapped also shows in a chip on the map; tap it for the card
 function xmChip(){
-  if(bnOn()){bnChip();return}
+  if(bnOn()&&(BN.sel||!XM.sel)){bnChip();return}
   const c=$('#xchip');if(!c)return;const s=XM.sel;
   if(!s||!XR.want||!isPhone()){c.hidden=true;return}
   const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};
@@ -6131,6 +6151,8 @@ const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; th
 const BN_VIEW=[159,399];                             // the view from 4503: its glass faces 234° and 324°, 75° either side
 const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres up
 const bnOn=()=>BN.built&&BN.want&&XR.want;
+const BN_XL=['xroad','xmetro','xgrid','xlife','xzone','xair','xwind'];   // X-ray's layers drawn over Bones in ink (Buildings and Sun & shade act on Bones itself)
+function bnXL(){return BN_XL.some(k=>subOn(k))}
 const BN_GATE=/[?&]bones\b/.test(location.search);   // until Raed approves the new Bones it opens only with ?bones in the address
 if(!BN_GATE)document.documentElement.classList.add('nobn');
 
@@ -6324,7 +6346,7 @@ function bnGround(){
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
     for(const f of T.ShapeUtils.triangulateShape(pts,[]))for(const k of f)pos.push(pts[k].x,pts[k].y,0)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-  const l=new T.Mesh(g,bnStd(0xd3d0c8,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
+  const l=new T.Mesh(g,bnStd(0xdad7cf,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
 }
 // the rest of Dubai: one white box per radar footprint (hidden inside the island's disc once the island has loaded)
 function bnCity(){
@@ -6363,7 +6385,7 @@ function bnBurj(){
   const sp=new T.CylinderGeometry(.5,3,828-z,6,1);sp.rotateX(Math.PI/2);sp.translate(0,0,z+(828-z)/2);gs.push(sp);
   const g=TW.X.merge(gs,false),[bx,by]=xrS(-7467,-1405);
   const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true,h:828,hf:true},{roughness:.55,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
-  BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e)e.position.copy(b.position);
+  BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e){e.position.copy(b.position);e.userData.bld=true}
 }
 // Creek Waters 2 and 1 from the lens's own model: podium, floor slabs with glass balconies, a glass core set back, a two-step crown;
 // home 4503 in cyan. The finest detail in the model: these are the towers the lens is about
@@ -6424,7 +6446,7 @@ function bnIsland(){
   const [cx,cy]=xrS(D.C[0],D.C[1]);BN.dc=[cx,cy,D.R];BN.U.uDC.value.set(cx,cy);
   // ground: each layer at its own height, the disc's rim cut like a model
   const A=new BnAcc();
-  for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
+  for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2.4],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
     water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
@@ -6449,9 +6471,9 @@ function bnIsland(){
     }
   });
   const bo={grow:'attr',h:'attr',hf:true,fac:true,view:true,plane:true,sel:'attr'},gb=B.geo('b');
-  const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;bnEdges(gb,.34,30);
+  const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;{const e=bnEdges(gb,.34,30);if(e)e.userData.bld=true}
   for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',h:'attr',hf:true,view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',h:'attr',hf:true,sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
-    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);bnEdges(g,op,30)}
+    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);(BN.bpart=BN.bpart||[]).push(m);const e=bnEdges(g,op,30);if(e)e.userData.bld=true}
   // trees: white spheres on stalks, three sizes
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
     const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
@@ -6510,7 +6532,7 @@ function bnRender(C,now){
   for(let i=0;i<3;i++)d[i]/=dl;
   U.uDay.value=1;U.uSunV.value.set(d[0],d[1],d[2]);U.uNight.value=0;BN.studioOn=sk<1;
   const sun=BN.sun,warm=sk*(1-clamp((el-12)/26,0,1));
-  sun.color.setRGB(1,1-.08*warm,1-.2*warm);sun.intensity=3;sun.castShadow=on;
+  sun.color.setRGB(1,1-.08*warm,1-.2*warm);sun.intensity=3;sun.castShadow=on&&subOn('xsun');
   BN.hemi.intensity=.12;BN.hemi.color.setRGB(.9,.94,1);BN.hemi.groundColor.setRGB(.72,.7,.65);
   BN.scene.environmentIntensity=.55;BN.scene.fog.color.setRGB(.87,.89,.92);
   // the shadow's reach follows what the camera looks at
@@ -6522,9 +6544,10 @@ function bnRender(C,now){
   // marks: your floor, the view, rings, the rim of the island's disc
   const k=a=>a?1:0,ease2=x=>x*x*(3-2*x),dk=ease2(clamp((P-.9)/.1,0,1));
   U.uPlaneK.value=lerp(U.uPlaneK.value,k(subOn('bfloor'))*dk,.15);U.uViewK.value=lerp(U.uViewK.value,k(subOn('bview')&&subOn('bfloor'))*dk,.15);
-  U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=dk;
-  const cv=subOn('bcity'),tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
-  for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv);
+  U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=0;
+  const bv=subOn('xbld'),cv=subOn('bcity')&&bv,tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}
+  if(bv!==BN.bv){BN.bv=bv;for(const o of [BN.isl,BN.burj,...(BN.bpart||[])])if(o)o.visible=bv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
+  for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv)&&(bv||!L.userData.bld);
   bnLayersFrame(on);
   bnDim(C);bnLabels(C,on);
   if(BN.comp&&on&&!window.__bnNoAO)BN.comp.render();else BN.ren.render(BN.scene,BN.cam);
@@ -6653,7 +6676,7 @@ function bnLabels(C,on){
   [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
     put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
-    const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
+    const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],false)}
   const nb=on&&bx.length&&document.body.classList.contains('bn2')?bx:null,bk=nb?nb.map(b=>(b.x>>3)+','+(b.y>>3)).join(';'):'';
   BNBOX=nb;if(bk!==BN.bk){BN.bk=bk;dirty=true}   // the film's marks lay out again, clear of these
 }
@@ -6675,8 +6698,10 @@ function bnPick(X,Y){
       else if(o===BN.burj)sel={k:'burj'};
       else if(o.userData.tw)sel={k:o.userData.tw}}
   }
+  if(!sel&&bnXL()){BN.sel=null;bnHL();xmPick(X,Y,true);return}
   if(!sel){const g=xfHit(C,X,Y,0);if(g)sel={k:'spot',x:g[0],y:g[1]}}
   if(!sel)return;
+  if(XM.sel){XM.sel=null;if(typeof xmHL==='function')xmHL()}
   BN.sel=sel;bnHL();if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;bnChip();say(bnTitle(sel));
 }
 function bnHL(){

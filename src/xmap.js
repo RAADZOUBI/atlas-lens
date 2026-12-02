@@ -388,8 +388,9 @@ function xmFrame(now){
 }
 
 // ---- tap for data ----
-function xmPick(X,Y){
-  if(bnOn()){bnPick(X,Y);return}
+function xmPick(X,Y,raw){
+  if(bnOn()&&!raw){bnPick(X,Y);return}
+  if(raw&&BN.sel){BN.sel=null;bnHL()}
   const C=S.cam;if(!C)return;
   const r=stage.getBoundingClientRect(),sx=X-r.left,sy=Y-r.top,H=xmHome();
   const near=(pts,max)=>{let b=max,o=-1;pts.forEach((p,i)=>{const s=prj(C,p);if(!s.front)return;const d=Math.hypot(s.X-sx,s.Y-sy);if(d<b){b=d;o=i}});return o};
@@ -479,7 +480,7 @@ function xmHint(on){const h=$('#xhint');if(!h)return;if(on){h.textContent=isPhon
 function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim}
 // phones: the panel sits below the map, so what was tapped also shows in a chip on the map; tap it for the card
 function xmChip(){
-  if(bnOn()){bnChip();return}
+  if(bnOn()&&(BN.sel||!XM.sel)){bnChip();return}
   const c=$('#xchip');if(!c)return;const s=XM.sel;
   if(!s||!XR.want||!isPhone()){c.hidden=true;return}
   const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};

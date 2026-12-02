@@ -60,6 +60,11 @@ function xrBuild(){
   const bl=new P.UB(new T.Vector2(512,512),.8,.5,.38);
   Object.assign(bl.blendMaterial,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquationAlpha:T.AddEquation,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
   comp.addPass(bl);comp.addPass(new P.SP(P.CS));
+  // the ink finish (Bones): each layer keeps its hue, drawn darker as ink, as opaque as it was bright; off in X-ray itself
+  const ink=new P.SP({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);float m=max(max(t.r,t.g),t.b);
+      vec3 h=t.rgb/max(m,1e-4);float a=clamp(m*1.7,0.,.9);vec3 c=mix(vec3(.1,.12,.18),h*.66,.82);gl_FragColor=vec4(c*a,a);}`});
+  ink.enabled=false;comp.addPass(ink);XR.inkPass=ink;
   XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();xmLoad();
 }
 
@@ -268,15 +273,28 @@ function xrFrame(ts){
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
-  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();return}
+  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();if(XR.ov){XR.ov=false;b.remove('xov')}return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
   const C=S.cam;if(!C)return;xrCam(C);
-  const m=bnStep(dt);XR.cv.style.opacity=m>0?(1-m).toFixed(3):'';   // Bones (bones.js) fades over X-ray; under it X-ray rests
-  if(m<1)XR.comp.render();if(m>0)bnRender(C,now);
+  const m=bnStep(dt),ov=m>=1&&bnXL();   // Bones (bones.js) fades over X-ray; with X-ray's layers on, they are drawn over Bones in ink
+  XR.cv.style.opacity=ov?'':m>0?(1-m).toFixed(3):'';if(ov!==XR.ov){XR.ov=ov;b.toggle('xov',ov)}
+  if(m<1||ov){if(ov)xrInk(true);XR.comp.render();if(ov)xrInk(false)}
+  if(m>0)bnRender(C,now);
+}
+// X-ray's layers over Bones: only the layers draw (sky, ground, zones and the home stay off), the city writes depth only and first,
+// so roads, grid and dots hide behind buildings as they would on the white model; no bloom, no fog; the ink pass does the finish
+function xrInk(on){
+  const S=XR.scene,K=XR.ink||(XR.ink={v:new Map(),d:new Map()}),cm=XR.city.material,lay=new Set(Object.values(XM.obj));
+  if(on){S.children.forEach(o=>{if(lay.has(o))return;K.v.set(o,o.visible);if(o!==XR.city)o.visible=false});
+    K.c=[cm.colorWrite,cm.depthWrite,XR.city.renderOrder];cm.colorWrite=false;cm.depthWrite=true;XR.city.renderOrder=-20;XR.city.visible=subOn('xbld');
+    S.traverse(o=>{const q=o.material;if(!q||o===XR.city||Array.isArray(q))return;if(!K.d.has(q))K.d.set(q,q.depthTest);q.depthTest=true});
+    K.b=XR.bloom.strength;XR.bloom.strength=0;K.f=XR.U.uFog.value;XR.U.uFog.value=0;XR.inkPass.enabled=true;return}
+  for(const [o,v] of K.v)o.visible=v;K.v.clear();[cm.colorWrite,cm.depthWrite,XR.city.renderOrder]=K.c;
+  for(const [q,d] of K.d)q.depthTest=d;K.d.clear();XR.bloom.strength=K.b;XR.U.uFog.value=K.f;XR.inkPass.enabled=false;
 }
 async function xrToggle(on){
   if(on===undefined)on=!XR.want;

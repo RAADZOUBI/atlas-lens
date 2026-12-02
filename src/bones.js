@@ -13,6 +13,8 @@ const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; th
 const BN_VIEW=[159,399];                             // the view from 4503: its glass faces 234° and 324°, 75° either side
 const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres up
 const bnOn=()=>BN.built&&BN.want&&XR.want;
+const BN_XL=['xroad','xmetro','xgrid','xlife','xzone','xair','xwind'];   // X-ray's layers drawn over Bones in ink (Buildings and Sun & shade act on Bones itself)
+function bnXL(){return BN_XL.some(k=>subOn(k))}
 const BN_GATE=/[?&]bones\b/.test(location.search);   // until Raed approves the new Bones it opens only with ?bones in the address
 if(!BN_GATE)document.documentElement.classList.add('nobn');
 
@@ -206,7 +208,7 @@ function bnGround(){
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
     for(const f of T.ShapeUtils.triangulateShape(pts,[]))for(const k of f)pos.push(pts[k].x,pts[k].y,0)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-  const l=new T.Mesh(g,bnStd(0xd3d0c8,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
+  const l=new T.Mesh(g,bnStd(0xdad7cf,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
 }
 // the rest of Dubai: one white box per radar footprint (hidden inside the island's disc once the island has loaded)
 function bnCity(){
@@ -245,7 +247,7 @@ function bnBurj(){
   const sp=new T.CylinderGeometry(.5,3,828-z,6,1);sp.rotateX(Math.PI/2);sp.translate(0,0,z+(828-z)/2);gs.push(sp);
   const g=TW.X.merge(gs,false),[bx,by]=xrS(-7467,-1405);
   const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true,h:828,hf:true},{roughness:.55,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
-  BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e)e.position.copy(b.position);
+  BN.scene.add(b);BN.burj=b;const e=bnEdges(g,.3,20);if(e){e.position.copy(b.position);e.userData.bld=true}
 }
 // Creek Waters 2 and 1 from the lens's own model: podium, floor slabs with glass balconies, a glass core set back, a two-step crown;
 // home 4503 in cyan. The finest detail in the model: these are the towers the lens is about
@@ -306,7 +308,7 @@ function bnIsland(){
   const [cx,cy]=xrS(D.C[0],D.C[1]);BN.dc=[cx,cy,D.R];BN.U.uDC.value.set(cx,cy);
   // ground: each layer at its own height, the disc's rim cut like a model
   const A=new BnAcc();
-  for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
+  for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2.4],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
     water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
@@ -331,9 +333,9 @@ function bnIsland(){
     }
   });
   const bo={grow:'attr',h:'attr',hf:true,fac:true,view:true,plane:true,sel:'attr'},gb=B.geo('b');
-  const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;bnEdges(gb,.34,30);
+  const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;{const e=bnEdges(gb,.34,30);if(e)e.userData.bld=true}
   for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',h:'attr',hf:true,view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',h:'attr',hf:true,sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
-    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);bnEdges(g,op,30)}
+    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);(BN.bpart=BN.bpart||[]).push(m);const e=bnEdges(g,op,30);if(e)e.userData.bld=true}
   // trees: white spheres on stalks, three sizes
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
     const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
@@ -392,7 +394,7 @@ function bnRender(C,now){
   for(let i=0;i<3;i++)d[i]/=dl;
   U.uDay.value=1;U.uSunV.value.set(d[0],d[1],d[2]);U.uNight.value=0;BN.studioOn=sk<1;
   const sun=BN.sun,warm=sk*(1-clamp((el-12)/26,0,1));
-  sun.color.setRGB(1,1-.08*warm,1-.2*warm);sun.intensity=3;sun.castShadow=on;
+  sun.color.setRGB(1,1-.08*warm,1-.2*warm);sun.intensity=3;sun.castShadow=on&&subOn('xsun');
   BN.hemi.intensity=.12;BN.hemi.color.setRGB(.9,.94,1);BN.hemi.groundColor.setRGB(.72,.7,.65);
   BN.scene.environmentIntensity=.55;BN.scene.fog.color.setRGB(.87,.89,.92);
   // the shadow's reach follows what the camera looks at
@@ -404,9 +406,10 @@ function bnRender(C,now){
   // marks: your floor, the view, rings, the rim of the island's disc
   const k=a=>a?1:0,ease2=x=>x*x*(3-2*x),dk=ease2(clamp((P-.9)/.1,0,1));
   U.uPlaneK.value=lerp(U.uPlaneK.value,k(subOn('bfloor'))*dk,.15);U.uViewK.value=lerp(U.uViewK.value,k(subOn('bview')&&subOn('bfloor'))*dk,.15);
-  U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=dk;
-  const cv=subOn('bcity'),tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
-  for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv);
+  U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=0;
+  const bv=subOn('xbld'),cv=subOn('bcity')&&bv,tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}
+  if(bv!==BN.bv){BN.bv=bv;for(const o of [BN.isl,BN.burj,...(BN.bpart||[])])if(o)o.visible=bv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
+  for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv)&&(bv||!L.userData.bld);
   bnLayersFrame(on);
   bnDim(C);bnLabels(C,on);
   if(BN.comp&&on&&!window.__bnNoAO)BN.comp.render();else BN.ren.render(BN.scene,BN.cam);
@@ -535,7 +538,7 @@ function bnLabels(C,on){
   [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
     put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
-    const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
+    const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],false)}
   const nb=on&&bx.length&&document.body.classList.contains('bn2')?bx:null,bk=nb?nb.map(b=>(b.x>>3)+','+(b.y>>3)).join(';'):'';
   BNBOX=nb;if(bk!==BN.bk){BN.bk=bk;dirty=true}   // the film's marks lay out again, clear of these
 }
@@ -557,8 +560,10 @@ function bnPick(X,Y){
       else if(o===BN.burj)sel={k:'burj'};
       else if(o.userData.tw)sel={k:o.userData.tw}}
   }
+  if(!sel&&bnXL()){BN.sel=null;bnHL();xmPick(X,Y,true);return}
   if(!sel){const g=xfHit(C,X,Y,0);if(g)sel={k:'spot',x:g[0],y:g[1]}}
   if(!sel)return;
+  if(XM.sel){XM.sel=null;if(typeof xmHL==='function')xmHL()}
   BN.sel=sel;bnHL();if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;bnChip();say(bnTitle(sel));
 }
 function bnHL(){
