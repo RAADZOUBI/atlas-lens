@@ -5058,7 +5058,7 @@ function xrBuild(){
   // the ink finish (Bones): each layer keeps its hue, drawn darker as ink, as opaque as it was bright; off in X-ray itself
   const ink=new P.SP({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);float m=max(max(t.r,t.g),t.b);
-      vec3 h=t.rgb/max(m,1e-4);float a=clamp(m*1.7,0.,.9);vec3 c=mix(vec3(.1,.12,.18),h*.66,.82);gl_FragColor=vec4(c*a,a);}`});
+      vec3 h=t.rgb/max(m,1e-4);float a=clamp(pow(m,1.55)*2.1,0.,.9);vec3 c=mix(vec3(.1,.12,.18),h*.64,.84);gl_FragColor=vec4(c*a,a);}   // faint fills stay faint, lines read`});
   ink.enabled=false;comp.addPass(ink);XR.inkPass=ink;
   XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();xmLoad();
 }
