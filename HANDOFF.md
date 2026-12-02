@@ -8,7 +8,7 @@ Last updated: 1 Dec 2026.
 | What | Where |
 |---|---|
 | Live site | https://atlas-lens.replit.app |
-| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves. **`xray`** holds the X-ray (see below), not live |
+| Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves. **`xray`** held the X-ray (see below); live since 2 Dec 2026 (`main` = `live3d` = `film4503` = `xray`) |
 | Hosting | Replit app, replId `1b75fd9a-e840-4942-87e2-05cfe78745f0`. Its `serve.mjs` / `fetch-page.mjs` fetch `index.html` from GitHub `main`, put the Mapbox token in, and serve only `/` |
 | Mapbox token | Only in the Replit secret `MAPBOX_TOKEN`. Never in the repo: the page keeps the placeholder `%%MAPBOX_TOKEN%%` |
 | Photos and clips | Higgsfield CDN `https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/<id>.jpg|.mp4` (CORS open, byte ranges) |
@@ -164,7 +164,7 @@ How they were made (repeat this for new ones):
 - Photos exist only for those three stations and three dates; moving the camera or the Build timeline returns to 3D.
 - On satellite the landmarks (Burj Khalifa…) are plain blocks; `?map=std` has the 3D landmark models.
 
-## X-ray (branch `xray`, 1 Dec 2026) — step 1 of 5, not live
+## X-ray (branch `xray`, 1 Dec 2026) — step 1, live since 2 Dec
 
 Raed (with three smart-city dashboard references): "a xray featuer where map become a full data lines, waves, effects and show how the city moves". Agreed plan, code only, 0 credits: **1 the look** at Creek Harbour · 2 real layers (roads, metro, zones, projects, quality-of-life rings, flight path) · 3 movement (traffic, wind, water; people as DEMO) · 4 data columns and money flows · 5 all seven stops and phone.
 
@@ -174,7 +174,7 @@ Raed (with three smart-city dashboard references): "a xray featuer where map bec
 - **Tests:** `tools/test/txr.js <tag> desk|phone` (Creek Harbour on the real film: photo, half way, on, clean) and `vid` mode (frames of the switch at 1280×720, pinned P/clock; run in two jobs: `0 51` (the switch, ≈10 s a frame) then `51 90` (≈6 s a frame), XL sandbox). Test hooks: `__lens.xr(on)`, `__lens.xrP`, `window.__xrHold` (pins P), `window.__xrT` (pins the X-ray clock).
 - **Phones:** the full-screen button is hidden where the page cannot go full screen (iPhone), and the clock drops "GST" on phones, which makes room for X-ray in the top bar.
 
-## X-ray map (branch `xray`, 2 Dec 2026) — step 2, not live
+## X-ray map (branch `xray`, 2 Dec 2026) — step 2, live since 2 Dec
 
 Raed: "can't it be like a living grid with layers of data, an interactive map with scores, data and zones" → "Lets go".
 
@@ -187,7 +187,7 @@ Raed: "can't it be like a living grid with layers of data, an interactive map wi
 - **Tests**: `tools/test/txm.js <tag> desk|phone` (sandbox: real film + real map data: map, tap, free camera, grid on Pulse) and `tools/test/txs.js <tag> desk|phone` (the showcase shots: stop, overview, closer with a tap). In the sandbox run them with `NODE_PATH=/usr/local/lib/node_modules`. Hooks: `__lens.xm` (state), `__lens.xmdbg` (scene objects), `__lens.xfSet`, `__lens.xmPick`, `__lens.xmMetric`.
 - The 24-hour slider and sun and shade came in step 3; population, flight-path noise and live traffic in step 4 (below). Old vs new was left out (Raed's call, 2 Dec).
 
-## X-ray sun and shade (branch `xray`, 2 Dec 2026) — step 3, not live
+## X-ray sun and shade (branch `xray`, 2 Dec 2026) — step 3, live since 2 Dec
 
 Raed approved step 3 ("Go"): the 24-hour slider and sun and shade. Step 4 (old vs new, population, flight-path noise, live traffic) is next.
 
@@ -198,7 +198,7 @@ Raed approved step 3 ("Go"): the 24-hour slider and sun and shade. Step 4 (old v
 - **Fixed**: the traffic streaks used `pow(m/Lc,1.6)` with `m=mod(...)` a hair below zero: NaN pixels that the bloom spread into black blocks at random moments (since step 2). Every `pow(x,2.)` in the X-ray shaders is now `x*x`. Keep bases of `pow` ≥ 0.
 - **Tests**: `tools/test/txd.js <tag> desk|phone` (sandbox, real film and map data: 16:00 shadows, looking west at 16:50, night at 19:30, a tapped cell). Hooks: `__lens.sun(min)`, `__lens.xs` (state), `__lens.xsNaN()` (renders the X-ray scene to a float target and counts NaN pixels), `__lens.xsMask(x,y,w,h)` (reads the shadow mask), `window.__xsPin={uName:value}` (pins a sun uniform).
 
-## X-ray step 4 (branch `xray`, 2 Dec 2026) — not live
+## X-ray step 4 (branch `xray`, 2 Dec 2026) — live since 2 Dec
 
 Raed: "Go" on step 4 (old vs new, population, flight-path noise, live traffic).
 
@@ -211,7 +211,7 @@ Raed: "Go" on step 4 (old vs new, population, flight-path noise, live traffic).
 
 ## Where we stopped (1 Dec 2026)
 
-**Latest (2 Dec):** X-ray step 4 done on `xray` — people on the grid, flights and noise (estimate), live traffic wiring (live site only); old vs new left out (Raed: B). Shown to Raed; not live. Before that, X-ray step 3 — day bar, sun and shade, lights at night, sun hours on tap — on `xray`; shown to Raed; not live. Step 2 (the living map: free camera, tap for data, OSM layers, data grid with scores, live wind) was shown the same morning. Step 1 (the look) was shown the evening before. Still waiting for his go on the film fixes from the same evening: re-shoot the turn to the view to remove the second, fake Burj on the right (≈95 credits, up to ≈190 with a middle keyframe), tags moving with the picture in the new moves (0), colour match of the level-45 blend (0), optional re-shoot of the push (≈95).
+**Latest (2 Dec):** X-ray is live (Raed: "Ignore the second Burj, and proceed"): steps 1–4 merged to `main`, `live3d`, `film4503` and published on Replit after the 4503 film test (desktop and phone, every stop and move, no errors) and the X-ray tests. Old vs new left out (Raed: B). The second-Burj re-shoot is dropped. Check the live site with `tools/test/txlive.js` (also prints whether Mapbox live traffic loaded). Before that, X-ray step 3 — day bar, sun and shade, lights at night, sun hours on tap — on `xray`; shown to Raed; not live. Step 2 (the living map: free camera, tap for data, OSM layers, data grid with scores, live wind) was shown the same morning. Step 1 (the look) was shown the evening before. Still waiting for his go on the film fixes from the same evening: re-shoot the turn to the view to remove the second, fake Burj on the right (≈95 credits, up to ≈190 with a middle keyframe), tags moving with the picture in the new moves (0), colour match of the level-45 blend (0), optional re-shoot of the push (≈95).
 
 Before that: the film to home 4503 is live (Raed: "go", 1 Dec 2026). `film4503`, `live3d` and `main` are level; published on Replit. Tested on desktop and phone (`tools/test/t4503.js a desk|phone`: every stop, a frame inside each new move, the roadmap), no errors. Open: the quarter-second background morph in the push to level 45 (redo ≈95 credits if Raed wants it).
 
