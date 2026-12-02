@@ -1,0 +1,20 @@
+[out:json][timeout:180][bbox:25.186,55.326,25.226,55.368];
+(
+ way["building"]; relation["building"];
+ way["building:part"]; relation["building:part"];
+ way["highway"];
+ way["natural"]; relation["natural"];
+ node["natural"="tree"];
+ way["waterway"]; relation["waterway"];
+ way["water"]; relation["water"];
+ way["landuse"]; relation["landuse"];
+ way["leisure"]; relation["leisure"];
+ way["man_made"]; relation["man_made"];
+ way["amenity"]; relation["amenity"];
+ way["place"]; relation["place"];
+ way["area:highway"];
+ way["bridge"];
+ way["railway"];
+ way["barrier"];
+);
+out tags geom;

@@ -41,6 +41,7 @@ compass tape with heading box · holo card on the layer's subject · window corn
 
 - Photographic or photo-real: real light and haze, the real city (film, satellite ground, real building footprints).
 - Never: flat colour grounds, toy props (cartoon palms, lawns, lamp posts), a bright saturated blue sky, a white "model" look.
+- The one exception is the **Bones** mood (Raed, 2 Dec 2026: "the skeleton, a full 3D white clean beautiful detailed"): the city as a white architectural model, blue water, real sun and shadows from the day bar; labels in ink on paper. Bones shows shape and height only; prices and other data stay in X-ray.
 - Numbers stay tagged **DEMO**. AI images stay labelled **"AI render of this 3D model · not a photograph"**.
 
 ## Before showing anything
