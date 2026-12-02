@@ -6417,7 +6417,7 @@ function bnAbove(){
 function bnSize(){if(!BN.built)return;const pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);BN.ren.setPixelRatio(pr);BN.ren.setSize(G0.W,G0.H,false)}
 function bnOff(){
   if(!BN.built)return;BN.want=false;BN.M=0;if(!BN.cv.hidden)BN.cv.hidden=true;
-  const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';BNBOX=null;bnUI();
+  const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';if(BNBOX){BNBOX=null;BN.bk='';dirty=true}bnUI();
 }
 // the blend between X-ray (0) and Bones (1); returns it
 function bnStep(dt){
@@ -6425,7 +6425,7 @@ function bnStep(dt){
   BN.M=window.__bnHold!=null?window.__bnHold:clamp(BN.M+(BN.want?dt*BNK:-dt*BNK),0,1);
   const b=document.body.classList,m=BN.M;
   b.toggle('bn',BN.want||m>.5);b.toggle('bn2',m>=1&&XR.P>=1);
-  if(m<=0){if(!BN.cv.hidden)BN.cv.hidden=true;BNBOX=null;return 0}
+  if(m<=0){if(!BN.cv.hidden)BN.cv.hidden=true;if(BNBOX){BNBOX=null;BN.bk='';dirty=true}return 0}
   if(BN.cv.hidden){BN.cv.hidden=false;bnSize()}
   BN.cv.style.opacity=m>=1?'':m.toFixed(3);
   return m;
@@ -6507,7 +6507,8 @@ function bnLabels(C,on){
     put(L[k],[[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],[H.x-F2[0]*m*.72-R2[0]*m*.69,H.y-F2[1]*m*.72-R2[1]*m*.69,0]],on&&subOn('bring'))});
   if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
     const D=BN.dc,rp=(u,v)=>[D[0]+(R2[0]*u-F2[0]*v)*D[2]*.98,D[1]+(R2[1]*u-F2[1]*v)*D[2]*.98,0];put(L.rim,[rp(1,0),rp(.7,.71),rp(-.7,.71),rp(-1,0)],on&&BN.st===2&&D[2]>0)}
-  BNBOX=on&&bx.length&&document.body.classList.contains('bn2')?bx:null;
+  const nb=on&&bx.length&&document.body.classList.contains('bn2')?bx:null,bk=nb?nb.map(b=>(b.x>>3)+','+(b.y>>3)).join(';'):'';
+  BNBOX=nb;if(bk!==BN.bk){BN.bk=bk;dirty=true}   // the film's marks lay out again, clear of these
 }
 
 // ---- tap: what is it, how high, what does it do to your view ----
