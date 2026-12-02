@@ -7,6 +7,7 @@
 const XT={st:0,t:0,lines:[],mesh:null,live:false,n:0,err:''};
 const XT_Z=13,XT_R=6500,XT_EVERY=300;                       // zoom, radius round the home (m), seconds between reads
 const XTC=['low','moderate','heavy','severe'],XTSP=[22,12,5,1.6],XTGAP=[62,40,26,17];
+const XTW={motorway:22,motorway_link:12,trunk:20,trunk_link:12,primary:16,primary_link:10,secondary:13,tertiary:11,link:10};   // ribbon width (m) by road class, else 8
 // a vector tile's layers (protobuf, Mapbox Vector Tile 2.1): names, keys, values, features (tags, type, geometry)
 function mvtLayers(buf){
   let p=0;const td=new TextDecoder(),rd=()=>{let v=0,s=1,b;do{b=buf[p++];v+=(b&127)*s;s*=128}while(b&128);return v};
@@ -50,16 +51,16 @@ async function xtLoad(){
       const r=await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-traffic-v1/${z}/${x}/${y}.vector.pbf?access_token=${encodeURIComponent(tok)}`);
       if(r.status===404||r.status===204)return;if(!r.ok)throw new Error('http '+r.status);
       const lay=mvtLayers(new Uint8Array(await r.arrayBuffer())).traffic;if(!lay)return;
-      const ci=lay.keys.indexOf('congestion');
+      const ci=lay.keys.indexOf('congestion'),ki=lay.keys.indexOf('class');
       for(const f of lay.features){
-        if(f.type!==2)continue;let cg=0;for(let k=0;k+1<f.tags.length;k+=2)if(f.tags[k]===ci)cg=Math.max(0,XTC.indexOf(lay.vals[f.tags[k+1]]));
+        if(f.type!==2)continue;let cg=0,w=8;for(let k=0;k+1<f.tags.length;k+=2){if(f.tags[k]===ci)cg=Math.max(0,XTC.indexOf(lay.vals[f.tags[k+1]]));if(f.tags[k]===ki)w=XTW[lay.vals[f.tags[k+1]]]||8}
         for(const line of mvtLines(f.geom)){
           const P=[];for(const [px,py] of line){const X=x+px/lay.ext,Y=y+py/lay.ext,lon=X/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*R2D;
             const e=(lon-LON0)*MLON,nn=(lat-LAT0)*MLAT;P.push(xrS(e,nn))}
           if(P.length<2||Math.min(...P.map(q=>Math.hypot(q[0]-xmHome().x,q[1]-xmHome().y)))>XT_R)continue;
           // to the right of the direction of travel, 3.5 m, so the two directions sit side by side
-          const Q=P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [q[0]+dy/l*3.5,q[1]-dx/l*3.5]});
-          L.push({P:Q,c:cg});
+          const o=w*.45,Q=P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [q[0]+dy/l*o,q[1]-dx/l*o]});
+          L.push({P:Q,c:cg,w});
         }
       }
     }));
@@ -70,14 +71,14 @@ async function xtLoad(){
 function xtBuild(){
   const T=TW.T,grp=XM.obj.xroad;if(!grp)return;
   if(XT.mesh){grp.remove(XT.mesh);XT.mesh.geometry.dispose()}
-  const g=xmRibbon(XT.lines.map((l,i)=>({P:l.P,w:9,c:l.c,one:1,z:.6,p:[XTSP[l.c],XTGAP[l.c],1,i]})));
+  const g=xmRibbon(XT.lines.map((l,i)=>({P:l.P,w:l.w,c:l.c,one:1,z:.6,p:[XTSP[l.c],XTGAP[l.c],1,i]})));
   if(!XT.mat)XT.mat=xrMat(`uniform float uDataA;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y;int cg=int(vR.z+.5);
-      vec3 c=cg==0?vec3(.2,.9,.5):cg==1?vec3(1.,.72,.22):cg==2?vec3(1.,.32,.25):vec3(.95,.1,.3);
-      float core=exp(-v*v*3.5),gap=vP.y,s=u-uTime*vP.x+fract(vP.w*.618)*gap,m=mod(s,gap),Lc=7.;
+      vec3 c=cg==0?vec3(.12,1.,.42):cg==1?vec3(1.,.74,.12):cg==2?vec3(1.,.24,.18):vec3(.95,.05,.38);
+      float core=exp(-v*v*2.2),gap=vP.y,s=u-uTime*vP.x+fract(vP.w*.618)*gap,m=mod(s,gap),Lc=7.;
       float car=m<Lc?pow(max(m,0.)/Lc,1.4):0.;car=mix(car,.4*Lc/gap,smoothstep(.4,1.6,fwidth(u)/Lc));
-      gl_FragColor=vec4(xrFog(xrWave(c*core*(.75+1.4*car),d),vW,.55)*uDataA,1.);}`,{add:true,u:{uDataA:{value:1}}},XRV2);
+      gl_FragColor=vec4(xrFog(xrWave(c*core*(1.+1.5*car),d),vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:1}}},XRV2);
   XT.mesh=new T.Mesh(g,XT.mat);XT.mesh.frustumCulled=false;XT.mesh.renderOrder=13;grp.add(XT.mesh);
 }
 // every X-ray frame: read again every 5 minutes; while live, the DEMO streaks on the roads stop
