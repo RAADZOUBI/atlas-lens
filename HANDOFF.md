@@ -209,7 +209,7 @@ Raed: "Go" on step 4 (old vs new, population, flight-path noise, live traffic).
 - **Fixed on the way**: none new; `__lens.xmdbg` returns `{o:{group:…}, …}` (use `.o.xair`).
 - **Tests**: `tools/test/txa.js <tag> desk|phone` (sandbox, real film and data: DXB oblique and from high up, grid on People, a tapped cell). Hooks: `__lens.xt` (traffic state).
 
-## Bones (branch `bones`, 2 Dec 2026) — rebuilt after Raed's review; on the live site only with `?bones`
+## Bones (branch `bones`, merged to `main` 2 Dec 2026) — rebuilt after Raed's review; on the live site only with `?bones`
 
 Raed's four moods for the 3D view: X-ray (data), **Bones** (the skeleton: a white, clean, detailed model with an architect's annotations), the rough real city, the beauty of the projects. Creek Island is the test land ("the zero island"). All code, no credits.
 
@@ -224,7 +224,7 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
 
 ## Where we stopped (1 Dec 2026)
 
-**Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Waiting for his review of the screenshots before it goes live. The tower-naming step is part of the Projects layer.
+**Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Raed saw the screenshots and said "yes" to putting it on the live site behind `?bones` (atlas-lens.replit.app/?bones) so he can try it; public once he approves. The tower-naming step is part of the Projects layer.
 
 Before that: X-ray is live (Raed: "Ignore the second Burj, and proceed"): steps 1–4 merged to `main`, `live3d`, `film4503` and published on Replit after the 4503 film test (desktop and phone, every stop and move, no errors) and the X-ray tests. Old vs new left out (Raed: B). The second-Burj re-shoot is dropped. Check the live site with `tools/test/txlive.js` (also prints whether Mapbox live traffic loaded). Before that, X-ray step 3 — day bar, sun and shade, lights at night, sun hours on tap — on `xray`; shown to Raed; not live. Step 2 (the living map: free camera, tap for data, OSM layers, data grid with scores, live wind) was shown the same morning. Step 1 (the look) was shown the evening before. Still waiting for his go on the film fixes from the same evening: re-shoot the turn to the view to remove the second, fake Burj on the right (≈95 credits, up to ≈190 with a middle keyframe), tags moving with the picture in the new moves (0), colour match of the level-45 blend (0), optional re-shoot of the push (≈95).
 
