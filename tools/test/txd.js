@@ -1,6 +1,6 @@
 // X-ray sun and shade on the real film and real map data: node txd.js <tag> <desk|phone> [lens.html]
 // Shots: Creek Harbour at 16:00 (shadows), looking west at 16:50 (the sun, its path, the glint), the same view at night
-// (19:30: windows and streets), and a tapped grid cell with its hours of direct sun. Same routing as txs.js.
+// (19:30, closer: windows and streets), and a tapped grid cell with its hours of direct sun. Same routing as txs.js.
 const {chromium,devices}=require('playwright');
 const fs=require('fs');
 const [tag,mode,file]=[process.argv[2]||'x',process.argv[3]||'desk',process.argv[4]||'/home/user/prod/xr/lens.html'];
@@ -30,9 +30,9 @@ const OUT=process.env.OUT||'/home/user/prod/xr/shots';fs.mkdirSync(OUT,{recursiv
   await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;__lens.xr(true)});
   await pg.waitForFunction(()=>document.body.classList.contains('xr2')&&__lens.xm.st===2,null,{timeout:150000});
   await pg.evaluate(()=>{const h=document.querySelector('#xhint');if(h)h.hidden=true});
-  const near={T:[-60,-180,0],d:ph?3000:2300,az:2.15,el:.62},west={T:[-60,-180,20],d:ph?1700:1400,az:1.373,el:.1};
+  const near={T:[-60,-180,0],d:ph?3000:2300,az:2.15,el:.62},west={T:[-60,-180,20],d:ph?1700:1400,az:1.373,el:.1},close={T:[-60,-180,40],d:ph?1300:1000,az:2.15,el:.32};
   await at(960,near);await shot('aft');
-  if(!ph){await at(1010,west);await shot('west');await at(1170,near);await shot('night')}
+  if(!ph){await at(1010,west);await shot('west');await at(1170,close);await shot('night')}
   // a grid cell at 16:00: the first of a few points on the stage that lands on one
   await at(960,near);
   const box=await pg.locator('#stage').boundingBox();
