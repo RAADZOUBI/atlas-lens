@@ -788,6 +788,25 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
 .xmet button{flex:1 1 auto;height:28px;padding:0 8px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
 .xmet button[aria-pressed="true"]{border-color:var(--lock);color:#eaf9ff;background:rgba(95,224,255,.14)}
 #xchip{display:none}
+/* X-ray sun and shade (src/xsun.js): in X-ray the time rail gives its place to the day bar */
+#depth .xdrow{display:none}
+body.xr #depth .trow:not(.xdrow){display:none}
+body.xr #depth .xdrow{display:flex}
+#xdplay .pa,#xdplay[aria-pressed="true"] .pl{display:none}#xdplay[aria-pressed="true"] .pa{display:block}
+#xdplay svg{width:13px;height:13px;fill:currentColor;stroke:none}#xdplay[aria-pressed="true"]{color:var(--sun)}
+#xdlab{font:500 9px "IBM Plex Mono",monospace;letter-spacing:.16em;color:var(--sun);text-transform:uppercase}
+#xdtrack{position:relative;flex:1;align-self:stretch;margin:0 14px;cursor:ew-resize;touch-action:none;outline:none}
+#xdtrack:focus-visible #xdbar{box-shadow:0 0 0 2px rgba(95,224,255,.5)}
+#xdbar{position:absolute;left:0;right:0;top:13px;height:7px;border-radius:2px;background:rgba(80,120,200,.16);overflow:hidden}
+#xdday{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,rgba(245,165,36,.1),rgba(245,165,36,.36) 12%,rgba(245,165,36,.36) 88%,rgba(245,165,36,.1))}
+#xdnow{position:absolute;top:8px;width:1px;height:17px;background:var(--ink);opacity:.75}
+#xdmk{position:absolute;top:6px;width:3px;height:21px;margin-left:-1.5px;border-radius:2px;background:var(--sun);box-shadow:0 0 0 3px rgba(245,165,36,.2);pointer-events:none}
+#xdhrs{position:absolute;left:0;right:0;top:28px;height:12px;pointer-events:none}
+#xdhrs span{position:absolute;transform:translateX(-50%);font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
+#xdread{min-width:118px;text-align:right;font:600 11px/1.15 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--sun)}
+#xdread small{display:block;margin-top:2px;font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--dim)}
+#xdnowb{height:24px}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xdlab{display:none}#xdread{min-width:78px;font-size:10px}#xdtrack{margin:0 8px}}
 @media (max-width:899px),(max-aspect-ratio:1/1){#xhint,#xback{bottom:12px;font-size:8.5px;padding:7px 10px}
   #xchip{position:absolute;left:8px;right:8px;bottom:10px;z-index:10;display:grid;grid-template-columns:1fr auto;gap:1px 10px;text-align:left;padding:8px 12px;border-color:var(--lock);cursor:pointer}
   #xchip[hidden]{display:none}#xchip b{font:600 13px "IBM Plex Sans",sans-serif;color:#fff}#xchip span{grid-column:1;font:500 10px "IBM Plex Mono",monospace;color:var(--hud)}
@@ -886,6 +905,13 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
     <div id="tread" aria-live="polite"></div>
     <button class="btn" id="tnowb" hidden>Now</button>
    </div>
+   <div class="trow xdrow" id="xdrow">
+    <button class="btn" id="xdplay" aria-pressed="false" aria-label="Play the day" title="Play the day: an hour a second"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <span id="xdlab">Day</span>
+    <div id="xdtrack" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439" title="Drag through the day"><div id="xdbar"><i id="xdday"></i></div><i id="xdnow"></i><i id="xdmk"></i><div id="xdhrs"></div></div>
+    <div id="xdread"></div>
+    <button class="btn" id="xdnowb" hidden>Now</button>
+   </div>
   </div>
   <aside id="intel" class="gl br" aria-label="Layer intelligence">
     <div id="ih"></div>
@@ -906,6 +932,7 @@ const POIS=[{"id":"burj","n":"Burj Khalifa","s":"BURJ KHALIFA","c":"land","p":[-
 const LAYERS=[
   {g:'xr',n:'X-ray',sub:[
     {id:'xbld',n:'Buildings',fx:1},
+    {id:'xsun',n:'Sun & shade',fx:1},
     {id:'xroad',n:'Roads & traffic',fx:1},
     {id:'xmetro',n:'Metro',fx:1},
     {id:'xgrid',n:'Data grid',fx:1},
@@ -1988,7 +2015,7 @@ function liveUI(){
 function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
-  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},xmPick:(x,y)=>xmPick(x,y),xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
+  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
     return {o,rd:XM.rd.length,po:XM.po.length,sts:XM.sts.length,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XM.po[0],rd0:XM.rd[0]&&XM.rd[0].P.slice(0,2),home:[XR.U.uHome.value.x,XR.U.uHome.value.y],cam:S.cam&&[S.cam.x,S.cam.y,S.cam.z]}}};
   try{LIVE.on=!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
@@ -3917,10 +3944,11 @@ function updGeo(C,j){
   measLine(C);
   // the sun and its path today
   const D=day(),far=1e6;
-  if(fxOn('sunpath'))sunpath.setAttribute('d',pathFrom(C,D.path.map(s=>{const d=sunDir(s.az,s.el);return [C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]})).d);
+  const xs=xsOn();
+  if(fxOn('sunpath')||xs)sunpath.setAttribute('d',pathFrom(C,D.path.map(s=>{const d=sunDir(s.az,s.el);return [C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]})).d);
   else sunpath.setAttribute('d','');
   const s=sunSel();
-  if(fxOn('sunnow')&&s.el>-1){
+  if((fxOn('sunnow')||xs)&&s.el>-1){
     const d=sunDir(s.az,s.el),r=prj(C,[C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]);
     if(r.front&&inLW(r.X,r.Y,10)){sunm.style.transform=`translate3d(${r.X.toFixed(1)}px,${r.Y.toFixed(1)}px,0)`;sunm.querySelector('span').textContent=`SUN ${fmT(s.t)} · ALT ${Math.round(s.el)}° · ${fmB(s.az)}`;sunm.classList.add('on');return}
   }
@@ -3940,7 +3968,8 @@ function measLine(C){
 // ---------- compass: heading tape with bearings to what matters ----------
 function compassMarks(C,j){
   const m=[],s=sunSel(),D=day();
-  if(fxOn('sunnow')&&s.el>-1)m.push({b:s.az,c:'--sun',t:'SUN',s:fmT(s.t)});
+  const xs=xsOn();
+  if((fxOn('sunnow')||xs)&&s.el>-1)m.push({b:s.az,c:'--sun',t:'SUN',s:fmT(s.t)});
   if(subOn('air'))m.push({b:brgFrom(C,PI.dxb),c:'--move',t:'DXB',s:fmD(PI.dxb.d)});
   if(subOn('icons'))m.push({b:brgFrom(C,PI.burj),c:'--land',t:'BURJ',s:fmD(PI.burj.d)});
   if(subOn('sea'))m.push({b:brgFrom(C,PI.sea),c:'--water',t:'SEA',s:fmD(PI.sea.d)});
@@ -3948,7 +3977,7 @@ function compassMarks(C,j){
   if(fxOn('qibla'))m.push({b:QIBLA,c:'--qibla',t:'QIBLA',s:'258°'});
   if(subOn('metro')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.metro),c:'--move',t:'METRO',s:fmD(PI.metro.d)});
   if(subOn('wetland')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.rak),c:'--water',t:'RAS AL KHOR',s:fmD(PI.rak.d)});
-  if(fxOn('riseset')){m.push({b:D.riseAz,c:'--sun',t:'RISE',s:fmT(D.rise),dim:1});m.push({b:D.setAz,c:'--sun',t:'SET',s:fmT(D.set),dim:1})}
+  if(fxOn('riseset')||xs){m.push({b:D.riseAz,c:'--sun',t:'RISE',s:fmT(D.rise),dim:1});m.push({b:D.setAz,c:'--sun',t:'SET',s:fmT(D.set),dim:1})}
   return m;
 }
 const CSS=getComputedStyle(document.documentElement),cv=n=>CSS.getPropertyValue(n).trim()||'#fff';
@@ -4206,6 +4235,8 @@ function sunRefresh(){
   const s=sunSel(),rd=$('#sunrd'),nw=$('#sunnw');
   if(rd)rd.textContent=sunTxt(s);if(nw)nw.style.left=(s.t/1440*100).toFixed(2)+'%';
   const nb=ib.querySelector('[data-act="sunnow"]');if(nb)nb.hidden=S.sunMin==null;
+  const si=$('#sunin');if(si&&document.activeElement!==si)si.value=Math.round(s.t);
+  xdUI();
   if(shownL>=0&&holo._j===shownL)renderHolo(shownL);
   if(!dcard.hidden&&dcard._k&&(dcard._k[1]==='sunNow'||dcard._k[1]==='glass'))openCard(dcard._k[0],dcard._k[1],true);
   dirty=true;
@@ -4273,7 +4304,7 @@ let lastMin=-1;
 function clock(){
   $('#clk').textContent=clkF.format(new Date());
   const m=Math.floor(dxbNow().min);
-  if(m!==lastMin){lastMin=m;if(S.sunMin==null){sunRefresh();if(shownL>=0&&!drag)renderIntel(shownL,false)}}
+  if(m!==lastMin){lastMin=m;xdUI();if(S.sunMin==null){sunRefresh();if(shownL>=0&&!drag)renderIntel(shownL,false)}}
 }
 async function liveWx(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.2099&longitude=55.3483&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m&timezone=Asia%2FDubai');
@@ -4549,6 +4580,8 @@ document.addEventListener('click',e=>{
   else if(id==='measB')measToggle();
   else if(id==='tplay')togglePlay();
   else if(id==='tnowb'){S.play=false;setT(NOWT)}
+  else if(id==='xdplay'){XD.play=!XD.play;if(XD.play&&S.sunMin==null)S.sunMin=sunT();xdUI()}
+  else if(id==='xdnowb'){XD.play=false;xdSet(dxbNow().min,true)}
   else if(id==='wLive'){liveSet(true)}else if(id==='wFilm'){liveSet(false)}
   else if(c('#twinB')){twinOpen()}
   else if(c('#stage')){if(performance.now()-LIVE.supp<300)return;if(S.meas.on)measPick(groundAt(e.clientX,e.clientY));else if(!dcard.hidden)closeCard()}
@@ -4693,7 +4726,7 @@ function tvRefresh(){
 }
 let tphase='',tLast=0;
 function timeTick(ts){
-  const dt=tLast?Math.min(.1,(ts-tLast)/1000):0;tLast=ts;
+  const dt=tLast?Math.min(.1,(ts-tLast)/1000):0;tLast=ts;xdStep(dt);
   if(S.play){let t=S.t+dt*2.2;if(t>=T1){t=T1;S.play=false}S.t=t;S.tDirty=true}
   if(!S.tDirty)return;S.tDirty=false;
   timeUI();
@@ -4710,6 +4743,33 @@ function togglePlay(){S.play=!S.play;if(S.play&&(S.t>=T1-.01||Math.abs(S.t-NOWT)
   const end=e=>{if(!on)return;on=false;document.body.classList.remove('tscrub');try{el.releasePointerCapture(e.pointerId)}catch(_){}};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 })(trail);
+
+// ---------- X-ray: the day bar, in the time rail's place (the lens's time of day, S.sunMin; null = now) ----------
+const XD={play:false,last:0};
+const xdTrack=$('#xdtrack'),xdMk=$('#xdmk'),xdNow=$('#xdnow'),xdDay=$('#xdday'),xdRead=$('#xdread'),xdNowB=$('#xdnowb'),xdPlay=$('#xdplay');
+$('#xdhrs').innerHTML=[0,6,12,18,24].map(h=>`<span style="left:${(h/24*100).toFixed(2)}%">${String(h).padStart(2,'0')}</span>`).join('');
+function xdUI(){
+  const D=day(),s=sunSel(),t=s.t,pc=v=>(v/1440*100).toFixed(2)+'%',live=S.sunMin==null;
+  xdDay.style.left=pc(D.rise);xdDay.style.width=pc(D.set-D.rise);xdNow.style.left=pc(dxbNow().min);xdMk.style.left=pc(t);
+  xdRead.innerHTML=`${fmT(t)}<small>${live?'now · ':''}${s.el>-.833?'sun '+Math.round(s.el)+'° '+card(s.az):s.el>-6?'twilight':'night'}</small>`;
+  xdNowB.hidden=live;xdPlay.setAttribute('aria-pressed',XD.play?'true':'false');
+  xdTrack.setAttribute('aria-valuenow',Math.round(t));xdTrack.setAttribute('aria-valuetext',fmT(t)+(live?', now':''));
+}
+// within 5 minutes of the clock it snaps back to now
+function xdSet(m,end){m=((m%1440)+1440)%1440;S.sunMin=!XD.play&&Math.abs(m-dxbNow().min)<5?null:m;sunRefresh();if(end&&shownL>=0)renderIntel(shownL,false)}
+// play: an hour a second, round the clock, while X-ray is on
+function xdStep(dt){
+  if(!XD.play)return;if(!XR.want){XD.play=false;xdUI();return}
+  S.sunMin=(sunT()+dt*60)%1440;
+  const n=performance.now();if(n-XD.last>250){XD.last=n;sunRefresh()}else{xdUI();dirty=true}
+}
+(el=>{let on=false;const at=(e,end)=>{const r=el.getBoundingClientRect();XD.play=false;xdSet(Math.round(clamp((e.clientX-r.left)/r.width,0,1)*1439),end)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();on=true;drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}at(e)});
+  el.addEventListener('pointermove',e=>{if(on)at(e)});
+  el.addEventListener('pointerup',e=>{if(!on)return;on=false;drag=false;try{el.releasePointerCapture(e.pointerId)}catch(_){}at(e,true)});
+  el.addEventListener('pointercancel',()=>{if(!on)return;on=false;drag=false;if(shownL>=0)renderIntel(shownL,false)});
+  el.addEventListener('keydown',e=>{const d={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15,PageUp:60,PageDown:-60}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();XD.play=false;xdSet(Math.round(sunT()/15)*15+d,true)});
+})(xdTrack);
 
 // ---------- v4: construction fill on the tower, by date ----------
 const gboxEl=$('#gbox'),gfill=document.createElementNS(SVGN,'path'),glvl=document.createElementNS(SVGN,'path'),gflt=document.createElementNS(SVGN,'text');
@@ -4876,23 +4936,27 @@ const XRK=1/2.1,XRK2=1/1.3;               // switch speed: on in 2.1 s, off in 1
 const xrR=k=>k<=0?0:k>=1?1e6:12*Math.pow(2500,k);
 
 // ---- shaders: one set of uniforms for every layer ----
-const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog,uSelB;uniform vec2 uHome,uRot;uniform vec3 uCam;
+const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog,uSelB,uDay,uLit,uWin,uWarm,uSunA,uShK;uniform vec2 uHome,uRot;uniform vec3 uCam,uSun;
 vec2 xrW(vec2 s){return vec2(s.x*uRot.x-s.y*uRot.y,s.x*uRot.y+s.y*uRot.x);}
 const vec3 XFOG=vec3(.018,.07,.11);
-vec3 xrFog(vec3 c,vec3 w,float k){return mix(c,XFOG,(1.-exp(-distance(w,uCam)*uFog))*k);}
+vec3 xrFog(vec3 c,vec3 w,float k){return mix(c,XFOG*(1.+.8*uDay),(1.-exp(-distance(w,uCam)*uFog))*k);}
 vec3 xrWave(vec3 c,float d){
   float rf=uReveal<9e5?exp(-max(uReveal-d,0.)/max(12.,uReveal*.03)):0.;
-  float pr=exp(-pow((d-uPulse)/15.,2.))*uPulseA,pt=d<uPulse?exp(-(uPulse-d)/260.)*.14*uPulseA:0.;
+  float pr=exp(-(d-uPulse)*(d-uPulse)/225.)*uPulseA,pt=d<uPulse?exp(-(uPulse-d)/260.)*.14*uPulseA:0.;
   return c+vec3(.75,.95,1.)*rf*1.05+vec3(.37,.88,1.)*(pr*.9+pt);
 }
 vec2 xrG2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return -1.+2.*fract(sin(p)*43758.5453);}
 float xrN(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   return mix(mix(dot(xrG2(i),f),dot(xrG2(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(xrG2(i+vec2(0,1)),f-vec2(0,1)),dot(xrG2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
 `;
+// fragment shaders only: the shadow mask (xsun.js), drawn top-down round the home whenever the sun moves
+const XRF=`uniform sampler2D uShT;uniform vec4 uShB;
+float xrSh(vec2 p){if(uShK<=0.)return 0.;vec2 u=(p-uShB.xy)/uShB.z*.5+.5;if(u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.)return 0.;return texture2D(uShT,u).r*uShK;}
+`;
 const XRV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xrMat(frag,o={},vert){
   const T=TW.T;
-  return new T.ShaderMaterial({uniforms:{...XR.U,...(o.u||{})},vertexShader:XRG+(vert||XRV),fragmentShader:XRG+frag,transparent:true,
+  return new T.ShaderMaterial({uniforms:{...XR.U,...(o.u||{})},vertexShader:XRG+(vert||XRV),fragmentShader:XRG+XRF+frag,transparent:true,
     depthTest:o.dt!==undefined?o.dt:false,depthWrite:!!o.dw,side:o.side!==undefined?o.side:T.DoubleSide,blending:o.add?T.AdditiveBlending:T.NormalBlending});
 }
 const xrV3=c=>new TW.T.Vector3(c[0],c[1],c[2]);
@@ -4911,9 +4975,10 @@ function xrBuild(){
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,16/9,2,60000);cam.matrixAutoUpdate=false;
   const [hx,hy]=xrS(PI.unit.w[0],PI.unit.w[1]);
   XR.U={uTime:{value:0},uReveal:{value:0},uSky:{value:0},uPulse:{value:0},uPulseA:{value:0},uFog:{value:1/16000},
-    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)},uSelB:{value:-1}};
+    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)},uSelB:{value:-1},
+    uSun:{value:new T.Vector3(0,0,1)},uDay:{value:1},uLit:{value:0},uWin:{value:0},uWarm:{value:0},uSunA:{value:0},uShK:{value:0},uShB:{value:new T.Vector4(0,0,1,0)},uShT:{value:null}};
   XR.ren=ren;XR.scene=scene;XR.cam=cam;
-  xrSky();xrGround();xrZones();xrCity();xrBurj();xrHome();
+  xrSky();xrGround();xrZones();xrCity();xrBurj();xrHome();xsBuild();
   // bloom that keeps the canvas's alpha: while the wave spreads, the photo still shows outside it, and the glow lies on top
   const P=XR.PP,rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});
   const comp=new P.EC(ren,rt);comp.addPass(new P.RP(scene,cam));
@@ -4926,9 +4991,15 @@ function xrBuild(){
 // the sky: a dark dome round the camera, a thin glow at the horizon; it covers the photo last
 function xrSky(){
   const T=TW.T,m=xrMat(`varying vec3 vW;void main(){vec3 d=normalize(vW-uCam);float e=d.z;
-    vec3 top=vec3(.004,.012,.026),hor=vec3(.03,.105,.16),low=vec3(.008,.024,.04);
+    vec3 top=mix(vec3(.004,.012,.026),vec3(.014,.05,.09),uDay),hor=mix(vec3(.03,.105,.16),vec3(.07,.2,.27),uDay),low=mix(vec3(.008,.024,.04),vec3(.016,.048,.072),uDay);
     vec3 c=e>0.?mix(hor,top,pow(clamp(e*3.2,0.,1.),.55)):mix(hor,low,clamp(-e*14.,0.,1.));
     c+=vec3(.08,.26,.34)*exp(-abs(e)*90.)*.5;
+    vec2 hs=uSun.xy/max(length(uSun.xy),1e-4),hd=d.xy/max(length(d.xy),1e-4);
+    c+=vec3(.55,.24,.06)*uWarm*pow(max(dot(hd,hs),0.),5.)*exp(-abs(e)*6.);
+    float sd=dot(d,uSun);
+    c+=vec3(1.,.75,.35)*(smoothstep(.99965,.99985,sd)*1.5+exp((sd-1.)*500.)*.16)*uSunA*step(-.03,uSun.z);
+    if(e>.02&&uDay<.98){vec3 q=d*360.,f=fract(q)-.5,id=floor(q);float s=fract(sin(dot(id,vec3(12.9898,78.233,37.719)))*43758.5453);
+      c+=vec3(.75,.88,1.)*step(.998,s)*smoothstep(.3,0.,length(f))*(1.-uDay)*smoothstep(.02,.25,e)*(.3+.25*sin(uTime*1.7+s*60.));}
     gl_FragColor=vec4(c,uSky);}`,{side:T.BackSide});
   const s=new T.Mesh(new T.SphereGeometry(30000,48,24),m);s.renderOrder=-10;s.frustumCulled=false;XR.scene.add(s);XR.sky=s;
 }
@@ -4964,6 +5035,9 @@ function xrGround(){
     vec3 v=normalize(vW-uCam);
     float sh=.5+.5*xrN(w/140.+vec2(uTime*.05,0.));
     vec3 c=vec3(.008,.05,.098)*(.85+.3*sh)+vec3(.08,.42,.6)*iso*.6+vec3(.03,.14,.2)*pow(1.-abs(v.z),6.);
+    float so=xrSh(vW.xy);c+=vec3(.012,.06,.095)*uDay*(1.-so/max(uShK,1e-3));c*=1.-.45*so;
+    float sp=.5+.5*xrN(w/26.+vec2(uTime*.35,-uTime*.27)),gl=pow(max(dot(vec3(v.xy,-v.z),uSun),0.),90.);
+    c+=vec3(1.,.84,.58)*gl*(.2+1.6*sp*sp)*uSunA*smoothstep(-.02,.06,uSun.z)*(1.-so);
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,1.),1.);}`);
   const wa=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);wa.renderOrder=0;wa.frustumCulled=false;S.add(wa);
   const lm=xrMat(`varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
@@ -4972,6 +5046,8 @@ function xrGround(){
     float la=(1.-min(min(ga.x,ga.y),1.))*(1.-smoothstep(.06,.25,max(fwidth(a.x),fwidth(a.y))));
     float lb=(1.-min(min(gb.x,gb.y),1.))*(1.-smoothstep(.06,.3,max(fwidth(b.x),fwidth(b.y))));
     vec3 c=vec3(.01,.018,.03)+vec3(.12,.46,.64)*(la*.11+lb*.26);
+    float so=xrSh(vW.xy),fs=fwidth(so),se=uShK>0.?(1.-smoothstep(0.,fs*1.4+1e-4,abs(so-.5*uShK)))*step(.003,fs):0.;
+    c+=vec3(.095,.105,.1)*uDay*(1.-so/max(uShK,1e-3));c*=1.-.45*so;c+=vec3(.35,.7,.85)*se*.3;
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,1.),1.);}`);
   const la=new T.Mesh(xrPoly(MAP.land),lm);la.renderOrder=1;la.frustumCulled=false;S.add(la);
   const co=new T.LineSegments(xrLines(MAP.land),xrLineMat(XRC.water,.85));co.renderOrder=5;co.frustumCulled=false;S.add(co);
@@ -4982,7 +5058,7 @@ function xrZones(){
   const zm=(c,a,hatch)=>xrMat(`uniform vec3 uC;uniform float uA,uH;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
     vec2 w=xrW(vW.xy);float s=(w.x+w.y)/26.,f=abs(fract(s)-.5),fw=fwidth(s);
     float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw))*uH;
-    gl_FragColor=vec4(xrFog(xrWave(uC,d),vW,1.),uA+h*.16);}`,{u:{uC:{value:xrV3(c)},uA:{value:a},uH:{value:hatch?1:0}}});
+    gl_FragColor=vec4(xrFog(xrWave(uC,d),vW,1.)*(1.-.5*xrSh(vW.xy)),uA+h*.16);}`,{u:{uC:{value:xrV3(c)},uA:{value:a},uH:{value:hatch?1:0}}});
   const Z=[[MAP.island,XRC.lock,.05,0,.95],[MAP.mangrove,XRC.life,.13,1,.85],[[...MAP.park,...MAP.lawn],XRC.life,.16,0,.6],[[...MAP.apron,...MAP.runways],XRC.move,.1,1,.7]];
   Z.forEach(([r,c,a,h,la],i)=>{
     const f=new T.Mesh(xrPoly(r),zm(c,a,h));f.renderOrder=2;f.frustumCulled=false;S.add(f);
@@ -5012,7 +5088,7 @@ function xrCity(){
   const n=B.length,aB=new Float32Array(n*4);
   B.forEach((b,k)=>aB.set([b[5],b[6],twHash('x'+k),b[7]],k*4));
   box.setAttribute('aB',new T.InstancedBufferAttribute(aB,4));
-  const m=xrMat(`varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
+  const m=xrMat(`varying vec3 vL,vS,vNl,vW,vNw;varying vec4 vB;varying float vG,vSel;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float H=vS.z*vG;vec3 m=vec3(vL.xy*vS.xy,vL.z*vS.z),an=abs(vNl);
@@ -5026,22 +5102,32 @@ function xrCity(){
       float scan=0.;
       if(k>.5&&k<1.5){edge=vec3(.6,.9,1.)*.95;body*=1.15;}
       else if(k>1.5){vec3 a=vec3(.961,.647,.141);body=vec3(.07,.04,.012)*(k>2.5?.8:1.);edge=a*(k>2.5?.9:1.35);
-        float y=fract(uTime*.09+vB.z)*H;scan=exp(-pow((m.z-y)/clamp(fw*1.6,.25,2.2),2.))*(k>2.5?0.:1.);}
+        float y=fract(uTime*.09+vB.z)*H,sq=(m.z-y)/clamp(fw*1.6,.25,2.2);scan=exp(-sq*sq)*(k>2.5?0.:1.);}
+      float lam=max(dot(normalize(vNw),uSun),0.)*uShK;
+      body=body*(1.-.45*uShK*(1.-lam))*(1.-.35*uLit)+vec3(.085,.1,.105)*lam*(.45+.55*h01);
+      edge*=(1.+.55*lam)*(1.-.28*uLit);edge=mix(edge,edge*vec3(1.12,1.,.86),lam*.6);
       if(vSel>.5){edge=vec3(1.,.84,.42)*1.7;body=body*.6+vec3(.08,.06,.02);}
       vec3 c=body*(.55+.95*up)+edge*(ln*1.05+halo*.13+fl*(k>1.5?.4:.05+.07*h01))+(an.z>.5?edge*.1:vec3(0.));
       c+=vec3(1.,.8,.4)*scan*1.4;
+      if(an.z<.5&&k<1.5&&uWin>.002&&vSel<.5){
+        float u=an.x>.5?m.y:m.x;vec2 g=vec2(u/4.2,m.z/vB.w),f=fract(g),id=floor(g);
+        float hw=fract(sin(dot(id+vB.z*vec2(91.7,37.3),vec2(12.9898,78.233)))*43758.5453);
+        float bx=smoothstep(.14,.24,f.x)*smoothstep(.86,.76,f.x)*smoothstep(.2,.3,f.y)*smoothstep(.86,.76,f.y);
+        float fg=max(fwidth(g.x),fwidth(g.y)),wv=mix(step(1.-uWin,hw)*bx,uWin*.22,smoothstep(.12,.45,fg))*step(.5,id.y);
+        c+=mix(vec3(1.,.6,.24),vec3(.75,.88,1.),step(.82,fract(hw*7.13)))*wv*.9;
+      }
       c=xrWave(c,d);
       vec3 cf=xrFog(c,vW,1.),ce=xrFog(c,vW,.55);
       gl_FragColor=vec4(mix(cf,ce,clamp(ln+halo*.4,0.,1.)),1.);
     }`,{dt:true,dw:true,side:T.FrontSide},
-    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
+    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW,vNw;varying vec4 vB;varying float vG,vSel;
     void main(){
       vec3 c=vec3(instanceMatrix[3].xy,0.);float d=distance(c.xy,uHome);
       float g=clamp((uReveal-d)/(90.+d*.22),0.,1.);g=g*g*(3.-2.*g);
       vec3 p=position;p.z*=max(g,.002);
       vec4 w=modelMatrix*instanceMatrix*vec4(p,1.);
       vS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vW=w.xyz;vB=aB;vG=g;vSel=abs(float(gl_InstanceID)-uSelB)<.5?1.:0.;
+      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vNw=mat3(modelMatrix*instanceMatrix)*normal;vW=w.xyz;vB=aB;vG=g;vSel=abs(float(gl_InstanceID)-uSelB)<.5?1.:0.;
       gl_Position=projectionMatrix*viewMatrix*w;
     }`);
   const im=new T.InstancedMesh(box,m,n),M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Zx=new T.Vector3(0,0,1);
@@ -5057,9 +5143,10 @@ function xrBurj(){
   const grow=`float g=clamp((uReveal-distance(vec2(${bx.toFixed(1)},${by.toFixed(1)}),uHome))/1800.,0.,1.);g=g*g*(3.-2.*g);`;
   const vs=`varying vec3 vW,vN;void main(){${grow}vec3 p=position;p.z*=max(g,.002);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
   const m=xrMat(`varying vec3 vW,vN;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-    vec3 v=normalize(uCam-vW);float fr=pow(1.-abs(dot(normalize(vN),v)),2.2);
+    vec3 v=normalize(uCam-vW);float fr=pow(max(1.-abs(dot(normalize(vN),v)),0.),2.2);
     float z=vW.z/4.,fz=fwidth(z),fl=(1.-smoothstep(fz*.4,fz*1.4,abs(fract(z+.5)-.5)))*(1.-smoothstep(.2,.55,fz));
     vec3 c=vec3(.03,.1,.17)*(.6+vW.z/828.)+vec3(.62,.93,1.)*(fr*.95+fl*.16)+vec3(.8,.97,1.)*smoothstep(560.,828.,vW.z)*.7;
+    c+=vec3(.06,.09,.11)*max(dot(normalize(vN),uSun),0.)*uShK+vec3(.55,.8,1.)*fl*.22*uLit;
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.5),1.);}`,{dt:true,dw:true,side:T.FrontSide},vs);
   const b=new T.Mesh(g,m);b.position.set(bx,by,0);b.renderOrder=21;b.frustumCulled=false;XR.scene.add(b);XR.burj=b;
   const em=xrMat(`varying vec3 vW,vN;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(xrFog(vec3(.7,.95,1.)*1.3,vW,.45),1.);}`,{dt:true},vs);
@@ -5111,6 +5198,7 @@ function xrFrame(ts){
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
+  xsFrame(dt);
   const C=S.cam;if(!C)return;xrCam(C);XR.comp.render();
 }
 async function xrToggle(on){
@@ -5129,14 +5217,14 @@ async function xrToggle(on){
 }
 function xrUI(){
   const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want?'true':'false');b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;
-  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');
+  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');xdUI();
 }
 // the key to what the X-ray shows, at the top of the intel panel
 function xrKey(){
   const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,dm='<span class="xdm">DEMO</span>';
   return xmSelHTML()+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
-    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
+    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
     r('#bfeaff','Roads','OpenStreetMap')+r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away')+
     r('#ff5050','Metro','Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
     r('#5b8cff','Communities','and land use · OSM')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
@@ -5319,10 +5407,10 @@ function xmRoads(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;
-      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow(v*5.,2.)):exp(-pow((abs(v)-.18)*10.,2.));
+      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit);
+      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
-      float car=m<Lc?pow(m/Lc,1.6):0.,fu=fwidth(u);
+      float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
       col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
@@ -5390,7 +5478,7 @@ function xmZones(){
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       vec2 w=xrW(vW.xy);float s=(w.x-w.y)/30.,f=abs(fract(s)-.5),fw=fwidth(s);
       float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw));
-      vec3 c=uLC[int(vK+.5)];gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
+      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=3;grp.add(me);XM.zoneMat=m;
   const lp=[];for(const c of XM.cm){const P=xmS(c.P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];lp.push(a[0],a[1],.8,b[0],b[1],.8)}}
@@ -5457,7 +5545,8 @@ function xmGrid(){
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
       vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
-      float a=(.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.);
+      float so=xrSh(vW.xy);col*=1.-.72*so;
+      float a=((.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
@@ -5503,8 +5592,8 @@ function xmFrame(now){
   const U=XR.U,a=clamp((performance.now()-XM.t0)/900,0,1);
   for(const id in XM.obj){const o=XM.obj[id];o.visible=subOn(id)&&!(id==='xwind'&&!S.wx);o.traverse(x=>{if(x.material&&x.material.uniforms&&x.material.uniforms.uDataA)x.material.uniforms.uDataA.value=a})}
   if(XR.city)XR.city.visible=subOn('xbld');
-  // traffic by hour (DEMO): morning and evening peaks, quiet at night
-  const h=dxbNow().min/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
+  // traffic by hour (DEMO): morning and evening peaks, quiet at night; the hour is the day bar's
+  const h=sunT()/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
   XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
@@ -5584,6 +5673,7 @@ function xmSelHTML(){
       R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
       R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
+  h+=xsRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
 // the grid's metric, the way back to the stop, and what is loading
@@ -5606,13 +5696,137 @@ function xmChip(){
   if(!s||!XR.want||!isPhone()){c.hidden=true;return}
   const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};
   let sub='';
-  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)} · Asset ${q.asset.toFixed(1)} DEMO`}
+  const sun=s.sun&&s.sun.v?` · Sun ${(s.sun.v.min/60).toFixed(1)} h`:'';
+  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)}${sun} · Asset ${q.asset.toFixed(1)} DEMO`}
+  else if(s.k==='spot'){const [x,y]=xrS(s.e,s.n);sub=`${xmWalk(Math.hypot(x-H.x,y-H.y))} min walk from 4503${sun} today`}
   else if(s.k==='bld'){const b=XR.B[s.i];sub=`${Math.round(b[5])} m · ${xmWalk(Math.hypot(b[0]-H.x,b[1]-H.y))} min walk from 4503`}
-  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c];
+  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c]+sun;
   else if(s.k==='home')sub='3 bed · level 45 · Dec 2027';else if(s.k==='burj')sub='828 m';
   c.innerHTML=`<b>${esc(xmTitle(s))}</b><span>${esc(sub)}</span><em>Details ↓</em>`;c.hidden=false;
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#xchip'))return;const el=document.querySelector('.xsel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+
+// ---------- X-ray sun and shade (step 3 of the X-ray plan) ----------
+// One hour for the whole lens: S.sunMin (null = now), set by the day bar that takes the time rail's place in X-ray (app.js).
+// The sun is NOAA's position for Dubai (sunPos in app.js). Its light falls on the twin: faces towards the sun brighten, the
+// ground lifts by day and the buildings cast shadows from their real heights, drawn top-down into a mask round the home
+// (R8, 4096² on desktop, 2048² on phones) whenever the sun moves; the land, water, zones and grid read it (xrSh).
+// After sunset a share of the windows (by hour) and the streets light up. Tap a spot, a place or a grid cell for its hours
+// of direct sun today at street level: the sun every 10 minutes against every building's box and Burj Khalifa's steps.
+const XS={rt:null,scene:null,cam:null,mat:null,city:null,key:'',a:0,B:null};
+const XOCC=[[0,.3],[2,.18],[4,.14],[6,.3],[7,.25],[17,.42],[19,.6],[22,.5],[24,.3]];   // share of windows lit, by hour
+function xsOcc(h){for(let i=1;i<XOCC.length;i++)if(h<=XOCC[i][0]){const [a,p]=XOCC[i-1],[b,q]=XOCC[i];return p+(q-p)*(h-a)/(b-a)}return .3}
+function xsSm(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function xsOn(){return XR.want&&subOn('xsun')}
+
+// the shadow mask: every building box and Burj Khalifa pressed flat onto the ground along the sun's direction
+function xsBuild(){
+  const T=TW.T,N=isPhone()?2048:4096,H=XR.U.uHome.value;
+  let R=0;for(const b of XR.B)R=Math.max(R,Math.hypot(b[0]-H.x,b[1]-H.y)+Math.hypot(b[2],b[3])/2);
+  XR.U.uShB.value.set(H.x,H.y,Math.min(R+1500,10000),1);
+  XS.rt=new T.WebGLRenderTarget(N,N,{format:T.RedFormat,type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
+  XR.U.uShT.value=XS.rt.texture;
+  XS.mat=new T.ShaderMaterial({uniforms:{uL:{value:new T.Vector3(0,0,1)},uB:XR.U.uShB},side:T.DoubleSide,depthTest:false,depthWrite:false,
+    vertexShader:`uniform vec3 uL;uniform vec4 uB;
+void main(){
+#ifdef USE_INSTANCING
+  vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
+#else
+  vec4 w=modelMatrix*vec4(position,1.);
+#endif
+  vec2 q=w.xy-uL.xy*(max(w.z,0.)/uL.z);gl_Position=vec4((q-uB.xy)/uB.z,0.,1.);
+}`,
+    fragmentShader:`void main(){gl_FragColor=vec4(1.);}`});
+  XS.scene=new T.Scene();XS.cam=new T.OrthographicCamera(-1,1,1,-1,-1,1);
+  const im=new T.InstancedMesh(XR.city.geometry,XS.mat,XR.city.count);im.instanceMatrix=XR.city.instanceMatrix;im.frustumCulled=false;XS.scene.add(im);XS.city=im;
+  if(XR.burj){const b=new T.Mesh(XR.burj.geometry,XS.mat);b.position.copy(XR.burj.position);b.frustumCulled=false;XS.scene.add(b)}
+}
+function xsRender(s){
+  if(!XS.rt)return;
+  const on=subOn('xsun')&&s.el>.3,key=on?[s.az.toFixed(1),s.el.toFixed(1),subOn('xbld')?1:0].join():'off';
+  if(key===XS.key)return;XS.key=key;if(!on)return;
+  const d=sunDir(s.az,Math.max(s.el,1.5));XS.mat.uniforms.uL.value.set(d[0],d[1],d[2]);XS.city.visible=subOn('xbld');
+  const r=XR.ren,p=r.getRenderTarget();r.setRenderTarget(XS.rt);r.clear(true,false,false);r.render(XS.scene,XS.cam);r.setRenderTarget(p);
+}
+// every X-ray frame: the sun, day and night, the lights, the shadows
+function xsFrame(dt){
+  const U=XR.U,s=sunSel(),d=sunDir(s.az,s.el),el=s.el;
+  U.uSun.value.set(d[0],d[1],d[2]).normalize();
+  U.uDay.value=xsSm(-6,6,el);
+  const dark=1-xsSm(-3,7,el);U.uLit.value=dark;U.uWin.value=dark*xsOcc(s.t/60);
+  U.uWarm.value=el>-9?clamp(1-Math.abs(el-1.5)/9,0,1):0;
+  XS.a+=((subOn('xsun')?1:0)-XS.a)*Math.min(1,dt*5);U.uSunA.value=XS.a;U.uShK.value=XS.a*xsSm(.3,4,el);
+  if(window.__xsPin)for(const k in window.__xsPin)U[k].value=window.__xsPin[k];   // tests pin a uniform
+  xsRender(s);
+}
+
+// ---- hours of direct sun: rays towards the sun against the building boxes ----
+// a box: [x, y, cos, sin, half width, half depth, bottom, top, radius, index in XR.B or -1]
+function xsBoxes(){
+  if(XS.B)return XS.B;const L=[];
+  XR.B.forEach((b,i)=>L.push([b[0],b[1],Math.cos(b[4]),Math.sin(b[4]),b[2]/2,b[3]/2,0,b[5],Math.hypot(b[2],b[3])/2,i]));
+  const [bx,by]=xrS(-7467,-1405);let z=0;
+  for(const [r,h] of [[40,150],[35,130],[30,118],[25,104],[20,92],[15,78],[11,62],[7.5,44],[4.5,26]]){const a=r*.87;L.push([bx,by,1,0,a,a,z,z+h,a*1.415,-1]);z+=h}
+  return XS.B=L;
+}
+function xsInside(x,y){
+  for(const b of xsBoxes()){if(b[6]>0)continue;const ox=x-b[0],oy=y-b[1];if(Math.abs(ox)>b[8]||Math.abs(oy)>b[8])continue;
+    if(Math.abs(ox*b[2]+oy*b[3])<b[4]&&Math.abs(-ox*b[3]+oy*b[2])<b[5])return true}
+  return false;
+}
+// is the sun (unit direction d, tn = tan of its altitude) hidden from the point (x, y, z)? skip: one box index to leave out
+function xsBlk(x,y,z,d,tn,skip){
+  const hl=Math.hypot(d[0],d[1])||1e-9,ux=d[0]/hl,uy=d[1]/hl;
+  for(const b of xsBoxes()){
+    if(b[9]===skip)continue;
+    const ox=b[0]-x,oy=b[1]-y;
+    if(ox*ux+oy*uy<-b[8]||Math.abs(ox*uy-oy*ux)>b[8])continue;          // behind the point, or off the line to the sun
+    if(Math.hypot(ox,oy)-b[8]>(b[7]-z)/tn)continue;                     // the ray is above its roof by then
+    const lx=-ox*b[2]-oy*b[3],ly=ox*b[3]-oy*b[2],vx=d[0]*b[2]+d[1]*b[3],vy=-d[0]*b[3]+d[1]*b[2];
+    let t0=0,t1=1e9;
+    if(Math.abs(vx)<1e-12){if(Math.abs(lx)>b[4])continue}else{let a=(-b[4]-lx)/vx,e=(b[4]-lx)/vx;if(a>e){const q=a;a=e;e=q}if(a>t0)t0=a;if(e<t1)t1=e;if(t0>t1)continue}
+    if(Math.abs(vy)<1e-12){if(Math.abs(ly)>b[5])continue}else{let a=(-b[5]-ly)/vy,e=(b[5]-ly)/vy;if(a>e){const q=a;a=e;e=q}if(a>t0)t0=a;if(e<t1)t1=e;if(t0>t1)continue}
+    if(z+d[2]*t0<b[7]&&z+d[2]*t1>b[6])return true;
+  }
+  return false;
+}
+// minutes of direct sun today, averaged over the points; glass: only while the sun is on 4503's two facades
+function xsDay(pts,z,skip,glass){
+  const D=day(),P=D.path.filter(s=>s.el>=.5&&(!glass||glassLit(s))).map(s=>({t:s.t,d:sunDir(s.az,s.el),tn:Math.tan(s.el*D2R)}));
+  let sum=0,first=null,last=null;
+  for(const p of pts)for(const s of P)if(!xsBlk(p[0],p[1],z,s.d,s.tn,skip)){sum+=10;if(first==null||s.t<first)first=s.t;if(last==null||s.t>last)last=s.t}
+  return {min:pts.length?sum/pts.length:0,dl:D.set-D.rise,first,last};
+}
+function xsNowAt(pts,z,skip,glass){
+  const s=sunSel();if(s.el<.5)return s.el>-.833?'sun on the horizon':'sun down';
+  if(glass&&!glassLit(s))return 'sun on the other side';
+  const d=sunDir(s.az,s.el),tn=Math.tan(s.el*D2R),k=pts.filter(p=>!xsBlk(p[0],p[1],z,d,tn,skip)).length;
+  return k===pts.length?'in the sun':k===0?'in shade':`${k} of ${pts.length} points in the sun`;
+}
+const xsH=m=>{const t=Math.round(m/10)*10;return `${Math.floor(t/60)} h ${String(t%60).padStart(2,'0')} m`};
+// the points a selection stands for (scene metres): a cell is its centre and six points 110 m out
+function xsPts(s){
+  let P=[];
+  if(s.k==='spot')P=[xrS(s.e,s.n)];
+  else if(s.k==='po'){const q=XM.po[s.i];P=[[q.x,q.y]]}
+  else if(s.k==='cell'){const c=XM.cells[s.i];P=[[0,0]].concat([0,1,2,3,4,5].map(k=>[Math.cos(k*Math.PI/3+.52)*110,Math.sin(k*Math.PI/3+.52)*110])).map(o=>xrS(c.e+o[0],c.n+o[1]))}
+  return P.filter(p=>!xsInside(p[0],p[1]));
+}
+// the sun rows of a card (xmSelHTML); the day's numbers are kept on the selection until the date changes
+function xsRows(s){
+  if(!XR.built)return '';
+  const D=day(),now=sunSel(),at=S.sunMin==null?'Now':'At '+fmT(now.t);
+  if(s.k==='bld'){const b=XR.B[s.i];return rw(`Shadow, ${at.toLowerCase()}`,now.el>=.5?`${fmD(b[5]/Math.tan(now.el*D2R))} long · towards ${fmB(norm(now.az+180))}`:'sun down')}
+  if(s.k==='home'){
+    const b=UNIT45,P=[[(b[0]+b[3])/2,(b[1]+b[4])/2]],z=(b[2]+b[5])/2;
+    if(!s.sun||s.sun.key!==D.key)s.sun={key:D.key,v:xsDay(P,z,XR.cw2,true)};const v=s.sun.v;
+    return rw('Sun on the glass today',v.min?`${xsH(v.min)} · ${fmT(v.first)}–${fmT(Math.min(v.last+10,D.set))}`:'none','Level 45, west corner · the other towers counted')+rw(at,xsNowAt(P,z,XR.cw2,true));
+  }
+  if(s.k!=='spot'&&s.k!=='po'&&s.k!=='cell')return '';
+  const P=xsPts(s);if(!P.length)return rw('Direct sun','indoors');
+  if(!s.sun||s.sun.key!==D.key)s.sun={key:D.key,v:xsDay(P,1.5,null,false)};const v=s.sun.v;
+  return rw(`Direct sun today${s.k==='cell'?', average':''}`,`${xsH(v.min)} of ${xsH(v.dl)}`,'Street level · NOAA sun every 10 minutes against the real building heights')+rw(at,xsNowAt(P,1.5,null,false));
+}
 
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
 // Layout and position come from the 3D model (twin.js). Prices are demo.

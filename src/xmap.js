@@ -174,10 +174,10 @@ function xmRoads(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;
-      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-pow(v*5.,2.)):exp(-pow((abs(v)-.18)*10.,2.));
+      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit);
+      float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
-      float car=m<Lc?pow(m/Lc,1.6):0.,fu=fwidth(u);
+      float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
       col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
@@ -245,7 +245,7 @@ function xmZones(){
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       vec2 w=xrW(vW.xy);float s=(w.x-w.y)/30.,f=abs(fract(s)-.5),fw=fwidth(s);
       float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw));
-      vec3 c=uLC[int(vK+.5)];gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
+      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=3;grp.add(me);XM.zoneMat=m;
   const lp=[];for(const c of XM.cm){const P=xmS(c.P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];lp.push(a[0],a[1],.8,b[0],b[1],.8)}}
@@ -312,7 +312,8 @@ function xmGrid(){
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
       vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
-      float a=(.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.);
+      float so=xrSh(vW.xy);col*=1.-.72*so;
+      float a=((.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
@@ -358,8 +359,8 @@ function xmFrame(now){
   const U=XR.U,a=clamp((performance.now()-XM.t0)/900,0,1);
   for(const id in XM.obj){const o=XM.obj[id];o.visible=subOn(id)&&!(id==='xwind'&&!S.wx);o.traverse(x=>{if(x.material&&x.material.uniforms&&x.material.uniforms.uDataA)x.material.uniforms.uDataA.value=a})}
   if(XR.city)XR.city.visible=subOn('xbld');
-  // traffic by hour (DEMO): morning and evening peaks, quiet at night
-  const h=dxbNow().min/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
+  // traffic by hour (DEMO): morning and evening peaks, quiet at night; the hour is the day bar's
+  const h=sunT()/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
   XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
@@ -439,6 +440,7 @@ function xmSelHTML(){
       R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
       R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
+  h+=xsRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
 // the grid's metric, the way back to the stop, and what is loading
@@ -461,9 +463,11 @@ function xmChip(){
   if(!s||!XR.want||!isPhone()){c.hidden=true;return}
   const H=xmHome(),cl=k=>XM.cells[k],cellAt=(x,y)=>{const [e,n]=xmW(x,y);return XM.ckey&&XM.ckey[XM.ax(e,n).join(',')]};
   let sub='';
-  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)} · Asset ${q.asset.toFixed(1)} DEMO`}
+  const sun=s.sun&&s.sun.v?` · Sun ${(s.sun.v.min/60).toFixed(1)} h`:'';
+  if(s.k==='cell'){const q=cl(s.i);sub=`Life ${xmLife(q,S.buyer).toFixed(1)}${sun} · Asset ${q.asset.toFixed(1)} DEMO`}
+  else if(s.k==='spot'){const [x,y]=xrS(s.e,s.n);sub=`${xmWalk(Math.hypot(x-H.x,y-H.y))} min walk from 4503${sun} today`}
   else if(s.k==='bld'){const b=XR.B[s.i];sub=`${Math.round(b[5])} m · ${xmWalk(Math.hypot(b[0]-H.x,b[1]-H.y))} min walk from 4503`}
-  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c];
+  else if(s.k==='road')sub=XRDN[XM.rd[s.i].c];else if(s.k==='st')sub=XLN[XM.sts[s.i].l];else if(s.k==='po')sub=XPN[XM.po[s.i].c]+sun;
   else if(s.k==='home')sub='3 bed · level 45 · Dec 2027';else if(s.k==='burj')sub='828 m';
   c.innerHTML=`<b>${esc(xmTitle(s))}</b><span>${esc(sub)}</span><em>Details ↓</em>`;c.hidden=false;
 }

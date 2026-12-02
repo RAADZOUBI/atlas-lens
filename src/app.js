@@ -426,10 +426,11 @@ function updGeo(C,j){
   measLine(C);
   // the sun and its path today
   const D=day(),far=1e6;
-  if(fxOn('sunpath'))sunpath.setAttribute('d',pathFrom(C,D.path.map(s=>{const d=sunDir(s.az,s.el);return [C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]})).d);
+  const xs=xsOn();
+  if(fxOn('sunpath')||xs)sunpath.setAttribute('d',pathFrom(C,D.path.map(s=>{const d=sunDir(s.az,s.el);return [C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]})).d);
   else sunpath.setAttribute('d','');
   const s=sunSel();
-  if(fxOn('sunnow')&&s.el>-1){
+  if((fxOn('sunnow')||xs)&&s.el>-1){
     const d=sunDir(s.az,s.el),r=prj(C,[C.x+d[0]*far,C.y+d[1]*far,C.z+d[2]*far]);
     if(r.front&&inLW(r.X,r.Y,10)){sunm.style.transform=`translate3d(${r.X.toFixed(1)}px,${r.Y.toFixed(1)}px,0)`;sunm.querySelector('span').textContent=`SUN ${fmT(s.t)} · ALT ${Math.round(s.el)}° · ${fmB(s.az)}`;sunm.classList.add('on');return}
   }
@@ -449,7 +450,8 @@ function measLine(C){
 // ---------- compass: heading tape with bearings to what matters ----------
 function compassMarks(C,j){
   const m=[],s=sunSel(),D=day();
-  if(fxOn('sunnow')&&s.el>-1)m.push({b:s.az,c:'--sun',t:'SUN',s:fmT(s.t)});
+  const xs=xsOn();
+  if((fxOn('sunnow')||xs)&&s.el>-1)m.push({b:s.az,c:'--sun',t:'SUN',s:fmT(s.t)});
   if(subOn('air'))m.push({b:brgFrom(C,PI.dxb),c:'--move',t:'DXB',s:fmD(PI.dxb.d)});
   if(subOn('icons'))m.push({b:brgFrom(C,PI.burj),c:'--land',t:'BURJ',s:fmD(PI.burj.d)});
   if(subOn('sea'))m.push({b:brgFrom(C,PI.sea),c:'--water',t:'SEA',s:fmD(PI.sea.d)});
@@ -457,7 +459,7 @@ function compassMarks(C,j){
   if(fxOn('qibla'))m.push({b:QIBLA,c:'--qibla',t:'QIBLA',s:'258°'});
   if(subOn('metro')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.metro),c:'--move',t:'METRO',s:fmD(PI.metro.d)});
   if(subOn('wetland')&&j>=1&&j<=3)m.push({b:brgFrom(C,PI.rak),c:'--water',t:'RAS AL KHOR',s:fmD(PI.rak.d)});
-  if(fxOn('riseset')){m.push({b:D.riseAz,c:'--sun',t:'RISE',s:fmT(D.rise),dim:1});m.push({b:D.setAz,c:'--sun',t:'SET',s:fmT(D.set),dim:1})}
+  if(fxOn('riseset')||xs){m.push({b:D.riseAz,c:'--sun',t:'RISE',s:fmT(D.rise),dim:1});m.push({b:D.setAz,c:'--sun',t:'SET',s:fmT(D.set),dim:1})}
   return m;
 }
 const CSS=getComputedStyle(document.documentElement),cv=n=>CSS.getPropertyValue(n).trim()||'#fff';
@@ -715,6 +717,8 @@ function sunRefresh(){
   const s=sunSel(),rd=$('#sunrd'),nw=$('#sunnw');
   if(rd)rd.textContent=sunTxt(s);if(nw)nw.style.left=(s.t/1440*100).toFixed(2)+'%';
   const nb=ib.querySelector('[data-act="sunnow"]');if(nb)nb.hidden=S.sunMin==null;
+  const si=$('#sunin');if(si&&document.activeElement!==si)si.value=Math.round(s.t);
+  xdUI();
   if(shownL>=0&&holo._j===shownL)renderHolo(shownL);
   if(!dcard.hidden&&dcard._k&&(dcard._k[1]==='sunNow'||dcard._k[1]==='glass'))openCard(dcard._k[0],dcard._k[1],true);
   dirty=true;
@@ -782,7 +786,7 @@ let lastMin=-1;
 function clock(){
   $('#clk').textContent=clkF.format(new Date());
   const m=Math.floor(dxbNow().min);
-  if(m!==lastMin){lastMin=m;if(S.sunMin==null){sunRefresh();if(shownL>=0&&!drag)renderIntel(shownL,false)}}
+  if(m!==lastMin){lastMin=m;xdUI();if(S.sunMin==null){sunRefresh();if(shownL>=0&&!drag)renderIntel(shownL,false)}}
 }
 async function liveWx(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.2099&longitude=55.3483&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m&timezone=Asia%2FDubai');
@@ -1058,6 +1062,8 @@ document.addEventListener('click',e=>{
   else if(id==='measB')measToggle();
   else if(id==='tplay')togglePlay();
   else if(id==='tnowb'){S.play=false;setT(NOWT)}
+  else if(id==='xdplay'){XD.play=!XD.play;if(XD.play&&S.sunMin==null)S.sunMin=sunT();xdUI()}
+  else if(id==='xdnowb'){XD.play=false;xdSet(dxbNow().min,true)}
   else if(id==='wLive'){liveSet(true)}else if(id==='wFilm'){liveSet(false)}
   else if(c('#twinB')){twinOpen()}
   else if(c('#stage')){if(performance.now()-LIVE.supp<300)return;if(S.meas.on)measPick(groundAt(e.clientX,e.clientY));else if(!dcard.hidden)closeCard()}
@@ -1202,7 +1208,7 @@ function tvRefresh(){
 }
 let tphase='',tLast=0;
 function timeTick(ts){
-  const dt=tLast?Math.min(.1,(ts-tLast)/1000):0;tLast=ts;
+  const dt=tLast?Math.min(.1,(ts-tLast)/1000):0;tLast=ts;xdStep(dt);
   if(S.play){let t=S.t+dt*2.2;if(t>=T1){t=T1;S.play=false}S.t=t;S.tDirty=true}
   if(!S.tDirty)return;S.tDirty=false;
   timeUI();
@@ -1219,6 +1225,33 @@ function togglePlay(){S.play=!S.play;if(S.play&&(S.t>=T1-.01||Math.abs(S.t-NOWT)
   const end=e=>{if(!on)return;on=false;document.body.classList.remove('tscrub');try{el.releasePointerCapture(e.pointerId)}catch(_){}};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 })(trail);
+
+// ---------- X-ray: the day bar, in the time rail's place (the lens's time of day, S.sunMin; null = now) ----------
+const XD={play:false,last:0};
+const xdTrack=$('#xdtrack'),xdMk=$('#xdmk'),xdNow=$('#xdnow'),xdDay=$('#xdday'),xdRead=$('#xdread'),xdNowB=$('#xdnowb'),xdPlay=$('#xdplay');
+$('#xdhrs').innerHTML=[0,6,12,18,24].map(h=>`<span style="left:${(h/24*100).toFixed(2)}%">${String(h).padStart(2,'0')}</span>`).join('');
+function xdUI(){
+  const D=day(),s=sunSel(),t=s.t,pc=v=>(v/1440*100).toFixed(2)+'%',live=S.sunMin==null;
+  xdDay.style.left=pc(D.rise);xdDay.style.width=pc(D.set-D.rise);xdNow.style.left=pc(dxbNow().min);xdMk.style.left=pc(t);
+  xdRead.innerHTML=`${fmT(t)}<small>${live?'now · ':''}${s.el>-.833?'sun '+Math.round(s.el)+'° '+card(s.az):s.el>-6?'twilight':'night'}</small>`;
+  xdNowB.hidden=live;xdPlay.setAttribute('aria-pressed',XD.play?'true':'false');
+  xdTrack.setAttribute('aria-valuenow',Math.round(t));xdTrack.setAttribute('aria-valuetext',fmT(t)+(live?', now':''));
+}
+// within 5 minutes of the clock it snaps back to now
+function xdSet(m,end){m=((m%1440)+1440)%1440;S.sunMin=!XD.play&&Math.abs(m-dxbNow().min)<5?null:m;sunRefresh();if(end&&shownL>=0)renderIntel(shownL,false)}
+// play: an hour a second, round the clock, while X-ray is on
+function xdStep(dt){
+  if(!XD.play)return;if(!XR.want){XD.play=false;xdUI();return}
+  S.sunMin=(sunT()+dt*60)%1440;
+  const n=performance.now();if(n-XD.last>250){XD.last=n;sunRefresh()}else{xdUI();dirty=true}
+}
+(el=>{let on=false;const at=(e,end)=>{const r=el.getBoundingClientRect();XD.play=false;xdSet(Math.round(clamp((e.clientX-r.left)/r.width,0,1)*1439),end)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();on=true;drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}at(e)});
+  el.addEventListener('pointermove',e=>{if(on)at(e)});
+  el.addEventListener('pointerup',e=>{if(!on)return;on=false;drag=false;try{el.releasePointerCapture(e.pointerId)}catch(_){}at(e,true)});
+  el.addEventListener('pointercancel',()=>{if(!on)return;on=false;drag=false;if(shownL>=0)renderIntel(shownL,false)});
+  el.addEventListener('keydown',e=>{const d={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15,PageUp:60,PageDown:-60}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();XD.play=false;xdSet(Math.round(sunT()/15)*15+d,true)});
+})(xdTrack);
 
 // ---------- v4: construction fill on the tower, by date ----------
 const gboxEl=$('#gbox'),gfill=document.createElementNS(SVGN,'path'),glvl=document.createElementNS(SVGN,'path'),gflt=document.createElementNS(SVGN,'text');

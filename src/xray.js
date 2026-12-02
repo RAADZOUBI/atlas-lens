@@ -11,23 +11,27 @@ const XRK=1/2.1,XRK2=1/1.3;               // switch speed: on in 2.1 s, off in 1
 const xrR=k=>k<=0?0:k>=1?1e6:12*Math.pow(2500,k);
 
 // ---- shaders: one set of uniforms for every layer ----
-const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog,uSelB;uniform vec2 uHome,uRot;uniform vec3 uCam;
+const XRG=`uniform float uTime,uReveal,uSky,uPulse,uPulseA,uFog,uSelB,uDay,uLit,uWin,uWarm,uSunA,uShK;uniform vec2 uHome,uRot;uniform vec3 uCam,uSun;
 vec2 xrW(vec2 s){return vec2(s.x*uRot.x-s.y*uRot.y,s.x*uRot.y+s.y*uRot.x);}
 const vec3 XFOG=vec3(.018,.07,.11);
-vec3 xrFog(vec3 c,vec3 w,float k){return mix(c,XFOG,(1.-exp(-distance(w,uCam)*uFog))*k);}
+vec3 xrFog(vec3 c,vec3 w,float k){return mix(c,XFOG*(1.+.8*uDay),(1.-exp(-distance(w,uCam)*uFog))*k);}
 vec3 xrWave(vec3 c,float d){
   float rf=uReveal<9e5?exp(-max(uReveal-d,0.)/max(12.,uReveal*.03)):0.;
-  float pr=exp(-pow((d-uPulse)/15.,2.))*uPulseA,pt=d<uPulse?exp(-(uPulse-d)/260.)*.14*uPulseA:0.;
+  float pr=exp(-(d-uPulse)*(d-uPulse)/225.)*uPulseA,pt=d<uPulse?exp(-(uPulse-d)/260.)*.14*uPulseA:0.;
   return c+vec3(.75,.95,1.)*rf*1.05+vec3(.37,.88,1.)*(pr*.9+pt);
 }
 vec2 xrG2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return -1.+2.*fract(sin(p)*43758.5453);}
 float xrN(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   return mix(mix(dot(xrG2(i),f),dot(xrG2(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(xrG2(i+vec2(0,1)),f-vec2(0,1)),dot(xrG2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
 `;
+// fragment shaders only: the shadow mask (xsun.js), drawn top-down round the home whenever the sun moves
+const XRF=`uniform sampler2D uShT;uniform vec4 uShB;
+float xrSh(vec2 p){if(uShK<=0.)return 0.;vec2 u=(p-uShB.xy)/uShB.z*.5+.5;if(u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.)return 0.;return texture2D(uShT,u).r*uShK;}
+`;
 const XRV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xrMat(frag,o={},vert){
   const T=TW.T;
-  return new T.ShaderMaterial({uniforms:{...XR.U,...(o.u||{})},vertexShader:XRG+(vert||XRV),fragmentShader:XRG+frag,transparent:true,
+  return new T.ShaderMaterial({uniforms:{...XR.U,...(o.u||{})},vertexShader:XRG+(vert||XRV),fragmentShader:XRG+XRF+frag,transparent:true,
     depthTest:o.dt!==undefined?o.dt:false,depthWrite:!!o.dw,side:o.side!==undefined?o.side:T.DoubleSide,blending:o.add?T.AdditiveBlending:T.NormalBlending});
 }
 const xrV3=c=>new TW.T.Vector3(c[0],c[1],c[2]);
@@ -46,9 +50,10 @@ function xrBuild(){
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,16/9,2,60000);cam.matrixAutoUpdate=false;
   const [hx,hy]=xrS(PI.unit.w[0],PI.unit.w[1]);
   XR.U={uTime:{value:0},uReveal:{value:0},uSky:{value:0},uPulse:{value:0},uPulseA:{value:0},uFog:{value:1/16000},
-    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)},uSelB:{value:-1}};
+    uHome:{value:new T.Vector2(hx,hy)},uCam:{value:new T.Vector3()},uRot:{value:new T.Vector2(CT,ST)},uSelB:{value:-1},
+    uSun:{value:new T.Vector3(0,0,1)},uDay:{value:1},uLit:{value:0},uWin:{value:0},uWarm:{value:0},uSunA:{value:0},uShK:{value:0},uShB:{value:new T.Vector4(0,0,1,0)},uShT:{value:null}};
   XR.ren=ren;XR.scene=scene;XR.cam=cam;
-  xrSky();xrGround();xrZones();xrCity();xrBurj();xrHome();
+  xrSky();xrGround();xrZones();xrCity();xrBurj();xrHome();xsBuild();
   // bloom that keeps the canvas's alpha: while the wave spreads, the photo still shows outside it, and the glow lies on top
   const P=XR.PP,rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});
   const comp=new P.EC(ren,rt);comp.addPass(new P.RP(scene,cam));
@@ -61,9 +66,15 @@ function xrBuild(){
 // the sky: a dark dome round the camera, a thin glow at the horizon; it covers the photo last
 function xrSky(){
   const T=TW.T,m=xrMat(`varying vec3 vW;void main(){vec3 d=normalize(vW-uCam);float e=d.z;
-    vec3 top=vec3(.004,.012,.026),hor=vec3(.03,.105,.16),low=vec3(.008,.024,.04);
+    vec3 top=mix(vec3(.004,.012,.026),vec3(.014,.05,.09),uDay),hor=mix(vec3(.03,.105,.16),vec3(.07,.2,.27),uDay),low=mix(vec3(.008,.024,.04),vec3(.016,.048,.072),uDay);
     vec3 c=e>0.?mix(hor,top,pow(clamp(e*3.2,0.,1.),.55)):mix(hor,low,clamp(-e*14.,0.,1.));
     c+=vec3(.08,.26,.34)*exp(-abs(e)*90.)*.5;
+    vec2 hs=uSun.xy/max(length(uSun.xy),1e-4),hd=d.xy/max(length(d.xy),1e-4);
+    c+=vec3(.55,.24,.06)*uWarm*pow(max(dot(hd,hs),0.),5.)*exp(-abs(e)*6.);
+    float sd=dot(d,uSun);
+    c+=vec3(1.,.75,.35)*(smoothstep(.99965,.99985,sd)*1.5+exp((sd-1.)*500.)*.16)*uSunA*step(-.03,uSun.z);
+    if(e>.02&&uDay<.98){vec3 q=d*360.,f=fract(q)-.5,id=floor(q);float s=fract(sin(dot(id,vec3(12.9898,78.233,37.719)))*43758.5453);
+      c+=vec3(.75,.88,1.)*step(.998,s)*smoothstep(.3,0.,length(f))*(1.-uDay)*smoothstep(.02,.25,e)*(.3+.25*sin(uTime*1.7+s*60.));}
     gl_FragColor=vec4(c,uSky);}`,{side:T.BackSide});
   const s=new T.Mesh(new T.SphereGeometry(30000,48,24),m);s.renderOrder=-10;s.frustumCulled=false;XR.scene.add(s);XR.sky=s;
 }
@@ -99,6 +110,9 @@ function xrGround(){
     vec3 v=normalize(vW-uCam);
     float sh=.5+.5*xrN(w/140.+vec2(uTime*.05,0.));
     vec3 c=vec3(.008,.05,.098)*(.85+.3*sh)+vec3(.08,.42,.6)*iso*.6+vec3(.03,.14,.2)*pow(1.-abs(v.z),6.);
+    float so=xrSh(vW.xy);c+=vec3(.012,.06,.095)*uDay*(1.-so/max(uShK,1e-3));c*=1.-.45*so;
+    float sp=.5+.5*xrN(w/26.+vec2(uTime*.35,-uTime*.27)),gl=pow(max(dot(vec3(v.xy,-v.z),uSun),0.),90.);
+    c+=vec3(1.,.84,.58)*gl*(.2+1.6*sp*sp)*uSunA*smoothstep(-.02,.06,uSun.z)*(1.-so);
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,1.),1.);}`);
   const wa=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);wa.renderOrder=0;wa.frustumCulled=false;S.add(wa);
   const lm=xrMat(`varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
@@ -107,6 +121,8 @@ function xrGround(){
     float la=(1.-min(min(ga.x,ga.y),1.))*(1.-smoothstep(.06,.25,max(fwidth(a.x),fwidth(a.y))));
     float lb=(1.-min(min(gb.x,gb.y),1.))*(1.-smoothstep(.06,.3,max(fwidth(b.x),fwidth(b.y))));
     vec3 c=vec3(.01,.018,.03)+vec3(.12,.46,.64)*(la*.11+lb*.26);
+    float so=xrSh(vW.xy),fs=fwidth(so),se=uShK>0.?(1.-smoothstep(0.,fs*1.4+1e-4,abs(so-.5*uShK)))*step(.003,fs):0.;
+    c+=vec3(.095,.105,.1)*uDay*(1.-so/max(uShK,1e-3));c*=1.-.45*so;c+=vec3(.35,.7,.85)*se*.3;
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,1.),1.);}`);
   const la=new T.Mesh(xrPoly(MAP.land),lm);la.renderOrder=1;la.frustumCulled=false;S.add(la);
   const co=new T.LineSegments(xrLines(MAP.land),xrLineMat(XRC.water,.85));co.renderOrder=5;co.frustumCulled=false;S.add(co);
@@ -117,7 +133,7 @@ function xrZones(){
   const zm=(c,a,hatch)=>xrMat(`uniform vec3 uC;uniform float uA,uH;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
     vec2 w=xrW(vW.xy);float s=(w.x+w.y)/26.,f=abs(fract(s)-.5),fw=fwidth(s);
     float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw))*uH;
-    gl_FragColor=vec4(xrFog(xrWave(uC,d),vW,1.),uA+h*.16);}`,{u:{uC:{value:xrV3(c)},uA:{value:a},uH:{value:hatch?1:0}}});
+    gl_FragColor=vec4(xrFog(xrWave(uC,d),vW,1.)*(1.-.5*xrSh(vW.xy)),uA+h*.16);}`,{u:{uC:{value:xrV3(c)},uA:{value:a},uH:{value:hatch?1:0}}});
   const Z=[[MAP.island,XRC.lock,.05,0,.95],[MAP.mangrove,XRC.life,.13,1,.85],[[...MAP.park,...MAP.lawn],XRC.life,.16,0,.6],[[...MAP.apron,...MAP.runways],XRC.move,.1,1,.7]];
   Z.forEach(([r,c,a,h,la],i)=>{
     const f=new T.Mesh(xrPoly(r),zm(c,a,h));f.renderOrder=2;f.frustumCulled=false;S.add(f);
@@ -147,7 +163,7 @@ function xrCity(){
   const n=B.length,aB=new Float32Array(n*4);
   B.forEach((b,k)=>aB.set([b[5],b[6],twHash('x'+k),b[7]],k*4));
   box.setAttribute('aB',new T.InstancedBufferAttribute(aB,4));
-  const m=xrMat(`varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
+  const m=xrMat(`varying vec3 vL,vS,vNl,vW,vNw;varying vec4 vB;varying float vG,vSel;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float H=vS.z*vG;vec3 m=vec3(vL.xy*vS.xy,vL.z*vS.z),an=abs(vNl);
@@ -161,22 +177,32 @@ function xrCity(){
       float scan=0.;
       if(k>.5&&k<1.5){edge=vec3(.6,.9,1.)*.95;body*=1.15;}
       else if(k>1.5){vec3 a=vec3(.961,.647,.141);body=vec3(.07,.04,.012)*(k>2.5?.8:1.);edge=a*(k>2.5?.9:1.35);
-        float y=fract(uTime*.09+vB.z)*H;scan=exp(-pow((m.z-y)/clamp(fw*1.6,.25,2.2),2.))*(k>2.5?0.:1.);}
+        float y=fract(uTime*.09+vB.z)*H,sq=(m.z-y)/clamp(fw*1.6,.25,2.2);scan=exp(-sq*sq)*(k>2.5?0.:1.);}
+      float lam=max(dot(normalize(vNw),uSun),0.)*uShK;
+      body=body*(1.-.45*uShK*(1.-lam))*(1.-.35*uLit)+vec3(.085,.1,.105)*lam*(.45+.55*h01);
+      edge*=(1.+.55*lam)*(1.-.28*uLit);edge=mix(edge,edge*vec3(1.12,1.,.86),lam*.6);
       if(vSel>.5){edge=vec3(1.,.84,.42)*1.7;body=body*.6+vec3(.08,.06,.02);}
       vec3 c=body*(.55+.95*up)+edge*(ln*1.05+halo*.13+fl*(k>1.5?.4:.05+.07*h01))+(an.z>.5?edge*.1:vec3(0.));
       c+=vec3(1.,.8,.4)*scan*1.4;
+      if(an.z<.5&&k<1.5&&uWin>.002&&vSel<.5){
+        float u=an.x>.5?m.y:m.x;vec2 g=vec2(u/4.2,m.z/vB.w),f=fract(g),id=floor(g);
+        float hw=fract(sin(dot(id+vB.z*vec2(91.7,37.3),vec2(12.9898,78.233)))*43758.5453);
+        float bx=smoothstep(.14,.24,f.x)*smoothstep(.86,.76,f.x)*smoothstep(.2,.3,f.y)*smoothstep(.86,.76,f.y);
+        float fg=max(fwidth(g.x),fwidth(g.y)),wv=mix(step(1.-uWin,hw)*bx,uWin*.22,smoothstep(.12,.45,fg))*step(.5,id.y);
+        c+=mix(vec3(1.,.6,.24),vec3(.75,.88,1.),step(.82,fract(hw*7.13)))*wv*.9;
+      }
       c=xrWave(c,d);
       vec3 cf=xrFog(c,vW,1.),ce=xrFog(c,vW,.55);
       gl_FragColor=vec4(mix(cf,ce,clamp(ln+halo*.4,0.,1.)),1.);
     }`,{dt:true,dw:true,side:T.FrontSide},
-    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW;varying vec4 vB;varying float vG,vSel;
+    `attribute vec4 aB;varying vec3 vL,vS,vNl,vW,vNw;varying vec4 vB;varying float vG,vSel;
     void main(){
       vec3 c=vec3(instanceMatrix[3].xy,0.);float d=distance(c.xy,uHome);
       float g=clamp((uReveal-d)/(90.+d*.22),0.,1.);g=g*g*(3.-2.*g);
       vec3 p=position;p.z*=max(g,.002);
       vec4 w=modelMatrix*instanceMatrix*vec4(p,1.);
       vS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vW=w.xyz;vB=aB;vG=g;vSel=abs(float(gl_InstanceID)-uSelB)<.5?1.:0.;
+      vL=vec3(position.xy,position.z*max(g,.002));vNl=normal;vNw=mat3(modelMatrix*instanceMatrix)*normal;vW=w.xyz;vB=aB;vG=g;vSel=abs(float(gl_InstanceID)-uSelB)<.5?1.:0.;
       gl_Position=projectionMatrix*viewMatrix*w;
     }`);
   const im=new T.InstancedMesh(box,m,n),M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Zx=new T.Vector3(0,0,1);
@@ -192,9 +218,10 @@ function xrBurj(){
   const grow=`float g=clamp((uReveal-distance(vec2(${bx.toFixed(1)},${by.toFixed(1)}),uHome))/1800.,0.,1.);g=g*g*(3.-2.*g);`;
   const vs=`varying vec3 vW,vN;void main(){${grow}vec3 p=position;p.z*=max(g,.002);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
   const m=xrMat(`varying vec3 vW,vN;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-    vec3 v=normalize(uCam-vW);float fr=pow(1.-abs(dot(normalize(vN),v)),2.2);
+    vec3 v=normalize(uCam-vW);float fr=pow(max(1.-abs(dot(normalize(vN),v)),0.),2.2);
     float z=vW.z/4.,fz=fwidth(z),fl=(1.-smoothstep(fz*.4,fz*1.4,abs(fract(z+.5)-.5)))*(1.-smoothstep(.2,.55,fz));
     vec3 c=vec3(.03,.1,.17)*(.6+vW.z/828.)+vec3(.62,.93,1.)*(fr*.95+fl*.16)+vec3(.8,.97,1.)*smoothstep(560.,828.,vW.z)*.7;
+    c+=vec3(.06,.09,.11)*max(dot(normalize(vN),uSun),0.)*uShK+vec3(.55,.8,1.)*fl*.22*uLit;
     c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.5),1.);}`,{dt:true,dw:true,side:T.FrontSide},vs);
   const b=new T.Mesh(g,m);b.position.set(bx,by,0);b.renderOrder=21;b.frustumCulled=false;XR.scene.add(b);XR.burj=b;
   const em=xrMat(`varying vec3 vW,vN;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(xrFog(vec3(.7,.95,1.)*1.3,vW,.45),1.);}`,{dt:true},vs);
@@ -246,6 +273,7 @@ function xrFrame(ts){
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
+  xsFrame(dt);
   const C=S.cam;if(!C)return;xrCam(C);XR.comp.render();
 }
 async function xrToggle(on){
@@ -264,14 +292,14 @@ async function xrToggle(on){
 }
 function xrUI(){
   const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want?'true':'false');b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;
-  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');
+  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');xdUI();
 }
 // the key to what the X-ray shows, at the top of the intel panel
 function xrKey(){
   const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,dm='<span class="xdm">DEMO</span>';
   return xmSelHTML()+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
-    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
+    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
     r('#bfeaff','Roads','OpenStreetMap')+r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away')+
     r('#ff5050','Metro','Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
     r('#5b8cff','Communities','and land use · OSM')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+

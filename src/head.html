@@ -788,6 +788,25 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
 .xmet button{flex:1 1 auto;height:28px;padding:0 8px;border:1px solid var(--edge);background:rgba(5,10,19,.4);color:var(--mute);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;cursor:pointer}
 .xmet button[aria-pressed="true"]{border-color:var(--lock);color:#eaf9ff;background:rgba(95,224,255,.14)}
 #xchip{display:none}
+/* X-ray sun and shade (src/xsun.js): in X-ray the time rail gives its place to the day bar */
+#depth .xdrow{display:none}
+body.xr #depth .trow:not(.xdrow){display:none}
+body.xr #depth .xdrow{display:flex}
+#xdplay .pa,#xdplay[aria-pressed="true"] .pl{display:none}#xdplay[aria-pressed="true"] .pa{display:block}
+#xdplay svg{width:13px;height:13px;fill:currentColor;stroke:none}#xdplay[aria-pressed="true"]{color:var(--sun)}
+#xdlab{font:500 9px "IBM Plex Mono",monospace;letter-spacing:.16em;color:var(--sun);text-transform:uppercase}
+#xdtrack{position:relative;flex:1;align-self:stretch;margin:0 14px;cursor:ew-resize;touch-action:none;outline:none}
+#xdtrack:focus-visible #xdbar{box-shadow:0 0 0 2px rgba(95,224,255,.5)}
+#xdbar{position:absolute;left:0;right:0;top:13px;height:7px;border-radius:2px;background:rgba(80,120,200,.16);overflow:hidden}
+#xdday{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,rgba(245,165,36,.1),rgba(245,165,36,.36) 12%,rgba(245,165,36,.36) 88%,rgba(245,165,36,.1))}
+#xdnow{position:absolute;top:8px;width:1px;height:17px;background:var(--ink);opacity:.75}
+#xdmk{position:absolute;top:6px;width:3px;height:21px;margin-left:-1.5px;border-radius:2px;background:var(--sun);box-shadow:0 0 0 3px rgba(245,165,36,.2);pointer-events:none}
+#xdhrs{position:absolute;left:0;right:0;top:28px;height:12px;pointer-events:none}
+#xdhrs span{position:absolute;transform:translateX(-50%);font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
+#xdread{min-width:118px;text-align:right;font:600 11px/1.15 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--sun)}
+#xdread small{display:block;margin-top:2px;font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--dim)}
+#xdnowb{height:24px}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xdlab{display:none}#xdread{min-width:78px;font-size:10px}#xdtrack{margin:0 8px}}
 @media (max-width:899px),(max-aspect-ratio:1/1){#xhint,#xback{bottom:12px;font-size:8.5px;padding:7px 10px}
   #xchip{position:absolute;left:8px;right:8px;bottom:10px;z-index:10;display:grid;grid-template-columns:1fr auto;gap:1px 10px;text-align:left;padding:8px 12px;border-color:var(--lock);cursor:pointer}
   #xchip[hidden]{display:none}#xchip b{font:600 13px "IBM Plex Sans",sans-serif;color:#fff}#xchip span{grid-column:1;font:500 10px "IBM Plex Mono",monospace;color:var(--hud)}
@@ -885,6 +904,13 @@ body:not(.xr2) #xhint,body:not(.xr2) #xback{display:none}
     <div id="ttrack"><div id="trail" title="Drag to move through time"><i id="tpast"></i><i id="tfut"></i><i id="tnow"></i><i id="tmk"></i></div><div id="tev"></div><div id="tyrs"></div></div>
     <div id="tread" aria-live="polite"></div>
     <button class="btn" id="tnowb" hidden>Now</button>
+   </div>
+   <div class="trow xdrow" id="xdrow">
+    <button class="btn" id="xdplay" aria-pressed="false" aria-label="Play the day" title="Play the day: an hour a second"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <span id="xdlab">Day</span>
+    <div id="xdtrack" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439" title="Drag through the day"><div id="xdbar"><i id="xdday"></i></div><i id="xdnow"></i><i id="xdmk"></i><div id="xdhrs"></div></div>
+    <div id="xdread"></div>
+    <button class="btn" id="xdnowb" hidden>Now</button>
    </div>
   </div>
   <aside id="intel" class="gl br" aria-label="Layer intelligence">

@@ -2,6 +2,7 @@
 const LAYERS=[
   {g:'xr',n:'X-ray',sub:[
     {id:'xbld',n:'Buildings',fx:1},
+    {id:'xsun',n:'Sun & shade',fx:1},
     {id:'xroad',n:'Roads & traffic',fx:1},
     {id:'xmetro',n:'Metro',fx:1},
     {id:'xgrid',n:'Data grid',fx:1},
