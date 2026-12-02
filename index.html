@@ -789,7 +789,7 @@ body:not(.bn2) #bnl{display:none}
 #bnB.busy i{animation:blink 1s steps(2) infinite}
 #bnB:disabled{opacity:.45;cursor:default}
 .grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}body.bn.xr .grp[data-g="xr"]{display:none}
-body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}body.bn2 .mk.mkt{display:none!important}body.bn2 .mk .rt{opacity:.5}body.bn2 #compass{background:linear-gradient(rgba(12,18,30,.62),rgba(12,18,30,.38));border-radius:8px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.bn2 #grings,body.bn2 #gwalk,body.bn2 #ggrav,body.bn2 #gbox,body.bn2 #glines,body.bn2 #sunpath{display:none}html.nobn #bnB{display:none!important}body.bn2 .mk.mkt{display:none!important}body.bn2 .mk .rt{opacity:.5}body.bn2 #compass{background:linear-gradient(rgba(12,18,30,.62),rgba(12,18,30,.38));border-radius:8px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .bnk .xk i{box-shadow:none;border:1px solid rgba(255,255,255,.3)}
 .bnt button{flex:1 1 22%}
 body.bn2 .mk .lb{background:rgba(250,250,247,.93);border-left-color:#1b2130;box-shadow:0 1px 8px rgba(20,30,45,.16)}
@@ -6112,10 +6112,13 @@ const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; th
 const BN_VIEW=[159,399];                             // the view from 4503: its glass faces 234° and 324°, 75° either side
 const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres up
 const bnOn=()=>BN.built&&BN.want&&XR.want;
+const BN_GATE=/[?&]bones\b/.test(location.search);   // until Raed approves the new Bones it opens only with ?bones in the address
+if(!BN_GATE)document.documentElement.classList.add('nobn');
 
 // ---- the switch ----
 async function bnToggle(on){
   if(on===undefined)on=!bnOn();
+  if(on&&!BN_GATE)return;
   if(!on){if(XR.want)xrToggle(false);else{BN.want=false;bnUI()}return}
   if(!ready||LIVE.act||TW.on)return;
   if(!BN.built){
@@ -6132,6 +6135,7 @@ async function bnToggle(on){
 }
 // in the 3D view: Bones (true) or X-ray (false), a crossfade under the same camera
 function bnMood(b){
+  if(b&&!BN_GATE)return;
   if(b&&!BN.built){bnToggle(true);return}
   BN.want=!!b;bnUI();xrUI();xmChip();if(shownL>=0)renderIntel(shownL,false);
   say(b?'Bones: the city as a white model.':'X-ray: the city as data.');

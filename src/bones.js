@@ -13,10 +13,13 @@ const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; th
 const BN_VIEW=[159,399];                             // the view from 4503: its glass faces 234° and 324°, 75° either side
 const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres up
 const bnOn=()=>BN.built&&BN.want&&XR.want;
+const BN_GATE=/[?&]bones\b/.test(location.search);   // until Raed approves the new Bones it opens only with ?bones in the address
+if(!BN_GATE)document.documentElement.classList.add('nobn');
 
 // ---- the switch ----
 async function bnToggle(on){
   if(on===undefined)on=!bnOn();
+  if(on&&!BN_GATE)return;
   if(!on){if(XR.want)xrToggle(false);else{BN.want=false;bnUI()}return}
   if(!ready||LIVE.act||TW.on)return;
   if(!BN.built){
@@ -33,6 +36,7 @@ async function bnToggle(on){
 }
 // in the 3D view: Bones (true) or X-ray (false), a crossfade under the same camera
 function bnMood(b){
+  if(b&&!BN_GATE)return;
   if(b&&!BN.built){bnToggle(true);return}
   BN.want=!!b;bnUI();xrUI();xmChip();if(shownL>=0)renderIntel(shownL,false);
   say(b?'Bones: the city as a white model.':'X-ray: the city as data.');

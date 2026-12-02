@@ -27,7 +27,7 @@ const ISL=w2s(-330,-470),CW2=w2s(-31.6,-29.3);
   const shot=async n=>{await pg.screenshot({path:`${OUT}/${tag}_${mode}_${n}.jpg`,type:'jpeg',quality:84,timeout:180000});console.log(T(),'shot',n)};
   const raf=()=>pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   const at=async(m,v)=>{if(v)await pg.evaluate(v=>__lens.xfSet(v),v);await pg.evaluate(m=>__lens.sun(m),m);await raf();await pg.waitForTimeout(900);await raf()};
-  await pg.goto('http://lens.local/index.html#creek-harbour');
+  await pg.goto('http://lens.local/index.html?bones=1#creek-harbour');
   await pg.waitForFunction("document.querySelector('#load').hidden",null,{timeout:150000});
   await pg.waitForFunction(()=>{const v=document.querySelector('#vin');return v.readyState>=2&&!v.seeking},null,{timeout:60000}).catch(()=>console.log('video not ready'));
   await pg.waitForTimeout(1500);
