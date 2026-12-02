@@ -249,7 +249,7 @@ function xrHome(){
 // ---- every frame: the lens's camera, the switch, the pulse ----
 function xrSize(){
   if(!XR.built)return;const W=G0.W,H=G0.H,pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);
-  XR.ren.setPixelRatio(pr);XR.ren.setSize(W,H,false);XR.comp.setPixelRatio(pr);XR.comp.setSize(W,H);
+  XR.ren.setPixelRatio(pr);XR.ren.setSize(W,H,false);XR.comp.setPixelRatio(pr);XR.comp.setSize(W,H);bnSize();
 }
 function xrCam(C){
   const c=XR.cam,M=C.M;
@@ -268,13 +268,15 @@ function xrFrame(ts){
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
-  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}return}
+  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
-  const C=S.cam;if(!C)return;xrCam(C);XR.comp.render();
+  const C=S.cam;if(!C)return;xrCam(C);
+  const m=bnStep(dt);XR.cv.style.opacity=m>0?(1-m).toFixed(3):'';   // Bones (bones.js) fades over X-ray; under it X-ray rests
+  if(m<1)XR.comp.render();if(m>0)bnRender(C,now);
 }
 async function xrToggle(on){
   if(on===undefined)on=!XR.want;
@@ -291,7 +293,7 @@ async function xrToggle(on){
   say(on?'X-ray on: the city as data. Press X to go back to the photo.':'X-ray off: back to the photo.');
 }
 function xrUI(){
-  const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want?'true':'false');b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;
+  const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want&&!BN.want?'true':'false');bnUI();b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;
   b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');xdUI();
 }
 // the key to what the X-ray shows, at the top of the intel panel

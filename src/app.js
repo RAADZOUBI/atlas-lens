@@ -700,7 +700,7 @@ function renderIntel(j,anim){
   ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p class="q45"><b>The question</b><span>${esc(l.q)}</span></p><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
   const keys=[];X.forEach(x=>x.s.forEach(k=>{if(!keys.includes(k))keys.push(k)}));
-  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?xrKey():'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
+  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?(bnOn()?bnKey():xrKey()):'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
     `<div id="srcs"><p class="k">Sources on this layer</p><ol>${keys.map(k=>{const s=SRCS[k];return `<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`:s[0]}</li>`}).join('')}</ol><p id="note">Demo build, ${SRC.label}. Click any number to see the figures behind it, how it was produced and where it comes from. ≈ marks approximate positions. The film is a rendered draft, not site footage.</p></div>`;
   ib._j=j;if(same)ib.scrollTop=st;else ib.scrollTop=0;
   requestAnimationFrame(()=>{ib.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'})});
@@ -801,7 +801,7 @@ async function liveWx(){
 // ---------- layer manager: on/off, solo, density, presets ----------
 const $$=s=>[...document.querySelectorAll(s)];
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
-const GDEF={land:1,move:1,xr:1};
+const GDEF={land:1,move:1,xr:1,bn:1};
 function buildLayers(){
   $('#layers .pre').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-pre="${k}" aria-pressed="false">${p.n}</button>`).join('');
   lgEl.innerHTML=LAYERS.map(g=>{
@@ -1035,7 +1035,8 @@ const roadEl=$('#road');let roadFrom=null;
 function road(on){if(on===!roadEl.hidden)return;roadEl.hidden=!on;if(on){roadFrom=document.activeElement;stopTour();$('#roadX').focus()}else if(roadFrom&&roadFrom.focus)roadFrom.focus()}
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
-  if(c('#xrB')){xrToggle();return}
+  if(c('#xrB')){if(bnOn())bnMood(false);else xrToggle();return}
+  if(c('#bnB')){if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
   if(c('#roadB')||c('[data-act="road"]')){road(true);return}
   if(c('#roadX')||T===roadEl){road(false);return}
   if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='visit')liveVisit(el.dataset.id);else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
@@ -1124,7 +1125,8 @@ addEventListener('keydown',e=>{
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
   else if(k==='Escape'){if(XF.C){xfBack(cur);return}if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
   else if(k==='r'){measToggle();return}
-  else if(k==='x'){xrToggle();return}
+  else if(k==='x'){if(bnOn())bnMood(false);else xrToggle();return}
+  else if(k==='b'){if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
   else if(k==='c'&&LIVE.act){liveRecentre();return}
   else if(k==='l'){liveSet(!LIVE.on);return}
   else if(k==='['){S.play=false;setT(S.t-1);return}

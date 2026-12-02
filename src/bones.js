@@ -1,0 +1,498 @@
+// ---------- Bones: the city as a white model (the second mood of the 3D view; X-ray is the first) ----------
+// Same camera, rail, day bar and free camera as X-ray, a different finish: ink on white. Creek Island, the lens's test land,
+// in detail from OpenStreetMap (its buildings and mapped heights, roads, paths, parks, the marina, bridges); the rest of Dubai as
+// white boxes from the radar's 3,311 footprints; Creek Waters 1 + 2 floor by floor from the lens's own model; Burj Khalifa.
+// Home 4503 is the one colour. The sun is the day bar's, with real shadows. The marks answer Bones' question (how big, how high,
+// what is around it, what will block my view): your floor as a plane with the towers that rise above it, the view from 4503
+// tinted where a tower stands above your floor, rings round the home and heights drawn like an architect's drawing.
+// Its own canvas (#bn), lit with three.js's standard materials; X-ray's canvas fades under it (BN.M, 0 = X-ray, 1 = Bones).
+const BONES_URL=CDN+'82821806-64f8-4c78-b208-be5a324c9cb3.json';   // tools/bones_data.py: island_geo.json (OSM) to this file
+const BN={want:false,M:0,built:false,busy:false,err:'',st:0,d:null,ren:null,scene:null,cam:null,cv:null,sun:null,hemi:null,U:null,sel:null,
+  isl:null,ib:[],city:null,ci:[],cw:{},burj:null,trees:null,plane:null,dim:null,lab:{},dc:[0,0],tl:0,above:[],cnt:{isl:0,map:0,est:0,box:0,city:0}};
+const BNK=1/1.1,BN_ZB=-6,BN_WR=2000;                 // mood crossfade 1.1 s; the model's base; your floor's reach round the home
+const BN_VIEW=[159,399];                             // the view from 4503: its glass faces 234° and 324°, 75° either side
+const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres up
+const bnOn=()=>BN.built&&BN.want&&XR.want;
+
+// ---- the switch ----
+async function bnToggle(on){
+  if(on===undefined)on=!bnOn();
+  if(!on){if(XR.want)xrToggle(false);else{BN.want=false;bnUI()}return}
+  if(!ready||LIVE.act||TW.on)return;
+  if(!BN.built){
+    if(BN.busy)return;BN.busy=true;BN.err='';bnUI();
+    try{await xrLoad();bnBuild()}catch(e){BN.err='Bones needs a newer browser';(window.__lensErr=window.__lensErr||[]).push('bones '+String(e).slice(0,200))}
+    BN.busy=false;if(!BN.built){bnUI();return}
+  }
+  const fromPhoto=!XR.want&&XR.P<=.05;
+  BN.want=true;if(fromPhoto)BN.M=1;
+  if(!XR.want)await xrToggle(true);
+  if(!XR.want){BN.want=false;bnUI();return}
+  bnUI();xrUI();xmChip();if(shownL>=0)renderIntel(shownL,false);
+  say('Bones on: the city as a white model. Press B to go back to the photo, X for X-ray.');
+}
+// in the 3D view: Bones (true) or X-ray (false), a crossfade under the same camera
+function bnMood(b){
+  if(b&&!BN.built){bnToggle(true);return}
+  BN.want=!!b;bnUI();xrUI();xmChip();if(shownL>=0)renderIntel(shownL,false);
+  say(b?'Bones: the city as a white model.':'X-ray: the city as data.');
+}
+function bnUI(){
+  const b=$('#bnB');if(!b)return;b.setAttribute('aria-pressed',bnOn()?'true':'false');b.classList.toggle('busy',BN.busy);b.disabled=!!BN.err;
+  b.title=BN.err||(bnOn()?'Back to the photo (B)':'Bones: the city as a white model (B)');
+}
+
+// ---- materials: three.js's standard material, with the lens's reveal, facade lines, your floor and the view patched in ----
+function bnPatch(m,o={}){
+  m.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,BN.U);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
+uniform float uReveal;uniform vec2 uHome;varying vec3 vBW,vBN;${o.grow==='attr'?'attribute vec2 aC;':''}${o.sel==='attr'?'attribute float aId;varying float vId;':''}${o.sel==='inst'?'uniform float uSelI;varying float vSelI;':''}`)
+    .replace('#include <begin_vertex>',`#include <begin_vertex>
+${o.grow?`{vec2 c=${o.grow==='inst'?'(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xy':'aC'};float d=distance(c,uHome);float g=clamp((uReveal-d)/(90.+d*.22),0.,1.);g=g*g*(3.-2.*g);transformed.z*=max(g,.002);}`:''}
+{vec4 bw=vec4(transformed,1.);vec3 bq=normal;
+#ifdef USE_INSTANCING
+bw=instanceMatrix*bw;bq=mat3(instanceMatrix)*bq;
+#endif
+vBW=(modelMatrix*bw).xyz;vBN=normalize(mat3(modelMatrix)*bq);}
+${o.sel==='attr'?'vId=aId;':''}${o.sel==='inst'?'vSelI=abs(float(gl_InstanceID)-uSelI)<.5?1.:0.;':''}`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;
+${o.sel==='attr'?'varying float vId;':''}${o.sel==='inst'?'varying float vSelI;':''}
+float bnLine(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.5,abs(d));}`)
+    .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+if(distance(vBW.xy,uHome)>uReveal)discard;
+${o.disc>0?'if(uDiscR>0.&&distance(vBW.xy,uDC)>uDiscR+.6)discard;':o.disc<0?'if(uDiscR>0.&&distance(vBW.xy,uDC)<uDiscR-.6)discard;':''}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+${o.fac?`{float wall=1.-smoothstep(.3,.6,abs(vBN.z));
+  float fz=(vBW.z-2.)/${(o.ftf||3.4).toFixed(2)},fr=fract(fz),df=min(fr,1.-fr),fw=fwidth(fz);
+  float gf=${o.floors===false?'0.':'(1.-smoothstep(.03,.03+fw*1.4,df))*(1.-smoothstep(.22,.55,fw))'};
+  vec2 t=normalize(vec2(vBN.y,-vBN.x)+1e-5);float u=dot(vBW.xy,t)/1.75,fu=fract(u),du=min(fu,1.-fu),fwu=fwidth(u);
+  float gm=(1.-smoothstep(.022,.022+fwu*1.4,du))*(1.-smoothstep(.22,.55,fwu))*.42;
+  float gg=max(gf,gm)*wall;diffuseColor.rgb*=1.-.3*gg;
+  diffuseColor.rgb*=mix(1.,mix(.66,1.,smoothstep(0.,11.,vBW.z)),wall);}`:''}
+${o.view?`if(uViewK>0.&&vBW.z>uPlaneZ+.4){vec2 v=vBW.xy-uHome;float L=length(v),a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265);
+  float k=(1.-smoothstep(uWH-.004,uWH,da))*(1.-smoothstep(uWR*.82,uWR,L))*step(60.,L)*uViewK;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.80,.95),.55*k);}`:''}
+${o.sel==='attr'?'if(abs(vId-uSelA)<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.74,.38),.5);':''}
+${o.sel==='inst'?'if(vSelI>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.74,.38),.5);':''}
+${o.rings?`if(uRingK>0.){float d=distance(vBW.xy,uHome),a=atan(vBW.y-uHome.y,vBW.x-uHome.x),ink=0.;
+  for(int i=0;i<3;i++){float r=i==0?250.:i==1?500.:1000.;ink=max(ink,bnLine(d-r,.35)*step(.38,fract(a*r/14.)));}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.13,.18),ink*.8*uRingK);}
+if(uRimK>0.&&uDiscR>0.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.13,.18),bnLine(distance(vBW.xy,uDC)-uDiscR-2.5,.45)*.7*uRimK);`:''}`)
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+${o.plane?`if(uPlaneK>0.){float L=distance(vBW.xy,uHome),ln=bnLine(vBW.z-uPlaneZ,.32)*(1.-smoothstep(uWR*.85,uWR,L))*(1.-smoothstep(.3,.6,abs(vBN.z)));
+  totalEmissiveRadiance+=vec3(.12,.7,1.)*ln*2.6*uPlaneK;}`:''}
+${o.night?`if(uNight>.01&&abs(vBN.z)<.5&&vBW.z>4.){vec2 t=normalize(vec2(vBN.y,-vBN.x)+1e-5);vec2 g=vec2(dot(vBW.xy,t)/4.2,(vBW.z-2.)/3.4),f=fract(g),id=floor(g);
+  float h=fract(sin(dot(id+floor(vBW.xy/29.),vec2(12.9898,78.233)))*43758.5453);
+  float bx=smoothstep(.12,.2,f.x)*smoothstep(.88,.8,f.x)*smoothstep(.22,.32,f.y)*smoothstep(.86,.76,f.y),fg=max(fwidth(g.x),fwidth(g.y));
+  float w=mix(step(.6,h)*bx,.12,smoothstep(.2,.6,fg));totalEmissiveRadiance+=mix(vec3(1.,.66,.36),vec3(.8,.9,1.),step(.86,fract(h*7.1)))*w*uNight*.85;}`:''}`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+${o.water?`{vec2 w=vBW.xy;float e=.6;float n1=sin(w.x*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+w.y)*.11+uTime*1.1)*sin((w.x-w.y)*.09-uTime*.8);
+  float n2=sin((w.x+e)*.045+uTime*.6)*sin(w.y*.038-uTime*.45)+.6*sin((w.x+e+w.y)*.11+uTime*1.1)*sin((w.x+e-w.y)*.09-uTime*.8);
+  float n3=sin(w.x*.045+uTime*.6)*sin((w.y+e)*.038-uTime*.45)+.6*sin((w.x+w.y+e)*.11+uTime*1.1)*sin((w.x-w.y-e)*.09-uTime*.8);
+  vec3 dn=vec3((n1-n2)/e,(n1-n3)/e,0.)*.9;normal=normalize(normal+(viewMatrix*vec4(dn,0.)).xyz*.35);}`:''}`);
+  };
+  m.customProgramCacheKey=()=>'bn'+JSON.stringify(o);
+  return m;
+}
+function bnStd(hex,o={},p={}){const T=TW.T;return bnPatch(new T.MeshStandardMaterial(Object.assign({color:new T.Color(hex),roughness:.82,metalness:0},p)),o)}
+
+// ---- geometry: prisms from rings (scene metres), grouped by key ----
+class BnAcc{
+  constructor(){this.g={}}
+  arr(k){return this.g[k]||(this.g[k]={p:[],c:[],id:[]})}
+  push(k,a,b,c,cx,cy,id){const A=this.arr(k);A.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);A.c.push(cx,cy,cx,cy,cx,cy);A.id.push(id,id,id)}
+  // rings: [[x,y,x,y,...], hole, ...]; o: {top (default true), wall (default true), cut (key for walls on the disc's rim), c:[cx,cy], id}
+  prism(k,rings,z0,z1,o={}){
+    const T=TW.T,sa=v=>{let s=0;for(let i=0,j=v.length-1;i<v.length;j=i++)s+=v[j].x*v[i].y-v[i].x*v[j].y;return s/2};
+    let R=rings.map(r=>{const v=[];for(let i=0;i+1<r.length;i+=2)v.push(new T.Vector2(r[i],r[i+1]));return v}).filter(v=>v.length>=3);
+    if(!R.length)return;
+    if(sa(R[0])<0)R[0].reverse();for(let i=1;i<R.length;i++)if(sa(R[i])>0)R[i].reverse();
+    const cx=o.c?o.c[0]:0,cy=o.c?o.c[1]:0,id=o.id==null?-1:o.id;
+    if(o.top!==false){
+      const ct=R[0].slice(),hs=R.slice(1).map(h=>h.slice());
+      let F;try{F=T.ShapeUtils.triangulateShape(ct,hs)}catch(e){F=[]}
+      const V=ct.concat(...hs);
+      for(const f of F){const a=V[f[0]],b=V[f[1]],c=V[f[2]];if(!a||!b||!c)continue;
+        const cr=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+        if(cr>=0)this.push(k,[a.x,a.y,z1],[b.x,b.y,z1],[c.x,c.y,z1],cx,cy,id);else this.push(k,[a.x,a.y,z1],[c.x,c.y,z1],[b.x,b.y,z1],cx,cy,id)}
+    }
+    if(o.wall===false)return;
+    const D=BN.dc,rim=(p)=>Math.abs(Math.hypot(p.x-D[0],p.y-D[1])-D[2])<1.2;
+    for(const r of R)for(let i=0;i<r.length;i++){
+      const a=r[i],b=r[(i+1)%r.length];if(a.x===b.x&&a.y===b.y)continue;
+      const kk=o.cut&&D[2]&&rim(a)&&rim(b)?o.cut:k;
+      this.push(kk,[a.x,a.y,z0],[b.x,b.y,z0],[b.x,b.y,z1],cx,cy,id);this.push(kk,[a.x,a.y,z0],[b.x,b.y,z1],[a.x,a.y,z1],cx,cy,id);
+    }
+  }
+  geo(k){
+    const T=TW.T,A=this.g[k];if(!A||!A.p.length)return null;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(A.p,3));
+    g.setAttribute('aC',new T.Float32BufferAttribute(A.c,2));g.setAttribute('aId',new T.Float32BufferAttribute(A.id,1));g.computeVertexNormals();return g;
+  }
+}
+const bnRing=(t,x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].flatMap(([X,Z])=>{const [e,n]=twWorld(t,X,Z);return xrS(e,n)});
+const bnArea=f=>{let s=0;for(let i=0,j=f.length-2;i<f.length;j=i,i+=2)s+=f[j]*f[i+1]-f[i]*f[j+1];return Math.abs(s/2)};
+const bnCtr=f=>{let x=0,y=0,n=f.length/2;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1]}return [x/n,y/n]};
+const bnIn=(x,y,f)=>{let c=false;for(let i=0,k=f.length-2;i<f.length;k=i,i+=2){const xi=f[i],yi=f[i+1],xk=f[k],yk=f[k+1];if((yi>y)!==(yk>y)&&x<(xk-xi)*(y-yi)/(yk-yi)+xi)c=!c}return c};
+
+// ---- building ----
+function bnBuild(){
+  const T=TW.T,cv=$('#bn');BN.cv=cv;
+  const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+  ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.AgXToneMapping;ren.toneMappingExposure=1.05;ren.setClearColor(0x000000,0);
+  ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,16/9,2,60000);cam.matrixAutoUpdate=false;
+  BN.ren=ren;BN.scene=scene;BN.cam=cam;
+  const [hx,hy]=xrS(PI.unit.w[0],PI.unit.w[1]);
+  const wc=d=>{const [x,y]=dirS(Math.sin(d*D2R),Math.cos(d*D2R));return Math.atan2(y,x)};
+  BN.U={uReveal:{value:0},uHome:{value:new T.Vector2(hx,hy)},uTime:{value:0},uPlaneZ:{value:bnFZ()},uPlaneK:{value:0},uViewK:{value:0},
+    uWC:{value:wc((BN_VIEW[0]+BN_VIEW[1])/2)},uWH:{value:(BN_VIEW[1]-BN_VIEW[0])/2*D2R},uWR:{value:BN_WR},uNight:{value:0},uRingK:{value:0},uRimK:{value:0},
+    uDiscR:{value:0},uDC:{value:new T.Vector2()},uSelA:{value:-9},uSelI:{value:-1},uSky:{value:0},uDay:{value:1},uSunV:{value:new T.Vector3(0,0,1)},uCam:{value:new T.Vector3()}};
+  // light: the sun (shadows), a soft sky and an image of the sky for reflections
+  const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;const ss=isPhone()?2048:4096;sun.shadow.mapSize.set(ss,ss);
+  sun.shadow.bias=-.0004;sun.shadow.normalBias=.9;scene.add(sun,sun.target);BN.sun=sun;
+  const hemi=new T.HemisphereLight(0xe4ecf6,0xb8b2a6,.35);scene.add(hemi);BN.hemi=hemi;
+  {const es=new T.Scene(),em=new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vP;void main(){float e=normalize(vP).y;vec3 c=e>0.?mix(vec3(1.05,1.06,1.08),vec3(.46,.58,.78),pow(e,.6)):mix(vec3(1.,.98,.95),vec3(.42,.4,.37),clamp(-e*4.,0.,1.));gl_FragColor=vec4(c,1.);}'});
+    es.add(new T.Mesh(new T.SphereGeometry(10,32,16),em));const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(es,.02).texture;scene.environmentIntensity=.85;pm.dispose()}
+  scene.fog=new T.Fog(0xdfe4ea,3500,36000);
+  bnSky();bnGround();bnCity();bnBurj();bnHero();bnMarks();
+  BN.built=true;bnSize();bnLoad();
+}
+// the sky: light by day, dark by night, warm by the sun; it covers the photo last
+function bnSky(){
+  const T=TW.T,m=new T.ShaderMaterial({uniforms:BN.U,side:T.BackSide,transparent:true,depthWrite:false,fog:false,
+    vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uSky,uDay;uniform vec3 uSunV,uCam;varying vec3 vW;void main(){vec3 d=normalize(vW-uCam);float e=d.z;
+      vec3 top=mix(vec3(.05,.07,.12),vec3(.60,.70,.82),uDay),hor=mix(vec3(.12,.15,.21),vec3(.90,.92,.94),uDay),low=mix(vec3(.08,.09,.12),vec3(.80,.81,.82),uDay);
+      vec3 c=e>0.?mix(hor,top,pow(clamp(e*2.4,0.,1.),.7)):mix(hor,low,clamp(-e*10.,0.,1.));
+      vec2 hs=uSunV.xy/max(length(uSunV.xy),1e-4),hd=d.xy/max(length(d.xy),1e-4);
+      c+=vec3(.55,.30,.12)*(1.-smoothstep(.0,.35,uSunV.z))*step(-.12,uSunV.z)*pow(max(dot(hd,hs),0.),6.)*exp(-abs(e)*5.);
+      gl_FragColor=vec4(c,uSky);}`});
+  const s=new T.Mesh(new T.SphereGeometry(30000,48,24),m);s.renderOrder=-10;s.frustumCulled=false;BN.scene.add(s);BN.sky=s;
+}
+// the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
+function bnGround(){
+  const T=TW.T,S=BN.scene,wm=bnStd(0x1446c4,{water:true,rings:true,disc:-1},{roughness:.22});
+  const w=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);w.position.z=-2.4;w.receiveShadow=true;w.frustumCulled=false;S.add(w);BN.water=w;
+  const pos=[];for(const r of MAP.land){const pts=[];for(let i=0;i<r.length;i+=2){const [x,y]=xrS(r[i],r[i+1]);pts.push(new T.Vector2(x,y))}
+    if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
+    for(const f of T.ShapeUtils.triangulateShape(pts,[]))for(const k of f)pos.push(pts[k].x,pts[k].y,0)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const l=new T.Mesh(g,bnStd(0xdcdad3,{rings:true,disc:-1},{side:T.DoubleSide}));l.receiveShadow=true;l.frustumCulled=false;S.add(l);BN.land=l;
+}
+// the rest of Dubai: one white box per radar footprint (hidden inside the island's disc once the island has loaded)
+function bnCity(){
+  const T=TW.T,B=[];
+  const inRect=(t,e,n,w,d,cx,cz,m)=>{const [x,z]=twLocal(t,e,n);return Math.abs(x-cx)<w/2+m&&Math.abs(z-cz)<d/2+m};
+  const skip=(e,n)=>TWT.some(t=>{const P=towerPod(t);return inRect(t,e,n,t.len,t.dep,0,0,14)||inRect(t,e,n,P[0],P[2],P[3],P[4],8)})||Math.hypot(e+7467,n+1405)<85;
+  for(let i=0;i<BI.length;i+=9){
+    const ce=(BI[i]+BI[i+4])/2,cn=(BI[i+1]+BI[i+5])/2;if(skip(ce,cn))continue;
+    const q=[0,2,4,6].map(k=>xrS(BI[i+k],BI[i+k+1]));
+    B.push({i,e:ce,n:cn,x:(q[0][0]+q[2][0])/2,y:(q[0][1]+q[2][1])/2,w:Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),d:Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]),
+      a:Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),h:Math.max(3,BI[i+8])});
+  }
+  const box=new T.BoxGeometry(1,1,1);box.translate(0,0,.5);
+  const im=new T.InstancedMesh(box,bnStd(0xebebe7,{grow:'inst',fac:true,view:true,plane:true,night:true,sel:'inst'},{roughness:.78}),B.length);
+  BN.ci=B;bnCityMat(im,false);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;BN.scene.add(im);BN.city=im;BN.cnt.city=B.length;
+}
+function bnCityMat(im,hideDisc){
+  const T=TW.T,M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),Z=new T.Vector3(0,0,1),D=BN.d;let n=0;
+  BN.ci.forEach((b,k)=>{const inD=hideDisc&&D&&Math.hypot(b.e-D.C[0],b.n-D.C[1])<D.R-4;b.hid=inD;if(!inD)n++;
+    q.setFromAxisAngle(Z,b.a);p.set(b.x,b.y,0);s.set(inD?1e-4:b.w,inD?1e-4:b.d,inD?1e-4:b.h);M.compose(p,q,s);im.setMatrixAt(k,M)});
+  im.instanceMatrix.needsUpdate=true;BN.cnt.city=n;
+}
+// Burj Khalifa: the stepped hexagon, in white
+function bnBurj(){
+  const T=TW.T,gs=[],segs=[[40,150],[35,130],[30,118],[25,104],[20,92],[15,78],[11,62],[7.5,44],[4.5,26]];let z=0;
+  for(const [r,h] of segs){const c=new T.CylinderGeometry(r*.9,r,h,6,1);c.rotateX(Math.PI/2);c.translate(0,0,z+h/2);gs.push(c);z+=h}
+  const sp=new T.CylinderGeometry(.5,3,828-z,6,1);sp.rotateX(Math.PI/2);sp.translate(0,0,z+(828-z)/2);gs.push(sp);
+  const g=TW.X.merge(gs,false),[bx,by]=xrS(-7467,-1405);
+  const b=new T.Mesh(g,bnStd(0xf1f1ee,{fac:true,floors:false,view:true,plane:true},{roughness:.55}));b.position.set(bx,by,0);b.castShadow=b.receiveShadow=true;b.frustumCulled=false;
+  BN.scene.add(b);BN.burj=b;
+}
+// Creek Waters 2 and 1 from the lens's own model: podium, floor slabs, core, crown; home 4503 in cyan
+function bnHero(){
+  const T=TW.T;
+  TWT.forEach(t=>{
+    const A=new BnAcc(),P=towerPod(t),L=t.len,W=t.dep,f=t.ftf,k0=TWG0,top=k0+t.floors*f,cr=t.id==='cw2'?11.4:10.3;
+    A.prism('pod',[bnRing(t,P[3]-P[0]/2,P[3]+P[0]/2,P[4]-P[2]/2,P[4]+P[2]/2)],0,P[1]);
+    A.prism('core',[bnRing(t,-L/2+.85,L/2-.85,-W/2+.85,W/2-.85)],k0,top);
+    for(let k=0;k<=t.floors;k++){const z=k0+k*f-.16;A.prism('slab',[bnRing(t,-L/2,L/2,-W/2,W/2)],z,z+.32)}
+    A.prism('crown',[bnRing(t,-L/2+1.2,L/2-1.2,-W/2+1.2,W/2-1.2)],top,top+cr*.62);
+    A.prism('crown',[bnRing(t,-L/2+4.5,L/2-4.5,-W/2+4.5,W/2-4.5)],top+cr*.62,top+cr);
+    if(t.id==='cw2'){const u=twUnit('03'),zb=twY(t,45)+.17;A.prism('home',[bnRing(t,Math.max(u.r[0],-L/2+.8),u.r[1],u.r[2],Math.min(u.r[3],W/2-.8))],zb,zb+f-.36)}
+    const o={view:t.id!=='cw2',plane:t.id!=='cw2'},G=new T.Group();
+    const mats={pod:bnStd(0xecece8,Object.assign({fac:true,ftf:4.25},o)),core:bnStd(0xf2f2ef,Object.assign({fac:true,floors:false,night:true},o),{roughness:.6}),
+      slab:bnStd(0xfbfbf9,o,{roughness:.7}),crown:bnStd(0xe9e3d7,o,{roughness:.5}),
+      home:new T.MeshStandardMaterial({color:0x2fc6f0,emissive:0x3fd6ff,emissiveIntensity:2.4,roughness:.35})};mats.home.userData.home=true;
+    for(const k in mats){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='home';m.receiveShadow=true;m.frustumCulled=false;m.userData.tw=t.id;G.add(m)}
+    BN.scene.add(G);BN.cw[t.id]=G;
+  });
+}
+// the marks: your floor as a plane round the home, the height dimension line
+function bnMarks(){
+  const T=TW.T,U=BN.U;
+  const pm=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,
+    vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uPlaneK,uViewK,uWC,uWH,uWR,uReveal;uniform vec2 uHome;varying vec3 vW;void main(){
+      vec2 v=vW.xy-uHome;float L=length(v);if(L>uWR||L>uReveal||uPlaneK<=0.)discard;
+      float a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265),inW=(1.-smoothstep(uWH-.006,uWH,da))*uViewK;
+      float f=1.-smoothstep(uWR*.5,uWR,L);vec2 g=vW.xy/50.,gg=abs(fract(g-.5)-.5)/fwidth(g);float gl=1.-min(min(gg.x,gg.y),1.);
+      float rr=abs(fract(L/250.+.5)-.5)*250.,rl=1.-smoothstep(0.,fwidth(L)*1.5+.6,rr),ed=1.-smoothstep(0.,fwidth(da)*1.5,abs(da-uWH));
+      float al=(.045+.085*inW+gl*.05*(1.-smoothstep(300.,1400.,L))+rl*.22+ed*.3*uViewK*step(30.,L))*f*uPlaneK;
+      gl_FragColor=vec4(mix(vec3(.30,.82,1.),vec3(.18,.74,.98),inW),al);}`});
+  const pl=new T.Mesh(new T.CircleGeometry(BN_WR,160),pm);pl.position.set(U.uHome.value.x,U.uHome.value.y,bnFZ());pl.renderOrder=30;pl.frustumCulled=false;BN.scene.add(pl);BN.plane=pl;
+  const dm=new T.LineBasicMaterial({color:0x1b2130,transparent:true,opacity:.85,depthTest:false,fog:false});
+  const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(30),3));
+  const dl=new T.LineSegments(dg,dm);dl.renderOrder=40;dl.frustumCulled=false;BN.scene.add(dl);BN.dim=dl;
+  const L=$('#bnl');if(L){L.innerHTML='<div class="bl cy" data-b="floor"></div><div class="bl" data-b="r250"></div><div class="bl" data-b="r500"></div><div class="bl" data-b="r1000"></div><div class="bl dm" data-b="dim"></div><div class="bl ed" data-b="rim"></div>';
+    L.querySelectorAll('.bl').forEach(e=>{BN.lab[e.dataset.b]=e})}
+}
+
+// ---- the island: data from the CDN ----
+async function bnLoad(){
+  if(BN.st)return;BN.st=1;
+  try{const r=await fetch(BONES_URL);if(!r.ok)throw new Error('http '+r.status);BN.d=await r.json();bnIsland();BN.st=2}
+  catch(e){BN.st=-1;(window.__lensErr=window.__lensErr||[]).push('bones '+String(e).slice(0,160))}
+  if(shownL>=0&&bnOn())renderIntel(shownL,false);
+}
+function bnIsland(){
+  const T=TW.T,D=BN.d,S=BN.scene,P=f=>{const o=[];for(let i=0;i+1<f.length;i+=2){const [x,y]=xrS(f[i],f[i+1]);o.push(x,y)}return o};
+  const [cx,cy]=xrS(D.C[0],D.C[1]);BN.dc=[cx,cy,D.R];BN.U.uDC.value.set(cx,cy);
+  // ground: each layer at its own height, the disc's rim cut like a model
+  const A=new BnAcc();
+  for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2],['pier',-1.75,-1.05],['bridge',.6,2]])
+    for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
+  const GM={rest:bnStd(0xe6e4de,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xdedcd6,{rings:true}),park:bnStd(0xdfe4d6,{rings:true},{roughness:.95}),
+    water:bnStd(0x1446c4,{water:true,rings:true},{roughness:.22}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x0c2c7c,{},{roughness:.5})};
+  for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m)}
+  // buildings: one mesh; parapets and roof plant in their own
+  const B=new BnAcc(),rng=twRng(4503),FZ=bnFZ();BN.ib=[];
+  const H=BN.U.uHome.value;
+  D.b.forEach((b,i)=>{
+    const [h,mh,est,ni]=b,rings=b.slice(4).map(P),ex=rings[0],[bx,by]=bnCtr(ex),ar=bnArea(ex);
+    BN.ib.push({h,mh,est,n:ni>=0?D.nm[ni]:'',x:bx,y:by,a:ar,r:ex});
+    B.prism('b',rings,mh,h,{c:[bx,by],id:i,cut:'b'});
+    if(ar>140&&h-mh>6)B.prism('par',[ex],h,h+.9,{top:false,c:[bx,by],id:i});
+    if(h>40&&ar>300){
+      let L=0,ang=0;for(let k=0;k<ex.length;k+=2){const j=(k+2)%ex.length,dx=ex[j]-ex[k],dy=ex[j+1]-ex[k+1],l=Math.hypot(dx,dy);if(l>L){L=l;ang=Math.atan2(dy,dx)}}
+      const ca=Math.cos(ang),sn=Math.sin(ang),n=1+Math.floor(rng()*2.6);
+      for(let m=0;m<n;m++){
+        const w=4+rng()*6,d=3+rng()*4,ox=(rng()-.5)*Math.sqrt(ar)*.35,oy=(rng()-.5)*Math.sqrt(ar)*.35,zh=h+2.2+rng()*2.6;
+        const C=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([u,v])=>[bx+ox+ca*u-sn*v,by+oy+sn*u+ca*v]);
+        if(C.every(c=>bnIn(c[0],c[1],ex)))B.prism('roof',[C.flat()],h,zh,{c:[bx,by],id:i});
+      }
+    }
+  });
+  const bo={grow:'attr',fac:true,view:true,plane:true,night:true,sel:'attr'};
+  const mb=new T.Mesh(B.geo('b'),bnStd(0xeeeeea,bo,{roughness:.76}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;
+  for(const [k,mt] of [['par',bnStd(0xf3f3f0,{grow:'attr',view:true,sel:'attr'},{side:T.DoubleSide})],['roof',bnStd(0xe7e7e3,{grow:'attr',sel:'attr'})]]){
+    const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m)}
+  // trees: white spheres on stalks, three sizes
+  {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
+    const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
+    const im=new T.InstancedMesh(g,bnStd(0xf2f2ee,{grow:'inst'},{roughness:.85}),n),M=new T.Matrix4(),s=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion();
+    for(let i=0;i<n;i++){const [x,y]=xrS(D.t[2*i],D.t[2*i+1]),k=[2.3,3,3.7][i%3];p.set(x,y,0);s.set(k,k,k);M.compose(p,q,s);im.setMatrixAt(i,M)}
+    im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);BN.trees=im}
+  bnCityMat(BN.city,true);BN.U.uDiscR.value=D.R;
+  // counts for the key, and the towers that rise above your floor within reach
+  const c=BN.cnt;c.isl=D.b.length;c.map=D.b.filter(b=>b[2]===0).length;c.est=D.b.filter(b=>b[2]===2).length;c.box=D.b.filter(b=>b[2]===3).length;
+  bnAbove();
+}
+// what rises above level 45 within 2 km, and which of it stands in the view from 4503 (bearing span as seen from the home)
+function bnAbove(){
+  const FZ=bnFZ(),H=BN.U.uHome.value,out=[];
+  const span=(pts)=>{const b=pts.map(([x,y])=>{const [e,n]=s2w(x-H.x,y-H.y);return norm(Math.atan2(e,n)*R2D)});const c=b[0];const r=b.map(v=>rel(v-c));return [norm(c+Math.min(...r)),norm(c+Math.max(...r))]};
+  const inView=b=>{const m=(BN_VIEW[0]+BN_VIEW[1])/2,hw=(BN_VIEW[1]-BN_VIEW[0])/2;return Math.abs(rel(b-m))<=hw};
+  const add=(k,i,name,h,pts,cx,cy)=>{const d=Math.hypot(cx-H.x,cy-H.y);if(h<=FZ||d>BN_WR||d<45)return;const [a0,a1]=span(pts),mid=norm(a0+rel(a1-a0)/2);
+    out.push({k,i,n:name,h,d,a0,a1,view:inView(mid)||inView(a0)||inView(a1)})};
+  BN.ib.forEach((b,i)=>{const p=[];for(let k=0;k<b.r.length;k+=2)p.push([b.r[k],b.r[k+1]]);add('isl',i,b.n,b.h,p,b.x,b.y)});
+  BN.ci.forEach((b,i)=>{if(b.hid)return;const ca=Math.cos(b.a),sa=Math.sin(b.a),p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[b.x+ca*u*b.w/2-sa*v*b.d/2,b.y+sa*u*b.w/2+ca*v*b.d/2]);add('city',i,'',b.h,p,b.x,b.y)});
+  {const t=TWT[1],p=bnRing(t,-t.len/2,t.len/2,-t.dep/2,t.dep/2),pts=[];for(let k=0;k<8;k+=2)pts.push([p[k],p[k+1]]);const [e,n]=twWorld(t,0,0),[x,y]=xrS(e,n);add('cw1',0,'Creek Waters',twY(t,t.floors+1)+10.3,pts,x,y)}
+  out.sort((a,b)=>a.d-b.d);BN.above=out;
+}
+
+// ---- every frame ----
+function bnSize(){if(!BN.built)return;const pr=Math.min(devicePixelRatio||1,isPhone()?2:1.5);BN.ren.setPixelRatio(pr);BN.ren.setSize(G0.W,G0.H,false)}
+function bnOff(){
+  if(!BN.built)return;BN.want=false;BN.M=0;if(!BN.cv.hidden)BN.cv.hidden=true;
+  const b=document.body.classList;b.remove('bn','bn2');if(XR.cv)XR.cv.style.opacity='';bnUI();
+}
+// the blend between X-ray (0) and Bones (1); returns it
+function bnStep(dt){
+  if(!BN.built)return 0;
+  BN.M=window.__bnHold!=null?window.__bnHold:clamp(BN.M+(BN.want?dt*BNK:-dt*BNK),0,1);
+  const b=document.body.classList,m=BN.M;
+  b.toggle('bn',BN.want||m>.5);b.toggle('bn2',m>=1&&XR.P>=1);
+  if(m<=0){if(!BN.cv.hidden)BN.cv.hidden=true;return 0}
+  if(BN.cv.hidden){BN.cv.hidden=false;bnSize()}
+  BN.cv.style.opacity=m>=1?'':m.toFixed(3);
+  return m;
+}
+function bnCam(C){
+  const c=BN.cam,M=C.M;
+  c.matrix.set(M[0],M[1],M[2],C.x,M[3],M[4],M[5],C.y,M[6],M[7],M[8],C.z,0,0,0,1);c.matrixWorld.copy(c.matrix);c.matrixWorldInverse.copy(c.matrix).invert();
+  c.fov=2*Math.atan(.5/KY)*R2D;c.aspect=KY/KX;c.near=clamp(C.z*.006,.3,3);c.far=60000;c.setViewOffset(G.dw,G.dh,-G.ox,-G.oy,G.W,G.H);
+  BN.U.uCam.value.set(C.x,C.y,C.z);BN.sky.position.set(C.x,C.y,C.z);
+  if(BN.cv.style.transform!==XR.cv.style.transform)BN.cv.style.transform=XR.cv.style.transform;
+}
+function bnRender(C,now){
+  bnCam(C);
+  const U=BN.U,T=TW.T,P=XR.P,on=P>=1;
+  U.uReveal.value=XR.U.uReveal.value;U.uSky.value=XR.U.uSky.value;U.uTime.value=now%1000;
+  // the sun of the day bar: light, colour, shadows; night lights the windows
+  const s=sunSel(),d=sunDir(s.az,s.el),el=s.el,day=clamp((el+6)/12,0,1),up=clamp(el/12,0,1);
+  U.uDay.value=day;U.uSunV.value.set(d[0],d[1],d[2]).normalize();U.uNight.value=1-clamp((el+4)/8,0,1);
+  const sun=BN.sun,warm=1-clamp((el-2)/22,0,1);
+  sun.color.setRGB(1,1-.2*warm,1-.42*warm);sun.intensity=3.1*clamp((el+.5)/6,0,1);sun.castShadow=on&&el>.5;
+  BN.hemi.intensity=.22+.35*(1-day);BN.hemi.color.setRGB(.9-.45*(1-day),.94-.38*(1-day),1-.2*(1-day));
+  BN.scene.environmentIntensity=.16+.72*day;BN.scene.fog.color.setRGB(.13+.74*day,.16+.73*day,.22+.7*day);
+  // the shadow's reach follows what the camera looks at
+  let F;if(XF.C)F=[XF.T[0],XF.T[1],0];else{const f=[-C.M[2],-C.M[5],-C.M[8]],t=f[2]<-.03?clamp(-C.z/f[2],50,6000):900;F=[C.x+f[0]*t,C.y+f[1]*t,0]}
+  const dist=Math.hypot(C.x-F[0],C.y-F[1],C.z),ext=clamp(dist*.8,320,3600),sn=ext/256;F[0]=Math.round(F[0]/sn)*sn;F[1]=Math.round(F[1]/sn)*sn;
+  sun.target.position.set(F[0],F[1],0);sun.position.set(F[0]+d[0]*6000,F[1]+d[1]*6000,Math.max(60,d[2]*6000));
+  const sc=sun.shadow.camera;if(sc.right!==ext){sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.near=200;sc.far=14000;sc.updateProjectionMatrix()}
+  const key=[F[0],F[1],ext,d[0].toFixed(4),d[1].toFixed(4),d[2].toFixed(4),sun.castShadow,BN.st,BN.dirty|0].join();if(key!==BN.shKey){BN.shKey=key;BN.ren.shadowMap.needsUpdate=true}BN.dirty=0;
+  // marks: your floor, the view, rings, the rim of the island's disc
+  const k=a=>a?1:0,ease2=x=>x*x*(3-2*x),dk=ease2(clamp((P-.9)/.1,0,1));
+  U.uPlaneK.value=lerp(U.uPlaneK.value,k(subOn('bfloor'))*dk,.15);U.uViewK.value=lerp(U.uViewK.value,k(subOn('bview')&&subOn('bfloor'))*dk,.15);
+  U.uRingK.value=k(subOn('bring'))*dk;U.uRimK.value=dk;
+  const cv=subOn('bcity'),tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
+  bnDim(C);bnLabels(C,on);
+  BN.ren.render(BN.scene,BN.cam);
+}
+// the height dimension: the tapped building, else Creek Waters 2
+function bnDim(C){
+  const L=BN.dim,lab=BN.lab.dim;if(!L)return;
+  const t=bnDimOf(BN.sel);L.visible=!!t&&subOn('bdim')&&XR.P>=1;if(!L.visible){if(lab)lab.hidden=true;return}
+  const [x,y,h,z0]=t,a=L.geometry.attributes.position.array,T=9,C2=[x,y];
+  const v=[[C2[0],C2[1],z0],[C2[0],C2[1],h],[C2[0]-T,C2[1],z0],[C2[0]+T,C2[1],z0],[C2[0]-T,C2[1],h],[C2[0]+T,C2[1],h]];
+  // ticks drawn across the line, square to the camera
+  const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1;for(const i of [2,3,4,5]){const s=i%2?1:-1;v[i][0]=C2[0]+s*T*r[0]/rl;v[i][1]=C2[1]+s*T*r[1]/rl}
+  const seg=[0,1,2,3,4,5];let j=0;for(const i of seg){a[j++]=v[i][0];a[j++]=v[i][1];a[j++]=v[i][2]}
+  L.geometry.setDrawRange(0,6);L.geometry.attributes.position.needsUpdate=true;
+  if(lab){lab.dataset.x=x;lab.dataset.y=y;lab.dataset.z=h;const ht=`${esc(t[4])}<span>${Math.round(h-z0)} m${t[5]?' · '+t[5]:''}</span>`;if(lab.dataset.k!==ht){lab.dataset.k=ht;lab.innerHTML=ht}}
+}
+function bnDimOf(s){
+  const C=S.cam;if(!C)return null;
+  const right=(pts)=>{let b=-1e9,o=pts[0];for(const p of pts){const q=prj(C,[p[0],p[1],0]);if(q.front&&q.X>b){b=q.X;o=p}}return o};
+  if(!s||s.k==='cw2'||s.k==='home'){const t=TWT[0],p=bnRing(t,-t.len/2,t.len/2,-t.dep/2,t.dep/2),pts=[];for(let k=0;k<8;k+=2)pts.push([p[k],p[k+1]]);const o=right(pts);
+    return [o[0],o[1],twY(t,t.floors+1)+11.4,0,'Creek Waters 2',`${t.floors} floors`]}
+  if(s.k==='cw1'){const t=TWT[1],p=bnRing(t,-t.len/2,t.len/2,-t.dep/2,t.dep/2),pts=[];for(let k=0;k<8;k+=2)pts.push([p[k],p[k+1]]);const o=right(pts);return [o[0],o[1],twY(t,t.floors+1)+10.3,0,'Creek Waters',`${t.floors} floors`]}
+  if(s.k==='isl'){const b=BN.ib[s.i],pts=[];for(let k=0;k<b.r.length;k+=2)pts.push([b.r[k],b.r[k+1]]);const o=right(pts);return [o[0],o[1],b.h,b.mh,b.n||'Building',b.est===2?'estimate':'']}
+  if(s.k==='city'){const b=BN.ci[s.i],ca=Math.cos(b.a),sa=Math.sin(b.a),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[b.x+ca*u*b.w/2-sa*v*b.d/2,b.y+sa*u*b.w/2+ca*v*b.d/2]);const o=right(pts);return [o[0],o[1],b.h,0,'Building','']}
+  if(s.k==='burj'){const [x,y]=xrS(-7467,-1405);return [x+44,y,828,0,'Burj Khalifa','']}
+  return null;
+}
+// labels in ink: your floor, the rings, the dimension, the island's rim
+function bnLabels(C,on){
+  const L=BN.lab,H=BN.U.uHome.value,FZ=bnFZ();if(!L.floor)return;
+  const put=(el,p,show)=>{if(!el)return;if(!show){el.hidden=true;return}const q=prj(C,p);if(!q.front||q.X<-200||q.Y<-80||q.X>G.W+200||q.Y>G.H+80){el.hidden=true;return}
+    el.hidden=false;el.style.transform=`translate(${(q.X).toFixed(1)}px,${(q.Y).toFixed(1)}px)`};
+  const r=[C.M[0],C.M[3]],rl=Math.hypot(r[0],r[1])||1,f=[-C.M[2],-C.M[5]],fl=Math.hypot(f[0],f[1])||1,R2=[r[0]/rl,r[1]/rl],F2=[f[0]/fl,f[1]/fl];
+  const nA=BN.above.length,nV=BN.above.filter(a=>a.view).length;
+  if(on&&subOn('bfloor')){const ht=`Your floor · level 45<span>${Math.round(FZ)} m up · ${nA} tower${nA===1?'':'s'} rise above it${subOn('bview')&&nV?` · ${nV} in your view`:''}</span>`;if(L.floor.dataset.k!==ht){L.floor.dataset.k=ht;L.floor.innerHTML=ht}}
+  put(L.floor,[H.x+(R2[0]*.62-F2[0]*.2)*BN_WR*.55,H.y+(R2[1]*.62-F2[1]*.2)*BN_WR*.55,FZ],on&&subOn('bfloor'));
+  [[250,'r250'],[500,'r500'],[1000,'r1000']].forEach(([m,k])=>{if(L[k]&&!L[k].dataset.t){L[k].dataset.t=1;L[k].innerHTML=`${fmD(m)}<span>${xmWalk(m)} min walk</span>`}
+    put(L[k],[H.x-F2[0]*m*.72+R2[0]*m*.69,H.y-F2[1]*m*.72+R2[1]*m*.69,0],on&&subOn('bring'))});
+  const dl=L.dim;if(dl&&BN.dim.visible)put(dl,[+dl.dataset.x,+dl.dataset.y,+dl.dataset.z],true);else if(dl)dl.hidden=true;
+  if(L.rim){if(!L.rim.dataset.t){L.rim.dataset.t=1;L.rim.innerHTML='Creek Island<span>in full detail · OpenStreetMap</span>'}
+    const D=BN.dc;put(L.rim,[D[0]+R2[0]*D[2]*.98,D[1]+R2[1]*D[2]*.98,0],on&&BN.st===2&&D[2]>0)}
+}
+
+// ---- tap: what is it, how high, what does it do to your view ----
+function bnPick(X,Y){
+  const C=S.cam;if(!C||!BN.built)return;
+  const r=stage.getBoundingClientRect(),sx=X-r.left,sy=Y-r.top,T=TW.T;
+  let sel=null;
+  const hb=UNIT45,hc=[(hb[0]+hb[3])/2,(hb[1]+hb[4])/2,(hb[2]+hb[5])/2],q=prj(C,hc);
+  if(q.front&&Math.hypot(q.X-sx,q.Y-sy)<22)sel={k:'home'};
+  if(!sel){
+    const rc=new T.Raycaster(),ndc=new T.Vector2(sx/G0.W*2-1,-(sy/G0.H*2-1));rc.setFromCamera(ndc,BN.cam);
+    const objs=[BN.isl,BN.city,BN.burj,...Object.values(BN.cw)].filter(o=>o&&o.visible);
+    const hits=rc.intersectObjects(objs,true).filter(h=>!(h.object===BN.city&&BN.ci[h.instanceId]&&BN.ci[h.instanceId].hid));
+    if(hits.length){const h=hits[0],o=h.object;
+      if(o===BN.isl)sel={k:'isl',i:Math.round(o.geometry.attributes.aId.getX(h.face.a))};
+      else if(o===BN.city)sel={k:'city',i:h.instanceId};
+      else if(o===BN.burj)sel={k:'burj'};
+      else if(o.userData.tw)sel={k:o.userData.tw}}
+  }
+  if(!sel){const g=xfHit(C,X,Y,0);if(g)sel={k:'spot',x:g[0],y:g[1]}}
+  if(!sel)return;
+  BN.sel=sel;bnHL();if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;bnChip();say(bnTitle(sel));
+}
+function bnHL(){
+  const s=BN.sel,U=BN.U,t=s?s.k:'';U.uSelA.value=t==='isl'?s.i:-9;U.uSelI.value=t==='city'?s.i:-1;
+  const tint=(m,on)=>{if(m.userData.home||!m.emissive)return;m.emissive.setRGB(on?.2:0,on?.12:0,on?.02:0)};
+  for(const id in BN.cw)BN.cw[id].children.forEach(o=>tint(o.material,id===t));if(BN.burj)tint(BN.burj.material,t==='burj');
+}
+function bnTitle(s){
+  if(s.k==='home')return 'Home 4503';if(s.k==='cw2')return 'Creek Waters 2';if(s.k==='cw1')return 'Creek Waters';if(s.k==='burj')return 'Burj Khalifa';
+  if(s.k==='isl'){const b=BN.ib[s.i];return b.n||'Building'}if(s.k==='city')return 'Building';return 'This spot';
+}
+const bnBear=(x,y)=>{const H=BN.U.uHome.value,[e,n]=s2w(x-H.x,y-H.y);return norm(Math.atan2(e,n)*R2D)};
+const bnInView=b=>Math.abs(rel(b-(BN_VIEW[0]+BN_VIEW[1])/2))<=(BN_VIEW[1]-BN_VIEW[0])/2;
+function bnFloorRow(h){const FZ=bnFZ(),d=h-FZ;return rw('Your floor',d>0?`Rises ${Math.round(d)} m above level 45`:`${Math.round(-d)} m below level 45 · you look over it`)}
+function bnViewRow(x,y,h,ab){
+  const b=bnBear(x,y),iv=bnInView(b);
+  if(!iv)return rw('Your view',`Outside it · ${fmB(b)} from 4503`);
+  if(h<=bnFZ())return rw('Your view',`In it, below your floor · ${fmB(b)}`);
+  return rw('Your view',ab?`Blocks ${Math.round(ab.a0)}°–${Math.round(ab.a1)}° of it`:`In it, above your floor · ${fmB(b)}`);
+}
+function bnSelHTML(){
+  const s=BN.sel;if(!s)return '';
+  const H=BN.U.uHome.value,dist=(x,y)=>Math.hypot(x-H.x,y-H.y);
+  const from=(x,y)=>rw('From 4503',`${fmD(dist(x,y))} · ${fmB(bnBear(x,y))} · ${xmWalk(dist(x,y))} min walk`);
+  const es='<span class="xdm xes">ESTIMATE</span>',ab=(k,i)=>BN.above.find(a=>a.k===k&&a.i===i);
+  let t=bnTitle(s),sub='',h='';
+  if(s.k==='home'){sub='Creek Waters 2 · level 45';const nV=BN.above.filter(a=>a.view);
+    h=rw('Home','3 bed · 1,552 ft² · west corner')+rw('Height',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Glass',`Faces ${FAC45.map(fmB).join(' and ')}`)+
+      rw('Above your floor',`${BN.above.length} towers within ${fmD(BN_WR)} · ${nV.length} in your view`)+
+      (nV.length?rw('In your view',nV.slice(0,3).map(a=>`${esc(a.n||'Tower')} ${Math.round(a.a0)}°–${Math.round(a.a1)}°`).join(' · ')):'')}
+  else if(s.k==='cw2'){const t2=TWT[0];sub='Emaar · under construction';
+    h=rw('Height',`${t2.floors} floors · ${Math.round(twY(t2,t2.floors+1)+11.4)} m with the crown`)+rw('Status',`${progTxt('cw2',S.t)} · handover Dec 2027`)+rw('Home 4503',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Source','the lens\'s model of the tower')}
+  else if(s.k==='cw1'){const t1=TWT[1],x=ab('cw1',0),[e,n]=twWorld(t1,0,0),[cx,cy]=xrS(e,n),hh=twY(t1,t1.floors+1)+10.3;sub='Emaar · under construction';
+    h=rw('Height',`${t1.floors} floors · ${Math.round(hh)} m with the crown`)+rw('Status','Handover Q3 2027')+bnFloorRow(hh)+bnViewRow(cx,cy,hh,x)+from(cx,cy)}
+  else if(s.k==='burj'){const [x,y]=xrS(-7467,-1405);sub='828 m · Downtown Dubai';h=from(x,y)+bnFloorRow(828)+bnViewRow(x,y,828,null)}
+  else if(s.k==='isl'){const b=BN.ib[s.i],x=ab('isl',s.i);sub='Creek Island · '+(b.est===3?'shape from the radar':'OpenStreetMap');
+    h=rw('Height',b.est===0?`${Math.round(b.h)} m · mapped`:b.est===2?`≈ ${Math.round(b.h)} m ${es}`:`${Math.round(b.h)} m · radar`,b.est===2?'OpenStreetMap has no height for this building: it stands at 12 m until it is surveyed':'')+
+      rw('Floors',`about ${Math.max(1,Math.round((b.h-b.mh)/3.4))}`)+rw('Footprint',`${Math.round(b.a).toLocaleString('en-US')} m²`)+from(b.x,b.y)+bnFloorRow(b.h)+bnViewRow(b.x,b.y,b.h,x)}
+  else if(s.k==='city'){const b=BN.ci[s.i],x=ab('city',s.i),[e,n]=s2w(b.x,b.y);sub=(XM.st===2?xmCommunity(e,n):'')||'Dubai';
+    h=rw('Height',`${Math.round(b.h)} m · radar`)+rw('Floors',`about ${Math.max(1,Math.round(b.h/3.4))}`)+rw('Footprint',`${Math.round(b.w*b.d).toLocaleString('en-US')} m²`)+from(b.x,b.y)+bnFloorRow(b.h)+bnViewRow(b.x,b.y,b.h,x)}
+  else{sub='Ground';h=from(s.x,s.y)}
+  return `<section class="sc xsel bsel" data-sec="bsel" style="--c:#f4f6f9"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-bsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
+}
+// the key at the top of the intel panel
+function bnKey(){
+  const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,es='<span class="xdm xes">ESTIMATE</span>',c=BN.cnt;
+  const st=BN.st===1?'<p class="sig">Loading Creek Island…</p>':BN.st<0?'<p class="sig">Creek Island could not load: the city model only.</p>':'';
+  const tg=(id,n)=>`<button data-bn="${id}" aria-pressed="${subOn(id)}">${n}</button>`;
+  return bnSelHTML()+`<section class="sc xrk bnk" data-sec="bn" style="--c:#f4f6f9"><div class="sh"><button class="tg" data-tg="bn" aria-expanded="true"><i class="chev"></i><span class="st">Bones</span><span class="ss">The city as a white model · tap any building</span></button></div><div class="sb">`+
+    `<div class="xmet bnt" role="group" aria-label="Bones shows">${tg('bfloor','Your floor')}${tg('bview','Your view')}${tg('bring','Rings')}${tg('bdim','Heights')}</div>`+st+
+    r('#ffffff','Creek Island',BN.st===2?`${c.isl} buildings · ${c.map} mapped heights`:'OpenStreetMap')+
+    r('#d9dde3','Rest of Dubai',`${c.city.toLocaleString('en-US')} boxes · radar heights`)+
+    r('#e9e3d7','Creek Waters 1 + 2','the lens\'s model · floor by floor')+r('#3fd6ff','Home 4503','the one colour')+
+    r('#5fd2ff','Your floor',`level 45 · ${Math.round(bnFZ())} m · ${BN.above.length} towers above it`)+
+    r('#9fdcf2','Your view','west and north · tinted where a tower is above your floor')+
+    r('#f5a524','Sun & shadows','NOAA sun · drag the day bar')+r('#1446c4','Water','the creek, the canal and the marina')+
+    (BN.st===2?r('#f2f2ee',`Trees ${es}`,'placed in parks and streets')+r('#c8cace',`Heights ${es}`,`${c.est} low buildings with no mapped height stand at 12 m · ${c.box} shapes from the radar`):'')+
+    `<p class="sig">Sources: OpenStreetMap contributors (ODbL), the lens radar's footprints, the lens's model of Creek Waters.</p></div></section>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-bn],[data-bsel]');if(!b)return;
+  if(b.dataset.bn){const k=b.dataset.bn;S.vis[k]=!subOn(k);save();syncLayers();BN.dirty=1;if(shownL>=0)renderIntel(shownL,false);dirty=true;return}
+  if(b.dataset.bsel){BN.sel=null;bnHL();bnChip();if(shownL>=0)renderIntel(shownL,false)}
+});
+// phones: what was tapped also shows in the chip on the map
+function bnChip(){
+  const c=$('#xchip');if(!c)return;const s=BN.sel;
+  if(!s||!bnOn()||!isPhone()){c.hidden=true;return}
+  const H=BN.U.uHome.value,FZ=bnFZ();let sub='';
+  const hh=s.k==='isl'?BN.ib[s.i].h:s.k==='city'?BN.ci[s.i].h:s.k==='burj'?828:s.k==='cw1'?twY(TWT[1],51)+10.3:s.k==='cw2'?twY(TWT[0],55)+11.4:0;
+  if(s.k==='home')sub=`Level 45 · ${BN.above.length} towers above your floor`;
+  else if(s.k==='spot')sub=`${xmWalk(Math.hypot(s.x-H.x,s.y-H.y))} min walk from 4503`;
+  else sub=`${Math.round(hh)} m · ${hh>FZ?'above':'below'} your floor`;
+  c.innerHTML=`<b>${esc(bnTitle(s))}</b><span>${esc(sub)}</span><em>Details ↓</em>`;c.hidden=false;
+}

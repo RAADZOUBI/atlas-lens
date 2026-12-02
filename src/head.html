@@ -765,8 +765,41 @@ body.xr #holo{opacity:0;transition:opacity .4s}
 .xrk .xk i{width:10px;height:10px;border-radius:2px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .xrk .xk span{color:var(--ink);font-weight:600}
 .xrk .xk b{justify-self:end;text-align:right;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute)}
-@media (max-width:899px),(max-aspect-ratio:1/1){#xrB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#live .tz{display:none}#demob,#xrB,#roadB{letter-spacing:.05em}}
+@media (max-width:899px),(max-aspect-ratio:1/1){#xrB,#bnB{height:30px;padding:0 7px;font-size:8px;letter-spacing:.1em}#xrB i,#bnB i{display:none}#top{gap:5px}#live{padding:0 4px 0 8px}#live .tz{display:none}#demob,#xrB,#bnB,#roadB{letter-spacing:.05em}}
 body.nofs #fs{display:none}
+
+/* Bones: the city as a white model (src/bones.js), the 3D view's second mood. The marks in the world turn ink on white */
+:root{--bn:#f4f6f9}
+#bn{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;transform-origin:50% 50%}
+#bn[hidden]{display:none}
+#bnl{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+body:not(.bn2) #bnl{display:none}
+#bnl .bl{position:absolute;left:0;top:0;margin:-11px 0 0 7px;padding:3px 8px 4px;background:rgba(250,250,247,.92);border-left:2px solid #1b2130;border-radius:0 3px 3px 0;
+  font:600 9.5px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1b2130;white-space:nowrap;box-shadow:0 1px 7px rgba(20,30,45,.16)}
+#bnl .bl[hidden]{display:none}
+#bnl .bl span{display:block;font:500 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:.02em;text-transform:none;color:#4d5668}
+#bnl .bl.cy{border-left-color:#14a5d9}
+#bnl .bl.dm{margin:-30px 0 0 9px}
+#bnl .bl.ed{background:rgba(250,250,247,.78);box-shadow:none}
+#bnB{display:flex;align-items:center;gap:7px;white-space:nowrap;height:34px;padding:0 12px;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#e9eef5;cursor:pointer}
+#bnB i{width:9px;height:9px;border:1px solid #e9eef5;border-radius:2px;box-shadow:inset 0 0 0 2px rgba(3,6,11,.9);flex:none}
+#bnB:hover{border-color:var(--edge2);background:var(--glass2)}
+#bnB[aria-pressed="true"]{border-color:#f4f6f9;background:rgba(244,246,249,.16);color:#fff}
+#bnB[aria-pressed="true"] i{background:#f4f6f9;box-shadow:inset 0 0 0 2px rgba(3,6,11,.9),0 0 8px rgba(255,255,255,.7)}
+#bnB.busy i{animation:blink 1s steps(2) infinite}
+#bnB:disabled{opacity:.45;cursor:default}
+.grp[data-g="bn"]{display:none}body.bn .grp[data-g="bn"]{display:block}body.bn .grp[data-g="xr"]{display:none}
+.bnk .xk i{box-shadow:none;border:1px solid rgba(255,255,255,.3)}
+.bnt button{flex:1 1 22%}
+body.bn2 .mk .lb{background:rgba(250,250,247,.93);border-left-color:#1b2130;box-shadow:0 1px 8px rgba(20,30,45,.16)}
+body.bn2 .mk .lb b{color:#1b2130}
+body.bn2 .mk .lb span{color:#566072}
+body.bn2 .mk .lb span em{color:#b4233c}
+body.bn2 .mk .rt svg,body.bn2 .mk .ar svg{stroke:#1b2130}
+body.bn2 .mk .rt::after{background:#1b2130}
+body.bn2 .mk .ld{background:#1b2130;opacity:.5}
+body.bn2 .mk.pj .lb{border-left-color:#14a5d9}
+body.bn2 .mk.e .lb{background:rgba(250,250,247,.86)}
 
 /* X-ray map (src/xmap.js): the free camera, tap for data, the grid's metric */
 :root{--xr:#5fe0ff}
@@ -823,6 +856,8 @@ body.xr #depth .xdrow{display:flex}
     <div id="mapw" aria-hidden="true"></div>
     <div id="twin" hidden><canvas id="twc" aria-label="Creek Waters 1 + 2 as a 3D model: drag to orbit, scroll to zoom"></canvas></div>
     <canvas id="xr" hidden aria-hidden="true"></canvas>
+    <canvas id="bn" hidden aria-hidden="true"></canvas>
+    <div id="bnl" aria-hidden="true"></div>
     <button id="xchip" class="gl" type="button" hidden></button>
     <div id="xhint" class="gl" hidden></div>
     <button id="xback" class="gl" type="button" hidden>Back to the stop</button>
@@ -873,6 +908,7 @@ body.xr #depth .xdrow{display:flex}
     <span id="demob" class="gl" title="Numbers tagged Demo are placeholders for the design pass, not engine output">Demo data</span>
     <span id="modeb" class="gl" hidden></span>
     <button id="xrB" class="gl" type="button" aria-pressed="false" title="X-ray: the city as data (X)"><i aria-hidden="true"></i>X-ray</button>
+    <button id="bnB" class="gl" type="button" aria-pressed="false" title="Bones: the city as a white model (B)"><i aria-hidden="true"></i>Bones</button>
     <button id="roadB" class="gl" type="button" aria-haspopup="dialog">Roadmap</button>
     <div id="world" class="gl" role="group" aria-label="World under the lens"><button id="wFilm" aria-pressed="true">Film</button><button id="wLive" aria-pressed="false"><span class="wf">Live 3D</span><span class="ws">Live</span></button><button id="w3d" aria-pressed="false"><span class="wf">Model</span><span class="ws">3D</span></button></div>
     <div id="live" class="gl"><span id="wx" hidden></span><span><span class="dot"></span><b id="clk">--:--:--</b><span class="tz"> GST</span></span>

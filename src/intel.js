@@ -10,6 +10,13 @@ const LAYERS=[
     {id:'xzone',n:'Communities',fx:1},
     {id:'xair',n:'Flights & noise',fx:1},
     {id:'xwind',n:'Wind · live',fx:1}]},
+  {g:'bn',n:'Bones',sub:[
+    {id:'bfloor',n:'Your floor',fx:1},
+    {id:'bview',n:'Your view',fx:1},
+    {id:'bring',n:'Rings',fx:1},
+    {id:'bdim',n:'Heights',fx:1},
+    {id:'btree',n:'Trees',fx:1},
+    {id:'bcity',n:'Rest of Dubai',fx:1}]},
   {g:'land',n:'Landmarks',sub:[
     {id:'icons',n:'Icons',ids:['burj','frame','etowers','ctower']},
     {id:'districts',n:'Districts & malls',ids:['difc','marina','festival','dcc','harbour']},
