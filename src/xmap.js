@@ -457,7 +457,7 @@ function xmSelHTML(){
     h=R2('Buildings',`${c.nb} · tallest ${Math.round(c.hm)} m`)+R2('Built density',`${c.far.toFixed(2)} floor area ratio`)+
       R2('Metro',`${c.walk[0]} min walk · ${esc(nm[0]||'')}`)+R2('School',`${c.drive[1]} min drive`)+R2('Clinic',`${c.drive[2]} min drive`)+R2('Park',`${c.walk[3]} min walk`)+R2('Supermarket',`${c.walk[4]} min walk`)+
       R2('Quality of life',`${c.life.toFixed(1)} / 10 · calculated`)+
-      (XM.pop?rw('People',`≈ ${Math.round(c.pop).toLocaleString('en-US')} · ${Math.round(c.pop/.1258).toLocaleString('en-US')} a km²`,'Modelled: WorldPop 2026, 100 m; tower districts can be undercounted'):'')+scores(c)}
+      (XM.pop?rw('People',`≈ ${Math.round(c.pop).toLocaleString('en-US')} · ${Math.round(c.pop/.1258).toLocaleString('en-US')} a km²`,'Modelled: WorldPop 2026, 100 m; it spreads people over built ground, so new tower districts like Creek Harbour read low'):'')+scores(c)}
   else{const [x,y]=xrS(s.e,s.n);sub=xmCommunity(s.e,s.n)||'Dubai';h=R2('From 4503',wk(dist(x,y)))}
   h+=xsRows(s)+xaRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
