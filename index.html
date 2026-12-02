@@ -6708,9 +6708,9 @@ function bnSelHTML(){
       rw('Above your floor',`${BN.above.length} towers within ${fmD(BN_WR)} · ${nV.length} in your view`)+
       (nV.length?rw('In your view',nV.slice(0,3).map(a=>`${esc(a.n||'Tower')} ${Math.round(a.a0)}°–${Math.round(a.a1)}°`).join(' · ')):'')}
   else if(s.k==='cw2'){const t2=TWT[0];sub='Emaar · under construction';
-    h=rw('Height',`${t2.floors} floors · ${Math.round(twY(t2,t2.floors+1)+11.4)} m with the crown`)+rw('Status',`${progTxt('cw2',S.t)} · handover Dec 2027`)+rw('Progress','DLD 82% (31 Jul 2026) · Emaar 95% (Sep 2026)')+rw('Home 4503',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Source','the lens\'s model of the tower')}
+    h=rw('Height',`${t2.floors} floors · ${Math.round(twY(t2,t2.floors+1)+11.4)} m with the crown`)+rw('Status',`${progTxt('cw2',S.t)} · handover Dec 2027`)+rw('Built · DLD','82% · 31 Jul 2026')+rw('Built · Emaar','95% · Sep 2026')+rw('Home 4503',`Level 45 · ${Math.round(bnFZ())} m up`)+rw('Source','the lens\'s model of the tower')}
   else if(s.k==='cw1'){const t1=TWT[1],x=ab('cw1',0),[e,n]=twWorld(t1,0,0),[cx,cy]=xrS(e,n),hh=twY(t1,t1.floors+1)+10.3;sub='Emaar · under construction';
-    h=rw('Height',`${t1.floors} floors · ${Math.round(hh)} m with the crown`)+rw('Status','Handover Q3 2027')+rw('Progress','DLD 81% (3 Aug 2026) · Emaar 94% (Sep 2026)')+bnFloorRow(hh)+bnViewRow(cx,cy,hh,x)+from(cx,cy)}
+    h=rw('Height',`${t1.floors} floors · ${Math.round(hh)} m with the crown`)+rw('Status','Handover Q3 2027')+rw('Built · DLD','81% · 3 Aug 2026')+rw('Built · Emaar','94% · Sep 2026')+bnFloorRow(hh)+bnViewRow(cx,cy,hh,x)+from(cx,cy)}
   else if(s.k==='burj'){const [x,y]=xrS(-7467,-1405);sub='828 m · Downtown Dubai';h=from(x,y)+bnFloorRow(828)+bnViewRow(x,y,828,null)}
   else if(s.k==='isl'){const b=BN.ib[s.i],x=ab('isl',s.i),p=BN.pj&&b.p>=0?BN.pj[b.p]:null;
     sub=p?`Creek Island · ${p.st==='hotel'?'hotel':'Emaar'} · ${p.st==='built'||p.st==='hotel'?'completed':p.st}`:'Creek Island · '+(b.est===3?'shape from the radar':'OpenStreetMap');
