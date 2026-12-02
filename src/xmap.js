@@ -340,13 +340,15 @@ function xmGrid(){
   const cols=new T.Mesh(cg,cm);cols.frustumCulled=false;cols.renderOrder=29;
   const grp=xmGroup('xgrid',4);grp.add(tiles);grp.add(cols);XM.gridU=U;XM.gridAV2=tg.getAttribute('aV2');
 }
-// people: each 100 m cell of the WorldPop grid goes into the hexagon under its centre; the grid's value is linear in people
+// people: each 100 m cell of the WorldPop grid goes into the hexagon under its centre; tiles and columns linear in people
 function xmPop(pj){
   const b=atob(pj.b64),n=pj.nx,H=pj.H,dx=pj.dx;
   for(const c of XM.cells)c.pop=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*2,v=b.charCodeAt(k)|(b.charCodeAt(k+1)<<8);if(!v)continue;
     const c=XM.ckey[XM.ax(-H+(i+.5)*dx,-H+(j+.5)*dx).join(',')];if(c)c.pop+=v}
-  const a=XM.gridAV2;XM.cells.forEach((c,i)=>a.setY(i,Math.sqrt(Math.min(1,c.pop/3150))));a.needsUpdate=true;XM.pop=pj;
+  // the scale: the 95th percentile of the cells (the densest 5% read full)
+  const v=XM.cells.map(c=>c.pop).sort((x,y)=>x-y),cap=Math.max(300,v[Math.floor(v.length*.95)]);XM.popCap=cap;
+  const a=XM.gridAV2;XM.cells.forEach((c,i)=>a.setY(i,Math.sqrt(Math.min(1,c.pop/cap))));a.needsUpdate=true;XM.pop=pj;
   if(shownL>=0&&XR.want)renderIntel(shownL,false);
 }
 // wind: live direction and speed from the lens's weather; streaks drift over the city
