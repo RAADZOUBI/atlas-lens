@@ -172,17 +172,19 @@ function flFocusList(){
       return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
-    return {at:()=>[p.x,p.y,0],dy:-61,dx:11,fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
+    const ph=isPhone();
+    return {at:()=>[p.x,p.y,0],dy:ph?-46:-61,dx:ph?9:11,hb:ph?[-9,9,22]:[-11,11,26],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
       h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
   }).filter(Boolean);
 }
 // screen paths: a ring on the ground round a point, a straight line on the ground, a polyline in 3D, a closed outline on the ground
-function flCircle(C,H,r){
+function flCircle(C,H,r,hw){
   let d='',pen=false,best=null,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(let k=0;k<=96;k++){const a=k/96*2*Math.PI,q=prj(C,[H[0]+r*Math.sin(a),H[1]+r*Math.cos(a),0]);
     if(!q.front||Math.abs(q.X)>3e4||Math.abs(q.Y)>3e4){pen=false;continue}
     x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y);
-    d+=(pen?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);pen=true;if(inLW(q.X,q.Y,24)&&q.X<LW.r-130&&(!best||q.Y>best[1]))best=[q.X,q.Y]}
+    d+=(pen?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);pen=true;
+    if((hw?q.X-hw>=LW.l+6&&q.X+hw<=LW.r-6&&q.Y>=LW.t+8&&q.Y+28<=LW.b-4:inLW(q.X,q.Y,24)&&q.X<LW.r-130)&&(!best||q.Y>best[1]))best=[q.X,q.Y]}
   return {d,best,flat:x1>x0&&(y1-y0)<(x1-x0)/12};
 }
 function flLine(C,A,B){
@@ -287,7 +289,7 @@ function flBnSites(P){
   BN.dirty=1;
 }
 // ---- the marks (design canvas, Map layers · 01 grammar): anchor on the ground, mast, round head, the minutes dial round it ----
-const FLST={on:{R:12,H:36,ar:6},fx:{R:15,H:50,ar:7.5},off:{R:6.2,H:9,ar:4.6}};
+const FLST={on:{R:12,H:36,ar:6},fx:{R:15,H:50,ar:7.5},off:{R:6.2,H:9,ar:4.6}},FLSTP={on:{R:10,H:27,ar:5},fx:{R:12.5,H:37,ar:6.5},off:{R:5.4,H:8,ar:4}};
 function flPin(){
   const g=flSv('g',{class:'fp'}),p1=flSv('ellipse',{class:'fp1',rx:14,ry:5}),p2=flSv('ellipse',{class:'fp2',rx:22,ry:8}),a=flSv('ellipse',{class:'fa',rx:6,ry:2.3}),d=flSv('circle',{class:'fg',r:1.8}),
     u=flSv('line',{class:'fu',x1:0,y1:-1,x2:0,y2:-24}),s=flSv('line',{class:'fs',x1:0,y1:-2,x2:0,y2:-24}),h=flSv('g',{class:'fh'}),
@@ -298,7 +300,7 @@ function flPin(){
 }
 // its shape for a state and a number of minutes (only when they change)
 function flPinSet(el,s,st,mn){
-  const S=FLST[st],R=S.R,H=S.H,dial=st!=='off'&&mn!=null,sc=st==='off'?.56:R/12*.98;
+  const S=(isPhone()?FLSTP:FLST)[st],R=S.R,H=S.H,dial=st!=='off'&&mn!=null,sc=st==='off'?R/11:R/12*.98;
   el.setAttribute('class','fp '+st);el.style.setProperty('--pc',FLK[s.k][1]);el.style.setProperty('--pb',FLKB[s.k]);
   el._i.innerHTML=flGlyph(s.k,s.p.n);el._i.setAttribute('transform',`translate(${(-8*sc).toFixed(2)},${(-8*sc).toFixed(2)}) scale(${sc.toFixed(3)})`);
   el._h.setAttribute('transform',`translate(0,${-H})`);el._b.setAttribute('r',R);el._o.setAttribute('r',R+.5);el._r.setAttribute('r',(R-2.6).toFixed(1));
@@ -329,7 +331,7 @@ function flRing(o,c,label,cls='flr',tk,dr){
   else{o.pr.style.display='none';if(o.x.textContent)o.x.textContent=''}
 }
 // a measured route: on foot a dotted chain with a tick each 100 m, by car a dash with chevrons; its minutes on a badge
-function flRoute(o,C,H,f,ph){
+function flRoute(o,C,H,f,ph,HB){
   if(!f){flSet(o,'','','flro',0,0);o.c.setAttribute('d','');o.b.style.display='none';return}
   const D=[f.p.x,f.p.y],l=flLine(C,H,D),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d),dx=D[0]-H[0],dy=D[1]-H[1],L=Math.hypot(dx,dy)||1;
   flSet(o,l.d,'',f.dr?'flro d':'flro w',0,0);o.u.setAttribute('class','flu'+(f.dr?' d':''));
@@ -338,12 +340,15 @@ function flRoute(o,C,H,f,ph){
   if(!f.dr)for(const [x,y,a] of flAlong(S,26,13).slice(1,-1)){const nx=-Math.sin(a)*3.6,ny=Math.cos(a)*3.6;c+=`M${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}L${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`}
   else for(const [x,y,a] of flAlong(S,64,40)){const ca=Math.cos(a),sa=Math.sin(a);c+=`M${(x-4.5*ca+4*sa).toFixed(1)} ${(y-4.5*sa-4*ca).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x-4.5*ca-4*sa).toFixed(1)} ${(y-4.5*sa+4*ca).toFixed(1)}`}
   o.c.setAttribute('d',c);o.c.setAttribute('class',f.dr?'flcv':'flwt');
-  const q=prj(C,[H[0]+dx*.6,H[1]+dy*.6,0]);
-  if(ph||!q.front||!inLW(q.X,q.Y,20)){o.b.style.display='none';return}
-  const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.style.setProperty('--rc',f.dr?'#38e1ff':'#7ff0c0');o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
+  if(ph){o.b.style.display='none';return}
+  const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.setAttribute('class','flrb'+(f.dr?' d':''));o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
     const w=30+String(mn).length*8+(f.dr?10:11)*6.1+10;o.b._w=w;o.b._r.setAttribute('width',w.toFixed(1));o.b._r.setAttribute('x',(-w/2).toFixed(1));
     o.b._g.setAttribute('transform',`translate(${(-w/2+8).toFixed(1)},-7.5) scale(.95)`);o.b._n.setAttribute('x',(-w/2+27).toFixed(1));o.b._u.setAttribute('x',(-w/2+30+String(mn).length*8).toFixed(1))}
-  o.b.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);o.b.style.display='';
+  const w=o.b._w,clash=b=>[...HB,...(V2.box||[])].some(u=>b.x<u.x+u.w+3&&b.x+b.w+3>u.x&&b.y<u.y+u.h+3&&b.y+b.h+3>u.y);
+  for(const t of [.5,.38,.62,.28,.72,.2,.8]){const q=prj(C,[H[0]+dx*t,H[1]+dy*t,0]);if(!q.front)continue;
+    const b={x:q.X-w/2,y:q.Y-13,w,h:26};if(b.x<LW.l+6||b.x+w>LW.r-6||b.y<LW.t+6||b.y+26>LW.b-6||clash(b))continue;
+    o.b.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);o.b.style.display='';HB.push(b);return}
+  o.b.style.display='none';
 }
 // home: gold rings on the ground under 4503, a crosshair round them
 function flHomeMark(C,H,fl){
@@ -367,21 +372,23 @@ function flDraw(C,j){
   const fl=x1>x0?Math.round(Math.min(1,Math.max(.2,(y1-y0)/(x1-x0)))*20)/20:.38;
   flHomeMark(C,H,fl);
   const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
-  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
+  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0],r[1]?(r[1].length*6.84+16)/2:0),dr=r[2].includes('dr');
     if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr)});
-  // routes: on foot to the first point reached on foot, by car to the first reached by car
-  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
-  FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph));
-  // the places
-  const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p));let n=0;
-  for(const s of F.sel){
-    const q=prj(C,[s.p.x,s.p.y,0]);if(!q.front||!inLW(q.X,q.Y,6))continue;
+  // the places: far ones first, so near heads cover them, the story's points last, on top
+  const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p)),V=[],HB=[];let n=0;
+  for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))V.push([s,q,fx.has(s.p)?1:0])}
+  V.sort((u,v)=>u[2]-v[2]||u[1].Y-v[1].Y);
+  for(const [s,q] of V){
     const el=FL.pins[n]||flPin();n++;
-    const st=fx.has(s.p)?'fx':s.on?'on':'off',mn=st==='off'?null:s.dr?xmDrive(s.p.d):xmWalk(s.p.d),k=s.k+'|'+st+'|'+mn+'|'+(s.k===1&&/hospital/i.test(s.p.n||''));
+    const st=fx.has(s.p)?'fx':s.on?'on':'off',mn=st==='off'?null:s.dr?xmDrive(s.p.d):xmWalk(s.p.d),k=s.k+'|'+st+'|'+mn+'|'+(s.k===1&&/hospital/i.test(s.p.n||''))+'|'+ph;
     if(el._k!==k){el._k=k;flPinSet(el,s,st,mn)}
     if(el._f!==fl){el._f=fl;el._a.setAttribute('ry',(el._ar*fl).toFixed(2));el._p1.setAttribute('ry',(14*fl).toFixed(2));el._p2.setAttribute('ry',(22*fl).toFixed(2))}
     el.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);if(el.style.display)el.style.display='';
+    if(st!=='off'){const S=(ph?FLSTP:FLST)[st],e=S.R+10;HB.push({x:q.X-e,y:q.Y-S.H-e,w:2*e,h:2*e})}
   }
+  // routes: on foot to the first point reached on foot, by car to the first reached by car
+  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
+  FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,HB));
   for(let i=n;i<FL.pins.length;i++)if(FL.pins[i].style.display!=='none')FL.pins[i].style.display='none';
 }
 

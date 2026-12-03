@@ -595,7 +595,7 @@ function v2Callouts(C,j){
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
     const P=c.at(),r=P&&prj(C,P);let hd=null;
-    if(r&&r.front&&(c.dy||c.dx)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.fl)hd={x:X2-37,y:Y2-15,w:52,h:52}}}   // on its mark's shoulder, unless that leaves the window
+    if(r&&r.front&&(c.dy||c.dx)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.hb)hd={x:X2+c.hb[0]-c.hb[2],y:Y2+c.hb[1]-c.hb[2],w:2*c.hb[2],h:2*c.hb[2]}}}   // on its mark's shoulder, unless that leaves the window
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
