@@ -417,6 +417,17 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     gold tick at 5.56, DEMO beside the DEMO ones; placed before the value tags (those move). Landlords' story starts with 'yl'
     (Creek Harbour's gauge). Panel: "Price against Creek Harbour" with a dot key (`flLegend`), "Gross yield" row (`flYLegend`,
     `FLGI` icon), switch 'yld'; phone chip "Yield".
+  - **Step 4 (built, 0ab18d2):** supply and transport. Sites: DEMO quarter `FLSQ` and units (~6× floor area in 100 m² flats) per
+    site; tags `flStag/flStagSet` (ripples flattened with the ground, mast, square head with a tower, year tag with a 6-bar stack of
+    units, UNITS, DEMO; right of the head, else left, else lower), the coming ones first; handed over (`flDone`: the rail past its
+    quarter) turns grey with HANDED OVER. The wave `flDrawWave`: an HTML panel `#flwave` at the foot of the lens window (above
+    "Back to the stop" in the free camera), desktop only: units a quarter 2026–29 by year colour, 4503's window (2027 Q4 ± 2
+    quarters, `flWin`), the gold handover line, NOW from the rail; "For a flipper: N sites hand over within 6 months of 4503"
+    (also the flipper's story point). Blue Line `flDrawBl`: dark underlay in Real, glow, dashed track with sleepers every 19 px
+    (`flProj3`, `flAlong`), solid with a light core once S.t ≥ BLUE; hexagon stations `flBstn` (planned hollow, open filled,
+    interchange ring in the other line's colour, the nearest with a glow, a ring filling from 2025 to the opening and a "1,011
+    DAYS"/"OPEN" pill), the nearest's 800 m walk zone filled and labelled. `flBl` switches to X-ray's own metro data once loaded
+    (the stations then sit on its models).
   - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
