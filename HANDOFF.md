@@ -280,7 +280,7 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
 - Phone: header = place + mood, lens chips over the map (46svh), then the sheet: plate, tiles 2×2, cards, day bar, time rail, drawers.
 - Test: `tv2.js <tag> desk|phone [lens.html]` in the sandbox (shots real, menu, lv0, lv2, lv4, xray, data, bones; `FULL=1` for a
   full-length phone shot).
-- Value lens finished (Raed's "yes", 3 Dec): **callouts** (`v2Callouts`, called in `render()` before `updMarks`): three numbered points
+- Value lens finished (Raed's "yes", 3 Dec; live behind `?bones` after his "oky": main = layers at 59108ac, checked live): **callouts** (`v2Callouts`, called in `render()` before `updMarks`): three numbered points
   per stop from `v2CoList(j)` (Dubai: Creek Harbour price, Downtown price, Blue Line; Creek Harbour and Creek Waters 2: your floor (gold),
   Blue Line at Dubai Festival City station, Creek Harbour price; none from level 45 down). The number sits on the point, the box takes
   the first free side; `V2.box` keeps the film tags, metro labels and Bones labels clear (`v2Boxes()`), `V2.skip` hides the tags they
