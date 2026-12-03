@@ -8948,7 +8948,8 @@ function flFocusList(){
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#38e1ff',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
         h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · gold tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
-      return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
+      const sh=P.blue?{dx:19,dy:-19,hb:[-19,19,26]}:{};
+      return {at:v2FestP,...sh,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
     const SF=(isPhone()?FLSTP:FLST).fx,o=Math.round(SF.R*.74);   // not S: that is the lens's state, read above for the metro
@@ -9132,7 +9133,7 @@ function flDrawBl(C,P,B,fl){
       else{FL.blrp.style.display='none';FL.blrt.textContent=''}}
     for(const s of L.st){const q=prj(C,[s.x,s.y,s.z||0]);if(!q.front||!inLW(q.X,q.Y,10))continue;
       const g=FL.bls[m]||flPool(FL.gb,FL.bls,flBstn);m++;
-      const nr=!!near&&s===near.s,days=Math.max(0,Math.round((BLUE-S.t)*365.25)),fr=Math.max(0,Math.min(1,(S.t-FLBL0)/(BLUE-FLBL0))),k=[nr,s.o,open,nr?days:0,ph].join('|');
+      const nr=!!near&&s===near.s,days=Math.abs(S.t-NOWT)<.01?daysTo(2029,9,9):Math.max(0,Math.round((BLUE-S.t)*365.25)),fr=Math.max(0,Math.min(1,(S.t-FLBL0)/(BLUE-FLBL0))),k=[nr,s.o,open,nr?days:0,ph].join('|');
       if(g._k!==k){g._k=k;g.setAttribute('class','flbs'+(nr?' near':'')+(open?' open':''));
         const r=nr?11:9.5;g._c.setAttribute('points',flHex(r));g._gl.style.display=nr?'':'none';
         g._ih.style.display=s.o!=null?'':'none';if(s.o!=null)g._ih.style.stroke=MTH[s.o];
