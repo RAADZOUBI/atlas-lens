@@ -367,6 +367,15 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
      points as a list with minutes; the desktop card is hidden on phones; numbers only on the map, only the outer ring labelled,
      no minutes on routes or pins (the list carries them), at most three district chips.
   Test: `tools/test/tflt.js` in the sandbox (`ANS=use:investor,hz:l`, `ONLY=rd,rc,rp,sw,xr,bn`, `XD=` X-ray distance); `__lens.fl()`.
+- **Map layers, designed (mockup first)** (Raed, 3 Dec: "Yes and i need to advanced and detailed and unique"). Design canvas, new page
+  "Map layers · the kit" (launch page): two full screens (family at the district over the Real frame, investor at the city over a new
+  clean city frame, asset /_blob/722867fcb07936be4b2e13eea4538ce0), the phone, and boards 01–10: the grammar (anchor, mast, head, dial,
+  badge, ticket; head shape per family: circle places, hexagon transport, diamond value, gauge yield, square supply, gold diamond home;
+  six states), the rules (what each stop shows, collision priority, groups, motion), places (7 kinds incl. hospital vs clinic, data to
+  add), reach (bezel rings with minute ticks, measured routes, end badges), value (halftone dots against Creek Harbour), yield (gauges
+  with a gold Creek Harbour tick), supply (year tags, ripples, Bones tint, the wave on the time rail with 4503's window), transport
+  (before/after opening, station states), tap cards (8), three moods. Generator: /home/claude/design-canvas/gen/kit_*.py (not in the
+  repo). Not built in the app yet.
 
 ## Where we stopped (1 Dec 2026)
 
