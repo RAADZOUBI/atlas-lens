@@ -55,7 +55,7 @@ function v2Init(){
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
-    units:A.U.map(u=>[u.no,Math.round(u.h),f(u.light),f(u.view),u.corner,f(u.q)])}};
+    units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)])}};
 }
 
 // ---- the plate and the place menu ----
@@ -207,11 +207,14 @@ function v2Next(){
 // Every score is built from micro-scores 0-10 measured from data the lens already has, each tagged with where it comes from:
 // calc (computed here from the map, the 3D model or the sun), pub (published market data), demo (made up for the design pass).
 //   Life  = daily life: the metro on foot along the streets (open at the rail date), park, shop, mosque on foot, school and clinic by car (OSM)
-//   Asset = the home itself: light, view, corner (3D model and sun), its delivery (DLD progress), its income (published yield)
+//   Asset = the home itself: sun (enough by the standard, less the summer heat), view, corner (3D model and sun), delivery (DLD), income (yield)
 //   Pulse = the market now: price trend and resale volume (published), new supply against sales (demo model)
 //   Alpha = what the price does not show yet: value for money (against the demo price), the Blue Line before it opens
 //   Atlas = Asset 35% + Pulse 25% + Alpha 20% + Life 20% (the engine's weights)
-Object.assign(SRCS,{osm:['OpenStreetMap contributors: places, streets and metro stations (ODbL)','https://www.openstreetmap.org/copyright']});
+Object.assign(SRCS,{osm:['OpenStreetMap contributors: places, streets and metro stations (ODbL)','https://www.openstreetmap.org/copyright'],
+  bre209:['BRE 209, 3rd edition (2022): a home should get at least 1.5 h of sun on 21 March','https://egi.co.uk/legal/right-of-light-revised-guidance-receives-green-light'],
+  en17037:['EN 17037 Daylight in buildings: sun 1.5 h minimum, 3 h medium, 4 h high','https://genorma.com/en/project/show/cen:proj:74896'],
+  safat:['Al Sa\'fat, Dubai Green Building System: glazing and solar heat (Dubai Municipality)','https://www.dm.gov.ae/wp-content/uploads/2023/01/Al-Safat-–-Dubai-Green-Building-System-2nd-editionJan2023.pdf']});
 const V2NEAR0=[['Swiss International Scientific School',1663],['Mediclinic',750],['a park',376],['Spinneys',486],['a mosque',1186]];   // from 4503 in a straight line (the X-ray's data), until it loads
 const V2FAC={'01':[234],'02':[234],'03':[234,324],'04':[324,54],'05':[54],'06':[54],'07':[54,144],'08':[144,234]};   // the bearings of each level-45 home's glass (the tower's four sides)
 const V2VW=[['burj',3],['creek',2],['m_dt',1.5],['sea',1.5],['rak',1],['canal',1],['ctower',.5],['difc',.5],['frame',.5]];   // what is worth seeing, Atlas's weights
@@ -219,18 +222,28 @@ const V2AW={asset:.35,pulse:.25,alpha:.2,life:.2};
 const V2SC=[['asset','Asset','#1A56DB','26,86,219'],['life','Life','#0EA47A','14,164,122'],['pulse','Pulse','#F59E0B','245,158,11'],['alpha','Alpha','#8B5CF6','139,92,246']];
 const v2fw=t=>clamp((30-t)/22,0,1)*10,v2fd=t=>clamp((20-t)/14,0,1)*10,v2lin=(v,a,b)=>clamp((v-a)/(b-a),0,1)*10;   // on foot up to 30 min, by car up to 20 (the X-ray grid's curves)
 let V2SUN=null;
-// hours of direct sun a year on each home's glass: the 15th of every month, every 10 minutes, the sun over 0.5° and in front of the glass (before shade from other towers)
-function v2SunYear(){
-  if(V2SUN)return V2SUN;const y=dxbNow().y,c={};for(const k in V2FAC)c[k]=0;
-  for(let mo=1;mo<=12;mo++)for(let t=0;t<1440;t+=10){const s=sunPos(dxbDate(y,mo,15,t));if(s.el<=.5)continue;for(const k in V2FAC)if(V2FAC[k].some(f=>Math.abs(rel(s.az-f))<90))c[k]+=10}
-  V2SUN={};for(const k in c)V2SUN[k]=c[k]/60*365/12;return V2SUN;
+// the sun on each home's glass, against the standard need (Raed, 3 Dec: "the sun could be positive and negative based on the standard needs of sun for each apartment")
+//   enough (+): hours of direct sun on the glass on 21 March, every 5 minutes (BRE 209 and EN 17037: 1.5 h minimum, 3 h medium, 4 h high)
+//   heat (−): clear-sky direct sun on the glass on summer afternoons, noon to sunset, the 15th of May to September, every 10 minutes,
+//             kWh per m² of glass a day (Meinel, Kasten–Young air mass; a corner home averages its two sides), against glass facing due west
+//   both before shade from other towers
+const v2Dni=el=>{const am=1/(Math.sin(el*D2R)+.50572*Math.pow(el+6.07995,-1.6364));return 1.353*Math.pow(.7,Math.pow(am,.678))};
+const v2Irr=(s,f)=>Math.max(0,Math.cos(s.el*D2R)*Math.cos((s.az-f)*D2R))*v2Dni(s.el);   // kW per m² of vertical glass facing f
+const v2Need=h=>h>=4?10:h>=3?7.5+(h-3)*2.5:h>=1.5?5+(h-1.5)/1.5*2.5:h/1.5*5;
+function v2SunStd(){
+  if(V2SUN)return V2SUN;const y=dxbNow().y,ks=Object.keys(V2FAC),h={},E={};let W=0;for(const k of ks){h[k]=0;E[k]=0}
+  for(let t=0;t<1440;t+=5){const s=sunPos(dxbDate(y,3,21,t));if(s.el<=.5)continue;for(const k of ks)if(V2FAC[k].some(f=>Math.abs(rel(s.az-f))<90))h[k]+=5/60}
+  for(let mo=5;mo<=9;mo++)for(let t=720;t<1440;t+=10){const s=sunPos(dxbDate(y,mo,15,t));if(s.el<=.5)continue;
+    W+=v2Irr(s,270)/30;for(const k of ks)E[k]+=V2FAC[k].reduce((a,f)=>a+v2Irr(s,f),0)/V2FAC[k].length/30}
+  V2SUN={h,E,W};return V2SUN;
 }
-// the eight homes on level 45: light, view and corner, and their home score (light 2 : view 3 : corner 1)
+// the eight homes on level 45: sun, view and corner, and their home score (sun 2 : view 3 : corner 1)
 function v2Units(){
-  const sun=v2SunYear(),mx=Math.max(...Object.values(sun)),tw=V2VW.reduce((a,v)=>a+v[1],0);
+  const S2=v2SunStd(),tw=V2VW.reduce((a,v)=>a+v[1],0);
   return TWU.map(u=>{const fs=V2FAC[u.no],seen=V2VW.filter(([id])=>PI[id]&&fs.some(f=>Math.abs(rel(PI[id].b-f))<60));
-    const light=sun[u.no]/mx*10,view=seen.reduce((a,v)=>a+v[1],0)/tw*10,corner=fs.length>1?10:5;
-    return {no:u.no,u,fs,h:sun[u.no],light,view,corner,seen:seen.map(v=>v[0]==='m_dt'?'Downtown':PI[v[0]].n),q:(2*light+3*view+corner)/6}});
+    const h21=S2.h[u.no],E=S2.E[u.no],need=v2Need(h21),cool=clamp(1-E/S2.W,0,1)*10,sun=(need+cool)/2;
+    const view=seen.reduce((a,v)=>a+v[1],0)/tw*10,corner=fs.length>1?10:5;
+    return {no:u.no,u,fs,h21,E,W:S2.W,need,cool,sun,view,corner,seen:seen.map(v=>v[0]==='m_dt'?'Downtown':PI[v[0]].n),q:(2*sun+3*view+corner)/6}});
 }
 // daily life from 4503: the X-ray's places when loaded; the metro along the streets, open at the rail date
 function v2Place(){
@@ -256,7 +269,8 @@ function v2Atlas(){
   const prem=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ratio=supRatio(S.t);
   const fest=(MT.st===2&&MT.sts.length?MT.sts.map(s=>[s.n,s.walk]).find(r=>r[0]==='Dubai Festival City'):null)||[V2MT0[0][0],V2MT0[0][3]],fm=Math.max(1,Math.round(fest[1]/80));
   const S4={
-    asset:[{n:'Light',v:me.light,w:.2,d:`${fmI(me.h)} h of direct sun a year on the glass · the floor's sunniest home is 10`,g:'calc'},
+    asset:[{n:'Sunlight',v:me.need,w:.1,d:`${me.h21.toFixed(1)} h of sun on the glass on 21 March · the standard asks 1.5 h; 3 h medium, 4 h high`,g:'calc'},
+      {n:'Summer heat',v:me.cool,w:.1,d:`${me.E.toFixed(1)} kWh/m² of afternoon sun on the glass a summer day · less is better: none = 10, west glass (${me.W.toFixed(1)}) = 0`,g:'calc'},
       {n:'View',v:me.view,w:.3,d:`Faces ${me.seen.slice(0,4).join(', ')}`,g:'calc'},
       {n:'Corner',v:me.corner,w:.1,d:me.fs.length>1?'Glass on two sides':'Glass on one side',g:'calc'},
       {n:'Delivery',v:prog/10,w:.2,d:`${prog}% built at the rail date · DLD 82% on 31 Jul 2026`,g:'pub'},
@@ -273,19 +287,22 @@ function v2Atlas(){
 }
 // the score cards behind the rings (the standard data card: the numbers, how they were made, the sources)
 const V2SN={asset:'Asset · the home itself',life:'Life · daily life from 4503',pulse:'Pulse · the market now',alpha:'Alpha · what the price does not show yet'};
-const V2SH={asset:'Light, view and corner from the 3D model and the sun (2 : 3 : 1); delivery from the DLD inspection; income from the published gross yield.',
+const V2SH={asset:'Sun, view and corner from the 3D model and the sun (2 : 3 : 1). Sun counts both ways: enough sun is a plus, measured against the standard (at least 1.5 h of sun on 21 March; 3 h medium, 4 h high: BRE 209, EN 17037); summer heat is a minus (direct afternoon sun on the glass, May to September, against glass facing west; Dubai\'s Al Sa\'fat code limits solar heat through glazing). Delivery from the DLD inspection; income from the published gross yield.',
   life:'Places from OpenStreetMap. On foot: the metro along the mapped streets (a station counts once it is open: the Blue Line from 9 Sep 2029); park, shop and mosque as the crow flies × 1.3 at 80 m a minute. By car: × 1.4 at 27 km/h. A score is 10 up to 8 minutes on foot (6 by car) and 0 from 30 (20). The weights follow the buyer chosen in "For".',
   pulse:'Price trend and resale volume from the published market reports; new supply from the demo supply wave (homes handed over in the next twelve months against what the district sells in a year).',
   alpha:'Value for money: the home score less one point for every 5% the price sits over the Creek Harbour median (the price of 4503 is demo). Blue Line ahead: the walk to Dubai Festival City station until the line opens; then it is in the price.'};
-const V2SS={asset:['geo','noaa','dub1','mpq3'],life:['osm','ktblue'],pulse:['wgavg','mpq3','demo'],alpha:['demo','ktblue','osm']};
+const V2SS={asset:['geo','noaa','bre209','en17037','safat','dub1','mpq3'],life:['osm','ktblue'],pulse:['wgavg','mpq3','demo'],alpha:['demo','ktblue','osm']};
 for(const k of ['asset','life','pulse','alpha'])MET['v2sc_'+k]={t:()=>V2SN[k],g:k==='life'?'calc':'ctx',v:()=>`${v2Atlas().sc[k].v.toFixed(1)} / 10`,
   r:()=>v2Atlas().sc[k].parts.map(p=>[`${p.n} · ${Math.round(p.w*100)}%`,`${p.v.toFixed(1)} · ${p.d}${p.g==='demo'?' (demo)':''}`]),h:V2SH[k],s:V2SS[k]};
 MET.v2sc_atlas={t:'Atlas score · home 4503',g:'ctx',v:()=>`${v2Atlas().sc.atlas.toFixed(1)} / 10`,
   r:()=>{const a=v2Atlas().sc;return Object.keys(V2AW).map(k=>[`${V2SN[k].split(' · ')[0]} · ${Math.round(V2AW[k]*100)}%`,`${a[k].v.toFixed(1)}${a[k].demo?' (part demo)':''}`])},
   h:'The engine\'s weights: Asset 35%, Pulse 25%, Alpha 20%, Life 20%. Each score is built from micro-scores 0 to 10; open each ring for its parts.',s:['atlas','osm','geo','mpq3','demo']};
 for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
-  r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],['Direct sun on the glass',`${fmI(x.h)} h a year`],['Light',`${x.light.toFixed(1)} / 10`],['In view',x.seen.join(', ')||'the canal side'],['View',`${x.view.toFixed(1)} / 10`],['Corner',x.fs.length>1?'two sides · 10':'one side · 5']]},
-  h:'From the 3D model: which way each home\'s glass faces. Light: hours of direct sun a year on that glass (the 15th of every month, every 10 minutes; before shade from other towers), against the sunniest home on the floor. View: what lies within 60° of the glass, weighted (Burj Khalifa 3, the Creek 2, Downtown 1.5, the Gulf 1.5, Ras Al Khor 1, the canal 1, the rest 0.5). Home score: light 2 : view 3 : corner 1.',s:['geo','noaa']};
+  r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],
+    ['Sun on 21 March',`${x.h21.toFixed(1)} h · ${x.h21>=4?'high':x.h21>=3?'medium':x.h21>=1.5?'meets the minimum':'below the standard'} · ${x.need.toFixed(1)}`],
+    ['Summer afternoon sun',`${x.E.toFixed(1)} kWh/m² a day · ${x.cool.toFixed(1)}`],['Sun, both ways',`${x.sun.toFixed(1)} / 10`],
+    ['In view',x.seen.join(', ')||'the canal side'],['View',`${x.view.toFixed(1)} / 10`],['Corner',x.fs.length>1?'two sides · 10':'one side · 5']]},
+  h:'From the 3D model: which way each home\'s glass faces. Sun counts both ways. Enough sun is a plus, against the standard: hours of direct sun on the glass on 21 March (at least 1.5 h; 3 h medium, 4 h high: BRE 209, EN 17037). Summer heat is a minus: clear-sky direct sun on the glass from noon to sunset, May to September, in kWh per m² of glass a day (a corner home averages its two sides); none = 10, as much as glass facing west = 0. Both before shade from other towers. View: what lies within 60° of the glass, weighted (Burj Khalifa 3, the Creek 2, Downtown 1.5, the Gulf 1.5, Ras Al Khor 1, the canal 1, the rest 0.5). Home score: sun 2 : view 3 : corner 1.',s:['geo','noaa','bre209','en17037','safat']};
 const v2tg=g=>`<u class="v2g ${g}" title="${g==='calc'?'Computed here':g==='pub'?'Published':'Demo'}">${g==='calc'?'calc':g==='pub'?'pub':'demo'}</u>`;
 function v2Scores(j){
   const {sc}=v2Atlas(),def={city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
@@ -299,9 +316,9 @@ function v2Scores(j){
 // level 45: the eight homes, scored
 function v2Floor(){
   const U=v2Units(),best=Math.max(...U.map(u=>u.q));
-  return v2c('Level 45 · 8 homes, scored',`<p class="v2s">Light, view and corner · 3D model and the sun <span class="v2key"><i class="l"></i>light <i class="v"></i>view <i class="c"></i>corner</span></p><div class="v2hs">`+
+  return v2c('Level 45 · 8 homes, scored',`<p class="v2s">Sun (enough, less the summer heat), view and corner <span class="v2key"><i class="l"></i>sun <i class="v"></i>view <i class="c"></i>corner</span></p><div class="v2hs">`+
     U.map(x=>`<div class="ck${x.no==='03'?' hi':''}" ${v2a('v2u'+x.no,`Home 45${x.no}: its scores`)}><b>45${x.no}</b><span>${x.u.type} · ${fmI(x.u.ft)} ft²<small>${esc(x.u.face)}</small></span>`+
-      `<i class="mb"><i class="l" style="width:${(x.light*10).toFixed(0)}%"></i><i class="v" style="width:${(x.view*10).toFixed(0)}%"></i><i class="c" style="width:${(x.corner*10).toFixed(0)}%"></i></i><strong${x.q===best?' class="top"':''}>${x.q.toFixed(1)}</strong></div>`).join('')+`</div>`);
+      `<i class="mb"><i class="l" style="width:${(x.sun*10).toFixed(0)}%"></i><i class="v" style="width:${(x.view*10).toFixed(0)}%"></i><i class="c" style="width:${(x.corner*10).toFixed(0)}%"></i></i><strong${x.q===best?' class="top"':''}>${x.q.toFixed(1)}</strong></div>`).join('')+`</div>`);
 }
 function v2Home(){
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),r=35,cf=2*Math.PI*r,ab=BN.above&&BN.above.length?` · ${BN.above.length} towers above`:'';

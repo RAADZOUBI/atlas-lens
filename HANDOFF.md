@@ -293,9 +293,9 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   sun and light; home 4503 = layout room by room (`H45R`) | light today, the AI-render label; the view = what is in it (places, `data-p`) |
   sun and sunset, the roadmap. Tiles per stop as the classic panel's (`intel45`). `sunRefresh()` re-renders, so the sun cards follow the day bar.
 - **Atlas scores, calculated** (Raed, 3 Dec: "more data, scoring system, micro scoring"; items 1 and 2 of the plan; on `layers`, not live).
-  `v2Atlas()` builds the four scores from micro-scores 0–10, each tagged calc / pub / demo (`v2tg`): Asset = light .2 (sun hours a year
-  on the glass, `v2SunYear()`: the 15th of every month, every 10 min, before shade) + view .3 (landmarks within 60° of the glass, `V2VW`
-  weights) + corner .1 + delivery .2 (`cw2Prog`) + income .2 (5.56% yield, 4–8%); Life = the X-ray's places from 4503 (metro on foot
+  `v2Atlas()` builds the four scores from micro-scores 0–10, each tagged calc / pub / demo (`v2tg`): Asset = sunlight .1 + summer heat .1
+  (`v2SunStd()`, below) + view .3 (landmarks within 60° of the glass, `V2VW` weights) + corner .1 + delivery .2 (`cw2Prog`) + income .2
+  (5.56% yield, 4–8%); Life = the X-ray's places from 4503 (metro on foot
   along the streets, only stations open at the rail date; school and clinic by car; park, shop, mosque on foot; curves `v2fw`/`v2fd`,
   buyer weights from "For"); Pulse = price trend .4 + sales .3 (published) + new supply .3 (`supRatio`, demo); Alpha = value for money
   .5 (home score less 1 per 5% over the area median; demo price) + Blue Line ahead .5 (the walk to Festival City until 9 Sep 2029, then 0).
@@ -303,7 +303,12 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   after the Blue Line opens. The card (`v2Scores(j)`) is at every stop; rings (`data-v2sc`, `V2.scU`) pick whose parts are listed; parts
   open `MET.v2sc_*`. Level 45: `v2Units()` scores the 8 homes (light 2 : view 3 : corner 1; facades `V2FAC`), rows open `MET.v2u01`…;
   tile "Home score · rank of 8". `v2Tv()` re-renders when the Blue Line opens, the tower grows or the year turns. `__lens.v2().sc/.units`.
-  Open: light counts direct sun as a plus, so 4508 (sun all day, SE + SW) edges 4503 (best view); asked Raed whether sun should count as heat.
+- Sun counts both ways (Raed, 3 Dec: "the sun could be positive and negative based on the standard needs of sun for each apartment"):
+  enough sun = hours of direct sun on the glass on 21 March against BRE 209 / EN 17037 (1.5 h minimum = 5, 3 h medium = 7.5, 4 h high = 10,
+  `v2Need`); summer heat = clear-sky direct sun on the glass noon to sunset, 15 May–15 Sep (`v2Dni` Meinel with Kasten–Young air mass,
+  `v2Irr` on vertical glass; a corner home averages its sides), against glass facing due west (≈2.8 kWh/m² a day) → 10 none, 0 west.
+  Home sun = the mean of the two. Every home on level 45 meets the high level (4.8–11.9 h); summer heat ranks them: SW 2.3, NW 1.6,
+  SE 0.1, NE 0 kWh/m². Home scores: 4503 8.2 (best view), 4508 8.0 (cooler, south corner), 4504 6.9, 4501/02 6.3, 4507 5.6, 4505/06 4.6.
 
 ## Where we stopped (1 Dec 2026)
 
