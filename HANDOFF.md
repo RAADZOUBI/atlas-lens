@@ -320,6 +320,19 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   On 3 Dec at the demo price: investor Avoid 4.2, yield Thin income 4.6, end-user Strong fit 8.0, flipper Hold to handover 2.8.
   Raed, 3 Dec: "the data is demo! no need to be true, but the cards and what data we need to add is the important" — keep the demo
   price; spend the effort on the cards and on the list of data each card needs, not on checking demo numbers.
+  Money and verdicts live behind `?bones` since 3 Dec (main b7c091a).
+- **Timing and the buyer match** (Raed, 3 Dec: "yes please" to Timing and Buyer match first; on `layers`, not live).
+  `v2Time()`: Buy / Hold / Wait from Creek Harbour's price series (`chAt`, published to Q3 2026, demo forecast after): prices now
+  against the two-year high, the next 12 months, supply ahead (`supRatio`), sales pace (`liqAt`), the Blue Line ahead (best 12–36
+  months before 9 Sep 2029); phase from the 12-month change and its turn; window = 3 months before to 6 after the month the next
+  12 months turn up ≥1%; weights follow the buyer's horizon. Card `v2Timing()` on the district and home stops; `MET.v2tim`.
+  Buyer match (Holmes' cold read, Afile): the For menu (`#v2aum`, now a dialog) asks five questions (`V2Q`: what for, who lives there,
+  getting around, how long, what matters most), saved in localStorage `atlasLens.afile` (`V2.af`). "What for" applies the preset
+  (`applyPreset`), so S.buyer and the layers follow; `v2LifeW()` re-weights Life from the answers (so the Atlas score changes per
+  buyer); `v2Match()` scores five dimensions → match %, strongest, biggest gap, and Present / Present and explain the gap / Show
+  alternatives (75 / 55). Home stop: match, verdict, timing, scores | layout, money, rent and yield, light, the AI-render label.
+  Phone: the questions open as a bottom sheet. Test: `tools/test/tmatch.js <tag> desk|phone` (no page errors on both).
+  Next (Raed): "work out the graphic layer for the filters".
 
 ## Where we stopped (1 Dec 2026)
 
