@@ -1221,6 +1221,46 @@ body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
 .flsl{display:grid;gap:1px;margin-top:6px}
 .flsl>div{display:flex;align-items:center;gap:8px;margin:0 -4px;padding:3px 4px;font:500 11px/1.3 "IBM Plex Mono",monospace;color:#eef3fa}
 .flsl .v2cb{position:static;width:18px;height:18px;font-size:11px;box-shadow:none}
+/* the investor's rows: a legend under the switch (price steps, handover years) */
+.flrw.ni{grid-template-columns:32px minmax(0,1fr) auto}
+.flrw .flx{grid-column:2/-1;margin-top:2px}
+.flrw.off .flx{opacity:.45}
+.flbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flbar i{height:8px}
+.flbk{display:flex;justify-content:space-around;margin-top:4px;font:500 9.5px "IBM Plex Mono",monospace;color:#9fb6c8}
+.flx small{display:block;margin-top:5px;font:400 9.5px/1.35 "IBM Plex Mono",monospace;color:#7d93a6}
+.flyr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 9.5px "IBM Plex Mono",monospace}
+.flyr span{padding:2px 6px;border:1px solid var(--yc);color:var(--yt)}
+.flyr em{margin-left:2px;padding:1px 4px;border:1px solid rgba(255,138,127,.5);font-style:normal;font-size:8.5px;letter-spacing:.08em;color:#ff8a7f}
+.flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#ff8a7f}
+.fli .b{fill:none;stroke:#6f9cf0;stroke-width:2.2;stroke-dasharray:5 3}.fli .bs{fill:#040b14;stroke:#6f9cf0;stroke-width:2.2}
+/* on the map: price by district, the Blue Line, building sites by handover year */
+#gflt .flpx{stroke-width:1.1px;fill-opacity:.2;stroke-opacity:.7;stroke-linejoin:round}
+#gflt .flpx.s0{fill:#1b4f7a;stroke:#2f6fa5}#gflt .flpx.s1{fill:#227fae;stroke:#4aa6d6}#gflt .flpx.s2{fill:#38c4e8;stroke:#38c4e8}
+#gflt .flpx.s3{fill:#f5c96b;stroke:#f5c96b}#gflt .flpx.s4{fill:#f59e0b;stroke:#f59e0b}
+#gflt .flpx.isl{stroke-width:1.8px;stroke-opacity:.95}
+#gflt .flpx.nh{fill:url(#flhatch);fill-opacity:1;stroke:#6f8aa0;stroke-dasharray:4 4;stroke-opacity:.5}
+body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.24}
+body.bn2 #gflt .flpx{fill-opacity:.17;stroke-opacity:.6}body.bn2 #gflt .flpx.s0{stroke:#1b4f7a}body.bn2 #gflt .flpx.s3{stroke:#c99a2e}
+#gflt .flpc rect{fill:rgba(4,11,20,.9);stroke:var(--sb);stroke-width:1px}
+#gflt .flpc text{stroke-width:0}
+#gflt .flpc .n{fill:var(--st);font-size:10px;letter-spacing:.12em}
+#gflt .flpc .p{fill:#eef3fa;font-size:12px;letter-spacing:.02em}
+#gflt .flpc .dn{fill:#ff8a7f}#gflt .flpc .up{fill:#4ade80}
+#gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:7px;stroke-opacity:.22;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3px}
+#gflt .flbr{fill:none;stroke:#3b78e7;stroke-width:1.4px;stroke-dasharray:2 5}
+#gflt .flbs .h{fill:none;stroke:#3b78e7;stroke-width:5px;stroke-opacity:.25}
+#gflt .flbs .c{fill:#040b14;stroke:#3b78e7;stroke-width:2.6px}
+#gflt .flbs.near .c{stroke:#6f9cf0;stroke-width:3px}
+#gflt .flbls.open .flbs .c{fill:#3b78e7}
+body.bn2 #gflt .flbd{stroke:#1d4aa8}body.bn2 #gflt .flbg{stroke-opacity:.16}body.bn2 #gflt .flbr{stroke:#1d4aa8}
+body.bn2 #gflt .flbs .c{fill:#fff;stroke:#1d4aa8}body.bn2 #gflt .flbls.open .flbs .c{fill:#1d4aa8}
+#gflt .flsu{fill:var(--yc);fill-opacity:.12;stroke:var(--yc);stroke-width:1.4px;stroke-dasharray:5 3;stroke-opacity:.9;stroke-linejoin:round}
+body.bn2 #gflt .flsu{fill-opacity:.5;stroke-dasharray:none;stroke-width:1.8px}
+#gflt .flsg line{stroke:var(--yc);stroke-width:1.2px}
+#gflt .flsg rect{fill:var(--yb);stroke:var(--yc);stroke-width:1px}
+#gflt .flsg text{fill:var(--yt);font-size:10px;text-anchor:middle;stroke-width:0}
 </style>
 </head>
 <body>
