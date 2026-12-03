@@ -373,7 +373,7 @@ function flDraw(C,j){
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);return}
   FL.g.style.display='';flBnSites(P);
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
-  const B=(V2.taken||V2.box||[]).slice(),city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
+  const B=[...(V2.taken||V2.box||[]),...(typeof MT!=='undefined'&&MT.box&&document.body.classList.contains('xr2')?MT.box:[])],city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
   const box=(q,Hm,e)=>({x:q.X-e,y:q.Y-Hm-e,w:2*e,h:2*e});
   // the story's places first: their heads are kept before anything else is placed
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p)),vis=[],I=[];

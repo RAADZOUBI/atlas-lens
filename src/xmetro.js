@@ -258,8 +258,8 @@ function mtFrameB(on){
 function mtWalkTxt(s){const H=xmHome(),d=Math.hypot(s.x-H.x,s.y-H.y);return s.walk>0&&s.walk<4000?`${Math.max(1,Math.round(s.walk/80))} min walk`:fmD(d)}
 function mtLabels(C){
   const root=$('#mtl');if(!root)return;
-  const on=MT.st===2&&subOn('xmetro')&&XR.P>=1&&(BN.M<=0||BN.M>=1);root.hidden=!on;if(!on)return;
-  const H=xmHome(),dn=Math.min(v2On()?4:99,S.dens==='low'?4:S.dens==='high'?11:7),bx=v2Boxes();if(document.body.classList.contains('bn2')&&BNBOX)for(const b of BNBOX)bx.push(b);
+  const on=MT.st===2&&subOn('xmetro')&&XR.P>=1&&(BN.M<=0||BN.M>=1);root.hidden=!on;MT.box=[];if(!on)return;
+  const H=xmHome(),dn=Math.min(v2On()?4:99,S.dens==='low'?4:S.dens==='high'?11:7),bx=v2On()&&V2.taken?V2.taken.slice():v2Boxes();if(document.body.classList.contains('bn2')&&BNBOX)for(const b of BNBOX)bx.push(b);
   const F=XF.C?[XF.T[0],XF.T[1]]:[H.x,H.y];
   const os=MT.sts.map(s=>({s,q:prj(C,[s.x,s.y,MT.lm&&MT.lm.s===s.i?MT.lm.h+6:s.lvl>0?s.z+10:3]),d:Math.hypot(s.x-F[0],s.y-F[1])})).filter(o=>o.q.front).sort((a,b)=>a.d-b.d);
   let n=0;
@@ -272,8 +272,9 @@ function mtLabels(C){
     const w=el._w||150,h=el._h||32,x=o.q.X-w/2,y=o.q.Y-h-12;
     if(x<LW.l+6||x+w>LW.r-6||y<LW.t+36||y+h>LW.b-26){el.hidden=true;continue}
     const r={x:x-3,y:y-3,w:w+6,h:h+6};if(bx.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y)){el.hidden=true;continue}
-    bx.push(r);el.hidden=false;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;n++}
+    bx.push(r);MT.box.push(r);el.hidden=false;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;n++}
   for(const e of MT.lab.slice(n))e.hidden=true;
+  const sg=MT.box.map(b=>Math.round(b.x/4)+','+Math.round(b.y/4)).join('|');if(sg!==MT.bsg){MT.bsg=sg;if(FLREADY&&flOn())dirty=true}   // the buyer's layer redraws clear of them
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#mtl .mtl');if(!b)return;const i=+b.dataset.i,k=XM.sts.findIndex(s=>s.mt&&s.mt.i===i);if(k<0)return;
   if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;xmChip();say(xmTitle(XM.sel))});
