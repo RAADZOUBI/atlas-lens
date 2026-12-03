@@ -1101,6 +1101,32 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2tag{display:inline-block;margin:11px 0 0;padding:3px 7px;border:1px solid rgba(255,111,174,.6);color:#ff9fc8;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
 .v2go2{margin-top:10px;height:34px;padding:0 12px;border:1px solid var(--v2c);background:rgba(56,225,255,.12);color:#f2fbff;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 .v2go2:hover{background:rgba(56,225,255,.22)}
+
+/* Atlas scores, calculated: the composite, the four rings, the parts of the chosen one; the eight homes scored */
+.v2calc{padding:2px 5px;border:1px solid rgba(56,225,255,.6);color:#9ff0ff;font-size:9px;letter-spacing:.1em}
+.v2atl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:10px -4px 0;padding:2px 4px}
+.v2atl b{font:700 34px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-shadow:0 0 12px rgba(56,225,255,.45)}
+.v2atl>span{font:500 12px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2atl small{flex-basis:100%;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--v2n)}
+.v2mic{margin-top:6px;padding-top:8px;border-top:1px solid rgba(110,210,255,.12)}
+.v2mic .v2s{margin:0 0 6px}
+.v2mr{display:grid;grid-template-columns:minmax(0,1fr) 64px 26px 30px;gap:2px 8px;align-items:center;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
+.v2mr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2mr>span em{margin-left:5px;font-style:normal;font-size:9px;color:var(--v2n)}
+.v2mr>i{height:5px;background:rgba(56,225,255,.1)}.v2mr>i b{display:block;height:100%;background:linear-gradient(90deg,rgba(56,225,255,.3),var(--v2c))}
+.v2mr>strong{font-weight:600;text-align:right}
+.v2mr>small{grid-column:1/-1;font-size:9.5px;line-height:1.35;color:var(--v2n)}
+.v2g{justify-self:end;padding:1px 4px;border:1px solid;font:600 8px/1.2 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.v2g.calc{border-color:rgba(56,225,255,.55);color:#9ff0ff}.v2g.pub{border-color:rgba(61,220,151,.55);color:var(--v2up)}.v2g.demo{border-color:rgba(255,111,174,.6);color:#ff9fc8}
+.v2lnk{margin-left:4px;padding:0;border:0;background:none;color:var(--v2c);font:inherit;text-decoration:underline;cursor:pointer}
+.v2key{float:right;font-size:9.5px;color:var(--v2n)}.v2key i{display:inline-block;width:8px;height:8px;margin:0 3px 0 8px;vertical-align:-1px}
+.v2key i.l,.v2hs .mb i.l{background:var(--v2g)}.v2key i.v,.v2hs .mb i.v{background:var(--v2c)}.v2key i.c,.v2hs .mb i.c{background:#c9d3e3}
+.v2hs{display:grid;gap:1px;margin-top:2px}
+.v2hs>div{display:grid;grid-template-columns:38px minmax(0,1fr) 58px 28px;gap:0 8px;align-items:center;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2hs b{font-weight:600;color:var(--v2t)}.v2hs span{min-width:0}
+.v2hs small{display:block;font-size:9.5px;color:var(--v2n);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2hs .mb{display:grid;gap:2px}.v2hs .mb i{display:block;height:3px;min-width:2px}
+.v2hs strong{font:700 15px Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-align:right}.v2hs strong.top{color:var(--v2g2)}
+.v2hs>div.hi{background:rgba(245,184,61,.1);box-shadow:inset 2px 0 0 var(--v2g)}.v2hs>div.hi b,.v2hs>div.hi span{color:var(--v2g2)}
 </style>
 </head>
 <body>
@@ -7847,7 +7873,9 @@ function v2Init(){
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
   v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
-  if(window.__lens)window.__lens.v2=()=>({ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real'});
+  if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
+    sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
+    units:A.U.map(u=>[u.no,Math.round(u.h),f(u.light),f(u.view),u.corner,f(u.q)])}};
 }
 
 // ---- the plate and the place menu ----
@@ -7912,7 +7940,9 @@ function v2Kp(j){
   if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
     k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),tv('cw2State',TV.cw2State(S.t)),'cw2Time')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Prog');
   if(g==='floor')return k('Home 4503',`3<small> BR</small>`,'west corner · level 45','h45Home')+k('Size',`${cu(H45FT)}<small> ft²</small>`,`${Math.round(H45FT/10.764)} m² · 3D model`,'h45Home')+
-    k('Price · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Faces',`259°<small> W</small>`,'Burj Khalifa','h45Face');
+    k('Price · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price')+
+    (()=>{const U=v2Units(),me=U.find(u=>u.no==='03'),rk=[...U].sort((a,b)=>b.q-a.q).indexOf(me)+1;
+      return k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,rk===1?'the best on the floor':`${rk}${rk===2?'nd':rk===3?'rd':'th'} of 8 on the floor`,'v2u03','gold')})();
   if(g==='home'){const sn=sunSel(),lit=glassLit(sn);
     return k('Bedrooms','3','walk-in · 2 baths','h45Layout')+k('Living & dining',`45<small> m²</small>`,'7.5 × 6.0 m','h45Living')+
       k('Corner glass',`2<small> sides</small>`,'south-west and north-west','h45Face')+k('Sun on the glass',lit?'Yes':'No',`at ${fmT(sn.t)}`,'sunNow',lit?'gold':'')}
@@ -7976,10 +8006,6 @@ function v2Sun(j,t){
     `${v2r('sunT','Sunrise · sunset',`${fmT(D.rise)} · ${fmT(D.set)}`,`daylight ${Math.floor(dl/60)}h ${String(Math.round(dl%60)).padStart(2,'0')}m`)}`+
     (j===6&&D.gPm!=null?v2r('sunT','Golden hour',`from ${fmT(D.gPm)}`,`the sun sets at ${fmB(D.setAz)}`):'')+`</div>`);
 }
-function v2Floor(){
-  return v2c('Level 45 · 8 homes',`<p class="v2s">4503 is the west corner, glass on two sides</p><div class="v2fl ck" ${v2a('h45Plate','The homes on level 45')}>`+
-    TWU.map(u=>`<div${u.no==='03'?' class="hi"':''}><b>45${u.no}</b><span>${u.type}<small>${esc(u.face)}</small></span><em>${fmI(u.ft)} ft²</em></div>`).join('')+`</div>`);
-}
 function v2Layout(){
   const R=H45R.map(r=>[r.n,r.a,r.k==='living']).sort((a,b)=>b[1]-a[1]),mx=R[0][1];
   return v2c(`Layout · ${fmI(H45FT)} ft²`,`<p class="v2s">Room by room, m² · from the 3D model</p><div class="v2bars ck" ${v2a('h45Layout','The layout of 4503')}>`+
@@ -7997,12 +8023,105 @@ function v2View(){
 function v2Next(){
   return v2c('What comes next',`<p class="v2sig">From one home to the whole market: the plan for Atlas.</p><button type="button" class="v2go2" data-act="road">Open the roadmap ▸</button>`);
 }
-const V2SC=[['Asset','asset','#1A56DB','26,86,219'],['Life','life','#0EA47A','14,164,122'],['Pulse','pulse','#F59E0B','245,158,11'],['Alpha','alpha','#8B5CF6','139,92,246']];
-function v2Scores(){
-  const v=Object.fromEntries(SCORE.map(s=>[s[0],s[1]])),r=24,cf=2*Math.PI*r;
-  return v2c('Atlas scores <span class="v2demo">DEMO</span>',`<div class="v2rings">${V2SC.map(([n,m,c,rgb])=>`<button type="button" data-xm="${m}" aria-pressed="${XR.want&&XM.metric===m}" title="${n}: colour the X-ray grid by it">`+
-    `<span class="rg"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},.25)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v[n]/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${v[n].toFixed(1)}</b></span><span>${n}</span></button>`).join('')}</div>`+
-    `<p class="v2n ck" ${v2a('cw2Score')}>Atlas score <b>${ATLAS.toFixed(1)}</b> / 10 · tap a ring to colour the X-ray grid by it</p>`);
+// ---------- Atlas scores, calculated (Raed, 3 Dec: "more data, scoring system, micro scoring") ----------
+// Every score is built from micro-scores 0-10 measured from data the lens already has, each tagged with where it comes from:
+// calc (computed here from the map, the 3D model or the sun), pub (published market data), demo (made up for the design pass).
+//   Life  = daily life: the metro on foot along the streets (open at the rail date), park, shop, mosque on foot, school and clinic by car (OSM)
+//   Asset = the home itself: light, view, corner (3D model and sun), its delivery (DLD progress), its income (published yield)
+//   Pulse = the market now: price trend and resale volume (published), new supply against sales (demo model)
+//   Alpha = what the price does not show yet: value for money (against the demo price), the Blue Line before it opens
+//   Atlas = Asset 35% + Pulse 25% + Alpha 20% + Life 20% (the engine's weights)
+Object.assign(SRCS,{osm:['OpenStreetMap contributors: places, streets and metro stations (ODbL)','https://www.openstreetmap.org/copyright']});
+const V2NEAR0=[['Swiss International Scientific School',1663],['Mediclinic',750],['a park',376],['Spinneys',486],['a mosque',1186]];   // from 4503 in a straight line (the X-ray's data), until it loads
+const V2FAC={'01':[234],'02':[234],'03':[234,324],'04':[324,54],'05':[54],'06':[54],'07':[54,144],'08':[144,234]};   // the bearings of each level-45 home's glass (the tower's four sides)
+const V2VW=[['burj',3],['creek',2],['m_dt',1.5],['sea',1.5],['rak',1],['canal',1],['ctower',.5],['difc',.5],['frame',.5]];   // what is worth seeing, Atlas's weights
+const V2AW={asset:.35,pulse:.25,alpha:.2,life:.2};
+const V2SC=[['asset','Asset','#1A56DB','26,86,219'],['life','Life','#0EA47A','14,164,122'],['pulse','Pulse','#F59E0B','245,158,11'],['alpha','Alpha','#8B5CF6','139,92,246']];
+const v2fw=t=>clamp((30-t)/22,0,1)*10,v2fd=t=>clamp((20-t)/14,0,1)*10,v2lin=(v,a,b)=>clamp((v-a)/(b-a),0,1)*10;   // on foot up to 30 min, by car up to 20 (the X-ray grid's curves)
+let V2SUN=null;
+// hours of direct sun a year on each home's glass: the 15th of every month, every 10 minutes, the sun over 0.5° and in front of the glass (before shade from other towers)
+function v2SunYear(){
+  if(V2SUN)return V2SUN;const y=dxbNow().y,c={};for(const k in V2FAC)c[k]=0;
+  for(let mo=1;mo<=12;mo++)for(let t=0;t<1440;t+=10){const s=sunPos(dxbDate(y,mo,15,t));if(s.el<=.5)continue;for(const k in V2FAC)if(V2FAC[k].some(f=>Math.abs(rel(s.az-f))<90))c[k]+=10}
+  V2SUN={};for(const k in c)V2SUN[k]=c[k]/60*365/12;return V2SUN;
+}
+// the eight homes on level 45: light, view and corner, and their home score (light 2 : view 3 : corner 1)
+function v2Units(){
+  const sun=v2SunYear(),mx=Math.max(...Object.values(sun)),tw=V2VW.reduce((a,v)=>a+v[1],0);
+  return TWU.map(u=>{const fs=V2FAC[u.no],seen=V2VW.filter(([id])=>PI[id]&&fs.some(f=>Math.abs(rel(PI[id].b-f))<60));
+    const light=sun[u.no]/mx*10,view=seen.reduce((a,v)=>a+v[1],0)/tw*10,corner=fs.length>1?10:5;
+    return {no:u.no,u,fs,h:sun[u.no],light,view,corner,seen:seen.map(v=>v[0]==='m_dt'?'Downtown':PI[v[0]].n),q:(2*light+3*view+corner)/6}});
+}
+// daily life from 4503: the X-ray's places when loaded; the metro along the streets, open at the rail date
+function v2Place(){
+  let near=V2NEAR0;
+  if(XM.st===2&&XM.po.length&&XR.U){const H=XR.U.uHome.value;near=[0,1,2,3,4].map(k=>{let b=null;for(const p of XM.po){if(p.c!==k)continue;const d=Math.hypot(p.x-H.x,p.y-H.y);if(!b||d<b[1])b=[p.n||V2NEAR0[k][0],d]}return b||V2NEAR0[k]})}
+  const blue=S.t>=BLUE,all=MT.st===2&&MT.sts.length&&XR.U?(()=>{const H=XR.U.uHome.value;return MT.sts.map(s=>[s.n,s.lines,s.con?1:0,s.walk>0&&s.walk<4000?s.walk:0,Math.hypot(s.x-H.x,s.y-H.y)])})():V2MT0;
+  const st=all.filter(r=>r[3]>0&&(!r[2]||blue)).sort((a,b)=>a[3]-b[3])[0],mw=st?Math.max(1,Math.round(st[3]/80)):0;
+  const nb=all.filter(r=>r[3]>0&&r[2]&&!blue).sort((a,b)=>a[3]-b[3])[0];
+  const W=k=>xmWalk(near[k][1]),D=k=>xmDrive(near[k][1]);
+  return [
+    {n:'Metro on foot',v:mw?v2fw(mw):0,d:mw?`${st[0]} · ${mw} min along the streets`:`No open station within a walk${nb?` · ${nb[0]} opens 9 Sep 2029, ${Math.max(1,Math.round(nb[3]/80))} min`:''}`,g:'calc'},
+    {n:'School by car',v:v2fd(D(0)),d:`${near[0][0]} · ${D(0)} min`,g:'calc'},
+    {n:'Clinic by car',v:v2fd(D(1)),d:`${near[1][0]} · ${D(1)} min`,g:'calc'},
+    {n:'Park on foot',v:v2fw(W(2)),d:`${near[2][0]} · ${W(2)} min`,g:'calc'},
+    {n:'Shop on foot',v:v2fw(W(3)),d:`${near[3][0]} · ${W(3)} min`,g:'calc'},
+    {n:'Mosque on foot',v:v2fw(W(4)),d:`${near[4][0]} · ${W(4)} min`,g:'calc'}];
+}
+// the four scores and the Atlas score of home 4503 at the rail date, for the chosen buyer
+function v2Atlas(){
+  const P=v2Place(),U=v2Units(),me=U.find(u=>u.no==='03'),blue=S.t>=BLUE,prog=S.t>=HANDOVER?100:cw2Prog(S.t);
+  const wl=S.buyer==='enduser'?[.12,.3,.2,.23,.12,.03]:S.buyer?[.35,.12,.12,.13,.23,.05]:[.25,.2,.17,.18,.15,.05];
+  P.forEach((p,i)=>{p.w=wl[i]});
+  const prem=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ratio=supRatio(S.t);
+  const fest=(MT.st===2&&MT.sts.length?MT.sts.map(s=>[s.n,s.walk]).find(r=>r[0]==='Dubai Festival City'):null)||[V2MT0[0][0],V2MT0[0][3]],fm=Math.max(1,Math.round(fest[1]/80));
+  const S4={
+    asset:[{n:'Light',v:me.light,w:.2,d:`${fmI(me.h)} h of direct sun a year on the glass · the floor's sunniest home is 10`,g:'calc'},
+      {n:'View',v:me.view,w:.3,d:`Faces ${me.seen.slice(0,4).join(', ')}`,g:'calc'},
+      {n:'Corner',v:me.corner,w:.1,d:me.fs.length>1?'Glass on two sides':'Glass on one side',g:'calc'},
+      {n:'Delivery',v:prog/10,w:.2,d:`${prog}% built at the rail date · DLD 82% on 31 Jul 2026`,g:'pub'},
+      {n:'Income',v:v2lin(5.56,4,8),w:.2,d:'5.56% gross yield, Creek Harbour resale, Q3 2026 · 4% = 0, 8% = 10',g:'pub'}],
+    life:P,
+    pulse:[{n:'Price trend',v:v2lin(MKT.m_dch[1],-10,10),w:.4,d:`${MKT.m_dch[1]}% since spring · −10% = 0, +10% = 10`,g:'pub'},
+      {n:'Sales',v:v2lin(-28.1,-40,40),w:.3,d:'294 resale deals in Q3, −28.1% on a year · −40% = 0, +40% = 10',g:'pub'},
+      {n:'New supply',v:v2lin(ratio,2.5,.5),w:.3,d:`Homes handed over in a year: ${ratio.toFixed(1)}× what the district sells · 2.5× = 0`,g:'demo'}],
+    alpha:[{n:'Value for money',v:clamp(me.q-prem/5,0,10),w:.5,d:`Home score ${me.q.toFixed(1)} against a price ${prem}% over the area median (demo price) · 1 point a 5%`,g:'demo'},
+      {n:'Blue Line ahead',v:blue?0:v2fw(fm),w:.5,d:blue?'Open: in the price now':`Dubai Festival City, ${fm} min on foot from 9 Sep 2029`,g:'calc'}]};
+  const sc={};for(const k in S4){const a=S4[k];sc[k]={parts:a,v:a.reduce((t,p)=>t+p.v*p.w,0)/a.reduce((t,p)=>t+p.w,0),demo:a.some(p=>p.g==='demo')}}
+  sc.atlas=Object.keys(V2AW).reduce((t,k)=>t+sc[k].v*V2AW[k],0);
+  return {sc,U,me};
+}
+// the score cards behind the rings (the standard data card: the numbers, how they were made, the sources)
+const V2SN={asset:'Asset · the home itself',life:'Life · daily life from 4503',pulse:'Pulse · the market now',alpha:'Alpha · what the price does not show yet'};
+const V2SH={asset:'Light, view and corner from the 3D model and the sun (2 : 3 : 1); delivery from the DLD inspection; income from the published gross yield.',
+  life:'Places from OpenStreetMap. On foot: the metro along the mapped streets (a station counts once it is open: the Blue Line from 9 Sep 2029); park, shop and mosque as the crow flies × 1.3 at 80 m a minute. By car: × 1.4 at 27 km/h. A score is 10 up to 8 minutes on foot (6 by car) and 0 from 30 (20). The weights follow the buyer chosen in "For".',
+  pulse:'Price trend and resale volume from the published market reports; new supply from the demo supply wave (homes handed over in the next twelve months against what the district sells in a year).',
+  alpha:'Value for money: the home score less one point for every 5% the price sits over the Creek Harbour median (the price of 4503 is demo). Blue Line ahead: the walk to Dubai Festival City station until the line opens; then it is in the price.'};
+const V2SS={asset:['geo','noaa','dub1','mpq3'],life:['osm','ktblue'],pulse:['wgavg','mpq3','demo'],alpha:['demo','ktblue','osm']};
+for(const k of ['asset','life','pulse','alpha'])MET['v2sc_'+k]={t:()=>V2SN[k],g:k==='life'?'calc':'ctx',v:()=>`${v2Atlas().sc[k].v.toFixed(1)} / 10`,
+  r:()=>v2Atlas().sc[k].parts.map(p=>[`${p.n} · ${Math.round(p.w*100)}%`,`${p.v.toFixed(1)} · ${p.d}${p.g==='demo'?' (demo)':''}`]),h:V2SH[k],s:V2SS[k]};
+MET.v2sc_atlas={t:'Atlas score · home 4503',g:'ctx',v:()=>`${v2Atlas().sc.atlas.toFixed(1)} / 10`,
+  r:()=>{const a=v2Atlas().sc;return Object.keys(V2AW).map(k=>[`${V2SN[k].split(' · ')[0]} · ${Math.round(V2AW[k]*100)}%`,`${a[k].v.toFixed(1)}${a[k].demo?' (part demo)':''}`])},
+  h:'The engine\'s weights: Asset 35%, Pulse 25%, Alpha 20%, Life 20%. Each score is built from micro-scores 0 to 10; open each ring for its parts.',s:['atlas','osm','geo','mpq3','demo']};
+for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
+  r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],['Direct sun on the glass',`${fmI(x.h)} h a year`],['Light',`${x.light.toFixed(1)} / 10`],['In view',x.seen.join(', ')||'the canal side'],['View',`${x.view.toFixed(1)} / 10`],['Corner',x.fs.length>1?'two sides · 10':'one side · 5']]},
+  h:'From the 3D model: which way each home\'s glass faces. Light: hours of direct sun a year on that glass (the 15th of every month, every 10 minutes; before shade from other towers), against the sunniest home on the floor. View: what lies within 60° of the glass, weighted (Burj Khalifa 3, the Creek 2, Downtown 1.5, the Gulf 1.5, Ras Al Khor 1, the canal 1, the rest 0.5). Home score: light 2 : view 3 : corner 1.',s:['geo','noaa']};
+const v2tg=g=>`<u class="v2g ${g}" title="${g==='calc'?'Computed here':g==='pub'?'Published':'Demo'}">${g==='calc'?'calc':g==='pub'?'pub':'demo'}</u>`;
+function v2Scores(j){
+  const {sc}=v2Atlas(),def={city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
+  const rings=V2SC.map(([m,n,c,rgb])=>`<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: its parts">`+
+    `<span class="rg"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},.25)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(sc[m].v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${sc[m].v.toFixed(1)}</b></span><span>${n}${sc[m].demo?'*':''}</span></button>`).join('');
+  const mic=a.parts.map(p=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${p.n}<em>${Math.round(p.w*100)}%</em></span><i><b style="width:${(p.v*10).toFixed(0)}%"></b></i><strong>${p.v.toFixed(1)}</strong>${v2tg(p.g)}<small>${esc(p.d)}</small></div>`).join('');
+  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${sc.atlas.toFixed(1)}</b><span>/ 10</span><small>Asset 35 · Pulse 25 · Alpha 20 · Life 20${S.buyer?` · for ${BUY[S.buyer].n.toLowerCase()}`:''}</small></div>`+
+    `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]}</p>${mic}</div>`+
+    `<p class="v2n">* part demo. Tap a ring for its parts, a part for the numbers and sources.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
+}
+// level 45: the eight homes, scored
+function v2Floor(){
+  const U=v2Units(),best=Math.max(...U.map(u=>u.q));
+  return v2c('Level 45 · 8 homes, scored',`<p class="v2s">Light, view and corner · 3D model and the sun <span class="v2key"><i class="l"></i>light <i class="v"></i>view <i class="c"></i>corner</span></p><div class="v2hs">`+
+    U.map(x=>`<div class="ck${x.no==='03'?' hi':''}" ${v2a('v2u'+x.no,`Home 45${x.no}: its scores`)}><b>45${x.no}</b><span>${x.u.type} · ${fmI(x.u.ft)} ft²<small>${esc(x.u.face)}</small></span>`+
+      `<i class="mb"><i class="l" style="width:${(x.light*10).toFixed(0)}%"></i><i class="v" style="width:${(x.view*10).toFixed(0)}%"></i><i class="c" style="width:${(x.corner*10).toFixed(0)}%"></i></i><strong${x.q===best?' class="top"':''}>${x.q.toFixed(1)}</strong></div>`).join('')+`</div>`);
 }
 function v2Home(){
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),r=35,cf=2*Math.PI*r,ab=BN.above&&BN.above.length?` · ${BN.above.length} towers above`:'';
@@ -8054,9 +8173,10 @@ function v2Render(j,anim){
   if(j==null||j<0)j=cur;
   const first=V2.j!==j;V2.j=j;
   const kp=$('#v2kp'),cL=$('#v2L'),cR=$('#v2R');
-  const g=v2G(j),C={city:[v2Market()+v2Prices()+v2Scores(),0],district:[v2Prices()+v2Resale()+v2Scores(),0],project:[v2Pricing()+v2Project()+v2Scores(),0],
-    tower:[v2Tower()+v2Constr()+v2Build(),v2Where()+v2Sun(j,'Sun on the tower')],floor:[v2Floor()+v2Build(),v2Sun(j,'Sun and light')],
-    home:[v2Layout(),v2Sun(j,'Light today')+v2Pic()],view:[v2View(),v2Sun(j,'Sun and sunset')+v2Next()]}[g];
+  const g=v2G(j),sc=()=>v2Scores(j);
+  const C=g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
+    g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
+    g==='home'?[v2Layout()+sc(),v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
   const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
   const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,C[0]),c=v2Set(cR,right);v2Set($('#v2st'),v2Story(j));
   dirty=true;   // the callouts compare their words on the next frame
@@ -8110,6 +8230,7 @@ function v2Story(j){
 function v2Tv(){
   if(!v2On())return;const c=$('#v2hr');if(!c)return;
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),cf=2*Math.PI*35;c.setAttribute('stroke-dasharray',`${(p/100*cf).toFixed(1)} ${cf.toFixed(1)}`);
+  const key=`${S.t>=BLUE}|${p}|${Math.floor(S.t)}`;if(V2.tk!==key){const first=V2.tk==null;V2.tk=key;if(!first)v2Render(shownL,false)}
 }
 
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
@@ -8117,6 +8238,7 @@ document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
+  if(el=c('[data-v2sc]')){V2.scU=el.dataset.v2sc;v2Render(shownL,false);return}
   if(c('#v2pl')){v2Menu(V2.menu==='pl'?'':'pl');return}
   if(c('#v2au')){v2Menu(V2.menu==='au'?'':'au');return}
   if(c('#v2ly')){v2Drawer('lay');return}
