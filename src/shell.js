@@ -605,7 +605,7 @@ function v2Callouts(C,j){
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
     const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
     // the number sits on its point; another callout's box there leaves it out
-    const bh=c.fl?9.5:12,nb={x:r.X-bh-1,y:r.Y-bh-1,w:2*bh+2,h:2*bh+2};if(hit(nb)){el.hidden=true;continue}
+    const bh=c.fl?9.5:12,nb={x:r.X-bh-1,y:r.Y-bh-1,w:2*bh+2,h:2*bh+2};if(hit(nb)){el.hidden=true;if(hd)V2.box.push(hd);continue}
     cb.style.transform=`translate(${(r.X-bh).toFixed(1)}px,${(r.Y-bh).toFixed(1)}px)`;V2.box.push(nb);if(hd)V2.box.push(hd);if(c.skip)V2.skip.add(c.skip);
     if(!w){cx.hidden=true;continue}
     // the box beside it: right, left, above, below, then a little up or down; none free, the number alone

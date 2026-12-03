@@ -173,7 +173,7 @@ function flFocusList(){
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
     const S=(isPhone()?FLSTP:FLST).fx,o=Math.round(S.R*.74);
-    return {at:()=>[p.x,p.y,0],dyf:Y=>-(flMastH(Y,S)+o),dx:o,hb:[-o,o,S.R+10],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
+    return {at:()=>[p.x,p.y,0],dyf:Y=>-(flMastH(Y,S)+o),dx:o,hb:[-o,o,S.R+6],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
       h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
   }).filter(Boolean);
 }
@@ -378,7 +378,7 @@ function flDraw(C,j){
   // the story's places first: their heads are kept before anything else is placed
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p)),vis=[],I=[];
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
-    for(const v of vis)if(v.f){const S=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,S);I.push(v);B.push(box(v.q,v.H,S.R+10))}}
+    for(const v of vis)if(v.f){const S=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,S);I.push(v);B.push(box(v.q,v.H,S.R+6))}}
   // then value tags, the Blue Line, supply tags
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
@@ -392,7 +392,7 @@ function flDraw(C,j){
   for(const k of [...ko,...[0,1,2,3,4,5].filter(k=>!ko.includes(k))]){
     const L=vis.filter(v=>!v.f&&v.s.on&&v.s.k===k&&!fv.some(f=>f.s.k===k&&near(f,v))).sort((u,v)=>u.s.p.d-v.s.p.d),used=new Set();
     for(const v of L){if(used.has(v))continue;const m=L.filter(u=>!used.has(u)&&near(u,v));m.forEach(u=>used.add(u));
-      const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?12:10),Hf=flMastH(v.q.Y-(st==='grp'?10:0),S),Hs=Math.min(Hf,S.R+6);let Hm=null;
+      const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?9:6),Hf=flMastH(v.q.Y-(st==='grp'?10:0),S),Hs=Math.min(Hf,S.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
       I.push({...v,st,n:m.length,H:Hm??Hs,so:Hm==null})}}
   // reach: the rings' labels and the routes' badges, each at the first free spot along its line (they can move, the heads can't)
