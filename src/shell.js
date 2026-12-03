@@ -7,8 +7,8 @@
 const V2={menu:'',j:-1,off:false};
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
 // Around you and the metro are counted from the X-ray's OpenStreetMap data once it has loaded; until then these, counted the same way
-const V2AR0={n:[0,1,8,3,3,0],shop:['Spinneys',500],health:['Mediclinic',750],sch3:7};
-const V2MT0=[['Dubai Festival City',[2],1,1040,840,0],['Creek',[1,2],0,0,1100,0],['Emaar Properties',[2],1,0,2400,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
+const V2AR0={n:[0,1,8,3,3,0],shop:['Spinneys',485],health:['Mediclinic',749],sch3:7};
+const V2MT0=[['Dubai Festival City',[2],1,1050,612,0],['Creek',[1,2],0,0,1134,0],['Emaar Properties',[2],1,0,2400,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
 function v2On(){return document.body.classList.contains('lk2')}   // a declaration, so the hooks work before this file runs
 const v2el=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`:''}>${label}</button>`;
@@ -52,9 +52,13 @@ function v2Init(){
 function v2Path(j){
   if(!v2On())return;const l=L[j];if(!l)return;
   $('#v2tn').textContent=l.name;
-  $('#v2ts').textContent=`Layer ${j+1} / ${L.length} · ${l.kind} · ${dateF.format(new Date())}`;
+  v2Sub(j);
   $('#v2pln').textContent=l.short;
   if(V2.menu==='pl')v2PlaceMenu();
+}
+function v2Sub(j){
+  const l=L[j],w=S.wx,el=$('#v2ts');if(!l||!el)return;
+  el.textContent=`${l.kind} · Layer ${j+1}/${L.length} · ${dateF.format(new Date())}${w?` · ${w.t.toFixed(0)}°C · wind ${Math.round(w.ws)} km/h ${card(w.wd)}`:''}`;
 }
 function v2PlaceMenu(){
   const j=base(),pm=$('#v2pm');
@@ -149,12 +153,13 @@ function v2Around(){
 // the three nearest stations, with the walk along the streets when the map has one
 function v2MetroRows(){
   if(MT.st===2&&MT.sts.length&&XR.U){const H=XR.U.uHome.value;
-    return MT.sts.map(s=>[s.n,s.lines,s.con?1:0,s.walk>0&&s.walk<4000?s.walk:0,Math.hypot(s.x-H.x,s.y-H.y),MT.lm&&MT.lm.s===s.i?1:0]).sort((a,b)=>a[4]-b[4]).slice(0,3)}
+    const R=MT.sts.map(s=>[s.n,s.lines,s.con?1:0,s.walk>0&&s.walk<4000?s.walk:0,Math.hypot(s.x-H.x,s.y-H.y),MT.lm&&MT.lm.s===s.i?1:0]).sort((a,b)=>a[4]-b[4]),lm=R.find(r=>r[5]);
+    return lm&&R.indexOf(lm)>2?[R[0],R[1],lm]:R.slice(0,3)}
   return V2MT0;
 }
 function v2Metro(){
   // the Blue Line is still being built: its dot is a ring, as on the map
-  const rows=v2MetroRows().map(([n,ls,con,w,d,lm])=>`<div><span class="v2dots">${ls.map(k=>`<i class="${k===2?'pl':''}" style="--c:${MTH[k]}"></i>`).join('')}</span><span class="v2mn">${esc(n)}<small> · ${ls.map(k=>MTN[k].split(' ')[0]).join(' + ')}${ls.includes(2)?' · 2029':''}${lm?' · 74 m landmark':''}</small></span><b>${w?`${Math.max(1,Math.round(w/80))} min walk`:`${fmD(d)}<small> · no walking route</small>`}</b></div>`).join('');
+  const rows=v2MetroRows().map(([n,ls,con,w,d,lm])=>`<div><span class="v2dots">${ls.map(k=>`<i class="${k===2?'pl':''}" style="--c:${MTH[k]}"></i>`).join('')}</span><span class="v2mn">${esc(n)}<small>${ls.map(k=>MTN[k].split(' ')[0]).join(' + ')}${ls.includes(2)?' · 2029':''}${lm?' · 74 m landmark':''}</small></span><b>${w?`${Math.max(1,Math.round(w/80))} min walk<small>${fmD(w)} on foot</small>`:`${fmD(d)}<small>no walking route</small>`}</b></div>`).join('');
   return v2c('Metro',`<div class="v2mt ck" ${v2a('blue','The Blue Line: when it opens and where')}>${rows}</div><p class="v2n">Walks along the mapped streets (OpenStreetMap). Blue Line stations open 9 Sep 2029 (RTA).</p>`);
 }
 // what was tapped on the map, at the top of the right-hand column
@@ -170,7 +175,7 @@ function v2Render(j,anim){
   const first=V2.j!==j;V2.j=j;
   const kp=$('#v2kp'),cL=$('#v2L'),cR=$('#v2R');
   const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,v2Prices()+v2Resale()+v2Scores()),c=v2Set(cR,v2Sel()+v2Home()+v2Around().h+v2Metro());
-  $('#v2aul').textContent=`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+  v2Sub(base());$('#v2aul').textContent=`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
   if(b)requestAnimationFrame(()=>cL.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'}));
   if((anim||first)&&!reduce){if(a)countUp(kp)}
 }
