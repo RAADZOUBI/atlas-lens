@@ -434,7 +434,7 @@ function flDrawWave(P,B){
     o+=`<line class="ho" x1="${hx.toFixed(1)}" y1="${by0-4}" x2="${hx.toFixed(1)}" y2="${by0+ph}"></line><polygon class="hd" points="${hx.toFixed(1)},${by0-10} ${(hx+5).toFixed(1)},${by0-5} ${hx.toFixed(1)},${by0} ${(hx-5).toFixed(1)},${by0-5}"></polygon>`+
       `<text class="hl" x="${(hx+9).toFixed(1)}" y="${by0+2}">4503 HANDS OVER · DEC 2027</text>`;
     const nt=(S.t-2026)*4;if(nt>=0&&nt<=16){const nx=bx0+bw*nt;o+=`<line class="now" x1="${nx.toFixed(1)}" y1="${by0-4}" x2="${nx.toFixed(1)}" y2="${by0+ph}"></line><text class="nw" x="${(nx-4).toFixed(1)}" y="${by0+ph-4}">NOW</text>`}
-    el.innerHTML=`<div class="flwh"><span>Supply wave · units handing over a quarter <em>DEMO</em></span><b>${fp?`For a flipper: ${n6} sites hand over within 6 months of 4503`:`${n6} sites hand over within 6 months of 4503`}</b></div>`+
+    el.innerHTML=`<div class="flwh"><span>Supply wave · units a quarter <em>DEMO</em></span><b>${fp?`For a flipper: ${n6} sites hand over within 6 months of 4503`:`${n6} sites hand over within 6 months of 4503`}</b></div>`+
       `<svg width="${W}" height="${h-24}" viewBox="0 0 ${W} ${h-24}" role="img" aria-label="Units handing over each quarter from 2026 to 2029, DEMO; 4503 hands over in December 2027">${o}</svg>`}
   const pos=`${x}|${y}`;if(el._p!==pos){el._p=pos;el.style.left=x+'px';el.style.top=y+'px';el.style.width=W+'px'}
   if(el.hidden)el.hidden=false;B.push({x,y,w:W,h});
