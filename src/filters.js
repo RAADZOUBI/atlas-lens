@@ -241,9 +241,9 @@ const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+
 // one dot pattern per district (its class colour, its price as the dot's size), flattened like the ground under the camera
 function flPxDefs(L,fl){
   if(!FL.pdf){FL.pdf=1;
-    for(const x of L){if(x.nh)continue;const col=x.isl?'#f5b83d':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:7,height:7,patternUnits:'userSpaceOnUse'});
-      p.append(flSv('rect',{width:7,height:7,fill:col,'fill-opacity':.05}),flSv('circle',{cx:3.5,cy:3.5,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:.95}));FL.df.appendChild(p)}}
-  const f=Math.max(.45,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
+    for(const x of L){if(x.nh)continue;const col=x.isl?'#f5b83d':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:8,height:8,patternUnits:'userSpaceOnUse'});
+      p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}}
+  const f=Math.max(.6,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
 }
 // a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its gold tick
 function flVtag(){
