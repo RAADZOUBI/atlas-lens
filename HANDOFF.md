@@ -346,7 +346,7 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   points, no fill), `Filters-Bones-Family` (darker greens and cyan on the light model, dark stems), `Filters-Bones-Investor`
   (towers tinted by handover year, light price tint, Blue Line dashed). Backgrounds: clean frames from the app (UI hidden; Bones at
   the X-ray free camera), assets /_blob/2ccd62a158f885241d21859af29300e0 (Real) and /_blob/d6c3d86d9ec983b1d2c492aa7d1e6668 (Bones).
-- **The filters, built** (Raed, 3 Dec: "oky approved 4 stpes"; on `layers`, not live). `src/filters.js` (last in the build), one SVG
+- **The filters, built** (Raed, 3 Dec: "oky approved 4 stpes"; live behind `?bones` since 3 Dec, Raed's "go": main 9c0c06a). `src/filters.js` (last in the build), one SVG
   group `#gflt` in `#geo`, drawn by `flDraw(C,j)` from `render()` with the tags' camera. Where: the district stop in every mood, the
   X-ray/Bones free camera at any stop, and for an investor the city stop too (`flStop`); not while flying. Hooks in earlier files are
   guarded by `var FLREADY` (`render`, `updGeo` walk rings, `xmFrame` hides X-ray's Daily life, `xmUI` → `flSync`, `v2CoList`, `v2Render`).
