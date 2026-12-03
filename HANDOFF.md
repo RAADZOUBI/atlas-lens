@@ -278,7 +278,16 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
 - `measure()` takes the lens window between the two columns when `lk2`. Around you and the metro count from the X-ray's data once loaded
   (`XM.po`, `MT.sts`), else the same counts kept in `V2AR0` / `V2MT0`. `__lens.v2()` returns them for tests.
 - Phone: header = place + mood, lens chips over the map (46svh), then the sheet: plate, tiles 2×2, cards, day bar, time rail, drawers.
-- Test: `tv2.js <tag> desk|phone [lens.html]` in the sandbox (shots real, menu, xray, data, bones; `FULL=1` for a full-length phone shot).
+- Test: `tv2.js <tag> desk|phone [lens.html]` in the sandbox (shots real, menu, lv0, lv2, lv4, xray, data, bones; `FULL=1` for a
+  full-length phone shot).
+- Value lens finished (Raed's "yes", 3 Dec): **callouts** (`v2Callouts`, called in `render()` before `updMarks`): three numbered points
+  per stop from `v2CoList(j)` (Dubai: Creek Harbour price, Downtown price, Blue Line; Creek Harbour and Creek Waters 2: your floor (gold),
+  Blue Line at Dubai Festival City station, Creek Harbour price; none from level 45 down). The number sits on the point, the box takes
+  the first free side; `V2.box` keeps the film tags, metro labels and Bones labels clear (`v2Boxes()`), `V2.skip` hides the tags they
+  repeat (`m_dch`, `st:Dubai Festival City`, `bn:floor`; `v2Skip()`). Other tags: at most 4 (3 on a phone), 2 edge arrows, smaller and
+  dimmer. Phone: numbers on the map, the list (`#v2st`) in the sheet. **Cards follow the place** (`v2G(j)`): city = Dubai market, area
+  prices, scores; district = area prices, resale, scores; project = pricing, the project, scores; home (level 3 down) = price of 4503
+  (DEMO), area prices, scores; tiles likewise. The right column stays (home, around you, metro).
 
 ## Where we stopped (1 Dec 2026)
 

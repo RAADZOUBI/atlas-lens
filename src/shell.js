@@ -245,10 +245,10 @@ function v2Callouts(C,j){
     const nb={x:r.X-13,y:r.Y-13,w:26,h:26};if(hit(nb)){el.hidden=true;continue}
     cb.style.transform=`translate(${(r.X-12).toFixed(1)}px,${(r.Y-12).toFixed(1)}px)`;V2.box.push(nb);if(c.skip)V2.skip.add(c.skip);
     if(!w){cx.hidden=true;continue}
-    // the box beside it: right, then left, then a little up or down; none free, the number alone
+    // the box beside it: right, left, above, below, then a little up or down; none free, the number alone
     let ok=false;
-    for(const [sx,dy] of [[1,0],[-1,0],[1,-20],[1,20],[-1,-20],[-1,20],[1,-40],[1,40],[-1,-40],[-1,40]]){
-      const x=sx>0?r.X+17:r.X-17-w,y=r.Y-13+dy,b={x,y,w,h};
+    for(const [sd,dy] of [['r',0],['l',0],['a',0],['b',0],['r',-20],['r',20],['l',-20],['l',20],['r',-40],['r',40],['l',-40],['l',40],['a',-24],['b',24]]){
+      const x=sd==='r'?r.X+17:sd==='l'?r.X-17-w:clamp(r.X-w/2,LW.l+6,LW.r-6-w),y=sd==='a'?r.Y-17-h+dy:sd==='b'?r.Y+17+dy:r.Y-13+dy,b={x,y,w,h};
       if(x<LW.l+6||x+w>LW.r-6||y<LW.t+4||y+h>LW.b-4||hit(b))continue;
       cx.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;V2.box.push(b);ok=true;break}
     cx.hidden=!ok;
