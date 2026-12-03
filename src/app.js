@@ -445,7 +445,8 @@ function updGeo(C,j){
   // wireframes on real geometry; on the bright live map the towers are solid glass of their own, so only the rest is drawn
   const bs=fxOn('wire')?BOX[j].filter(b=>!LIVE.act||MAPSAT||(b!==TOWER&&b!==TOWER1&&b!==PODIUM)):[];
   BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(b===TOWER1?' t2':i?' f':''))});
-  conFill(C,j);gravGeo(C,j);progTags();if(LIVE.act)liveTowerSync();
+  if((j===1||j===2)&&fxOn('wire')&&S.t<BUILD0)BXP[0].classList.add('ghost');   // (conFill runs first now, before the tags)
+  gravGeo(C,j);progTags();if(LIVE.act)liveTowerSync();
   // data lines from the unit to the reference landmarks
   const u=SPOT.unit,pairs=fxOn('lines')&&j<=2?[['burj','land','icons'],['dxb','move','air'],['sea','water','sea']]:[];
   DLN.forEach(([p,t],i)=>{
@@ -640,7 +641,7 @@ function render(p){
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
-  placeHolo(C,j);v2Callouts(C,j);updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
+  conFill(C,j);placeHolo(C,j);v2Callouts(C,j);conYield();updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
@@ -1306,7 +1307,6 @@ function conFill(C,j){
   const put=(tp,tx)=>{gflt.setAttribute('x',(tp[0]+10).toFixed(1));gflt.setAttribute('y',(tp[1]+4).toFixed(1));gflt.textContent=tx;CONBOX={x:tp[0]+8,y:tp[1]-7,w:tx.length*7.2+4,h:14}};
   if(!(j===1||j===2)||!fxOn('wire'))return off();
   const t=S.t,f=t>=HANDOVER?1:cw2Prog(t)/100;
-  if(t<BUILD0)BXP[0].classList.add('ghost');
   if(LIVE.act){
     // on the live map the tower is solid and grows by floors: the label sits on its working floor (or its top)
     gfill.setAttribute('d','');glvl.setAttribute('d','');
@@ -1321,6 +1321,11 @@ function conFill(C,j){
   if(f>0&&f<1){gfill.setAttribute('d',pth(hull(P)));glvl.setAttribute('d',pth(P.slice(4)))}else if(f>=1){gfill.setAttribute('d',pth(hull(P)));glvl.setAttribute('d','')}else{gfill.setAttribute('d','');glvl.setAttribute('d','')}
   const TP=[];for(const v of [[x0,y0,zl],[x1,y0,zl],[x1,y1,zl],[x0,y1,zl]]){const q=toCam(C,v);if(q[2]<NEAR){gflt.textContent='';CONBOX=null;return}TP.push(scr(C,q))}
   put(TP.reduce((a,p)=>p[0]>a[0]?p:a,[-1e9,0]),conTxt(t,f));
+}
+// the story's boxes outrank the tower's built line: under one, the line steps out
+function conYield(){
+  if(!CONBOX||!v2On()||!V2.box)return;const b=CONBOX;
+  if(V2.box.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y)){gflt.textContent='';CONBOX=null}
 }
 function conTxt(t,f){return t<LAUNCH?'NOT LAUNCHED':t<BUILD0?'LAUNCHED · NOT STARTED':t>=HANDOVER?'HANDED OVER':t>=2026.54&&t<=NOWT+.01?`${Math.round(f*100)}% BUILT · DLD, JUL 2026`:`${Math.round(f*100)}% BUILT · ${fmY(t).toUpperCase()}${t>NOWT?' · FORECAST':''}`}
 
