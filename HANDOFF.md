@@ -318,7 +318,8 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   2,101) against the demo asking 2,750. Rows open `MET.v2m_*` with every input and source. `v2Verdicts()`: the four `BUY` lenses scored
   from the score parts and the money (bands `vBand`, colours `VCOL`); reasons = the parts that lift or pull most (weight × distance).
   On 3 Dec at the demo price: investor Avoid 4.2, yield Thin income 4.6, end-user Strong fit 8.0, flipper Hold to handover 2.8.
-  Open: the demo price is 13% over the tower's highest 3-bed sale; asked Raed whether to set it from those sales.
+  Raed, 3 Dec: "the data is demo! no need to be true, but the cards and what data we need to add is the important" — keep the demo
+  price; spend the effort on the cards and on the list of data each card needs, not on checking demo numbers.
 
 ## Where we stopped (1 Dec 2026)
 
