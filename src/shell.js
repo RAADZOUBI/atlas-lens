@@ -400,7 +400,8 @@ function v2Verdicts(){
       X('Move-in',prog/10,.1,S.t>=HANDOVER?'ready':`December 2027 · ${prog}% built`,'pub'),
       X('Own or rent',v2lin(M.own/M.rentMo,1.5,.8),.2,`${v2M(M.own)} a month to own, ${v2M(M.rentMo)} to rent · 1.5× = 0, 0.8× = 10`,'demo')],
     flipper:[Y('pulse','Sales',.3,'Resale volume'),Y('pulse','Price trend',.25),X('Time to sell',v2lin(mo,0,24),.2,mo>0?`${Math.round(mo)} months to handover · 24 = 10`:'handed over','pub'),Y('alpha','Value for money',.25)]};
-  return Object.keys(BUY).map(b=>{const p=D[b],s=p.reduce((a,x)=>a+x.v*x.w,0)/p.reduce((a,x)=>a+x.w,0),k=vBand(s),o=[...p].sort((a,c)=>c.v-a.v);
+  // the reasons shown: the part that lifts the verdict most and the one that pulls it down most (weight × distance from the verdict)
+  return Object.keys(BUY).map(b=>{const p=D[b],s=p.reduce((a,x)=>a+x.v*x.w,0)/p.reduce((a,x)=>a+x.w,0),k=vBand(s),o=[...p].sort((a,c)=>c.w*(c.v-s)-a.w*(a.v-s));
     return {b,s,k,lab:BUY[b].labs[k],col:VCOL[k],p,up:o[0],dn:o[o.length-1],demo:p.some(x=>x.g==='demo')}});
 }
 function v2Verdict(){
