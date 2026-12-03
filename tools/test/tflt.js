@@ -25,7 +25,7 @@ const ISL=w2s(-330,-470);
     r.fulfill({status:200,body:buf,headers:H})});
   const errs=[];pg.on('pageerror',e=>errs.push('PE '+String(e).slice(0,300)));pg.on('console',m=>{if(m.type()==='error')errs.push('CE '+m.text().slice(0,200))});
   const t0=Date.now(),T=()=>Math.round((Date.now()-t0)/1000)+'s';
-  const shot=async n=>{await pg.screenshot({path:`${OUT}/${tag}_${mode}_${n}.jpg`,type:'jpeg',quality:84,timeout:180000,fullPage:ph&&!!process.env.FULL});console.log(T(),'shot',n)};
+  const shot=async n=>{if(ph&&!process.env.FULL)await pg.evaluate(()=>{window.scrollTo(0,0);for(const e of [document.scrollingElement,document.body,document.querySelector('#app')])if(e)e.scrollTop=0});await pg.waitForTimeout(300);await pg.screenshot({path:`${OUT}/${tag}_${mode}_${n}.jpg`,type:'jpeg',quality:84,timeout:180000,fullPage:ph&&!!process.env.FULL});console.log(T(),'shot',n)};
   const raf=()=>pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   const at=async(m,v)=>{if(v)await pg.evaluate(v=>__lens.xfSet(v),v);await pg.evaluate(m=>__lens.sun(m),m);await raf();await pg.waitForTimeout(900);await raf()};
   await pg.goto('http://lens.local/index.html?bones=1#creek-harbour');

@@ -360,10 +360,12 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
      price and change since spring (`FLPX`: market data for Creek Harbour = the island, Downtown, Business Bay, Al Jaddaf; the rest DEMO,
      the airport hatched "no homes"; no chip where the lens tags the district); the Blue Line from the metro file (`flBl`), dashed with
      hollow stations until `BLUE`, 800 m round the nearest station; building sites = OpenStreetMap construction land within 4 km,
-     handover years DEMO (`FLSY`), tags in Real/X-ray, plots tinted in Bones; points: Creek Harbour's price, Festival City station,
-     the supply wave (`flWave`).
+     handover years DEMO (`FLSY`), tags on stems, plots outlined in the year's colour; in Bones the buildings on a site take its
+     colour too (`flBnSites` → bones.js uniforms `uSiteK/uSiteN/uSite[12]/uSiteC[12]`, circles of the site's area, in the `hf`
+     materials); points: Creek Harbour's price, Festival City station, the supply wave (`flWave`). District chips use `FLNM` names.
   4. **Phone** (`flPhone` into `#v2st.fl`, right under the place's name): who it is for in one line, the layers as 40 px chips, the
-     points as a list with minutes; the desktop card is hidden on phones; numbers only on the map.
+     points as a list with minutes; the desktop card is hidden on phones; numbers only on the map, only the outer ring labelled,
+     no minutes on routes or pins (the list carries them), at most three district chips.
   Test: `tools/test/tflt.js` in the sandbox (`ANS=use:investor,hz:l`, `ONLY=rd,rc,rp,sw,xr,bn`, `XD=` X-ray distance); `__lens.fl()`.
 
 ## Where we stopped (1 Dec 2026)
