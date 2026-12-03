@@ -108,25 +108,36 @@ function mtX(){
   const T=TW.T,g=XM.obj.xmetro||xmGroup('xmetro',30),R=mtRuns();
   const vs=`attribute vec3 color;attribute float aU,aK,aSt;varying vec3 vW,vN,vC;varying float vU,vK,vSt;
     void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vU=aU;vK=aK;vSt=aSt;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  // bodies: dark, like X-ray's buildings, so the edges carry the light
   const sm=(ghost)=>xrMat(`uniform float uDataA,uMtSel;varying vec3 vW,vN,vC;varying float vU,vK,vSt;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-      if(vK>.5&&vK<1.5&&fract(vU/16.)>.56)discard;
-      vec3 v=normalize(uCam-vW),n=normalize(vN);float fr=pow(max(1.-abs(dot(n,v)),0.),1.8),top=step(.7,abs(n.z));
-      vec3 c=vC*(.16+.9*fr)+vC*.22*top+vec3(.85,.96,1.)*fr*${ghost?'0.':'.3'};
-      if(abs(vSt-uMtSel)<.5)c=mix(c,vec3(1.,.84,.42)*1.4,.55);
-      c*=${ghost?'.32':'1.'};c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.55)*uDataA,${ghost?'.9':'1.'});}`,
-    {dt:true,dw:!ghost,add:ghost,side:T.DoubleSide,u:{uDataA:{value:0},uMtSel:{value:-1}}},vs);
+      vec3 v=normalize(uCam-vW),n=normalize(vN);float fr=pow(max(1.-abs(dot(n,v)),0.),2.),top=step(.7,abs(n.z));
+      vec3 c=vec3(.012,.03,.05)+vC*(.05+.16*fr+.05*top);
+      if(abs(vSt-uMtSel)<.5)c=mix(c,vec3(1.,.84,.42),.35);
+      c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.6)*uDataA,${ghost?'.35':'1.'});}`,
+    {dt:true,dw:!ghost,side:T.DoubleSide,u:{uDataA:{value:0},uMtSel:{value:-1}}},vs);
   const solid=sm(false),ghost=sm(true);MT.xm=[solid,ghost];
   const st=geo=>{const n=geo.attributes.position.count;if(!geo.attributes.aSt)geo.setAttribute('aSt',new T.Float32BufferAttribute(new Float32Array(n).fill(-9),1));return geo};
   const add=(geo,m,ro)=>{const o=new T.Mesh(st(geo),m);o.frustumCulled=false;o.renderOrder=ro;g.add(o);return o};
-  add(mtSweep(R.up.filter(r=>!r.con),MT_W,MT_D),solid,30);
-  add(mtSweep([...R.up.filter(r=>r.con),...R.dn],MT_W,MT_D),ghost,31);
+  // edges in light: solid where it runs, dashed where it is planned (the Blue Line) or under the ground
+  const lvs=`attribute float lineDistance;varying float vD;varying vec3 vW;void main(){vD=lineDistance;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  const edges=(geo,c,a,dash,ro=34)=>{const L=new T.LineSegments(new T.EdgesGeometry(geo,28),xrMat(`uniform vec3 uC;uniform float uA,uDataA,uDash;varying float vD;varying vec3 vW;
+      void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;if(uDash>0.&&fract(vD/uDash)>.58)discard;gl_FragColor=vec4(xrFog(xrWave(uC,d),vW,.45)*uA*uDataA,1.);}`,
+      {add:true,dt:true,u:{uC:{value:xrV3(c)},uA:{value:a},uDataA:{value:0},uDash:{value:dash||0}}},lvs));if(dash)L.computeLineDistances();L.frustumCulled=false;L.renderOrder=ro;g.add(L);return L};
+  for(const k of [0,1,2]){
+    const up=R.up.filter(r=>r.l===k&&!r.con),pl=R.up.filter(r=>r.l===k&&r.con),dn=R.dn.filter(r=>r.l===k);
+    if(up.length){const gg=mtSweep(up,MT_W,MT_D);add(gg,solid,30);edges(gg,MTC[k],1.15,0)}
+    if(pl.length)edges(mtSweep(pl,MT_W,MT_D),MTC[k],.9,7);
+    if(dn.length){const gg=mtSweep(dn,MT_W,MT_D);add(gg,ghost,29);edges(gg,MTC[k],.6,4)}
+  }
   // pillars, entrances, underground station boxes
-  const B=mtB0(),G=mtB0(),grey=[.62,.8,.92];
-  for(const p of MT.pl){const O=p.con?G:B,c=p.con?MTC[2]:grey,k=p.con?1:0;mtBox(O,p.x,p.y,0,p.z-1.3,p.a,1.3,1,c,k);mtBox(O,p.x,p.y,p.z-1.3,p.z,p.a,1.2,4.4,c,k)}
+  const B=mtB0(),G=mtB0(),U=mtB0(),grey=[.62,.8,.92];
+  for(const p of MT.pl){const O=p.con?G:B;mtBox(O,p.x,p.y,0,p.z-1.3,p.a,1.3,1,grey,0);mtBox(O,p.x,p.y,p.z-1.3,p.z,p.a,1.2,4.4,grey,0)}
   for(const e of MT.en){const s=MT.sts[e.s];mtBox(B,e.x,e.y,0,3.6,s?Math.atan2(s.uy,s.ux):0,3.5,2,MTC[s?s.l:0],0)}
-  for(const s of MT.sts)if(s.lvl<0)mtBox(G,s.x,s.y,-21,-9,Math.atan2(s.uy,s.ux),s.L/2,s.W/2,MTC[s.l],2);
-  add(mtGeo(B.pos,B.nor,B.col,B.au,B.ak),solid,30);if(G.pos.length)add(mtGeo(G.pos,G.nor,G.col,G.au,G.ak),ghost,31);
+  for(const s of MT.sts)if(s.lvl<0)mtBox(U,s.x,s.y,-21,-9,Math.atan2(s.uy,s.ux),s.L/2,s.W/2,MTC[s.l],2);
+  {const gg=mtGeo(B.pos,B.nor,B.col,B.au,B.ak);add(gg,solid,30);edges(gg,[.55,.78,.92],.5,0)}
+  if(G.pos.length)edges(mtGeo(G.pos,G.nor,G.col,G.au,G.ak),MTC[2],.55,3);
+  if(U.pos.length){const gg=mtGeo(U.pos,U.nor,U.col,U.au,U.ak);add(gg,ghost,29);edges(gg,[.75,.9,1],.55,4)}
   // shells: one merged mesh, each vertex knows its station (for the tap's highlight)
   const pos=[],idx=[],ast=[],col=[],skd=[];let base=0;
   for(const s of MT.sts){if(s.lvl<=0||(MT.lm&&MT.lm.s===s.i))continue;const S=mtShell(s);for(const k of S.idx)idx.push(k+base);pos.push(...S.pos);ast.push(...S.ast);
@@ -174,9 +185,9 @@ function mtB(){
   const mesh=(geo,m,sh=true)=>{const o=new T.Mesh(geo,m);o.castShadow=sh;o.receiveShadow=true;o.frustumCulled=false;g.add(o);return o};
   const open=R.up.filter(r=>!r.con),deck=mtSweep(open,MT_W,MT_D);mesh(deck,white);edge(deck,.5);
   // the line's colour: a band along each side of the deck
-  const lin=k=>{const c=new T.Color(MTH[k]);return [c.r,c.g,c.b]};
-  const band=mtSweep(open.map(r=>({...r,c:lin(r.l),P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bm=new T.MeshBasicMaterial({vertexColors:true});
-  const bo=new T.Mesh(band,bm);bo.frustumCulled=false;bo.userData.noAO=true;g.add(bo);
+  for(const k of [0,1,2]){const rs=open.filter(r=>r.l===k);if(!rs.length)continue;
+    const band=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bo=new T.Mesh(band,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),polygonOffset:true,polygonOffsetFactor:-1}));
+    bo.frustumCulled=false;bo.userData.noAO=true;g.add(bo)}
   // pillars and entrances: white boxes with ink edges
   const B=mtB0(),w0=[1,1,1];
   const PB=mtB0();for(const p of MT.pl){const O=p.con?PB:B;mtBox(O,p.x,p.y,0,p.z-1.3,p.a,1.3,1,w0,0);mtBox(O,p.x,p.y,p.z-1.3,p.z,p.a,1.2,4.4,w0,0)}
@@ -196,9 +207,9 @@ function mtB(){
     L.computeLineDistances();L.frustumCulled=false;g.add(L)}
   {const r=[];mtLandmark(r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
     const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTH[2]),transparent:true,opacity:.95}));L.frustumCulled=false;g.add(L)}
-  {const under=R.dn.filter(r=>!r.con).map(r=>({...r,c:lin(r.l),P:r.P.map(p=>[p[0],p[1],.55])})),ug=mtSweep(under,3.2,.01),
-    um=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-    const o=new T.Mesh(ug,um);o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
+  for(const k of [0,1,2]){const rs=R.dn.filter(r=>!r.con&&r.l===k);if(!rs.length)continue;
+    const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
   // walk areas: a wash of the line's colour, the outline in ink-colour; dotted where estimated
   for(const w of MT.wa){const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(mtFill(w),3));const k=MT.sts[w.s].l;
     const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),transparent:true,opacity:w.m===5?.16:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
