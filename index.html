@@ -8915,14 +8915,14 @@ function flDraw(C,j){
   const B=(V2.box||[]).slice(),city=j===0&&!XF.C;
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
   if(city){FL.rg.forEach(o=>flSet(o,'','','flr'));FL.ro.forEach(o=>flSet(o,'','','flro'));flHide(FL.pins,0);return}
-  const H=flHome(),rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':(i?'10':'5')+' MIN','flr r'+i]):[]),...(P.drive?[[FLD,'10 MIN BY CAR','flr dr']]:[])];
+  const ph=isPhone(),H=flHome(),rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i]):[]),...(P.drive?[[FLD,'10 MIN BY CAR','flr dr']]:[])];
   FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flSet(o,'','','flr');const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
     if(c.flat)return flSet(o,'','','flr');o.x.setAttribute('class','flrt'+(dr?' dr':''));o.u.setAttribute('class','flu'+(dr?' d':''));
     flSet(o,c.d,c.best?r[1]:'',r[2],c.best?c.best[0]+6:0,c.best?c.best[1]+14:0)});
   // routes: on foot to the first point reached on foot, by car to the first reached by car
   const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
   FL.ro.forEach((o,i)=>{const f=rt[i];if(!f)return flSet(o,'','','flro');const l=flLine(C,H,[f.p.x,f.p.y]),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d);o.x.setAttribute('class','flrt'+(f.dr?' dr':''));o.u.setAttribute('class','flu'+(f.dr?' d':''));
-    flSet(o,l.d,l.mid?`${mn} MIN${f.dr?' BY CAR':''}`:'',f.dr?'flro d':'flro w',l.mid?l.mid[0]+8:0,l.mid?l.mid[1]-6:0)});
+    flSet(o,l.d,l.mid&&!ph?`${mn} MIN${f.dr?' BY CAR':''}`:'',f.dr?'flro d':'flro w',l.mid?l.mid[0]+8:0,l.mid?l.mid[1]-6:0)});
   // the places
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p));let n=0;
   for(const s of F.sel){
@@ -8932,7 +8932,7 @@ function flDraw(C,j){
     if(el._k!==k){el._k=k;el.setAttribute('class','fp '+st);el.style.setProperty('--pc',FLK[s.k][1]);
       if(el._c!==s.k){el._c=s.k;el._i.innerHTML=FLI[s.k]}
       el._s.setAttribute('y2',st==='off'?'0':'-28');el._h.setAttribute('transform',st==='off'?'translate(0,-8) scale(.62)':'translate(0,-28)')}
-    const mt=s.lab&&st!=='fx'?`${s.dr?xmDrive(s.p.d):xmWalk(s.p.d)} MIN`:'';if(el._m.textContent!==mt)el._m.textContent=mt;
+    const mt=s.lab&&st!=='fx'&&!ph?`${s.dr?xmDrive(s.p.d):xmWalk(s.p.d)} MIN`:'';if(el._m.textContent!==mt)el._m.textContent=mt;
     el.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);if(el.style.display)el.style.display='';
   }
   for(let i=n;i<FL.pins.length;i++)if(FL.pins[i].style.display!=='none')FL.pins[i].style.display='none';
