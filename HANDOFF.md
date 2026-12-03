@@ -261,7 +261,9 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   own mark in the layer list (`SW`), so the list is also the key.
 - Without `?bones` everything is as it was.
 
-## The new screen (branch `layers`, 3 Dec 2026) — step 2 of the lens system plan; only with `?bones`
+## The new screen (branch `layers`, 3 Dec 2026) — step 2 of the lens system plan; live behind `?bones` since 3 Dec
+- Raed: "yes" to putting it on the live site behind `?bones` (main = layers at c5ec71d, published on Replit). Without `?bones` the
+  public lens is unchanged (checked live: no `lk2`, no new parts, classic panels, no page errors). Check with `tv2live.js` in the sandbox.
 - Raed approved the command-centre design (Design canvas https://claude.ai/artifact/8EEigUpkGmAM7CVTJYfwDe: desktop, phone, kit) and said
   "yes" to building it, starting with the Value lens. `src/shell.js` (last in the build) builds it when `LK2`; every hook (`v2Render`,
   `v2Path`, `v2Tv`, `v2Mood`) is a function declaration that first checks `body.lk2`, so the earlier files can call it at any time.
