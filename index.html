@@ -958,7 +958,7 @@ body.lk2{--lw:316px;--rw:336px;--v2c:#38e1ff;--v2g:#f5b83d;--v2g2:#ffd98a;--v2t:
 .v2b{display:grid;grid-template-columns:98px minmax(0,1fr) 42px;gap:8px;align-items:center;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
 .v2b span{color:var(--v2l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2b i{height:7px;background:rgba(56,225,255,.1)}
-.v2b i b{display:block;width:0;height:100%;background:linear-gradient(90deg,rgba(56,225,255,.25),var(--v2c));transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.v2b i b{display:block;height:100%;background:linear-gradient(90deg,rgba(56,225,255,.25),var(--v2c))}
 .v2b em{font-style:normal;text-align:right}
 .v2b.hi span,.v2b.hi em{color:var(--v2g2)}.v2b.hi i{background:rgba(245,184,61,.14)}.v2b.hi i b{background:linear-gradient(90deg,rgba(245,184,61,.3),var(--v2g));box-shadow:0 0 10px rgba(245,184,61,.4)}
 .v2tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
@@ -1056,8 +1056,7 @@ body.lk2{--lw:316px;--rw:336px;--v2c:#38e1ff;--v2g:#f5b83d;--v2g2:#ffd98a;--v2t:
 /* callouts: three numbered points that tell the stop's story (focus); the other tags step back (context) */
 #v2co{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
-.v2cl{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:8px}
-.v2cl.lf{flex-direction:row-reverse}
+.v2cl,.v2cb,.v2cx{position:absolute;left:0;top:0}
 .v2cb{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--v2c);color:#04121c;font:700 13px/1 Rajdhani,"IBM Plex Sans",sans-serif;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 14px rgba(56,225,255,.6)}
 .v2cl.gold .v2cb,.v2cb.gold{background:var(--v2g);color:#1b1405;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 14px rgba(245,184,61,.65)}
 .v2cx{pointer-events:auto;display:block;padding:6px 10px 7px;text-align:left;white-space:nowrap;background:rgba(6,16,28,.94);border:1px solid rgba(56,225,255,.5)}
@@ -1072,8 +1071,8 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .lk2 .mk .lb span{font-size:10px;color:#a9bccb}
 /* label-and-value rows in the cards */
 .v2rl{display:grid;gap:1px;margin-top:10px}
-.v2r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
-.v2r b{font-weight:600;color:#f2fbff;white-space:nowrap}
+.v2r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2r b{font-weight:600;color:#f2fbff;text-align:right}
 .v2r small{grid-column:1/-1;margin-top:1px;font-size:9.5px;color:var(--v2n)}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   #v2co{bottom:auto;height:var(--sh)}
@@ -7887,19 +7886,19 @@ function v2Kp(j){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
   const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
-  if(g==='city')return k('Dubai sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Dubai median · AED/ft²',cu(1368),'Ready apartments · Jul–Oct 2026','medianCity')+
-    k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · year on year','idx2026')+blue;
-  if(g==='project')return k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),'DLD 31 Jul 2026 · Emaar 95%','cw2Prog')+k('Handover','Dec 2027',`${tv('hand',TV.hand(S.t))} · Emaar`,'cw2Time')+
-    k('2 BR asking · AED/ft²','2,432<small>–2,802</small>','2026 listings in the tower','cw2Ask')+k('Over the area median','+9<small>% to </small>+25<small>%</small>','vs AED 2,238/ft², Creek Harbour','cw2Prem','gold');
-  if(g==='home')return k('4503 asking · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45FT)} ft² · 3 bed · west corner`,'h45Price','gold')+
-    k('Per ft² · DEMO',cu(H45PSF),`<span class="v2up">+${Math.round((H45PSF/2238-1)*100)}%</span> over the area median`,'h45Price')+
-    k('2 BR asks in the tower','2,432<small>–2,802</small>','AED/ft² · 2026 listings','cw2Ask')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Time');
+  if(g==='city')return k('Sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Median · AED/ft²',cu(1368),'Dubai, ready apts','medianCity')+
+    k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
+  if(g==='project')return k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),'DLD · 31 Jul 2026','cw2Prog')+k('Handover','Dec 2027',`${tv('hand',TV.hand(S.t))} · Emaar`,'cw2Time')+
+    k('2 BR asking · AED/ft²','2,432<small>–2,802</small>','2026 listings','cw2Ask')+k('Over the area median','+9<small>% to </small>+25<small>%</small>','vs AED 2,238/ft²','cw2Prem','gold');
+  if(g==='home')return k('4503 asking · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45FT)} ft² · 3 bed`,'h45Price','gold')+
+    k('Per ft² · DEMO',cu(H45PSF),`<span class="v2up">+${Math.round((H45PSF/2238-1)*100)}%</span> vs the area`,'h45Price')+
+    k('Tower, 2 BR asks','2,432<small>–2,802</small>','AED/ft² · 2026','cw2Ask')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Time');
   return k('Median · AED/ft²',cu(2238),`${v2d(-6.4)} · Jul–Oct 2026`,'areaMed')+k('Gross yield',`${cu(5.56,2)}<small> %</small>`,'Resale · Q3 2026','dchQ3')+
     k('Resale deals',cu(294),`${v2d(-28.1)} · Q3 2026`,'dchQ3')+blue;
 }
 function v2Prices(){
   const d=[['Palm Jumeirah',2547],['Downtown',2363],['Creek Harbour',2238,1],['Business Bay',1715],['Al Jaddaf',1585]],mx=Math.max(...d.map(r=>r[1]));
-  return v2c('Area prices',`<p class="v2s">Median, ready apartments · AED/ft² · Jul–Oct 2026</p><div class="v2bars ck" ${v2a('areaMed','Area prices: the figures behind them')}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b data-w="${(r[1]/mx*100).toFixed(1)}"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`+
+  return v2c('Area prices',`<p class="v2s">Median, ready apartments · AED/ft² · Jul–Oct 2026</p><div class="v2bars ck" ${v2a('areaMed','Area prices: the figures behind them')}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b style="width:${(r[1]/mx*100).toFixed(1)}%"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`+
     `<p class="v2n ck" ${v2a('dchChange')}>Since spring: Creek Harbour ${v2d(MKT.m_dch[1].toFixed(1))} · Downtown ${v2d(MKT.m_dt[1].toFixed(1))} · Business Bay ${v2d(MKT.m_bb[1].toFixed(1))}</p>`);
 }
 function v2Resale(){
@@ -7908,23 +7907,23 @@ function v2Resale(){
     `<p class="v2sig"><b>Signal</b> · volume down, prices softening, yield holding above 5.5%.</p>`);
 }
 const v2r=(m,a,b,n)=>`<div class="v2r ck" ${v2a(m)}><span>${a}</span><b>${b}</b>${n?`<small>${n}</small>`:''}</div>`;
-const v2bars=(d,m,lab)=>{const mx=Math.max(...d.map(r=>r[1]));return `<div class="v2bars ck" ${v2a(m,lab)}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b data-w="${(r[1]/mx*100).toFixed(1)}"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`};
+const v2bars=(d,m,lab)=>{const mx=Math.max(...d.map(r=>r[1]));return `<div class="v2bars ck" ${v2a(m,lab)}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b style="width:${(r[1]/mx*100).toFixed(1)}%"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`};
 function v2Market(){
   return v2c('Dubai market',`<div class="v2rl">${v2r('dld2025','Transactions 2025','AED 917B','+20% · 270,328 deals · 193,100 investors')}${v2r('idx2026','Price trend 2026',v2d(-4.5),'ValuStrat, year on year')}`+
     `${v2r('medianCity','Ready apartments, median','AED 1,368/ft²','Jul to Oct 2026')}${v2r('savills','Apartments, Savills Q3','AED 1,817/ft²')}${v2r('ready','Ready-home sales, Q3',v2u(16.4),'Quarter on quarter: buyers moving from off-plan')}${v2r('pop','Population','4.81M','29 Sep 2026')}</div>`+
     `<p class="v2sig"><b>Signal</b> · a record 2025, a cooling 2026: prime areas eased 6% to 9% between spring and autumn.</p>`);
 }
 function v2Pricing(){
-  return v2c('Pricing · Creek Waters 2',`<p class="v2s">Asking · AED/ft² · 2026 listings, against the area</p>${v2bars([['Creek Harbour median',2238],['2 BR, from',2432,1],['2 BR, to',2802,1]],'cw2Ask','Asking prices in the tower')}`+
+  return v2c('Pricing · Creek Waters 2',`<p class="v2s">Asking · AED/ft² · 2026 listings, against the area</p>${v2bars([['Area median',2238],['2 BR, from',2432,1],['2 BR, to',2802,1]],'cw2Ask','Asking prices in the tower')}`+
     `<div class="v2rl">${v2r('cw2Ask','2 BR · 1,213 ft²','AED 2.95M','AED 2,432/ft²')}${v2r('cw2Ask','2 BR · 1,249 ft²','AED 3.50M','AED 2,802/ft²')}${v2r('cw2Prem','Over the area median','+9% to +25%')}${v2r('cw2Launch','All homes, asking','AED 1.94M–6.20M')}</div>`);
 }
 function v2Project(){
   return v2c('The project',`<div class="v2rl">${v2r('cw2Dev','Developer','Emaar','The Lagoons Phase One LLC')}${v2r('cw2Launch','Launched','Q2 2023')}${v2r('cw2Plan','Payment plan','10 / 80 / 10')}`+
-    `${v2r('cw2Units','Homes','1–4 BR · townhouses · penthouses')}${v2r('cw2Bldg','Building','564 parking · 10 lifts · 3 shops')}${v2r('cw2Floors','Tower','54 floors · ≈196 m')}</div>`);
+    `${v2r('cw2Units','Homes','1–4 BR · townhouses · penthouses')}${v2r('cw2Bldg','Building','564 parking · 10 lifts')}${v2r('cw2Floors','Tower','54 floors · ≈196 m')}</div>`);
 }
 function v2Build(){
   const pr=Math.round((H45PSF/2238-1)*100);
-  return v2c('Price of 4503 <span class="v2demo">DEMO</span>',`<p class="v2s">AED/ft² · the home against its tower and its area</p>${v2bars([['Creek Harbour median',2238],['Tower, 2 BR from',2432],['Tower, 2 BR to',2802],['Home 4503',H45PSF,1]],'h45Price','The price of 4503 against the tower and the area')}`+
+  return v2c('Price of 4503 <span class="v2demo">DEMO</span>',`<p class="v2s">AED/ft² · the home against its tower and its area</p>${v2bars([['Area median',2238],['Tower 2 BR, from',2432],['Tower 2 BR, to',2802],['Home 4503',H45PSF,1]],'h45Price','The price of 4503 against the tower and the area')}`+
     `<div class="v2rl">${v2r('h45Price','Home 4503, asking',`AED ${(H45V/1e6).toFixed(2)}M`,`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft² · demo`)}${v2r('h45Price','Over the area median',`+${pr}%`,'The corner, level 45, the view to Burj Khalifa')}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
 }
 const V2SC=[['Asset','asset','#1A56DB','26,86,219'],['Life','life','#0EA47A','14,164,122'],['Pulse','pulse','#F59E0B','245,158,11'],['Alpha','alpha','#8B5CF6','139,92,246']];
@@ -7988,7 +7987,6 @@ function v2Render(j,anim){
   const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,left),c=v2Set(cR,v2Sel()+v2Home()+v2Around().h+v2Metro());v2Set($('#v2st'),v2Story(j));
   for(const e of document.querySelectorAll('#v2co .v2cl'))e.dataset.k='';dirty=true;   // the callouts' words may have changed: redraw them
   v2Sub(base());$('#v2aul').textContent=`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
-  if(b)requestAnimationFrame(()=>cL.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'}));
   if((anim||first)&&!reduce){if(a)countUp(kp)}
 }
 // ---- the callouts: three numbered points that tell the stop's story (focus); every other tag steps back (context) ----
@@ -8012,17 +8010,23 @@ function v2Callouts(C,j){
     const P=c.at(),r=P&&prj(C,P);
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
     const key=`${i}|${c.t}|${c.s}`;
-    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'');el._w=0;
+    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'');el._w=-1;
       el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span></button>`}
-    if(el.hidden){el.hidden=false;el._w=0}
-    if(!el._w){el.classList.remove('lf');el._w=el.offsetWidth;el._h=el.offsetHeight}
-    const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y);
-    // the number sits on the point; the box to its right, or to its left if the right is taken or out of the window
-    let lf=false,x=r.X-12,y=r.Y-12,b={x:x-4,y:y-4,w:w+8,h:h+8};
-    if(x+w>LW.r-6||hit(b)){lf=true;x=r.X+12-w;b={x:x-4,y:y-4,w:w+8,h:h+8}}
-    if(x<LW.l+6||hit(b)){el.hidden=true;continue}
-    el.classList.toggle('lf',lf);el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    V2.box.push(b);if(c.skip)V2.skip.add(c.skip);
+    const cb=el.firstChild,cx=el.lastChild;
+    if(el.hidden){el.hidden=false;el._w=-1}
+    if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
+    const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
+    // the number sits on its point; another callout's box there leaves it out
+    const nb={x:r.X-13,y:r.Y-13,w:26,h:26};if(hit(nb)){el.hidden=true;continue}
+    cb.style.transform=`translate(${(r.X-12).toFixed(1)}px,${(r.Y-12).toFixed(1)}px)`;V2.box.push(nb);if(c.skip)V2.skip.add(c.skip);
+    if(!w){cx.hidden=true;continue}
+    // the box beside it: right, then left, then a little up or down; none free, the number alone
+    let ok=false;
+    for(const [sx,dy] of [[1,0],[-1,0],[1,-20],[1,20],[-1,-20],[-1,20],[1,-40],[1,40],[-1,-40],[-1,40]]){
+      const x=sx>0?r.X+17:r.X-17-w,y=r.Y-13+dy,b={x,y,w,h};
+      if(x<LW.l+6||x+w>LW.r-6||y<LW.t+4||y+h>LW.b-4||hit(b))continue;
+      cx.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;V2.box.push(b);ok=true;break}
+    cx.hidden=!ok;
   }
 }
 function v2Story(j){
