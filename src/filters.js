@@ -24,7 +24,8 @@ const FLW=[5,10,15].map(t=>t*80/1.3),FLD=10*450/1.4;   // metres: the minutes ba
 const FLPS=['#1b4f7a','#227fae','#38c4e8','#f5c96b','#f59e0b'],FLPB=[1400,1800,2200,2500];
 const FLPT=[['#2f6fa5','#8fc3ea'],['#4aa6d6','#9fd4f0'],['#38c4e8','#a6ecff'],['#f5c96b','#ffe3a6'],['#f59e0b','#ffd08a']];
 const flStep=v=>FLPB.filter(b=>v>=b).length;
-const FLTAG=new Set(['Downtown Dubai','Business Bay']);   // the lens tags these itself (price and change): no second chip
+const FLTAG=new Set(['Downtown Dubai','Business Bay']);
+const FLNM={'MBR- Al Merkad':'Al Merkad','Dubai International Airport':'DXB airport','Umm Hurair 1':'Umm Hurair'};   // OpenStreetMap's names, shortened for the chips   // the lens tags these itself (price and change): no second chip
 // districts round home (OpenStreetMap's names): [AED/ft², change since spring (or the market key), flags]; d = DEMO, c = change DEMO, n = no homes
 const FLPX={'Downtown Dubai':[2363,'m_dt',''],'Business Bay':[1715,'m_bb',''],'Al Jaddaf':[1585,-4.1,'c'],
   'Nadd Al Hamar':[1240,-2.1,'d'],'Al Garhoud':[1380,-3.4,'d'],'Umm Ramool':[1150,-1.8,'d'],'Port Saeed':[1260,-2.6,'d'],'Umm Hurair':[1310,-3,'d'],
@@ -216,7 +217,7 @@ function flDrawPx(C,P,B){
     // names with price and change: the nearest five in view that are wide enough on screen, none over a callout or another chip
     const cand=L.filter(x=>!x.isl&&!FLTAG.has(x.n)&&x._r).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
     for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||c.a<9000)continue;const q={X:c.x,Y:c.y};
-      const nm=x.nh?'NO HOMES':x.n.toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?x.n:fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
+      const nm=x.nh?'NO HOMES':(FLNM[x.n]||x.n).toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?(FLNM[x.n]||x.n):fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
       if(!flFree(b,B))continue;B.push(b);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,()=>{const g=flSv('g',{class:'flpc'}),r=flSv('rect',{y:-16,height:32}),t=flSv('text',{class:'n',y:-3}),u=flSv('text',{class:'p',y:12}),
         a=flSv('tspan',{}),c=flSv('tspan',{dx:7});u.append(a,c);g.append(r,t,u);g._r=r;g._t=t;g._u=u;g._a=a;g._c=c;return g});m++;
