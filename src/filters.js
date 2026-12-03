@@ -24,6 +24,7 @@ const FLW=[5,10,15].map(t=>t*80/1.3),FLD=10*450/1.4;   // metres: the minutes ba
 const FLPS=['#1b4f7a','#227fae','#38c4e8','#f5c96b','#f59e0b'],FLPB=[1400,1800,2200,2500];
 const FLPT=[['#2f6fa5','#8fc3ea'],['#4aa6d6','#9fd4f0'],['#38c4e8','#a6ecff'],['#f5c96b','#ffe3a6'],['#f59e0b','#ffd08a']];
 const flStep=v=>FLPB.filter(b=>v>=b).length;
+const FLTAG=new Set(['Downtown Dubai','Business Bay']);   // the lens tags these itself (price and change): no second chip
 // districts round home (OpenStreetMap's names): [AED/ft², change since spring (or the market key), flags]; d = DEMO, c = change DEMO, n = no homes
 const FLPX={'Downtown Dubai':[2363,'m_dt',''],'Business Bay':[1715,'m_bb',''],'Al Jaddaf':[1585,-4.1,'c'],
   'Nadd Al Hamar':[1240,-2.1,'d'],'Al Garhoud':[1380,-3.4,'d'],'Umm Ramool':[1150,-1.8,'d'],'Port Saeed':[1260,-2.6,'d'],'Umm Hurair':[1310,-3,'d'],
@@ -144,13 +145,17 @@ function flFocus(j){return FLREADY&&flShow(j)?flFocusList():null}
 function flFocusList(){
   const P=flPlan(),F=P&&flSel(P);if(!F||!F.focus.length)return null;
   return F.focus.map(f=>{
-    if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch'};
+    if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
+      h:'Creek Harbour · AED/ft²',v:fmI(MKT.m_dch[0])};
     if(f.sw){const W=flWave();if(!W)return null;
-      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`,s:`${W.n} building sites hand over · DEMO years`,m:'v2tim'}}
+      const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
+      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${yy}`,s:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
-      return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City'}}
+      return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
+        h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
-    return {at:()=>[p.x,p.y,0],dy:-28,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life'};
+    return {at:()=>[p.x,p.y,0],dy:-28,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
+      h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
   }).filter(Boolean);
 }
 // screen paths: a ring on the ground round a point, a straight line on the ground, a polyline in 3D, a closed outline on the ground
@@ -198,7 +203,7 @@ function flDrawPx(C,P,B){
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
       el.setAttribute('d',r.d);const k='flpx '+(x.nh?'nh':'s'+x.st)+(x.isl?' isl':'');if(el._k!==k){el._k=k;el.setAttribute('class',k)}flShowEl(el)}
     // names with price and change: the nearest five in view that are wide enough on screen, none over a callout or another chip
-    const cand=L.filter(x=>!x.isl&&x._r&&x._r.w>90).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
+    const cand=L.filter(x=>!x.isl&&!FLTAG.has(x.n)&&x._r&&x._r.w>90).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
     for(const x of cand){if(m>=mx)break;const q={X:x._r.cx,Y:x._r.cy};if(!inLW(q.X,q.Y,50))continue;
       const nm=x.nh?'NO HOMES':x.n.toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?x.n:fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
       if(!flFree(b,B))continue;B.push(b);
@@ -316,6 +321,27 @@ function flPanel(j){
     `<div class="flrws" role="group" aria-label="Layers for this buyer">${rows}</div>`+
     (fo.length?`<p class="flsh">The story · ${fo.length} point${fo.length>1?'s':''}</p><div class="flsl">${fo.map((c,i)=>`<div class="ck" ${v2a(c.m)}><span class="v2cb" style="background:${c.col};color:#071019" aria-hidden="true">${i+1}</span><span>${esc(c.t)}</span></div>`).join('')}</div>`:''),'flp');
 }
+// ---- the phone: under the map, who it is for, the layers as chips to tap, the three points as a list (in #v2st; the card above stays on desktop) ----
+function flWho(P0,A){
+  const pl=['kids','teens','couple'].includes(A.who),v=(a,b)=>pl?a:b;
+  const who={kids:'a young family',teens:'a family with teenagers',couple:'a couple',single:'a single buyer',retired:'a retired buyer'}[A.who]||
+    {enduser:'a buyer who will live in it',yield:'a landlord',investor:'an investor',flipper:'a buyer selling before handover'}[P0.use]||'this buyer';
+  const x=[{car:v('drive','drives'),metro:v('take the metro','takes the metro'),foot:v('walk','walks'),mix:v('mix car and metro','mixes car and metro')}[A.go],
+    {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
+  return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
+}
+const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',sup:'<i class="cs"></i>'};
+function flPhone(j){
+  if(!FLREADY||!flStop(j))return '';
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',blue:'Blue Line',sup:'Handover'};
+  const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
+    i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
+  [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
+  const fo=flFocusList()||[];
+  return `<section class="v2c flph" aria-label="On the map"><h2 class="v2h">On the map</h2><p class="v2s">${esc(flWho(P0,A))} Tap a layer to switch it. <button type="button" class="v2lnk" data-v2act="match">Change the answers</button></p>`+
+    `<div class="flch" role="group" aria-label="Layers for this buyer">${R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}">${r.i}${esc(r.n)}</button>`).join('')}</div>`+
+    (fo.length?`<div class="flpl">${fo.map((c,i)=>`<div class="ck" ${v2a(c.m)} style="--cc:${c.col}"><span class="v2cb" aria-hidden="true">${i+1}</span><span><b>${esc(c.h||c.t)}</b><small>${esc(c.s2||c.s)}</small></span><em>${esc(c.v||'')}</em></div>`).join('')}</div>`:'')+`</section>`;
+}
 // a switch: lit or faint (a kind of place, or the rest together), a layer on or off; back to the buyer's own plan drops the change
 function flToggle(id){
   const P0=flPlan0(),P=flPlan();if(!P0)return;
@@ -345,6 +371,8 @@ if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shown
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   focus:FL.focus.map(f=>f.m?'metro':f.px?'price':f.sw?'supply':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),
   px:FL.px?[FL.px.length,FL.pxp.filter(e=>e.style.display!=='none').length,FL.pxc.filter(e=>e.style.display!=='none').map(e=>e._k)]:null,
+  pxd:FL.px?FL.px.filter(x=>x._r).map(x=>[x.n,Math.round(x._r.w),Math.round(x._r.cx),Math.round(x._r.cy)]).slice(-8):null,lw:[LW.l,LW.t,LW.r,LW.b].map(Math.round),
+  pxs:[...document.querySelectorAll('#gflt .flpxs path')].slice(-3).map(p=>[p.getAttribute('class'),(p.getAttribute('d')||'').slice(0,60),getComputedStyle(p).fill,getComputedStyle(p).fillOpacity]),
   bl:FL.bl?[FL.bl.tr.length,FL.bl.st.length,FL.bls.filter(e=>e.style.display!=='none').length]:FL.mld,
   su:FL.su?[FL.su.length,FL.sup.filter(e=>e.style.display!=='none').length,FL.sut.filter(e=>e.style.display!=='none').length,(W=>W&&[W.y0,W.y1,W.n])(flWave())]:null});
 if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}

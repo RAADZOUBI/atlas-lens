@@ -1083,6 +1083,30 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   #v2st .v2cb{position:static;width:22px;height:22px;font-size:12px}
   #v2L{order:4}#v2R{order:5}.lk2 #depth{order:6}#v2tools{order:7}.lk2.v2dat #intel{order:8}.lk2.v2lay #layers{order:9}
 }
+/* the phone's "On the map" (filters.js flPhone): right under the place's name; the desktop card steps aside */
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  #v2L .flp{display:none}
+  #v2st.fl{display:block;order:1}
+  .flph .v2s{margin:8px 0 10px}
+  .flch{display:flex;flex-wrap:wrap;gap:6px}
+  .flch button{display:flex;align-items:center;gap:6px;height:40px;padding:0 11px;border:1px solid rgba(110,210,255,.25);background:rgba(8,22,38,.9);color:#9fb6c8;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .flch button[aria-pressed="true"]{border-color:#38e1ff;background:rgba(56,225,255,.16);color:#f2fbff}
+  .flch i{flex:none;display:block;font-style:normal}
+  .flch i.cdt{width:9px;height:9px;border-radius:50%;background:var(--c)}.flch i.cdt.o{background:none;border:1.5px solid var(--c);width:8px;height:8px}
+  .flch i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #22c58b}
+  .flch i.cd{width:12px;height:7px;border-radius:50%;border:1.5px dotted #38e1ff}
+  .flch i.cb{width:14px;height:0;border-top:2px dashed #6f9cf0}
+  .flch i.cp{width:14px;height:6px;background:linear-gradient(90deg,#1b4f7a,#38c4e8,#f5c96b,#f59e0b)}
+  .flch i.cc{font-size:9px;color:#ff8a7f}
+  .flch i.cs{width:9px;height:9px;background:#f5b83d;box-shadow:4px 0 0 #a78bfa}
+  .flch button[aria-pressed="false"] i{opacity:.55}
+  .flpl{display:grid;gap:8px;margin-top:12px}
+  .flpl>div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;background:color-mix(in srgb,var(--cc) 5%,transparent);border:1px solid color-mix(in srgb,var(--cc) 35%,transparent)}
+  .flpl .v2cb{position:static;width:22px;height:22px;font-size:12px;background:var(--cc);color:#071019;box-shadow:none}
+  .flpl b{display:block;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#eef3fa}
+  .flpl small{display:block;margin-top:1px;font:400 11px/1.35 "IBM Plex Sans",sans-serif;color:#9fb6c8}
+  .flpl em{font:600 12px "IBM Plex Mono",monospace;font-style:normal;color:color-mix(in srgb,var(--cc) 75%,#fff)}
+}
 
 /* the stops from the tower down: progress, the floor's homes, the day's sun, the picture's label */
 .v2pg{position:relative;height:8px;margin:12px 0 4px;background:rgba(245,184,61,.14)}
@@ -1239,7 +1263,9 @@ body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
 #gflt .flpx.s3{fill:#f5c96b;stroke:#f5c96b}#gflt .flpx.s4{fill:#f59e0b;stroke:#f59e0b}
 #gflt .flpx.isl{stroke-width:1.8px;stroke-opacity:.95}
 #gflt .flpx.nh{fill:url(#flhatch);fill-opacity:1;stroke:#6f8aa0;stroke-dasharray:4 4;stroke-opacity:.5}
-body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.24}
+body.v2real #gflt .flpx{fill-opacity:.24;stroke-opacity:.85}
+body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.36;stroke-width:1.4px;stroke-opacity:.95}
+body.xr2:not(.bn2) #gflt .flpx.s0{stroke:#4aa6d6}body.xr2:not(.bn2) #gflt .flpx.s1{stroke:#7cc8ee}
 body.bn2 #gflt .flpx{fill-opacity:.17;stroke-opacity:.6}body.bn2 #gflt .flpx.s0{stroke:#1b4f7a}body.bn2 #gflt .flpx.s3{stroke:#c99a2e}
 #gflt .flpc rect{fill:rgba(4,11,20,.9);stroke:var(--sb);stroke-width:1px}
 #gflt .flpc text{stroke-width:0}
