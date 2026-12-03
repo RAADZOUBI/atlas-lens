@@ -398,6 +398,10 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     Same kind within 48 px on screen = one group head (`grp`: two plates behind, a count pill, no dial) at the nearest one;
     lit places of a story point's kind within 48 px of it step out. A head with no room comes down its mast (R+6), then steps
     out (`.so`: anchor only). Drawn far to near, the story's on top. `__lens.fl()` adds ps (marks by state), grp, taken, badges.
+    Heads come before the ring labels and route badges (those can move along their lines). Story boxes now sit beside their
+    number (the head's square `hb` is tight to its dial, R+6; a hidden number still keeps its head clear). X-ray metro labels
+    (xmetro.js `mtLabels`) avoid `V2.taken`, keep their boxes in `MT.box` for the buyer's layer, and mark the frame dirty when
+    they move (22ea1ec).
 
 ## Where we stopped (1 Dec 2026)
 
