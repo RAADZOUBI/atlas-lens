@@ -1161,6 +1161,34 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   /* the five questions as a sheet over the bottom of the phone screen */
   .lk2 #v2aum{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:72vh;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.55)}
 }
+
+/* the filters on the map (filters.js): the buyer's layer, the same in Real, X-ray and Bones */
+.v2cl.cc .v2cb{background:var(--cc);color:#071019;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 12px var(--cc)}
+.v2cl.cc .v2cx{border-color:var(--cc)}.v2cl.cc .v2cx b{color:var(--cc)}
+#gflt .flu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:4.4px}
+body.v2real #gflt .flu{display:inline}
+#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.6px;stroke-dasharray:6 6;stroke-opacity:.9}
+#gflt .flr.r0{stroke-width:2px;stroke-dasharray:6 5;stroke-opacity:1}
+#gflt .flr.r2{stroke-width:1.3px;stroke-dasharray:4 7;stroke-opacity:.7}
+#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.5px;stroke-dasharray:2 6;stroke-opacity:.85}
+#gflt .flro{fill:none;stroke-width:2.2px;stroke-linecap:round}
+#gflt .flro.w{stroke:#7ff0c0;stroke-dasharray:2 5}
+#gflt .flro.d{stroke:#38e1ff;stroke-dasharray:10 6}
+#gflt text{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px;stroke-linejoin:round}
+#gflt .flrt{fill:#7ff0c0}#gflt .flrt.dr{fill:#9ff0ff}
+#gflt .fm{fill:#e8f3fb;font-size:9.5px;text-anchor:middle}
+#gflt .fp .fs{stroke:var(--pc);stroke-width:1.6px;stroke-opacity:.8}
+#gflt .fp .fg{fill:var(--pc);stroke:#0a1626;stroke-width:1px}
+#gflt .fp .fo{fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.25}
+#gflt .fp .fb{fill:#0a1626;stroke:var(--pc);stroke-width:1.6px}
+#gflt .fp path.icf,#gflt .fp circle.icf{fill:var(--pc);stroke:none}
+#gflt .fp path.ics{fill:none;stroke:var(--pc);stroke-width:1.4px}
+#gflt .fp.off{opacity:.4}#gflt .fp.off .fo{display:none}
+#gflt .fp.fx .fb,#gflt .fp.fx .fi{display:none}
+/* Bones: a light model, so darker greens and blues, and dark stems */
+body.bn2 #gflt .flr{stroke:#0c8a5c}body.bn2 #gflt .flr.dr{stroke:#0a6fae}
+body.bn2 #gflt .flro.w{stroke:#0c8a5c}body.bn2 #gflt .flro.d{stroke:#0a6fae}
+body.bn2 #gflt .fp .fs{stroke:#0a1626}
 </style>
 </head>
 <body>

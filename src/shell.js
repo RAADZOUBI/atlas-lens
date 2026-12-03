@@ -577,6 +577,7 @@ function v2Render(j,anim){
 // ---- the callouts: three numbered points that tell the stop's story (focus); every other tag steps back (context) ----
 function v2FestP(){if(MT.st===2){const s=MT.sts.find(s=>s.n==='Dubai Festival City');if(s)return [s.x,s.y,s.lvl>0?s.z+10:3]}return V2FEST}
 function v2CoList(j){
+  const fo=flFocus(j);if(fo&&fo.length)return fo;
   if(j>=4)return [];
   const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0],walk=f[3]?`${Math.max(1,Math.round(f[3]/80))} min walk`:fmD(f[4]),ab=BN.above&&BN.above.length;
   const floor={gold:1,at:()=>PI.unit.p,t:'Your floor · level 45',s:`${H45Y} m${ab?` · ${ab} towers above`:' up · west corner'}`,m:'h45Pos',skip:'bn:floor'};
@@ -592,10 +593,10 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);
+    const P=c.at(),r=P&&prj(C,P);if(r&&r.front&&c.dy)r.Y+=c.dy;
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
-    const key=`${i}|${c.t}|${c.s}`;
-    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'');el._w=-1;
+    const key=`${i}|${c.t}|${c.s}|${c.col||''}`;
+    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
       el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span></button>`}
     const cb=el.firstChild,cx=el.lastChild;
     if(el.hidden){el.hidden=false;el._w=-1}
@@ -615,7 +616,7 @@ function v2Callouts(C,j){
   }
 }
 function v2Story(j){
-  return v2CoList(j).map((c,i)=>`<div class="ck" ${v2a(c.m)}><span class="v2cb${c.gold?' gold':''}" aria-hidden="true">${i+1}</span><span>${c.t}<small>${c.s}</small></span></div>`).join('');
+  return v2CoList(j).map((c,i)=>`<div class="ck" ${v2a(c.m)}><span class="v2cb${c.gold?' gold':''}"${c.col?` style="background:${c.col};color:#071019"`:''} aria-hidden="true">${i+1}</span><span>${c.t}<small>${c.s}</small></span></div>`).join('');
 }
 // the time rail moved: the home's progress ring follows it
 function v2Tv(){

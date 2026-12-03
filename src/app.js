@@ -439,7 +439,7 @@ function ringSet(C,els,rs){
 }
 function updGeo(C,j){
   ringSet(C,RINGS,fxOn('rings')?L[j].rings:[]);
-  ringSet(C,WRING,fxOn('walk')&&j>=1&&j<=2?[[400,'5 min walk'],[800,'10 min walk']]:[]);
+  ringSet(C,WRING,fxOn('walk')&&j>=1&&j<=2&&!flShow(j)?[[400,'5 min walk'],[800,'10 min walk']]:[]);
   // wireframes on real geometry; on the bright live map the towers are solid glass of their own, so only the rest is drawn
   const bs=fxOn('wire')?BOX[j].filter(b=>!LIVE.act||MAPSAT||(b!==TOWER&&b!==TOWER1&&b!==PODIUM)):[];
   BXP.forEach((p,i)=>{const b=bs[i];p.setAttribute('d',b?boxPath(C,b):'');p.setAttribute('class','bx'+(b===TOWER1?' t2':i?' f':''))});
@@ -638,7 +638,7 @@ function render(p){
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
-  placeHolo(C,j);v2Callouts(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
+  placeHolo(C,j);v2Callouts(C,j);updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
