@@ -284,11 +284,12 @@ function xrFrame(ts){
   XR.cv.style.opacity=ov?'':m>0?(1-m).toFixed(3):'';if(ov!==XR.ov){XR.ov=ov;b.toggle('xov',ov)}
   if(m<1||ov){if(ov)xrInk(true);XR.comp.render();if(ov)xrInk(false)}
   if(m>0)bnRender(C,now);
+  mtLabels(C);
 }
 // X-ray's layers over Bones: only the layers draw (sky, ground, zones and the home stay off), the city writes depth only and first,
 // so roads, grid and dots hide behind buildings as they would on the white model; no bloom, no fog; the ink pass does the finish
 function xrInk(on){
-  const S=XR.scene,K=XR.ink||(XR.ink={v:new Map(),d:new Map()}),cm=XR.city.material,lay=new Set(Object.values(XM.obj));
+  const S=XR.scene,K=XR.ink||(XR.ink={v:new Map(),d:new Map()}),cm=XR.city.material,lay=new Set(Object.entries(XM.obj).filter(([k])=>!(k==='xmetro'&&mtOn())).map(([,o])=>o));   // ?bones: Bones draws the metro itself
   if(on){S.children.forEach(o=>{if(lay.has(o))return;K.v.set(o,o.visible);if(o!==XR.city)o.visible=false});
     K.c=[cm.colorWrite,cm.depthWrite,XR.city.renderOrder];cm.colorWrite=false;cm.depthWrite=true;XR.city.renderOrder=-20;XR.city.visible=subOn('xbld');
     S.traverse(o=>{const q=o.material;if(!q||o===XR.city||Array.isArray(q))return;if(!K.d.has(q))K.d.set(q,q.depthTest);q.depthTest=true});
@@ -321,7 +322,7 @@ function xrKey(){
     xmKeyHTML()+
     r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
     r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#ffe9cc','Traffic · live','Mapbox congestion · © Mapbox'):r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away'))+
-    r('#ff5050','Metro','Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
+    r('#ff5050','Metro',mtOn()?'on its viaducts, in its tunnels · trains DEMO · Blue Line 2029':'Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
     r('#5b8cff','Communities','and land use · OSM')+r('#e8f4ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
     `</div></section>`;
 }

@@ -138,7 +138,7 @@ function xmBuild(){
   xmRoads();
   XM.mt=D.mt.map(m=>({l:m[0],con:m[1],P:xmS(xmPts(m,2))}));
   XM.sts=D.st.map(s=>{const [x,y]=xrS(s[0],s[1]);return {x,y,n:nm(s[2]),l:s[3],con:s[4]}});
-  xmMetro();
+  if(mtOn()){xmGroup('xmetro',30);mtLoad()}else xmMetro();   // ?bones: the metro rebuilt (xmetro.js)
   XM.po=D.po.map(p=>{const [x,y]=xrS(p[1],p[2]);return {c:p[0],x,y,n:nm(p[3])}});
   xmPois();
   XM.cm=D.cm.map(c=>({n:nm(c[0]),P:xmPts(c,1)}));      // communities stay in world metres (point-in-polygon)
@@ -378,6 +378,7 @@ function xmFrame(now){
   XM.roadMat.uniforms.uTraf.value=.55+.25*clamp((h-5.5)/3,0,1)*clamp((24.5-h)/3,0,1)+.7*pk(8,1.1)+.8*pk(18.3,1.5);
   xtFrame(now);
   xaFrame(now);
+  mtFrameX(now);
   // grid metric: blend over 0.6 s
   const G2=XM.gridU,mi=XMET.indexOf(XM.metric),m0=XMET.indexOf(XM.prev);G2.uMet.value=mi;G2.uMet0.value=m0;G2.uMix.value=ease(clamp((performance.now()-XM.mt0)/600,0,1));
   // the dots keep their size on screen
@@ -397,7 +398,7 @@ function xmPick(X,Y,raw){
   let sel=null;
   const hb=UNIT45,hc=[(hb[0]+hb[3])/2,(hb[1]+hb[4])/2,(hb[2]+hb[5])/2];
   if(near([hc],22)===0)sel={k:'home'};
-  if(!sel&&subOn('xmetro')&&XM.st===2){const i=near(XM.sts.map(s=>[s.x,s.y,14]),18);if(i>=0)sel={k:'st',i}}
+  if(!sel&&subOn('xmetro')&&XM.st===2){const i=near(XM.sts.map(s=>[s.x,s.y,s.mt?(s.mt.lvl>0?s.mt.z+5:2):14]),22);if(i>=0)sel={k:'st',i}}
   if(!sel&&subOn('xlife')&&XM.st===2){const i=near(XM.po.map(p=>[p.x,p.y,7]),13);if(i>=0)sel={k:'po',i}}
   if(!sel&&subOn('xbld')){
     const T=TW.T,rc=new T.Raycaster(),ndc=new T.Vector2(sx/G0.W*2-1,-(sy/G0.H*2-1));rc.setFromCamera(ndc,XR.cam);
@@ -446,7 +447,8 @@ function xmSelHTML(){
   if(s.k==='home'){sub='Creek Waters 2 · level 45';const c=cellAt(H.x,H.y);
     h=R2('Home','3 bed · 1,552 ft² · west corner')+R2('Tower','54 floors · 82% built (DLD, Jul 2026)')+R2('Handover','Dec 2027')+scores(c)}
   else if(s.k==='burj'){const [x,y]=xrS(-7467,-1405),[he,hn]=xmW(H.x,H.y);sub='828 m · Downtown Dubai';h=R2('From 4503',`${fmD(dist(x,y))} · ${fmB(norm(Math.atan2(-7467-he,-1405-hn)*R2D))}`)}
-  else if(s.k==='st'){const q=XM.sts[s.i];sub=XLN[q.l]+(q.con?' · opens 2029':'');h=R2('From 4503',wk(dist(q.x,q.y)))+R2('Status',q.con?'Under construction':'Open')}
+  else if(s.k==='st'){const q=XM.sts[s.i];sub=q.mt?q.mt.lines.map(k=>XLN[k]).join(' · ')+(q.con?' · opens 2029':''):XLN[q.l]+(q.con?' · opens 2029':'');
+    h=q.mt?mtCard(q,R2):R2('From 4503',wk(dist(q.x,q.y)))+R2('Status',q.con?'Under construction':'Open')}
   else if(s.k==='po'){const q=XM.po[s.i],[e,n]=xmW(q.x,q.y);sub=XPN[q.c]+(xmCommunity(e,n)?' · '+xmCommunity(e,n):'');h=R2('From 4503',wk(dist(q.x,q.y)))}
   else if(s.k==='bld'){const b=XR.B[s.i],[e,n]=xmW(b[0],b[1]),c=cellAt(b[0],b[1]);sub=(xmCommunity(e,n)||'Dubai')+(b[6]>=2?' · Emaar':'');
     h=R2('Height',`${Math.round(b[5])} m · about ${Math.max(1,Math.round(b[5]/3.5))} floors`)+R2('Footprint',`${Math.round(b[2]*b[3]).toLocaleString('en-US')} m²`)+R2('From 4503',wk(dist(b[0],b[1])))+

@@ -410,7 +410,7 @@ function bnRender(C,now){
   const bv=subOn('xbld'),cv=subOn('bcity')&&bv,tv=subOn('btree');if(BN.city&&BN.city.visible!==cv){BN.city.visible=cv;BN.dirty=1}
   if(bv!==BN.bv){BN.bv=bv;for(const o of [BN.isl,BN.burj,...(BN.bpart||[])])if(o)o.visible=bv;BN.dirty=1}if(BN.trees&&BN.trees.visible!==tv){BN.trees.visible=tv;BN.dirty=1}
   for(const L of BN.edges||[])L.visible=on&&(L!==BN.cityE||cv)&&(bv||!L.userData.bld);
-  bnLayersFrame(on);
+  bnLayersFrame(on);mtFrameB(on);
   bnDim(C);bnLabels(C,on);
   if(BN.comp&&on&&!window.__bnNoAO)BN.comp.render();else BN.ren.render(BN.scene,BN.cam);
 }
