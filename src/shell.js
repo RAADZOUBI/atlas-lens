@@ -569,7 +569,7 @@ function v2Render(j,anim){
     g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
     g==='home'?[v2MatchCard()+v2Verdict()+v2Timing()+sc(),v2Layout()+v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
   const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
-  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,C[0]),c=v2Set(cR,right);v2Set($('#v2st'),v2Story(j));
+  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,(FLREADY?flPanel(j):'')+C[0]),c=v2Set(cR,right);v2Set($('#v2st'),v2Story(j));
   dirty=true;   // the callouts compare their words on the next frame
   v2Sub(base());v2AuLabel();
   if((anim||first)&&!reduce){if(a)countUp(kp)}

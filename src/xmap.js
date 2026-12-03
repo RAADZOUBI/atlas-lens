@@ -524,7 +524,7 @@ document.addEventListener('click',e=>{
   if(b.id==='xback')xfBack(cur);
 });
 function xmHint(on){const h=$('#xhint');if(!h)return;if(on){h.textContent=isPhone()?'Drag · pinch · two fingers to turn · tap':'Drag to move · scroll to zoom · right-drag to turn · tap anything';h.hidden=false;clearTimeout(XM.hint);XM.hint=setTimeout(()=>{h.hidden=true},6000)}else h.hidden=true}
-function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim}
+function xmUI(){const b=$('#xback');if(b)b.hidden=!XF.C||!!XF.anim;if(FLREADY)flSync()}
 // phones: the panel sits below the map, so what was tapped also shows in a chip on the map; tap it for the card
 function xmChip(){
   if(bnOn()&&(BN.sel||!XM.sel)){bnChip();return}
