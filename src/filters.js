@@ -266,13 +266,13 @@ function flDrawPx(C,P,B,fl,j){
   const L=P.price&&flPx();let n=0,m=0;
   if(L){flPxDefs(L,fl);
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
-      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;if(el._k!==k){el._k=k;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls));el.setAttribute('fill',x.nh?'url(#flhatch)':`url(#flht${x.i})`)}flShowEl(el)}
+      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;if(el._k!==k){el._k=k;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls));el.style.fill=x.nh?'url(#flhatch)':`url(#flht${x.i})`}flShowEl(el)}
     const isl=L.find(x=>x.isl);FL.pxr.setAttribute('d',isl&&isl._r?isl._r.d:'');
     // value tags: the nearest districts in view, clear of everything placed; at the district stop only a couple (Map layers · 02: value is the city's layer)
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
     const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
     for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||(!x.isl&&c.a<9000))continue;
-      let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48]]){
+      let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
         const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
       if(!at)continue;const [bx,off]=at;B.push(bx);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg);
