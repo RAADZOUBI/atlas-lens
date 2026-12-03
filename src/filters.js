@@ -260,6 +260,15 @@ function flDrawSu(C,P,B){
   flHide(FL.sup,n);flHide(FL.sut,m);
 }
 
+// Bones: the buildings on each site take its handover year's colour (bones.js tints them in its shader; circles of the site's area)
+function flBnSites(P){
+  if(typeof BN==='undefined'||!BN.U||!BN.U.uSite)return;
+  const on=!!(P&&P.sup&&bnOn()),U=on?flSu():null,y0=Math.floor(S.t),L=U?U.filter(s=>s.yr>=y0).slice(0,12):[],key=L.map(s=>s.yr).join(',');
+  if(FL.bk===key)return;FL.bk=key;
+  BN.U.uSiteK.value=L.length?1:0;BN.U.uSiteN.value=L.length;
+  L.forEach((s,i)=>{BN.U.uSite.value[i].set(s.c[0],s.c[1],Math.sqrt(s.a/Math.PI));const c=new TW.T.Color(FLYC[s.yr]);BN.U.uSiteC.value[i].set(c.r,c.g,c.b)});
+  BN.dirty=1;
+}
 function flPin(){
   const g=flSv('g',{class:'fp'}),s=flSv('line',{class:'fs',x1:0,y1:0,x2:0,y2:-28}),d=flSv('circle',{class:'fg',r:2.6}),h=flSv('g',{transform:'translate(0,-28)'}),
     o=flSv('circle',{class:'fo',r:17}),b=flSv('circle',{class:'fb',r:12}),i=flSv('g',{class:'fi',transform:'translate(-8,-8)'}),m=flSv('text',{class:'fm',y:15});
@@ -271,8 +280,8 @@ function flSet(o,d,t,cls,x,y){o.u.setAttribute('d',d);o.t.setAttribute('d',d);o.
 function flDraw(C,j){
   if(!FLREADY||!FL.g)return;
   const P=flShow(j)&&flPlan(),F=P&&flSel(P);
-  if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';return}
-  FL.g.style.display='';
+  if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);return}
+  FL.g.style.display='';flBnSites(P);
   const B=(V2.box||[]).slice(),city=j===0&&!XF.C;
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
   if(city){FL.rg.forEach(o=>flSet(o,'','','flr'));FL.ro.forEach(o=>flSet(o,'','','flro'));flHide(FL.pins,0);return}

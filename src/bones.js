@@ -64,7 +64,7 @@ vBW=(modelMatrix*bw).xyz;vBN=normalize(mat3(modelMatrix)*bq);}
 ${o.h==='attr'?'vH=aH;':o.h==='inst'?'vH=1.;\n#ifdef USE_INSTANCING\nvH=length(instanceMatrix[2].xyz);\n#endif\n':typeof o.h==='number'?`vH=${o.h.toFixed(1)};`:'vH=0.;'}
 ${o.sel==='attr'?'vId=aId;':''}${o.sel==='inst'?'vSelI=abs(float(gl_InstanceID)-uSelI)<.5?1.:0.;':''}`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK,uHF;uniform vec2 uHome,uDC;varying vec3 vBW,vBN;varying float vH;
+uniform float uReveal,uTime,uPlaneZ,uPlaneK,uViewK,uWC,uWH,uWR,uNight,uRingK,uDiscR,uSelA,uRimK,uHF,uSiteK,uSiteN;uniform vec2 uHome,uDC;uniform vec3 uSite[12],uSiteC[12];varying vec3 vBW,vBN;varying float vH;
 ${o.sel==='attr'?'varying float vId;':''}${o.sel==='inst'?'varying float vSelI;':''}
 float bnLine(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f*1.5,abs(d));}`)
     .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -88,6 +88,8 @@ ${o.hf?`if(uHF>.5&&vH>0.){vec3 c=vec3(1.);
   if(uHF<1.5)c=vH<30.?vec3(1.):vH<80.?vec3(.86,.93,.98):vH<150.?vec3(.66,.84,.96):vH<200.?vec3(.44,.7,.93):vec3(.24,.52,.88);
   else c=vH>uPlaneZ?vec3(.44,.77,.95):vec3(1.);
   diffuseColor.rgb*=c;bnGlass*=.4;}`:''}
+${o.hf?`if(uSiteK>.5&&vH>0.){for(int i=0;i<12;i++){if(float(i)>=uSiteN)break;vec3 s=uSite[i];
+  if(distance(vBW.xy,s.xy)<s.z){diffuseColor.rgb=mix(diffuseColor.rgb,uSiteC[i],.72);bnGlass*=.3;break;}}}`:''}
 ${o.view?`if(uViewK>0.&&vBW.z>uPlaneZ+.4){vec2 v=vBW.xy-uHome;float L=length(v),a=atan(v.y,v.x),da=abs(mod(a-uWC+3.14159265,6.2831853)-3.14159265);
   float k=(1.-smoothstep(uWH-.004,uWH,da))*(1.-smoothstep(uWR*.82,uWR,L))*step(60.,L)*uViewK;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.80,.95),.55*k);}`:''}
 ${o.sel==='attr'?'if(abs(vId-uSelA)<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.74,.38),.5);':''}
@@ -170,7 +172,8 @@ function bnBuild(){
   const wc=d=>{const [x,y]=dirS(Math.sin(d*D2R),Math.cos(d*D2R));return Math.atan2(y,x)};
   BN.U={uReveal:{value:0},uHome:{value:new T.Vector2(hx,hy)},uTime:{value:0},uPlaneZ:{value:bnFZ()},uPlaneK:{value:0},uViewK:{value:0},
     uWC:{value:wc((BN_VIEW[0]+BN_VIEW[1])/2)},uWH:{value:(BN_VIEW[1]-BN_VIEW[0])/2*D2R},uWR:{value:BN_WR},uNight:{value:0},uRingK:{value:0},uRimK:{value:0},
-    uDiscR:{value:0},uDC:{value:new T.Vector2()},uHF:{value:bnHFget()},uSelA:{value:-9},uSelI:{value:-1},uSky:{value:0},uDay:{value:1},uSunV:{value:new T.Vector3(0,0,1)},uCam:{value:new T.Vector3()}};
+    uDiscR:{value:0},uDC:{value:new T.Vector2()},uHF:{value:bnHFget()},uSelA:{value:-9},uSelI:{value:-1},uSky:{value:0},uDay:{value:1},uSunV:{value:new T.Vector3(0,0,1)},uCam:{value:new T.Vector3()},
+    uSiteK:{value:0},uSiteN:{value:0},uSite:{value:Array.from({length:12},()=>new T.Vector3())},uSiteC:{value:Array.from({length:12},()=>new T.Vector3())}};
   // light: the sun (shadows), a soft sky and an image of the sky for reflections
   const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;const ss=isPhone()?2048:4096;sun.shadow.mapSize.set(ss,ss);
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.9;scene.add(sun,sun.target);BN.sun=sun;
