@@ -8,7 +8,7 @@ const V2={menu:'',j:-1,off:false};
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
 // Around you and the metro are counted from the X-ray's OpenStreetMap data once it has loaded; until then these, counted the same way
 const V2AR0={n:[0,1,8,3,3,0],shop:['Spinneys',485],health:['Mediclinic',749],sch3:7};
-const V2MT0=[['Dubai Festival City',[2],1,1050,612,0],['Creek',[1,2],0,0,1134,0],['Emaar Properties',[2],1,0,2400,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
+const V2MT0=[['Dubai Festival City',[2],1,1050,612,0],['Creek',[1,2],0,0,1134,0],['Emaar Properties',[2],1,3116,2386,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
 function v2On(){return document.body.classList.contains('lk2')}   // a declaration, so the hooks work before this file runs
 const v2el=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`:''}>${label}</button>`;
@@ -98,7 +98,7 @@ function v2SetMood(m){
 // ---- the cards ----
 const v2c=(t,body,cls)=>`<section class="v2c${cls?' '+cls:''}"><h2 class="v2h">${t}</h2>${body}</section>`;
 const v2a=(m,lab)=>`${Mm(m)} role="button" tabindex="0"${lab?` aria-label="${lab}"`:''}`;
-const v2d=v=>`<span class="v2dn">▼ ${Math.abs(v).toLocaleString('en-US')}%</span>`,v2u=v=>`<span class="v2up">▲ ${v.toLocaleString('en-US')}%</span>`;
+const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Math.abs(v).toLocaleString('en-US')}%</span>`,v2u=v=>`<span class="v2up">▲ ${v.toLocaleString('en-US')}%</span>`;
 function v2Kp(j){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
   const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
@@ -110,7 +110,7 @@ function v2Kp(j){
 function v2Prices(){
   const d=[['Palm Jumeirah',2547],['Downtown',2363],['Creek Harbour',2238,1],['Business Bay',1715],['Al Jaddaf',1585]],mx=Math.max(...d.map(r=>r[1]));
   return v2c('Area prices',`<p class="v2s">Median, ready apartments · AED/ft² · Jul–Oct 2026</p><div class="v2bars ck" ${v2a('areaMed','Area prices: the figures behind them')}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b data-w="${(r[1]/mx*100).toFixed(1)}"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`+
-    `<p class="v2n ck" ${v2a('dchChange')}>Since spring: Creek Harbour ${v2d(MKT.m_dch[1])} · Downtown ${v2d(MKT.m_dt[1])} · Business Bay ${v2d(MKT.m_bb[1])}</p>`);
+    `<p class="v2n ck" ${v2a('dchChange')}>Since spring: Creek Harbour ${v2d(MKT.m_dch[1].toFixed(1))} · Downtown ${v2d(MKT.m_dt[1].toFixed(1))} · Business Bay ${v2d(MKT.m_bb[1].toFixed(1))}</p>`);
 }
 function v2Resale(){
   const t=(l,v,ch,m)=>`<div class="v2tile ck" ${v2a(m)}><p>${l}</p><b>${v}</b>${ch}</div>`;
