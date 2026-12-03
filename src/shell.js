@@ -594,7 +594,7 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);if(r&&r.front&&c.dy)r.Y+=c.dy;
+    const P=c.at(),r=P&&prj(C,P);if(r&&r.front&&c.dy&&inLW(r.X,r.Y+c.dy,14))r.Y+=c.dy;   // raised over its pin, unless that leaves the window
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
