@@ -1,5 +1,5 @@
 // The new screen (src/shell.js): node tv2.js <tag> <desk|phone> [lens.html] — Real, place menu, X-ray, All data, Bones at the Creek Harbour stop.
-// ONLY=real,menu,lv0,lv2,lv3,lv4,lv5,lv6,xray,data,bones picks shots; FULL=1 takes full-length phone shots; SCROLL=1 also shoots each stop with the left column scrolled down; RING=life clicks that score ring at home 4503. Prints __lens.v2() (Around you and the metro as counted).
+// ONLY=real,menu,lv0,lv2,lv3,lv4,lv5,lv6,xray,data,bones picks shots; FULL=1 takes full-length phone shots; SCROLL=1 also shoots each stop with the left column scrolled down; RING=life clicks that score ring at home 4503; VIEW="Verdict|Money" scrolls those cards to the top at home 4503. Prints __lens.v2() (Around you and the metro as counted).
 // Same routing as tlk.js: the film's MP4s are answered with local WebM (/home/user/prod/asm/webmap.json).
 const {chromium,devices}=require('playwright');
 const fs=require('fs');
@@ -38,6 +38,7 @@ const ISL=w2s(-330,-470);
     await pg.waitForFunction(j=>!__lens.flying&&__lens.cur===j,j,{timeout:90000}).catch(()=>console.log('no arrival',j));await pg.waitForTimeout(1500);await shot('lv'+j);
     const low=async n=>{await pg.evaluate(()=>{const e=document.querySelector('#v2L');if(e)e.scrollTop=e.scrollHeight});await raf();await pg.waitForTimeout(400);await shot(n)};
     if(process.env.SCROLL)await low('lv'+j+'s');
+    if(process.env.VIEW&&j===5){await pg.evaluate(v=>{for(const t of v.split('|')){const h=[...document.querySelectorAll('#v2L .v2h,#v2R .v2h')].find(x=>x.textContent.startsWith(t));if(h)h.closest('section').scrollIntoView({block:'start'})}},process.env.VIEW);await raf();await pg.waitForTimeout(400);await shot('lv5v')}
     if(process.env.RING&&j===5){await pg.click(`[data-v2sc="${process.env.RING}"]`);await raf();await low('lv5'+process.env.RING)}}
   if(['lv0','lv2','lv3','lv4','lv5','lv6'].some(n=>ONLY.includes(n))){await pg.evaluate(()=>__lens.go(1));await pg.waitForFunction(()=>!__lens.flying&&__lens.cur===1,null,{timeout:90000}).catch(()=>{});await pg.waitForTimeout(1000)}
   await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;__lens.xr(true)});

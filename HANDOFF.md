@@ -309,6 +309,16 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   `v2Irr` on vertical glass; a corner home averages its sides), against glass facing due west (≈2.8 kWh/m² a day) → 10 none, 0 west.
   Home sun = the mean of the two. Every home on level 45 meets the high level (4.8–11.9 h); summer heat ranks them: SW 2.3, NW 1.6,
   SE 0.1, NE 0 kWh/m². Home scores: 4503 8.2 (best view), 4508 8.0 (cooler, south corner), 4504 6.9, 4501/02 6.3, 4507 5.6, 4505/06 4.6.
+  Live behind `?bones` since 3 Dec (main 9cccfb3, with the per-stop cards).
+- **Money for 4503 and the verdict for each buyer** (Raed, 3 Dec: "ok" to items 3 and 4; on `layers`, not live). Home stop: layout,
+  verdict, scores | money, rent and yield, light today, the AI-render label. `v2Money()`: the 10/80/10 plan in AED, DLD (Oqood) 4%, a
+  ready-home mortgage (80% expat first home ≤ AED 5M, 3.99% 3-year fixed with salary transfer (FAB, CBD), 25 years; off-plan 50%),
+  3-bed rent = mean of 4 Creek Crescent contracts Apr–Jun 2026 (`V2R3`, AED 241k), service charge = mean of 3 Emaar towers (`V2SVC`,
+  AED 19.8/ft²), gross and net yield, own vs rent a month. Price card: Creek Waters 2 3-bed sales (`V2CW3`, AED 2,034–2,437/ft², median
+  2,101) against the demo asking 2,750. Rows open `MET.v2m_*` with every input and source. `v2Verdicts()`: the four `BUY` lenses scored
+  from the score parts and the money (bands `vBand`, colours `VCOL`); reasons = the parts that lift or pull most (weight × distance).
+  On 3 Dec at the demo price: investor Avoid 4.2, yield Thin income 4.6, end-user Strong fit 8.0, flipper Hold to handover 2.8.
+  Open: the demo price is 13% over the tower's highest 3-bed sale; asked Raed whether to set it from those sales.
 
 ## Where we stopped (1 Dec 2026)
 
