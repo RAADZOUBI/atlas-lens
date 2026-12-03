@@ -390,6 +390,14 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     gold rings on the ground + crosshair ticks (`flHomeMark`). Story points of places: number on the head's shoulder
     (`dy/dx/hb` in flFocusList, shell.js moves it and keeps boxes off the head), a 15-cell minutes bar in the box (`.v2mb`).
     Panel icons: the same head with the nearest one's dial (`FL.nm`). CSS per mood in head.html (#gflt block).
+  - **Step 2 (built, 1242a9a):** one list of taken boxes for every label on the map. app.js `updMarks` ends with
+    `V2.taken=placed` (the story's boxes, the lens's own tags, their reticles and edge tags; reset each frame in v2Callouts), and
+    `flDraw` places on top of a copy of it in the kit's priority order: the story's heads (kept first), value chips, the Blue
+    Line, supply tags, reach (ring labels at the first free spot along the ring, bottom first, `flCircle(...).cand`; route
+    badges at the first free of seven points), lit places kind by kind in the buyer's order (nearest first), faint places last.
+    Same kind within 48 px on screen = one group head (`grp`: two plates behind, a count pill, no dial) at the nearest one;
+    lit places of a story point's kind within 48 px of it step out. A head with no room comes down its mast (R+6), then steps
+    out (`.so`: anchor only). Drawn far to near, the story's on top. `__lens.fl()` adds ps (marks by state), grp, taken, badges.
 
 ## Where we stopped (1 Dec 2026)
 

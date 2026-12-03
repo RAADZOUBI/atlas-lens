@@ -9072,12 +9072,6 @@ function flDraw(C,j){
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let a=0;a<8;a++){const q=prj(C,[H[0]+12*Math.cos(a*Math.PI/4),H[1]+12*Math.sin(a*Math.PI/4),0]);if(q.front){x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y)}}
   const fl=x1>x0?Math.round(Math.min(1,Math.max(.2,(y1-y0)/(x1-x0)))*20)/20:.38;
   flHomeMark(C,H,fl);
-  // reach: the rings' labels and the routes' badges, each at the first free spot along its line
-  const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
-  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0],r[1]?(r[1].length*6.84+16)/2:0),dr=r[2].includes('dr');
-    if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr,B)});
-  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
-  FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,B));
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
   // a head with no room comes down its mast, and with still none steps out (its anchor stays on the ground)
   const near=(u,v)=>Math.hypot(u.q.X-v.q.X,u.q.Y-v.q.Y)<48,fv=vis.filter(v=>v.f),ko=P.order.filter(k=>typeof k==='number');
@@ -9087,6 +9081,12 @@ function flDraw(C,j){
       const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?12:10),Hf=flMastH(v.q.Y,S),Hs=Math.min(Hf,S.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
       I.push({...v,st,n:m.length,H:Hm??Hs,so:Hm==null})}}
+  // reach: the rings' labels and the routes' badges, each at the first free spot along its line (they can move, the heads can't)
+  const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
+  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0],r[1]?(r[1].length*6.84+16)/2:0),dr=r[2].includes('dr');
+    if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr,B)});
+  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
+  FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,B));
   // faint places last, only where there is room
   for(const v of vis)if(!v.f&&!v.s.on){const S=SP.off,b=box(v.q,S.H,S.R+3);if(!flFree(b,B))continue;B.push(b);I.push({...v,st:'off',H:S.H})}
   // drawn far to near, the story's on top
