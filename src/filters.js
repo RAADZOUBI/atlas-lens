@@ -251,16 +251,21 @@ function flVtag(){
     dm=flSv('polygon',{class:'dm',points:'10,7 15,12 10,17 5,12'}),nm=flSv('text',{class:'nm',x:21,y:15.5}),de=flSv('text',{class:'de',x:175,y:15.5}),
     pr=flSv('text',{class:'pr',x:10,y:40}),un=flSv('text',{class:'un',y:39}),ch=flSv('text',{class:'ch',x:175,y:39}),
     tk=flSv('rect',{class:'tk',x:10,y:49,width:96,height:3}),fb=flSv('rect',{class:'fb',y:49,height:3}),gt=flSv('rect',{class:'gt',x:57.4,y:46,width:1.2,height:9}),rl=flSv('text',{class:'rl',x:175,y:54});
-  g.append(ld,dt,pl,dm,nm,de,pr,un,ch,tk,fb,gt,rl);Object.assign(g,{_ld:ld,_dt:dt,_nm:nm,_de:de,_pr:pr,_un:un,_ch:ch,_fb:fb,_rl:rl});return g;
+  g.append(ld,dt,pl,dm,nm,de,pr,un,ch,tk,fb,gt,rl);Object.assign(g,{_ld:ld,_dt:dt,_pl:pl,_nm:nm,_de:de,_pr:pr,_un:un,_ch:ch,_tk:tk,_fb:fb,_gt:gt,_rl:rl});return g;
 }
-function flVtagSet(g,x,chg){
-  const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#f5b83d':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls].join('|');
-  if(g._k===k)return;g._k=k;g.setAttribute('class','flvt '+cls);g.style.setProperty('--vc',col);
-  g._nm.textContent=(FLNM[x.n]||x.n).toUpperCase();g._de.textContent=x.dp?'DEMO':x.dc&&cv!=null?'CHANGE DEMO':'';
-  const p=fmI(x.pr);g._pr.textContent=p;g._un.setAttribute('x',(13+p.replace(',','').length*11.2+(p.includes(',')?4:0)).toFixed(1));g._un.textContent='AED/FT²';
-  g._ch.textContent=cv==null?'':flPct(cv);g._ch.setAttribute('class','ch '+(cv<0?'dn':'up'));
-  const L=ref?0:Math.max(-48,Math.min(48,rel/50*48));g._fb.setAttribute('x',(58+Math.min(0,L)).toFixed(1));g._fb.setAttribute('width',Math.abs(L).toFixed(1));
-  g._rl.textContent=ref?'REFERENCE':`${rel>0?'+':'−'}${Math.abs(rel).toFixed(0)}% VS CREEK H.`;
+const flVchipW=(x,chg)=>{const nm=(FLNM[x.n]||x.n).toUpperCase(),de=x.dp?'DEMO':x.dc&&chg?'CHANGE DEMO':'',p=fmI(x.pr),cv=chg?x.ch():null;
+  return Math.round(Math.max(20+nm.length*7.03+(de?de.length*5.6+8:0),12+p.length*8+44+(cv!=null?52:0))+8)};
+function flVtagSet(g,x,chg,cp){
+  const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#f5b83d':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls,!!cp].join('|');
+  if(g._k===k)return;g._k=k;g.setAttribute('class','flvt '+cls+(cp?' cp':''));g.style.setProperty('--vc',col);
+  const W=cp?flVchipW(x,chg):184,H=cp?34:62,p=fmI(x.pr);g._pl.setAttribute('width',W);g._pl.setAttribute('height',H);
+  g._nm.textContent=(FLNM[x.n]||x.n).toUpperCase();g._de.textContent=x.dp?'DEMO':x.dc&&cv!=null?'CHANGE DEMO':'';g._de.setAttribute('x',W-9);
+  g._pr.textContent=p;g._pr.setAttribute('y',cp?28:40);g._un.setAttribute('y',cp?27:39);
+  g._un.setAttribute('x',(cp?11+p.replace(',','').length*7.6+(p.includes(',')?2.5:0):13+p.replace(',','').length*11.2+(p.includes(',')?4:0)).toFixed(1));g._un.textContent='AED/FT²';
+  g._ch.textContent=cv==null?'':flPct(cv);g._ch.setAttribute('class','ch '+(cv<0?'dn':'up'));g._ch.setAttribute('x',W-9);g._ch.setAttribute('y',cp?28:39);
+  for(const e of [g._tk,g._fb,g._gt,g._rl])e.style.display=cp?'none':'';
+  if(!cp){const L=ref?0:Math.max(-48,Math.min(48,rel/50*48));g._fb.setAttribute('x',(58+Math.min(0,L)).toFixed(1));g._fb.setAttribute('width',Math.abs(L).toFixed(1));
+    g._rl.textContent=ref?'REFERENCE':`${rel>0?'+':'−'}${Math.abs(rel).toFixed(0)}% VS CREEK H.`}
 }
 function flDrawPx(C,P,B,fl,j){
   const L=P.price&&flPx();let n=0,m=0;
@@ -272,13 +277,17 @@ function flDrawPx(C,P,B,fl,j){
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
     const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
     FL.vdbg=[];
-    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<9000))continue;
+    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<(x.dp?9000:1200)))continue;
       let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
         const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
-      FL.vdbg[FL.vdbg.length-1].push(at?1:0);if(!at)continue;const [bx,off]=at;B.push(bx);
-      const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg);
+      let cp=false;
+      if(!at){const w=flVchipW(x,P.chg)*sc,h=34*sc;
+        for(const [dx,dy] of [[0,0],[0,-40],[0,40],[-100,0],[100,0],[-90,-36],[90,-36],[-90,36],[90,36],[0,-76],[0,76],[-170,0],[170,0]]){
+          const bx={x:c.x+dx*sc-w/2,y:c.y+dy*sc-h/2,w,h};if(bx.x<LW.l+4||bx.x+w>LW.r-4||bx.y<LW.t+4||bx.y+h>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];cp=true;break}}
+      FL.vdbg[FL.vdbg.length-1].push(at?(cp?2:1):0);if(!at)continue;const [bx,off]=at;B.push(bx);
+      const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg,cp);
       // off its district: a leader to the district's point
-      const px=(c.x-bx.x)/sc,py=(c.y-bx.y)/sc,qx=Math.max(0,Math.min(184,px)),qy=Math.max(0,Math.min(62,py));
+      const px=(c.x-bx.x)/sc,py=(c.y-bx.y)/sc,qx=Math.max(0,Math.min(bx.w/sc,px)),qy=Math.max(0,Math.min(bx.h/sc,py));
       for(const e of [g._ld,g._dt])e.style.display=off?'':'none';
       if(off){g._ld.setAttribute('x1',px.toFixed(1));g._ld.setAttribute('y1',py.toFixed(1));g._ld.setAttribute('x2',qx.toFixed(1));g._ld.setAttribute('y2',qy.toFixed(1));g._dt.setAttribute('cx',px.toFixed(1));g._dt.setAttribute('cy',py.toFixed(1))}
       g.setAttribute('transform',`translate(${bx.x.toFixed(1)},${bx.y.toFixed(1)})${sc!==1?` scale(${sc})`:''}`);flShowEl(g)}
@@ -311,10 +320,13 @@ function flDrawYd(C,P,B,fl){
   if(L){const ph=isPhone(),sc=ph?.8:1,mx=ph?2:4;
     const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
     FL.ydbg=[];
-    for(const x of cand){if(m>=mx)break;const q=prj(C,[x.c[0],x.c[1],0]);FL.ydbg.push([x.n,q.front&&inLW(q.X,q.Y,20)?1:0]);if(!q.front||!inLW(q.X,q.Y,20))continue;
-      const r=flGr(x.yv)*sc,Hf=flGaugeH(q.Y,r),e=r+9,dw=x.yd?28:0;let H=null;
-      for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(q.Y-h-e<LW.t+4)continue;const b={x:q.X-e,y:q.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;B.push(b,{x:q.X-8,y:q.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
-      FL.ydbg[FL.ydbg.length-1].push(H==null?0:1);if(H==null)continue;
+    for(const x of cand){if(m>=mx)break;const r=flGr(x.yv)*sc,e=r+9,dw=x.yd?28:0,V=x.P.length>8?[0,1,2,3,4,5,6,7].map(i=>x.P[Math.floor(i*x.P.length/8)]):x.P;
+      let H=null,q=null,seen=0;
+      for(const A of [x.c,...V.map(v=>[x.c[0]+(v[0]-x.c[0])*.5,x.c[1]+(v[1]-x.c[1])*.5])]){const p=prj(C,[A[0],A[1],0]);if(!p.front||!inLW(p.X,p.Y,20))continue;seen=1;
+        const Hf=flGaugeH(p.Y,r);
+        for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(p.Y-h-e<LW.t+4)continue;const b={x:p.X-e,y:p.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;q=p;B.push(b,{x:p.X-8,y:p.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
+        if(H!=null)break}
+      FL.ydbg.push([x.n,seen,H==null?0:1]);if(H==null)continue;
       const g=FL.ygs[m]||flPool(FL.gy,FL.ygs,flGauge);m++;flGaugeSet(g,x.yv,x.yd,H,r,fl);
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
   flHide(FL.ygs,m);
