@@ -276,10 +276,11 @@ const SPOT={}; // where each mark landed this frame, for data lines
 let BNBOX=null;   // Bones's own labels this frame (bones.js): the marks keep clear of them
 function updMarks(C,j,lv0){
   const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
-  const maxLab=isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0],maxE=!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1];
-  const foc=lv0?null:L[j].focus,showHolo=!flying&&!scrubbing&&ready&&!isPhone();
+  // the new screen (?bones): fewer tags, so the numbered callouts carry the story
+  const maxLab=Math.min(v2On()?(isPhone()?3:4):99,isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0]),maxE=Math.min(v2On()?2:99,!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1]);
+  const foc=lv0?null:L[j].focus,showHolo=!v2On()&&!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
-  const hb=holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);
+  const hb=!v2On()&&holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);for(const b of v2Boxes())placed.push(b);
   const cb=twCTABox();if(cb)placed.push(cb);
   if(TW.on&&LM.flBox)placed.push(LM.flBox);   // the 3D model's floor tape
   if(TW.on&&TW.uBox)placed.push(TW.uBox);     // and the chosen home's tag
@@ -288,7 +289,7 @@ function updMarks(C,j,lv0){
   const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else if(id==='@rooms45')RM45.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge
   for(const [id,isM] of ids){
-    if(used.has(id))continue;const q=PI[id];if(!q)continue;
+    if(used.has(id)||v2Skip(id))continue;const q=PI[id];if(!q)continue;
     const core=id==='unit'||id===foc;
     if(!core&&!poiOn(q))continue;
     used.add(id);
@@ -637,7 +638,7 @@ function render(p){
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
-  placeHolo(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
+  placeHolo(C,j);v2Callouts(C,j);updMarks(C,j);updGeo(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
