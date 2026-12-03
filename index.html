@@ -1190,35 +1190,78 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2cl.cc .v2cb{background:var(--cc);color:#071019;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 12px var(--cc)}
 .v2cl.cc .v2cx{border-color:var(--cc)}.v2cl.cc .v2cx b{color:var(--cc)}
 #gflt .flu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:4.4px}
-body.v2real #gflt .flu{display:inline}
-body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.22;stroke-width:7px}
-body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.18}
-body.bn2 #gflt .flu{display:inline;stroke:#fff;stroke-opacity:.75;stroke-width:5px}
-body.xr2 #gflt .fp.on .fo,body.xr2 #gflt .fp.fx .fo{stroke-opacity:.4}
-#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.6px;stroke-dasharray:6 6;stroke-opacity:.9}
-#gflt .flr.r0{stroke-width:2px;stroke-dasharray:6 5;stroke-opacity:1}
-#gflt .flr.r2{stroke-width:1.3px;stroke-dasharray:4 7;stroke-opacity:.7}
-#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.5px;stroke-dasharray:2 6;stroke-opacity:.85}
-#gflt .flro{fill:none;stroke-width:2.2px;stroke-linecap:round}
-#gflt .flro.w{stroke:#7ff0c0;stroke-dasharray:2 5}
-#gflt .flro.d{stroke:#38e1ff;stroke-dasharray:10 6}
+/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge */
+#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.5px;stroke-dasharray:7 5}
+#gflt .flr.r0{stroke-width:2.1px}#gflt .flr.r1{stroke-width:1.7px}
+#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.6px;stroke-dasharray:2 6}
+#gflt .flk1,#gflt .flk2{fill:none;stroke:#22c58b;stroke-linecap:round}
+#gflt .flk1{stroke-width:1px;stroke-opacity:.6}#gflt .flk2{stroke-width:1.5px;stroke-opacity:.95}
+#gflt .flk1.dr,#gflt .flk2.dr{stroke:#38e1ff}
+#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#22c58b;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#38e1ff}
+#gflt text.flplt{font-size:9.5px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
+#gflt .flro{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flro.w{stroke:#7ff0c0;stroke-width:2.6px;stroke-dasharray:.5 5.5}
+#gflt .flro.d{stroke:#38e1ff;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
+#gflt .flwt{fill:none;stroke:#7ff0c0;stroke-width:1.1px;stroke-opacity:.65}
+#gflt .flcv{fill:none;stroke:#38e1ff;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb{--rc:#7ff0c0}
+#gflt .flrb rect{fill:rgba(6,16,28,.95);stroke:var(--rc);stroke-opacity:.8;stroke-width:1px}
+#gflt .flrb g{fill:none;stroke:var(--rc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb text{stroke-width:0}
+#gflt .flrb .n{fill:var(--rc);font:700 16px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flrb .u{fill:#8ea3b8;font-size:8.5px;letter-spacing:.1em}#gflt .flrb .u .m{fill:var(--rc)}
 #gflt text{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px;stroke-linejoin:round}
 #gflt .flrt{fill:#7ff0c0}#gflt .flrt.dr{fill:#9ff0ff}
-#gflt .fm{fill:#e8f3fb;font-size:9.5px;text-anchor:middle}
-#gflt .fp .fs{stroke:var(--pc);stroke-width:1.6px;stroke-opacity:.8}
-#gflt .fp .fg{fill:var(--pc);stroke:#0a1626;stroke-width:1px}
-#gflt .fp .fo{fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.25}
+/* home 4503: gold rings on the ground under the beacon */
+#gflt .flhm{fill:none;stroke:#f5b83d;stroke-width:1.2px}
+#gflt .flhm.h0{stroke-opacity:.9}#gflt .flhm.h1{stroke-opacity:.42}#gflt .flhm.h2{stroke-opacity:.2}#gflt .flhm.t{stroke-opacity:.7}
+/* places (Map layers · 01 + 03): an anchor on the ground, a mast, a round head with the minutes dial (a full turn is 15 min) */
+#gflt .fp .fa{fill:none;stroke:var(--pc);stroke-width:1.2px;stroke-opacity:.85}
+#gflt .fp .fg{fill:var(--pc)}
+#gflt .fp .fp1,#gflt .fp .fp2{fill:none;stroke:var(--pc)}
+#gflt .fp .fp1{stroke-width:1.1px;stroke-opacity:.45}#gflt .fp .fp2{stroke-width:1px;stroke-opacity:.22}
+#gflt .fp .fu{display:none;stroke:rgba(4,11,20,.6);stroke-width:3.6px}
+#gflt .fp .fs{stroke:var(--pc);stroke-width:1.3px;stroke-opacity:.8}
+#gflt .fp .ft{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.22}
+#gflt .fp .fd{fill:none;stroke:var(--pc);stroke-width:2.4px;stroke-linecap:round}
+#gflt .fp .fk{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.6}
+#gflt .fp .fo{display:none;fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.16}
 #gflt .fp .fb{fill:#0a1626;stroke:var(--pc);stroke-width:1.6px}
-#gflt .fp path.icf,#gflt .fp circle.icf{fill:var(--pc);stroke:none}
-#gflt .fp path.ics{fill:none;stroke:var(--pc);stroke-width:1.4px}
-#gflt .fp.off{opacity:.4}#gflt .fp.off .fo{display:none}
-#gflt .fp.fx .fb,#gflt .fp.fx .fi{display:none}
-/* Bones: a light model, so darker greens and blues, and dark stems */
-body.bn2 #gflt .flr{stroke:#0c8a5c}body.bn2 #gflt .flr.dr{stroke:#0a6fae}
-body.bn2 #gflt .flro.w{stroke:#0c8a5c}body.bn2 #gflt .flro.d{stroke:#0a6fae}
-body.bn2 #gflt .fp .fs{stroke:#0a1626}
-body.bn2 #gflt .flr{stroke-width:2.2px}body.bn2 #gflt .flr.r2{stroke-width:1.9px}body.bn2 #gflt .flr.dr{stroke-width:2px}
-body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
+#gflt .fp .fr{display:none;fill:none;stroke:var(--pb);stroke-width:1.8px}
+#gflt .fp .fi{fill:none;stroke:var(--pc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .fp .fi .fw{stroke-width:2.3px}
+#gflt .fp.off{opacity:.72}
+#gflt .fp.off .fa{stroke-width:1px;stroke-opacity:.6}#gflt .fp.off .fs{stroke-width:1px;stroke-opacity:.55}#gflt .fp.off .fg{display:none}
+#gflt .fp.off .fb{stroke-width:1.1px;stroke-opacity:.75}#gflt .fp.off .fi{stroke-width:1.7px;opacity:.85}
+/* Real: dark under-lines so marks read on the photo */
+body.v2real #gflt .flu{display:inline}
+body.v2real #gflt .fp .fu{display:inline}
+/* X-ray: a glow round heads, dials and lines */
+body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.12;stroke-width:7px}
+body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.12}
+body.xr2:not(.bn2) #gflt .fp .fo{display:inline}
+body.xr2:not(.bn2) #gflt .fp .fb{fill:rgba(4,16,30,.78)}
+body.xr2:not(.bn2) #gflt .fp .ft{stroke-width:4px;stroke-opacity:.13}
+body.xr2:not(.bn2) #gflt .flrp,body.xr2:not(.bn2) #gflt .flrb rect{fill:rgba(4,14,26,.86)}
+/* Bones: a white model, so white plates, ink rims and glyphs, the kinds' darker colours */
+body.bn2 #gflt .flu{display:inline;stroke:#fff;stroke-opacity:.8;stroke-width:4.6px}
+body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#0c8a5c}body.bn2 #gflt .flr{stroke-width:2px}
+body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#0a6fae}
+body.bn2 #gflt .flrp{fill:#fff;stroke:#0c8a5c;stroke-opacity:1}body.bn2 #gflt .flrp.dr{stroke:#0a6fae}
+body.bn2 #gflt .flrt,body.bn2 #gflt .flrt.dr{fill:#1b2130;stroke:none}
+body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#0c8a5c}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#0a6fae}
+body.bn2 #gflt .flrb{--rc:#1b2130}body.bn2 #gflt .flrb rect{fill:#fff;stroke-opacity:1}body.bn2 #gflt .flrb .u{fill:#5b6575}
+body.bn2 #gflt .flhm{stroke:#b07a10}
+body.bn2 #gflt .fp .fa,body.bn2 #gflt .fp .fs,body.bn2 #gflt .fp .ft,body.bn2 #gflt .fp .fk,body.bn2 #gflt .fp .fi{stroke:#1b2130}
+body.bn2 #gflt .fp .fg{fill:#1b2130}
+body.bn2 #gflt .fp .fb{fill:#fff;stroke:#1b2130}
+body.bn2 #gflt .fp .fd,body.bn2 #gflt .fp .fp1,body.bn2 #gflt .fp .fp2{stroke:var(--pb)}
+body.bn2 #gflt .fp .fr{display:inline}body.bn2 #gflt .fp.off .fr{display:none}
+body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
+/* a buyer's point: its number on the head's shoulder, a minutes bar in its box */
+.v2cl.fl .v2cb{width:19px;height:19px;font-size:11.5px;box-shadow:0 0 0 1.6px #0a1626,0 0 10px var(--cc)}
+.v2mb{display:block;width:88px;height:5px;margin-top:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 4px,transparent 4px 6px)}
+.v2mb i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--cc) 0 4px,transparent 4px 6px)}
 /* "On the map" (filters.js flPanel): the buyer's answers, one switch per layer, the three points */
 .flans{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 0;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .flans span{padding:3px 7px;border:1px solid rgba(110,210,255,.3);color:#c7d6e2}
@@ -1238,6 +1281,8 @@ body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
 .flsw[aria-pressed="true"] i{left:16px;background:#9ff0ff}
 .flsw:focus-visible{outline:2px solid #9ff0ff;outline-offset:2px}
 .fli{display:block}.fli .o{fill:#0a1626;stroke:var(--pc);stroke-width:1.4}
+.fli .gl{fill:none;stroke:var(--pc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fli .gl .fw{stroke-width:2.4}
+.fli .dt{fill:none;stroke:var(--pc);stroke-opacity:.22;stroke-width:1.2}.fli .da{fill:none;stroke:var(--pc);stroke-width:2;stroke-linecap:round}
 .fli .icf{fill:var(--pc)}.fli .ics{fill:none;stroke:var(--pc);stroke-width:1.3}
 .fli .w{fill:none;stroke:#22c58b;stroke-width:1.4;stroke-dasharray:3 2.5}
 .fli .d{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:1.5 3}.fli .d2{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:3 2}
@@ -8579,23 +8624,24 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);if(r&&r.front&&c.dy&&inLW(r.X,r.Y+c.dy,14))r.Y+=c.dy;   // raised over its pin, unless that leaves the window
+    const P=c.at(),r=P&&prj(C,P);let hd=null;
+    if(r&&r.front&&(c.dy||c.dx)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.fl)hd={x:X2-37,y:Y2-15,w:52,h:52}}}   // on its mark's shoulder, unless that leaves the window
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
-    const key=`${i}|${c.t}|${c.s}|${c.col||''}`;
-    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span></button>`}
+    const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
+    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
     const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
     // the number sits on its point; another callout's box there leaves it out
-    const nb={x:r.X-13,y:r.Y-13,w:26,h:26};if(hit(nb)){el.hidden=true;continue}
-    cb.style.transform=`translate(${(r.X-12).toFixed(1)}px,${(r.Y-12).toFixed(1)}px)`;V2.box.push(nb);if(c.skip)V2.skip.add(c.skip);
+    const bh=c.fl?9.5:12,nb={x:r.X-bh-1,y:r.Y-bh-1,w:2*bh+2,h:2*bh+2};if(hit(nb)){el.hidden=true;continue}
+    cb.style.transform=`translate(${(r.X-bh).toFixed(1)}px,${(r.Y-bh).toFixed(1)}px)`;V2.box.push(nb);if(hd)V2.box.push(hd);if(c.skip)V2.skip.add(c.skip);
     if(!w){cx.hidden=true;continue}
     // the box beside it: right, left, above, below, then a little up or down; none free, the number alone
     let ok=false;
     for(const [sd,dy] of [['r',0],['l',0],['a',0],['b',0],['r',-20],['r',20],['l',-20],['l',20],['r',-40],['r',40],['l',-40],['l',40],['a',-24],['b',24]]){
-      const x=sd==='r'?r.X+17:sd==='l'?r.X-17-w:clamp(r.X-w/2,LW.l+6,LW.r-6-w),y=sd==='a'?r.Y-17-h+dy:sd==='b'?r.Y+17+dy:r.Y-13+dy,b={x,y,w,h};
+      const g=bh+5,x=sd==='r'?r.X+g:sd==='l'?r.X-g-w:clamp(r.X-w/2,LW.l+6,LW.r-6-w),y=sd==='a'?r.Y-g-h+dy:sd==='b'?r.Y+g+dy:r.Y-bh-1+dy,b={x,y,w,h};
       if(x<LW.l+6||x+w>LW.r-6||y<LW.t+4||y+h>LW.b-4||hit(b))continue;
       cx.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;V2.box.push(b);ok=true;break}
     cx.hidden=!ok;
@@ -8639,16 +8685,32 @@ v2Init();
 // Prices: the Area prices card's medians (Creek Harbour, Downtown, Business Bay, Al Jaddaf); every other district DEMO.
 // Handover years of the building sites: DEMO (the sites are OpenStreetMap's construction land; their years are not in the lens yet).
 var FLREADY=false;   // var: read by hooks in earlier files (render, updGeo, xmFrame, xmUI, v2CoList, v2Render) before this file has run
-const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,
+const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,
   D:null,px:null,su:null,bl:null,mld:0,gx:null,gs:null,gb:null,gc:null,gt:null,pxp:[],pxc:[],sup:[],sut:[],blp:[],bls:[],blr:null};
 const FLK=[['School','#e9eef7'],['Clinic','#f87070'],['Park','#22c58b'],['Shop','#6f97ff'],['Mosque','#d8c48c'],['Sport','#a78bfa']];
 const FLN=['Schools','Clinics','Parks','Shops','Mosques','Sport'];
-const FLI=['<path class="ics" d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6"></path>',
-  '<path class="icf" d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z"></path>',
-  '<circle class="icf" cx="8" cy="6.5" r="4.5"></circle><path class="icf" d="M7.2 10h1.6v4.5H7.2z"></path>',
-  '<path class="icf" d="M3 6h10v8H3z"></path><path class="ics" d="M5.5 6a2.5 2.5 0 0 1 5 0"></path>',
-  '<path class="icf" d="M10.5 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.5 2.6z"></path>',
-  '<path class="icf" d="M2 7h12v2H2zM1.5 5h2v6h-2zM12.5 5h2v6h-2z"></path>'];
+// the kit's glyphs (design canvas, Map layers · 03 places): one line drawing each, 16 px; health places named "hospital" get the H
+const FLG=['<path d="M1.5 6.2 8 3.2l6.5 3L8 9.2z"/><path d="M4.2 7.6v3.2c0 1.3 7.6 1.3 7.6 0V7.6"/><path d="M14.5 6.2v4.3"/>',
+  '<path class="fw" d="M8 3.2v9.6M3.2 8h9.6"/>',
+  '<path d="M3 13c0-6 4.5-9.6 10-9.6 0 6.2-3.6 9.6-10 9.6z"/><path d="M3 13l6.4-6.4"/>',
+  '<path d="M3.6 6h8.8l-.8 7.6H4.4z"/><path d="M6 6V4.8c0-1.6 4-1.6 4 0V6"/>',
+  '<path d="M3.6 13V9.4c0-2.5 2-4.3 4.4-5.3 2.4 1 4.4 2.8 4.4 5.3V13z"/><path d="M2.4 13.3h11.2M8 4.1V1.8"/>',
+  '<circle cx="8" cy="8" r="5.6"/><path d="M2.4 8h11.2M8 2.4c-2.3 2.4-2.3 8.8 0 11.2M8 2.4c2.3 2.4 2.3 8.8 0 11.2"/>'];
+const FLGH='<rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/><path d="M5.7 5.3v5.4M10.3 5.3v5.4M5.7 8h4.6"/>';
+const FLGW='<circle cx="9.2" cy="2.8" r="1.3"/><path d="M8.6 5.3 6.6 9l2.2 1.8.8 3.6M8.6 5.3l2.3 2.3 1.9.5M6.6 9l-1.8 4.6M8.6 5.3 6.1 6.6 5 8.7"/>';
+const FLGC='<path d="M2.4 10.6V8.2L4 4.8h8l1.6 3.4v2.4z"/><path d="M2.4 10.6v1.8M13.6 10.6v1.8M4.3 8.2h7.4"/><circle cx="5" cy="10.4" r=".6"/><circle cx="11" cy="10.4" r=".6"/>';
+// points every step px along a screen polyline, with the direction there (ticks on a walk, chevrons on a drive)
+function flAlong(S,step,off){const o=[];let acc=-off;
+  for(let k=1;k<S.length;k++){const [x0,y0]=S[k-1],[x1,y1]=S[k],L=Math.hypot(x1-x0,y1-y0);if(L<.01)continue;const a=Math.atan2(y1-y0,x1-x0);let d=-acc;
+    while(d<=L){if(d>=0)o.push([x0+(x1-x0)*d/L,y0+(y1-y0)*d/L,a]);d+=step}acc=(acc+L)%step}
+  return o}
+const FLKB=['#4b5b70','#d9485a','#119f6b','#3f6be0','#a8893c','#7c5ce0'];   // the same kinds on the white Bones model
+const flGlyph=(k,n)=>k===1&&/hospital/i.test(n||'')?FLGH:FLG[k];
+const flPol=(a,r)=>{const t=(a-90)*Math.PI/180;return [r*Math.cos(t),r*Math.sin(t)]};
+function flArc(cx,cy,r,a0,a1){
+  if(a1-a0>=359.9)return `M${cx} ${cy-r}a${r} ${r} 0 1 1 0 ${2*r}a${r} ${r} 0 1 1 0 ${-2*r}`;
+  const p=flPol(a0,r),q=flPol(a1,r);return `M${(cx+p[0]).toFixed(2)} ${(cy+p[1]).toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${(cx+q[0]).toFixed(2)} ${(cy+q[1]).toFixed(2)}`;
+}
 const FLW=[5,10,15].map(t=>t*80/1.3),FLD=10*450/1.4;   // metres: the minutes back to a straight line
 // price in five steps (AED/ft²) and the colours of the handover years (the mockup's)
 const FLPS=['#1b4f7a','#227fae','#38c4e8','#f5c96b','#f59e0b'],FLPB=[1400,1800,2200,2500];
@@ -8757,10 +8819,11 @@ function flSel(P){
   const key=P.key+'|'+po.length;if(FL.key===key)return FL;
   const H=flHome(),byK=[0,1,2,3,4,5].map(()=>[]);
   for(const p of po){if(!(p.c>=0&&p.c<6))continue;const d=Math.hypot(p.x-H[0],p.y-H[1]);if(d<=(P.lit.has(p.c)?(p.c<2?3000:1500):1000))byK[p.c].push({c:p.c,x:p.x,y:p.y,n:p.n,d})}
-  const fk=new Set(P.order.filter(k=>typeof k==='number'));FL.sel=[];
+  FL.sel=[];
   byK.forEach((a,k)=>{a.sort((u,v)=>u.d-v.d);const on=P.lit.has(k);
-    a.slice(0,on?10:6).forEach((p,i)=>FL.sel.push({p,k,on,dr:k<2,lab:on&&(fk.has(k)?i>=1&&i<3:i<2)}))});
-  FL.focus=P.order.map(k=>k==='m'?{m:true}:k==='px'?{px:true}:k==='sw'?{sw:true}:byK[k]&&byK[k][0]?{p:byK[k][0],k,dr:k<2}:null).filter(Boolean);
+    a.slice(0,on?10:6).forEach(p=>FL.sel.push({p,k,on,dr:k<2&&P.drive}))});
+  FL.nm=byK.map((a,k)=>a[0]?(k<2&&P.drive?xmDrive(a[0].d):xmWalk(a[0].d)):null);
+  FL.focus=P.order.map(k=>k==='m'?{m:true}:k==='px'?{px:true}:k==='sw'?{sw:true}:byK[k]&&byK[k][0]?{p:byK[k][0],k,dr:k<2&&P.drive}:null).filter(Boolean);
   FL.sel.sort((a,b)=>(a.on-b.on)||(b.p.d-a.p.d));   // faint first, far first: the near and lit ones draw on top
   FL.key=key;return FL;
 }
@@ -8785,7 +8848,7 @@ function flFocusList(){
       return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
-    return {at:()=>[p.x,p.y,0],dy:-28,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
+    return {at:()=>[p.x,p.y,0],dy:-61,dx:11,fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
       h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
   }).filter(Boolean);
 }
@@ -8899,13 +8962,72 @@ function flBnSites(P){
   L.forEach((s,i)=>{BN.U.uSite.value[i].set(s.c[0],s.c[1],Math.sqrt(s.a/Math.PI));const c=new TW.T.Color(FLYC[s.yr]);BN.U.uSiteC.value[i].set(c.r,c.g,c.b)});
   BN.dirty=1;
 }
+// ---- the marks (design canvas, Map layers · 01 grammar): anchor on the ground, mast, round head, the minutes dial round it ----
+const FLST={on:{R:12,H:36,ar:6},fx:{R:15,H:50,ar:7.5},off:{R:6.2,H:9,ar:4.6}};
 function flPin(){
-  const g=flSv('g',{class:'fp'}),s=flSv('line',{class:'fs',x1:0,y1:0,x2:0,y2:-28}),d=flSv('circle',{class:'fg',r:2.6}),h=flSv('g',{transform:'translate(0,-28)'}),
-    o=flSv('circle',{class:'fo',r:17}),b=flSv('circle',{class:'fb',r:12}),i=flSv('g',{class:'fi',transform:'translate(-8,-8)'}),m=flSv('text',{class:'fm',y:15});
-  h.append(o,b,i);g.append(s,d,h,m);FL.gp.appendChild(g);g._s=s;g._h=h;g._i=i;g._m=m;FL.pins.push(g);return g;
+  const g=flSv('g',{class:'fp'}),p1=flSv('ellipse',{class:'fp1',rx:14,ry:5}),p2=flSv('ellipse',{class:'fp2',rx:22,ry:8}),a=flSv('ellipse',{class:'fa',rx:6,ry:2.3}),d=flSv('circle',{class:'fg',r:1.8}),
+    u=flSv('line',{class:'fu',x1:0,y1:-1,x2:0,y2:-24}),s=flSv('line',{class:'fs',x1:0,y1:-2,x2:0,y2:-24}),h=flSv('g',{class:'fh'}),
+    t=flSv('circle',{class:'ft',r:17}),dl=flSv('path',{class:'fd'}),tk=flSv('path',{class:'fk'}),o=flSv('circle',{class:'fo',r:12.5}),
+    b=flSv('circle',{class:'fb',r:12}),r=flSv('circle',{class:'fr',r:9.4}),i=flSv('g',{class:'fi'});
+  h.append(t,dl,tk,o,b,r,i);g.append(p1,p2,a,d,u,s,h);FL.gp.appendChild(g);
+  Object.assign(g,{_p1:p1,_p2:p2,_a:a,_u:u,_s:s,_h:h,_t:t,_dl:dl,_tk:tk,_o:o,_b:b,_r:r,_i:i});FL.pins.push(g);return g;
+}
+// its shape for a state and a number of minutes (only when they change)
+function flPinSet(el,s,st,mn){
+  const S=FLST[st],R=S.R,H=S.H,dial=st!=='off'&&mn!=null,sc=st==='off'?.56:R/12*.98;
+  el.setAttribute('class','fp '+st);el.style.setProperty('--pc',FLK[s.k][1]);el.style.setProperty('--pb',FLKB[s.k]);
+  el._i.innerHTML=flGlyph(s.k,s.p.n);el._i.setAttribute('transform',`translate(${(-8*sc).toFixed(2)},${(-8*sc).toFixed(2)}) scale(${sc.toFixed(3)})`);
+  el._h.setAttribute('transform',`translate(0,${-H})`);el._b.setAttribute('r',R);el._o.setAttribute('r',R+.5);el._r.setAttribute('r',(R-2.6).toFixed(1));
+  for(const e of [el._t,el._dl,el._tk])e.style.display=dial?'':'none';
+  if(dial){el._t.setAttribute('r',R+5);el._dl.setAttribute('d',flArc(0,0,R+5,0,360*Math.min(mn,15)/15));
+    el._tk.setAttribute('d',[120,240,360].map(a=>{const p=flPol(a,R+7.2),q=flPol(a,R+10);return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`}).join(''))}
+  el._s.setAttribute('y1',st==='off'?0:-2);el._s.setAttribute('y2',-(H-R-(dial?7:1)));el._u.setAttribute('y2',-(H-R));el._ar=S.ar;el._f=-1;
+  el._p1.style.display=el._p2.style.display=st==='fx'?'':'none';
 }
 function flSet(o,d,t,cls,x,y){o.u.setAttribute('d',d);o.t.setAttribute('d',d);o.t.setAttribute('class',cls);
   if(t){o.x.setAttribute('x',x.toFixed(1));o.x.setAttribute('y',y.toFixed(1))}if(o.x.textContent!==t)o.x.textContent=t}
+// a ring's bezel: a tick each minute on the ground, a long one each five
+function flTicks(C,H,r,mins){
+  let a1='',a2='';
+  for(let i=0;i<mins;i++){const a=i/mins*2*Math.PI,mj=i%5===0,sn=Math.sin(a),cs=Math.cos(a),
+    p=prj(C,[H[0]+r*sn,H[1]+r*cs,0]),q=prj(C,[H[0]+r*1.02*sn,H[1]+r*1.02*cs,0]);
+    if(!p.front||!q.front||Math.abs(p.X)>3e4||Math.abs(q.X)>3e4)continue;
+    let dx=q.X-p.X,dy=q.Y-p.Y;const l=Math.hypot(dx,dy);if(l<.05)continue;dx/=l;dy/=l;
+    const L=mj?7:3.6,sg=`M${(p.X-dx*1.5).toFixed(1)} ${(p.Y-dy*1.5).toFixed(1)}L${(p.X+dx*L).toFixed(1)} ${(p.Y+dy*L).toFixed(1)}`;if(mj)a2+=sg;else a1+=sg}
+  return [a1,a2];
+}
+function flRing(o,c,label,cls='flr',tk,dr){
+  flSet(o,c?c.d:'','',cls,0,0);o.k1.setAttribute('d',tk?tk[0]:'');o.k2.setAttribute('d',tk?tk[1]:'');
+  const k=dr?' dr':'';o.k1.setAttribute('class','flk1'+k);o.k2.setAttribute('class','flk2'+k);o.u.setAttribute('class','flu'+(dr?' d':''));
+  if(c&&c.best&&label){const w=label.length*6.84+16,x=c.best[0],y=c.best[1]+7;
+    o.pr.setAttribute('class','flrp'+k);o.pr.setAttribute('x',(x-w/2).toFixed(1));o.pr.setAttribute('y',y.toFixed(1));o.pr.setAttribute('width',w.toFixed(1));o.pr.style.display='';
+    o.x.setAttribute('class','flrt flplt'+k);o.x.setAttribute('x',x.toFixed(1));o.x.setAttribute('y',(y+12.2).toFixed(1));if(o.x.textContent!==label)o.x.textContent=label}
+  else{o.pr.style.display='none';if(o.x.textContent)o.x.textContent=''}
+}
+// a measured route: on foot a dotted chain with a tick each 100 m, by car a dash with chevrons; its minutes on a badge
+function flRoute(o,C,H,f,ph){
+  if(!f){flSet(o,'','','flro',0,0);o.c.setAttribute('d','');o.b.style.display='none';return}
+  const D=[f.p.x,f.p.y],l=flLine(C,H,D),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d),dx=D[0]-H[0],dy=D[1]-H[1],L=Math.hypot(dx,dy)||1;
+  flSet(o,l.d,'',f.dr?'flro d':'flro w',0,0);o.u.setAttribute('class','flu'+(f.dr?' d':''));
+  const S=[];for(let k=0;k<=24;k++){const q=prj(C,[H[0]+dx*k/24,H[1]+dy*k/24,0]);if(q.front&&Math.abs(q.X)<3e4)S.push([q.X,q.Y])}
+  let c='';
+  if(!f.dr)for(const [x,y,a] of flAlong(S,26,13).slice(1,-1)){const nx=-Math.sin(a)*3.6,ny=Math.cos(a)*3.6;c+=`M${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}L${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`}
+  else for(const [x,y,a] of flAlong(S,64,40)){const ca=Math.cos(a),sa=Math.sin(a);c+=`M${(x-4.5*ca+4*sa).toFixed(1)} ${(y-4.5*sa-4*ca).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x-4.5*ca-4*sa).toFixed(1)} ${(y-4.5*sa+4*ca).toFixed(1)}`}
+  o.c.setAttribute('d',c);o.c.setAttribute('class',f.dr?'flcv':'flwt');
+  const q=prj(C,[H[0]+dx*.6,H[1]+dy*.6,0]);
+  if(ph||!q.front||!inLW(q.X,q.Y,20)){o.b.style.display='none';return}
+  const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.style.setProperty('--rc',f.dr?'#38e1ff':'#7ff0c0');o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
+    const w=30+String(mn).length*8+(f.dr?10:11)*6.1+10;o.b._w=w;o.b._r.setAttribute('width',w.toFixed(1));o.b._r.setAttribute('x',(-w/2).toFixed(1));
+    o.b._g.setAttribute('transform',`translate(${(-w/2+8).toFixed(1)},-7.5) scale(.95)`);o.b._n.setAttribute('x',(-w/2+27).toFixed(1));o.b._u.setAttribute('x',(-w/2+30+String(mn).length*8).toFixed(1))}
+  o.b.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);o.b.style.display='';
+}
+// home: gold rings on the ground under 4503, a crosshair round them
+function flHomeMark(C,H,fl){
+  const q=prj(C,[H[0],H[1],0]);
+  if(!q.front||!inLW(q.X,q.Y,0)){FL.hm.forEach(e=>e.style.display='none');return}
+  [10,19,30].forEach((r,i)=>{const e=FL.hm[i];e.setAttribute('cx',q.X.toFixed(1));e.setAttribute('cy',q.Y.toFixed(1));e.setAttribute('rx',r);e.setAttribute('ry',(r*fl).toFixed(1));e.style.display=''});
+  const t=FL.hm[3],X=q.X,Y=q.Y;t.setAttribute('d',`M${(X-41).toFixed(1)} ${Y.toFixed(1)}h7M${(X+34).toFixed(1)} ${Y.toFixed(1)}h7M${X.toFixed(1)} ${(Y+33.5*fl).toFixed(1)}v${(9.5*fl).toFixed(1)}`);t.style.display='';
+}
 // every render (app.js render() calls it after the rings, the callouts and the boxes)
 function flDraw(C,j){
   if(!FLREADY||!FL.g)return;
@@ -8914,25 +9036,26 @@ function flDraw(C,j){
   FL.g.style.display='';flBnSites(P);
   const B=(V2.box||[]).slice(),city=j===0&&!XF.C;
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
-  if(city){FL.rg.forEach(o=>flSet(o,'','','flr'));FL.ro.forEach(o=>flSet(o,'','','flro'));flHide(FL.pins,0);return}
-  const ph=isPhone(),H=flHome(),rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i]):[]),...(P.drive?[[FLD,'10 MIN BY CAR','flr dr']]:[])];
-  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flSet(o,'','','flr');const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
-    if(c.flat)return flSet(o,'','','flr');o.x.setAttribute('class','flrt'+(dr?' dr':''));o.u.setAttribute('class','flu'+(dr?' d':''));
-    flSet(o,c.d,c.best?r[1]:'',r[2],c.best?c.best[0]+6:0,c.best?c.best[1]+14:0)});
+  if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
+  const ph=isPhone(),H=flHome();
+  // the camera's flattening of the ground, for the anchors and home's rings (a 12 m circle round home, projected)
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let a=0;a<8;a++){const q=prj(C,[H[0]+12*Math.cos(a*Math.PI/4),H[1]+12*Math.sin(a*Math.PI/4),0]);if(q.front){x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y)}}
+  const fl=x1>x0?Math.round(Math.min(1,Math.max(.2,(y1-y0)/(x1-x0)))*20)/20:.38;
+  flHomeMark(C,H,fl);
+  const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
+  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
+    if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr)});
   // routes: on foot to the first point reached on foot, by car to the first reached by car
   const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
-  FL.ro.forEach((o,i)=>{const f=rt[i];if(!f)return flSet(o,'','','flro');const l=flLine(C,H,[f.p.x,f.p.y]),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d);o.x.setAttribute('class','flrt'+(f.dr?' dr':''));o.u.setAttribute('class','flu'+(f.dr?' d':''));
-    flSet(o,l.d,l.mid&&!ph?`${mn} MIN${f.dr?' BY CAR':''}`:'',f.dr?'flro d':'flro w',l.mid?l.mid[0]+8:0,l.mid?l.mid[1]-6:0)});
+  FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph));
   // the places
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p));let n=0;
   for(const s of F.sel){
     const q=prj(C,[s.p.x,s.p.y,0]);if(!q.front||!inLW(q.X,q.Y,6))continue;
     const el=FL.pins[n]||flPin();n++;
-    const st=fx.has(s.p)?'fx':s.on?'on':'off',k=s.k+'|'+st;
-    if(el._k!==k){el._k=k;el.setAttribute('class','fp '+st);el.style.setProperty('--pc',FLK[s.k][1]);
-      if(el._c!==s.k){el._c=s.k;el._i.innerHTML=FLI[s.k]}
-      el._s.setAttribute('y2',st==='off'?'0':'-28');el._h.setAttribute('transform',st==='off'?'translate(0,-8) scale(.62)':'translate(0,-28)')}
-    const mt=s.lab&&st!=='fx'&&!ph?`${s.dr?xmDrive(s.p.d):xmWalk(s.p.d)} MIN`:'';if(el._m.textContent!==mt)el._m.textContent=mt;
+    const st=fx.has(s.p)?'fx':s.on?'on':'off',mn=st==='off'?null:s.dr?xmDrive(s.p.d):xmWalk(s.p.d),k=s.k+'|'+st+'|'+mn+'|'+(s.k===1&&/hospital/i.test(s.p.n||''));
+    if(el._k!==k){el._k=k;flPinSet(el,s,st,mn)}
+    if(el._f!==fl){el._f=fl;el._a.setAttribute('ry',(el._ar*fl).toFixed(2));el._p1.setAttribute('ry',(14*fl).toFixed(2));el._p2.setAttribute('ry',(22*fl).toFixed(2))}
     el.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);if(el.style.display)el.style.display='';
   }
   for(let i=n;i<FL.pins.length;i++)if(FL.pins[i].style.display!=='none')FL.pins[i].style.display='none';
@@ -8942,7 +9065,7 @@ function flDraw(C,j){
 const FLRI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="w" cx="12" cy="12" rx="10.5" ry="6"></ellipse><ellipse class="w" cx="12" cy="12" rx="5" ry="2.8"></ellipse></svg>';
 const FLDI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="d" cx="12" cy="12" rx="10.5" ry="6"></ellipse><path class="d2" d="M4 16l6-4 5 1 6-5"></path></svg>';
 const FLBI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M1 15l22-6"></path><circle class="bs" cx="12" cy="12" r="5"></circle></svg>';
-const flIc=k=>`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="--pc:${FLK[k][1]}"><circle class="o" cx="12" cy="12" r="11"></circle><g transform="translate(4,4)">${FLI[k]}</g></svg>`;
+const flIc=(k,mn)=>`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="--pc:${FLK[k][1]}">${mn!=null?`<circle class="dt" cx="12" cy="12" r="10.8"></circle><path class="da" d="${flArc(12,12,10.8,0,360*Math.min(mn,15)/15)}"></path>`:''}<circle class="o" cx="12" cy="12" r="${mn!=null?7.6:10}"></circle><g class="gl" transform="translate(${mn!=null?6.9:5.2},${mn!=null?6.9:5.2}) scale(${mn!=null?.64:.85})">${FLG[k]}</g></svg>`;
 const flLegend=()=>`<div class="flx"><div class="flbar">${FLPS.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="flbk">${FLPB.map(v=>`<span>${fmI(v)}</span>`).join('')}</div>`+
   `<small>Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf · other districts DEMO</small></div>`;
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
@@ -8950,7 +9073,7 @@ function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',ks=[...new Set([...(P0.care!=null?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
   if(P0.inv){R.push({id:'price',on:P.price,lab:'Price by district',n:'Price by district',m:'AED/ft²',x:flLegend()});
     R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true">▼▲</span>',n:'Change since spring',m:'%'})}
-  ks.forEach(k=>{const on=P.lit.has(k);R.push({id:'k'+k,on,lab:FLN[k],ic:flIc(k),n:FLN[k]+(k===P0.care?' <em>· matters most</em>':''),m:on?(cnt?`${cnt[k]} · ${rad(k)}`:rad(k)):'faint'})});
+  ks.forEach(k=>{const on=P.lit.has(k);R.push({id:'k'+k,on,lab:FLN[k],ic:flIc(k,on&&FL.nm?FL.nm[k]:null),n:FLN[k]+(k===P0.care?' <em>· matters most</em>':''),m:on?(cnt?`${cnt[k]} · ${rad(k)}`:rad(k)):'faint'})});
   if(P0.walk||P.walk)R.push({id:'walk',on:P.walk,lab:'Walk rings',ic:FLRI,n:'Walk rings',m:'5 · 10 · 15 min'});
   const sch=(A.who==='kids'||A.who==='teens')&&P0.lit.has(0)?'School run':'Drive ring';
   if(P0.drive||P.drive)R.push({id:'drive',on:P.drive,lab:sch,ic:FLDI,n:sch,m:'10 min by car'});
@@ -8963,7 +9086,7 @@ function flRows(P0,P,A,cnt){
 }
 function flPanel(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},U={enduser:'Live in',yield:'Rent out',investor:'Grow my money',flipper:'Sell before handover'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},U={enduser:'Live in',yield:'Rent out',investor:'Grow my money',flipper:'Sell before handover'};flSel(P);
   const ans=[U[P0.use]||'',...['who','go','hz','care'].map(k=>v2QLab(k,A[k]))].filter(Boolean);
   const rows=flRows(P0,P,A,flCount()).map(r=>`<div class="flrw${r.on?'':' off'}${r.ic?'':' ni'}"><button type="button" class="flsw" data-flsw="${r.id}" aria-pressed="${r.on}" aria-label="${esc(r.lab)} on the map"><i></i></button>${r.ic||''}<span>${r.n}</span><small>${r.m}</small>${r.x||''}</div>`).join('');
   const fo=flFocusList()||[];
@@ -9013,9 +9136,14 @@ function flInit(){
   pt.appendChild(flSv('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#6f8aa0','stroke-width':1.2,'stroke-opacity':.5}));df.appendChild(pt);
   FL.gx=flSv('g',{class:'flpxs'});FL.gs=flSv('g',{class:'flsus'});FL.gb=flSv('g',{class:'flbls'});FL.blr=flSv('path',{class:'flbr'});FL.gb.appendChild(FL.blr);
   const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gp=flSv('g',{class:'flps'});
+  const gh=flSv('g',{class:'flhms'});FL.hm=[0,1,2].map(i=>flSv('ellipse',{class:'flhm h'+i}));FL.hm.push(flSv('path',{class:'flhm t'}));gh.append(...FL.hm);FL.gb2=flSv('g',{class:'flrbs'});
   const slot=(par,cls)=>{const u=flSv('path',{class:'flu'}),t=flSv('path',{class:cls}),x=flSv('text',{class:'flrt'});par.append(u,t,x);return {u,t,x}};
-  for(let i=0;i<4;i++)FL.rg.push(slot(gr,'flr'));for(let i=0;i<2;i++)FL.ro.push(slot(go,'flro'));
-  g.append(df,FL.gx,FL.gs,FL.gb,gr,go,FL.gc,FL.gt,FL.gp);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
+  for(let i=0;i<4;i++){const o=slot(gr,'flr');o.k1=flSv('path',{class:'flk1'});o.k2=flSv('path',{class:'flk2'});o.pr=flSv('rect',{class:'flrp',height:17});o.pr.style.display='none';
+    gr.insertBefore(o.k1,o.x);gr.insertBefore(o.k2,o.x);gr.insertBefore(o.pr,o.x);FL.rg.push(o)}
+  for(let i=0;i<2;i++){const o=slot(go,'flro');o.c=flSv('path',{class:'flwt'});go.insertBefore(o.c,o.x);
+    const b=flSv('g',{class:'flrb'}),r=flSv('rect',{y:-13,height:26,rx:13}),g=flSv('g',{}),n=flSv('text',{class:'n',y:5.5}),u=flSv('text',{class:'u',y:4});
+    b.append(r,g,n,u);b._r=r;b._g=g;b._n=n;b._u=u;b.style.display='none';FL.gb2.appendChild(b);o.b=b;FL.ro.push(o)}
+  g.append(df,FL.gx,FL.gs,FL.gb,gr,gh,go,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),

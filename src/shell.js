@@ -594,23 +594,24 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);if(r&&r.front&&c.dy&&inLW(r.X,r.Y+c.dy,14))r.Y+=c.dy;   // raised over its pin, unless that leaves the window
+    const P=c.at(),r=P&&prj(C,P);let hd=null;
+    if(r&&r.front&&(c.dy||c.dx)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.fl)hd={x:X2-37,y:Y2-15,w:52,h:52}}}   // on its mark's shoulder, unless that leaves the window
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
-    const key=`${i}|${c.t}|${c.s}|${c.col||''}`;
-    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span></button>`}
+    const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
+    if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
     const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
     // the number sits on its point; another callout's box there leaves it out
-    const nb={x:r.X-13,y:r.Y-13,w:26,h:26};if(hit(nb)){el.hidden=true;continue}
-    cb.style.transform=`translate(${(r.X-12).toFixed(1)}px,${(r.Y-12).toFixed(1)}px)`;V2.box.push(nb);if(c.skip)V2.skip.add(c.skip);
+    const bh=c.fl?9.5:12,nb={x:r.X-bh-1,y:r.Y-bh-1,w:2*bh+2,h:2*bh+2};if(hit(nb)){el.hidden=true;continue}
+    cb.style.transform=`translate(${(r.X-bh).toFixed(1)}px,${(r.Y-bh).toFixed(1)}px)`;V2.box.push(nb);if(hd)V2.box.push(hd);if(c.skip)V2.skip.add(c.skip);
     if(!w){cx.hidden=true;continue}
     // the box beside it: right, left, above, below, then a little up or down; none free, the number alone
     let ok=false;
     for(const [sd,dy] of [['r',0],['l',0],['a',0],['b',0],['r',-20],['r',20],['l',-20],['l',20],['r',-40],['r',40],['l',-40],['l',40],['a',-24],['b',24]]){
-      const x=sd==='r'?r.X+17:sd==='l'?r.X-17-w:clamp(r.X-w/2,LW.l+6,LW.r-6-w),y=sd==='a'?r.Y-17-h+dy:sd==='b'?r.Y+17+dy:r.Y-13+dy,b={x,y,w,h};
+      const g=bh+5,x=sd==='r'?r.X+g:sd==='l'?r.X-g-w:clamp(r.X-w/2,LW.l+6,LW.r-6-w),y=sd==='a'?r.Y-g-h+dy:sd==='b'?r.Y+g+dy:r.Y-bh-1+dy,b={x,y,w,h};
       if(x<LW.l+6||x+w>LW.r-6||y<LW.t+4||y+h>LW.b-4||hit(b))continue;
       cx.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;V2.box.push(b);ok=true;break}
     cx.hidden=!ok;

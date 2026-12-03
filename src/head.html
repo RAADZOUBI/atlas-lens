@@ -1190,35 +1190,78 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2cl.cc .v2cb{background:var(--cc);color:#071019;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 12px var(--cc)}
 .v2cl.cc .v2cx{border-color:var(--cc)}.v2cl.cc .v2cx b{color:var(--cc)}
 #gflt .flu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:4.4px}
-body.v2real #gflt .flu{display:inline}
-body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.22;stroke-width:7px}
-body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.18}
-body.bn2 #gflt .flu{display:inline;stroke:#fff;stroke-opacity:.75;stroke-width:5px}
-body.xr2 #gflt .fp.on .fo,body.xr2 #gflt .fp.fx .fo{stroke-opacity:.4}
-#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.6px;stroke-dasharray:6 6;stroke-opacity:.9}
-#gflt .flr.r0{stroke-width:2px;stroke-dasharray:6 5;stroke-opacity:1}
-#gflt .flr.r2{stroke-width:1.3px;stroke-dasharray:4 7;stroke-opacity:.7}
-#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.5px;stroke-dasharray:2 6;stroke-opacity:.85}
-#gflt .flro{fill:none;stroke-width:2.2px;stroke-linecap:round}
-#gflt .flro.w{stroke:#7ff0c0;stroke-dasharray:2 5}
-#gflt .flro.d{stroke:#38e1ff;stroke-dasharray:10 6}
+/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge */
+#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.5px;stroke-dasharray:7 5}
+#gflt .flr.r0{stroke-width:2.1px}#gflt .flr.r1{stroke-width:1.7px}
+#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.6px;stroke-dasharray:2 6}
+#gflt .flk1,#gflt .flk2{fill:none;stroke:#22c58b;stroke-linecap:round}
+#gflt .flk1{stroke-width:1px;stroke-opacity:.6}#gflt .flk2{stroke-width:1.5px;stroke-opacity:.95}
+#gflt .flk1.dr,#gflt .flk2.dr{stroke:#38e1ff}
+#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#22c58b;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#38e1ff}
+#gflt text.flplt{font-size:9.5px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
+#gflt .flro{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flro.w{stroke:#7ff0c0;stroke-width:2.6px;stroke-dasharray:.5 5.5}
+#gflt .flro.d{stroke:#38e1ff;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
+#gflt .flwt{fill:none;stroke:#7ff0c0;stroke-width:1.1px;stroke-opacity:.65}
+#gflt .flcv{fill:none;stroke:#38e1ff;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb{--rc:#7ff0c0}
+#gflt .flrb rect{fill:rgba(6,16,28,.95);stroke:var(--rc);stroke-opacity:.8;stroke-width:1px}
+#gflt .flrb g{fill:none;stroke:var(--rc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb text{stroke-width:0}
+#gflt .flrb .n{fill:var(--rc);font:700 16px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flrb .u{fill:#8ea3b8;font-size:8.5px;letter-spacing:.1em}#gflt .flrb .u .m{fill:var(--rc)}
 #gflt text{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px;stroke-linejoin:round}
 #gflt .flrt{fill:#7ff0c0}#gflt .flrt.dr{fill:#9ff0ff}
-#gflt .fm{fill:#e8f3fb;font-size:9.5px;text-anchor:middle}
-#gflt .fp .fs{stroke:var(--pc);stroke-width:1.6px;stroke-opacity:.8}
-#gflt .fp .fg{fill:var(--pc);stroke:#0a1626;stroke-width:1px}
-#gflt .fp .fo{fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.25}
+/* home 4503: gold rings on the ground under the beacon */
+#gflt .flhm{fill:none;stroke:#f5b83d;stroke-width:1.2px}
+#gflt .flhm.h0{stroke-opacity:.9}#gflt .flhm.h1{stroke-opacity:.42}#gflt .flhm.h2{stroke-opacity:.2}#gflt .flhm.t{stroke-opacity:.7}
+/* places (Map layers · 01 + 03): an anchor on the ground, a mast, a round head with the minutes dial (a full turn is 15 min) */
+#gflt .fp .fa{fill:none;stroke:var(--pc);stroke-width:1.2px;stroke-opacity:.85}
+#gflt .fp .fg{fill:var(--pc)}
+#gflt .fp .fp1,#gflt .fp .fp2{fill:none;stroke:var(--pc)}
+#gflt .fp .fp1{stroke-width:1.1px;stroke-opacity:.45}#gflt .fp .fp2{stroke-width:1px;stroke-opacity:.22}
+#gflt .fp .fu{display:none;stroke:rgba(4,11,20,.6);stroke-width:3.6px}
+#gflt .fp .fs{stroke:var(--pc);stroke-width:1.3px;stroke-opacity:.8}
+#gflt .fp .ft{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.22}
+#gflt .fp .fd{fill:none;stroke:var(--pc);stroke-width:2.4px;stroke-linecap:round}
+#gflt .fp .fk{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.6}
+#gflt .fp .fo{display:none;fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.16}
 #gflt .fp .fb{fill:#0a1626;stroke:var(--pc);stroke-width:1.6px}
-#gflt .fp path.icf,#gflt .fp circle.icf{fill:var(--pc);stroke:none}
-#gflt .fp path.ics{fill:none;stroke:var(--pc);stroke-width:1.4px}
-#gflt .fp.off{opacity:.4}#gflt .fp.off .fo{display:none}
-#gflt .fp.fx .fb,#gflt .fp.fx .fi{display:none}
-/* Bones: a light model, so darker greens and blues, and dark stems */
-body.bn2 #gflt .flr{stroke:#0c8a5c}body.bn2 #gflt .flr.dr{stroke:#0a6fae}
-body.bn2 #gflt .flro.w{stroke:#0c8a5c}body.bn2 #gflt .flro.d{stroke:#0a6fae}
-body.bn2 #gflt .fp .fs{stroke:#0a1626}
-body.bn2 #gflt .flr{stroke-width:2.2px}body.bn2 #gflt .flr.r2{stroke-width:1.9px}body.bn2 #gflt .flr.dr{stroke-width:2px}
-body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
+#gflt .fp .fr{display:none;fill:none;stroke:var(--pb);stroke-width:1.8px}
+#gflt .fp .fi{fill:none;stroke:var(--pc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .fp .fi .fw{stroke-width:2.3px}
+#gflt .fp.off{opacity:.72}
+#gflt .fp.off .fa{stroke-width:1px;stroke-opacity:.6}#gflt .fp.off .fs{stroke-width:1px;stroke-opacity:.55}#gflt .fp.off .fg{display:none}
+#gflt .fp.off .fb{stroke-width:1.1px;stroke-opacity:.75}#gflt .fp.off .fi{stroke-width:1.7px;opacity:.85}
+/* Real: dark under-lines so marks read on the photo */
+body.v2real #gflt .flu{display:inline}
+body.v2real #gflt .fp .fu{display:inline}
+/* X-ray: a glow round heads, dials and lines */
+body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.12;stroke-width:7px}
+body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.12}
+body.xr2:not(.bn2) #gflt .fp .fo{display:inline}
+body.xr2:not(.bn2) #gflt .fp .fb{fill:rgba(4,16,30,.78)}
+body.xr2:not(.bn2) #gflt .fp .ft{stroke-width:4px;stroke-opacity:.13}
+body.xr2:not(.bn2) #gflt .flrp,body.xr2:not(.bn2) #gflt .flrb rect{fill:rgba(4,14,26,.86)}
+/* Bones: a white model, so white plates, ink rims and glyphs, the kinds' darker colours */
+body.bn2 #gflt .flu{display:inline;stroke:#fff;stroke-opacity:.8;stroke-width:4.6px}
+body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#0c8a5c}body.bn2 #gflt .flr{stroke-width:2px}
+body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#0a6fae}
+body.bn2 #gflt .flrp{fill:#fff;stroke:#0c8a5c;stroke-opacity:1}body.bn2 #gflt .flrp.dr{stroke:#0a6fae}
+body.bn2 #gflt .flrt,body.bn2 #gflt .flrt.dr{fill:#1b2130;stroke:none}
+body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#0c8a5c}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#0a6fae}
+body.bn2 #gflt .flrb{--rc:#1b2130}body.bn2 #gflt .flrb rect{fill:#fff;stroke-opacity:1}body.bn2 #gflt .flrb .u{fill:#5b6575}
+body.bn2 #gflt .flhm{stroke:#b07a10}
+body.bn2 #gflt .fp .fa,body.bn2 #gflt .fp .fs,body.bn2 #gflt .fp .ft,body.bn2 #gflt .fp .fk,body.bn2 #gflt .fp .fi{stroke:#1b2130}
+body.bn2 #gflt .fp .fg{fill:#1b2130}
+body.bn2 #gflt .fp .fb{fill:#fff;stroke:#1b2130}
+body.bn2 #gflt .fp .fd,body.bn2 #gflt .fp .fp1,body.bn2 #gflt .fp .fp2{stroke:var(--pb)}
+body.bn2 #gflt .fp .fr{display:inline}body.bn2 #gflt .fp.off .fr{display:none}
+body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
+/* a buyer's point: its number on the head's shoulder, a minutes bar in its box */
+.v2cl.fl .v2cb{width:19px;height:19px;font-size:11.5px;box-shadow:0 0 0 1.6px #0a1626,0 0 10px var(--cc)}
+.v2mb{display:block;width:88px;height:5px;margin-top:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 4px,transparent 4px 6px)}
+.v2mb i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--cc) 0 4px,transparent 4px 6px)}
 /* "On the map" (filters.js flPanel): the buyer's answers, one switch per layer, the three points */
 .flans{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 0;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .flans span{padding:3px 7px;border:1px solid rgba(110,210,255,.3);color:#c7d6e2}
@@ -1238,6 +1281,8 @@ body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
 .flsw[aria-pressed="true"] i{left:16px;background:#9ff0ff}
 .flsw:focus-visible{outline:2px solid #9ff0ff;outline-offset:2px}
 .fli{display:block}.fli .o{fill:#0a1626;stroke:var(--pc);stroke-width:1.4}
+.fli .gl{fill:none;stroke:var(--pc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fli .gl .fw{stroke-width:2.4}
+.fli .dt{fill:none;stroke:var(--pc);stroke-opacity:.22;stroke-width:1.2}.fli .da{fill:none;stroke:var(--pc);stroke-width:2;stroke-linecap:round}
 .fli .icf{fill:var(--pc)}.fli .ics{fill:none;stroke:var(--pc);stroke-width:1.3}
 .fli .w{fill:none;stroke:#22c58b;stroke-width:1.4;stroke-dasharray:3 2.5}
 .fli .d{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:1.5 3}.fli .d2{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:3 2}
