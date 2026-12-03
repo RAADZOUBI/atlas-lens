@@ -15,7 +15,7 @@ Out: metro.json, in lens world metres (east, north of LAT0/LON0, as tools/osm_xr
   en  entrances   [x, y, station]
   lm  landmark    [x, y, r, h, station]                         the Blue Line's Emaar Properties station at Creek Harbour
   wa  walk areas  [station, minutes, est, x0, y0, dx, dy, ...]  5 and 10 minutes on foot (80 m a minute) along the streets;
-                                                                est 1: the streets are not mapped yet, a circle of the walk over 1.3
+                                                                est 1: a Blue Line station on a building site, streets not mapped yet: a circle of the walk over 1.3
   nm  names
 """
 import json, math, os, sys, heapq, collections
@@ -313,7 +313,7 @@ for i, s in enumerate(SN):
     if math.dist(HOME, (s['x'], s['y'])) > WALK_R: continue
     src = access(s)
     if not src: continue
-    D = dijkstra(src, 800)
+    D = dijkstra(src, 800); got = {}
     for mins in (5, 10):
         lim = mins * SPEED; segs = []
         for k, d in D.items():
@@ -329,12 +329,16 @@ for i, s in enumerate(SN):
         if segs:
             poly = unary_union(MultiLineString(segs).buffer(28, quad_segs=3)).simplify(7)
             polys = [g for g in (list(poly.geoms) if isinstance(poly, MultiPolygon) else [poly]) if g.area >= 4000]
-        # where the streets are not mapped yet (building sites round the Blue Line), an estimate: a circle, the walk over 1.3
-        R0 = lim / 1.3
-        if sum(g.area for g in polys) < .3 * math.pi * R0 * R0:
+        got[mins] = polys
+    # round a Blue Line station on a building site the streets are not mapped yet: an estimate, a circle of the walk over 1.3
+    R10 = 800 / 1.3
+    est = s['con'] and sum(g.area for g in got[10]) < .3 * math.pi * R10 * R10
+    for mins in (5, 10):
+        if est:
+            R0 = mins * SPEED / 1.3
             out['wa'].append([i, mins, 1] + enc([(s['x'] + R0 * math.cos(a * math.pi / 18), s['y'] + R0 * math.sin(a * math.pi / 18)) for a in range(36)]))
-            continue
-        for g in polys: out['wa'].append([i, mins, 0] + enc(list(g.exterior.coords)[:-1]))
+        else:
+            for g in got[mins]: out['wa'].append([i, mins, 0] + enc(list(g.exterior.coords)[:-1]))
 
 for s in SN:
     out['st'].append([round(s['x']), round(s['y']), nm(s['n']), s['lines'], s['con'], s['lvl'], round(s['b'] * 10), round(s['L']), round(s['W']), round(s['walk'])])
