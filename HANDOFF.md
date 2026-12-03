@@ -404,6 +404,19 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     they move (22ea1ec). The tower's "82% BUILT" line is a taken box too (`CONBOX`, app.js conFill; 59b58c8); render() now
     runs conFill first (before the story and the tags; the ghost class moved to updGeo), and `conYield()` hides the line under a
     story box (the story outranks Home 4503 in the kit's ladder; 8463678).
+  - **Step 3 (built, 2a26aaf):** value and yield. filters.js: `FLVC`/`flVcl` five classes against Creek Harbour (`flRef()` =
+    MKT.m_dch, AED 2,238: ≤−20% c2, −20..−5 c1, ±5 n, +5..+20 w1, ≥+20 w2), `flDotR` dot size from the price (0.8–2.8 px);
+    `flPxDefs` one dot pattern per district in #gflt defs (`flht{i}`, flattened with the ground: `scale(1 fl)`), Creek Harbour
+    gold (`ref`) with a dotted gold outline (`FL.pxr`), airport hatched. Value tags `flVtag/flVtagSet` (184×62, ×0.8 on a phone):
+    diamond, name, DEMO (or CHANGE DEMO for Al Jaddaf), price, change, a bar against Creek Harbour with a gold tick; market-data
+    districts first, then the nearest DEMO; 4 at the city (2 on a phone), 2 at the district; off their point with a leader.
+    While the price layer is on, the lens's own price tags (m_dch, m_dt, m_bb, m_jd) step aside (`flSkipTags`, from v2Callouts).
+    Yield: `P.yld` for investors and landlords (`use==='yield'`, who now also get the layer at the city stop); `FLYD` gross yields
+    (Creek Harbour 5.56% real, resale Q3 2026; the rest DEMO; Downtown, Business Bay, Al Jaddaf as in demo.js GD); gauges
+    `flGauge/flGaugeSet/flDrawYd` at each district's centre, Creek Harbour first, 4 (2 on a phone), size `flGr`, mast `flGaugeH`,
+    gold tick at 5.56, DEMO beside the DEMO ones; placed before the value tags (those move). Landlords' story starts with 'yl'
+    (Creek Harbour's gauge). Panel: "Price against Creek Harbour" with a dot key (`flLegend`), "Gross yield" row (`flYLegend`,
+    `FLGI` icon), switch 'yld'; phone chip "Yield".
   - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
