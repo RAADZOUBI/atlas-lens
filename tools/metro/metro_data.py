@@ -14,7 +14,8 @@ Out: metro.json, in lens world metres (east, north of LAT0/LON0, as tools/osm_xr
                   lines: bits 1 Red 2 Green 4 Blue; level 1 on the viaduct, -1 underground; walk_m along the streets from 4503 (-1: none)
   en  entrances   [x, y, station]
   lm  landmark    [x, y, r, h, station]                         the Blue Line's Emaar Properties station at Creek Harbour
-  wa  walk areas  [station, minutes, x0, y0, dx, dy, ...]       5 and 10 minutes on foot (80 m a minute) along the streets
+  wa  walk areas  [station, minutes, est, x0, y0, dx, dy, ...]  5 and 10 minutes on foot (80 m a minute) along the streets;
+                                                                est 1: the streets are not mapped yet, a circle of the walk over 1.3
   nm  names
 """
 import json, math, os, sys, heapq, collections
@@ -26,9 +27,10 @@ LAT0, LON0 = 25.20985, 55.34825
 MLON, MLAT = 111320 * math.cos(math.radians(LAT0)), 110540
 BOX = (-10000, -5000, 6000, 9000)          # what the X-ray can see from the Creek Harbour stops (as osm_xray.py)
 HOME = (-54.8, -17.8)                       # home 4503
-WALK_R = 5200                               # walk areas for stations this close to 4503
+WALK_R = 2600                               # walk areas for stations this close to 4503
 SPEED = 80.0                                # metres a minute on foot (the lens's own walk times use the same)
 Z_VIA, Z_TUN, Z_YARD = 130, -150, 3         # rail height, decimetres
+EXTRA = {'Creek': 4}                      # Creek is the Blue Line's interchange (RTA); OSM's Blue track stops short of it
 AR2EN = {'دبي فيستيفال سيتي': 'Dubai Festival City', 'إعمار العقارية': 'Emaar Properties', 'سوق السيارات': 'Auto Market'}
 
 def en(la, lo): return ((lo - LON0) * MLON, (la - LAT0) * MLAT)
@@ -239,14 +241,15 @@ for s in SN:
         d = math.hypot(t[2] - x, t[3] - y)
         if d < 90: lines |= 1 << t[0]
         if d < zd: zd, zb = d, t[4]
+    lines |= EXTRA.get(s['n'], 0)
     if not lines: continue
     # the station runs along its track: the direction of the nearest track points of its lines
     ns = sorted((math.hypot(t[2] - x, t[3] - y), t) for t in TP if lines >> t[0] & 1)[:14]
     u = pca([(t[2], t[3]) for _, t in ns])[1] if len(ns) >= 3 else (0, 1)
     P = [q for pl in plats if math.dist(pl[len(pl) // 2], (x, y)) < 160 for q in pl]
     A = [a for a in areas if math.dist(a[0], (x, y)) < 200]
-    if len(P) >= 4: (x, y), L, W = extent(P, (x, y), u); L, W = min(max(L + 16, 90), 210), min(max(W + 14, 26), 52)
-    elif A: (x, y), L, W = extent(A[0], (x, y), u); L, W = min(max(L, 90), 210), min(max(W, 26), 52)
+    if len(P) >= 4: (x, y), L, W = extent(P, (x, y), u); L, W = min(max(L + 16, 90), 210), min(max(W + 14, 26), 36)
+    elif A: (x, y), L, W = extent(A[0], (x, y), u); L, W = min(max(L, 90), 210), min(max(W, 26), 36)
     else: L, W = 130, 30
     s.update(x=x, y=y, lines=lines, con=1 if not lines & 3 else 0, lvl=1 if zb > 50 else -1 if zb < -50 else 0,
              b=math.degrees(math.atan2(u[0], u[1])) % 180, L=L, W=W)
@@ -322,13 +325,16 @@ for i, s in enumerate(SN):
                 else:
                     t = (lim - d) / L
                     if t > .02: segs.append([k, (k[0] + (kb[0] - k[0]) * t, k[1] + (kb[1] - k[1]) * t)])
-        if not segs: continue
-        poly = unary_union(MultiLineString(segs).buffer(28, quad_segs=3)).simplify(7)
-        polys = list(poly.geoms) if isinstance(poly, MultiPolygon) else [poly]
-        for pg_ in polys:
-            if pg_.area < 4000: continue
-            ring = list(pg_.exterior.coords)[:-1]
-            out['wa'].append([i, mins] + enc(ring))
+        polys = []
+        if segs:
+            poly = unary_union(MultiLineString(segs).buffer(28, quad_segs=3)).simplify(7)
+            polys = [g for g in (list(poly.geoms) if isinstance(poly, MultiPolygon) else [poly]) if g.area >= 4000]
+        # where the streets are not mapped yet (building sites round the Blue Line), an estimate: a circle, the walk over 1.3
+        R0 = lim / 1.3
+        if sum(g.area for g in polys) < .3 * math.pi * R0 * R0:
+            out['wa'].append([i, mins, 1] + enc([(s['x'] + R0 * math.cos(a * math.pi / 18), s['y'] + R0 * math.sin(a * math.pi / 18)) for a in range(36)]))
+            continue
+        for g in polys: out['wa'].append([i, mins, 0] + enc(list(g.exterior.coords)[:-1]))
 
 for s in SN:
     out['st'].append([round(s['x']), round(s['y']), nm(s['n']), s['lines'], s['con'], s['lvl'], round(s['b'] * 10), round(s['L']), round(s['W']), round(s['walk'])])
