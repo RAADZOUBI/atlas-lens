@@ -9042,9 +9042,11 @@ function flDrawYd(C,P,B,fl){
   const L=P.yld&&flPx();let m=0;
   if(L){const ph=isPhone(),sc=ph?.8:1,mx=ph?2:4;
     const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
-    FL.ydbg=[];
+    FL.ydbg=[];const story=P.order.includes('yl');
     for(const x of cand){if(m>=mx)break;const r=flGr(x.yv)*sc,e=r+9,dw=x.yd?28:0,V=x.P.length>8?[0,1,2,3,4,5,6,7].map(i=>x.P[Math.floor(i*x.P.length/8)]):x.P;
       let H=null,q=null,seen=0;
+      if(x.isl&&story){const p=prj(C,[x.c[0],x.c[1],0]);if(p.front&&inLW(p.X,p.Y,14)){seen=1;q=p;H=flGaugeH(p.Y,r);B.push({x:p.X-e,y:p.Y-H-e,w:2*e,h:2*e},{x:p.X-8,y:p.Y-H+e,w:16,h:Math.max(0,H-e)+4})}}
+      if(H==null)
       for(const A of [x.c,...V.map(v=>[x.c[0]+(v[0]-x.c[0])*.5,x.c[1]+(v[1]-x.c[1])*.5])]){const p=prj(C,[A[0],A[1],0]);if(!p.front||!inLW(p.X,p.Y,20))continue;seen=1;
         const Hf=flGaugeH(p.Y,r);
         for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(p.Y-h-e<LW.t+4)continue;const b={x:p.X-e,y:p.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;q=p;B.push(b,{x:p.X-8,y:p.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
