@@ -15,7 +15,7 @@ const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
-const XRW=[24,18,14,11,8,7,5],XRW2=[26,19,14,10.5,8,6.5,5.5],XRB=[1.15,1.05,.95,.85,.75,.7,.58]   // XRW2: the new look's carriageways, metres,XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
+const XRW=[24,18,14,11,8,7,5],XRW2=[26,19,14,10.5,8,6.5,5.5],XRB=[1.15,1.05,.95,.85,.75,.7,.58],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];   // XRW2: the new look's carriageways, metres
 const XLUC=[[.357,.549,1],[.97,.44,.44],[.62,.62,.76],[.961,.647,.141],[.133,.773,.545],[.91,.93,.97]];
 const XLUN=['Residential','Commercial','Industrial','Under construction','Recreation','Education'];
 const XHEX=220;                                   // grid cell: hexagon, 220 m to the corner (0.126 km²)
@@ -261,10 +261,10 @@ function xmIcons(list,ro){
   g.setAttribute('aC',new T.InstancedBufferAttribute(a,4));g.setAttribute('aS',new T.InstancedBufferAttribute(b,1));g.instanceCount=list.length;
   const m=xrMat(`uniform vec3 uPC[6];uniform sampler2D uAt;uniform float uDataA,uSelDot,uSelSet;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
-      vec3 c=uPC[int(vC+.5)];float gl=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
+      vec3 c=uPC[int(vC+.5)];float gm=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
       float ring=smoothstep(.11,0.,abs(r-.88)),halo=exp(-r*r*2.2)*.1;
-      vec3 col=c*(gl*1.5+ring*(.35+.2*vS)+halo);
-      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gl)*1.3;
+      vec3 col=c*(gm*1.5+ring*(.35+.2*vS)+halo);
+      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gm)*1.3;
       gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);}`,
     {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
