@@ -15,7 +15,7 @@ const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
-const XRW=[24,18,14,11,8,7,5],XRB=[1.15,1.05,.95,.85,.75,.7,.58],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
+const XRW=[24,18,14,11,8,7,5],XRW2=[26,19,14,10.5,8,6.5,5.5],XRB=[1.15,1.05,.95,.85,.75,.7,.58]   // XRW2: the new look's carriageways, metres,XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
 const XLUC=[[.357,.549,1],[.97,.44,.44],[.62,.62,.76],[.961,.647,.141],[.133,.773,.545],[.91,.93,.97]];
 const XLUN=['Residential','Commercial','Industrial','Under construction','Recreation','Education'];
 const XHEX=220;                                   // grid cell: hexagon, 220 m to the corner (0.126 km²)
@@ -170,24 +170,24 @@ function xmRibbon(lines){
 const XRV2=`attribute vec4 aR,aP;attribute vec2 aD;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
 void main(){vR=aR;vP=aP;vD=aD;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xmRoads(){
-  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
-  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
+  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:LK2?XRW2[r.c]*(r.one?.62:1):XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
+  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim,uQ;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     float xh(float n){return fract(sin(n*91.7)*43758.55);}
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.8*uLiveDim);
+      vec3 col=mix(vec3(.45,.8,1.),vec3(.4,.55,.7),uQ)*(core*.9+glow*(1.-.7*uQ))*br*mix(1.1,.5,uQ);col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.8*uLiveDim);
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
-      col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
+      col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br)*mix(1.,.55,uQ);
       if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
-    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0}}},XRV2);
+    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0},uQ:{value:LK2?1:0}}},XRV2);
   XM.roadMat=m;const me=new TW.T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=12;xmGroup('xroad',12).add(me);
 }
 // metro: Red and Green lines on their viaducts, trains as light (DEMO timing); the Blue Line dashed, opens 2029
@@ -234,7 +234,45 @@ function xmDots(list,px,ro){
     }`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
 }
-function xmPois(){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),7.5,28))}
+function xmPois(){
+  if(!LK2){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),7.5,28));return}
+  // the new look: an icon per kind of place; large if named and within 1.5 km of 4503, middle if named, small if not
+  const H=xmHome();xmGroup('xlife',28).add(XM.poiMesh=xmIcons(XM.po.map(p=>[p.x,p.y,7,p.c,p.n?(Math.hypot(p.x-H.x,p.y-H.y)<1500?2:1):0]),28));
+}
+// one family of icons for daily life: white glyphs in an atlas, each tinted by its kind in the shader
+function xmAtlas(){
+  const T=TW.T,S=64,cv=document.createElement('canvas');cv.width=S*6;cv.height=S;const g=cv.getContext('2d');
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+  const at=(k,f)=>{g.save();g.translate(k*S+S/2,S/2);f();g.restore()};
+  at(0,()=>{g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(-9,-15,-18,-12);g.lineTo(-18,12);g.quadraticCurveTo(-9,9,0,13);g.quadraticCurveTo(9,9,18,12);g.lineTo(18,-12);g.quadraticCurveTo(9,-15,0,-10);g.closePath();g.stroke();
+    g.beginPath();g.moveTo(0,-10);g.lineTo(0,13);g.stroke()});                                           // school: an open book
+  at(1,()=>{g.fillRect(-5,-16,10,32);g.fillRect(-16,-5,32,10)});                                         // health: a cross
+  at(2,()=>{g.beginPath();g.arc(0,-5,12,0,Math.PI*2);g.fill();g.fillRect(-3,3,6,15)});                   // park: a tree
+  at(3,()=>{g.fillRect(-13,-5,26,20);g.lineWidth=4;g.beginPath();g.arc(0,-5,7,Math.PI,0);g.stroke()});   // shop: a bag
+  at(4,()=>{g.beginPath();g.arc(-2,1,15,0,Math.PI*2);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(5,-3,12,0,Math.PI*2);g.fill();
+    g.globalCompositeOperation='source-over'});                                                           // mosque: a crescent
+  at(5,()=>{g.fillRect(-11,-3,22,6);g.fillRect(-18,-11,6,22);g.fillRect(12,-11,6,22)});                 // sport: a dumbbell
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;return t;
+}
+function xmIcons(list,ro){
+  const T=TW.T,g=new T.InstancedBufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  const a=new Float32Array(list.length*4),b=new Float32Array(list.length);list.forEach((p,i)=>{a.set(p.slice(0,4),i*4);b[i]=p[4]});
+  g.setAttribute('aC',new T.InstancedBufferAttribute(a,4));g.setAttribute('aS',new T.InstancedBufferAttribute(b,1));g.instanceCount=list.length;
+  const m=xrMat(`uniform vec3 uPC[6];uniform sampler2D uAt;uniform float uDataA,uSelDot,uSelSet;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
+    void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
+      vec3 c=uPC[int(vC+.5)];float gl=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
+      float ring=smoothstep(.11,0.,abs(r-.88)),halo=exp(-r*r*2.2)*.1;
+      vec3 col=c*(gl*1.5+ring*(.35+.2*vS)+halo);
+      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gl)*1.3;
+      gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);}`,
+    {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
+    `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
+    void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float dist=distance(aC.xyz,uCam);
+      float s=(aS>1.5?15.:aS>.5?11.5:8.5)*clamp(2400./dist,.55,1.3);
+      c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vC=aC.w;vS=aS;vI=float(gl_InstanceID);vW=aC.xyz;gl_Position=c;}`);
+  const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
+}
 
 // communities (outlines) and land use (fills: residential, commercial, industrial, under construction, recreation, education)
 function xmZones(){
@@ -244,11 +282,11 @@ function xmZones(){
     for(const f of T.ShapeUtils.triangulateShape(P,[]))for(const k of f){pos.push(P[k].x,P[k].y,0);cat.push(l.c)}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aK',new T.Float32BufferAttribute(cat,1));
-  const m=xrMat(`uniform vec3 uLC[6];uniform float uDataA;varying vec3 vW;varying float vK;
+  const m=xrMat(`uniform vec3 uLC[6];uniform float uDataA,uQ;varying vec3 vW;varying float vK;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       vec2 w=xrW(vW.xy);float s=(w.x-w.y)/30.,f=abs(fract(s)-.5),fw=fwidth(s);
       float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw));
-      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
+      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07*(1.-uQ)+h*mix(.13,.2,uQ))*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0},uQ:{value:LK2?1:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=3;grp.add(me);XM.zoneMat=m;
   const lp=[];for(const c of XM.cm){const P=xmS(c.P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];lp.push(a[0],a[1],.8,b[0],b[1],.8)}}
@@ -359,7 +397,7 @@ function xmWind(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));
   g.setAttribute('aB',new T.BufferAttribute(aB,4));g.setAttribute('aE',new T.BufferAttribute(aE,1));
   const U={uWind:{value:new T.Vector3(1,0,0)},uWC:{value:new T.Vector2()},uWA:{value:0}};
-  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*.55*uWA,1.);}`,{add:true,dt:true,u:U},
+  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
     `attribute vec4 aB;attribute float aE;uniform vec3 uWind;uniform vec2 uWC;varying float vE;varying vec3 vW;
     void main(){float L=9000.;vec2 p=aB.xy+uWind.xy*(uTime*uWind.z+aB.w*L);p=uWC+mod(p-uWC+L*.5,L)-L*.5;
       vec3 w=vec3(p+uWind.xy*aE*(60.+50.*fract(aB.w*7.3)),aB.z);vE=aE;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`);
@@ -466,11 +504,18 @@ function xmSelHTML(){
   h+=xsRows(s)+xaRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
+// the grid's colour scale with its numbers (the new look)
+function xmScale(){
+  const k=XM.metric,c=XMC[k].map(v=>Math.round(v*255)).join(','),cap=XM.popCap,n=v=>Math.round(v).toLocaleString('en-US');
+  const R={life:['0','5','10'],dens:['0','1.25','2.5+'],asset:['1','5','10'],pulse:['1','5','10'],alpha:['1','5','10'],pop:cap?['0',n(cap/4),n(cap)+'+']:['','','']}[k];
+  const u={life:'Quality of life, 0 to 10 · calculated',dens:'Floor area ratio: floor area over land',asset:'Atlas score DEMO',pulse:'Atlas score DEMO',alpha:'Atlas score DEMO',pop:'People in a cell · WorldPop 2026'}[k];
+  return `<div class="xlg"><i style="background:linear-gradient(90deg,rgba(${c},.08),rgba(${c},.55) 55%,rgb(${c}))"></i><span>${R[0]}</span><span>${R[1]}</span><span>${R[2]}</span><b>${u}</b></div>`;
+}
 // the grid's metric, the way back to the stop, and what is loading
 function xmKeyHTML(){
   const st=XM.st===1?'<p class="sig">Loading the map data…</p>':XM.st<0?'<p class="sig">Map data could not load: buildings and water only.</p>':'';
   return `<div class="xmet" role="group" aria-label="The data grid shows">${XMET.map(k=>`<button data-xm="${k}" aria-pressed="${XM.metric===k}">${k==='life'?'Life':k==='dens'?'Density':XMN[k]}</button>`).join('')}</div>`+
-    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
+    (LK2?xmScale():'')+`<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;

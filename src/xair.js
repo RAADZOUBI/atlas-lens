@@ -42,6 +42,7 @@ function xaBuild(){
       float b=floor((L-55.)/5.),f=(L-55.)/5.-b,fw=fwidth((L-55.)/5.);
       vec3 c=b>=3.?vec3(1.,.3,.25):b>=2.?vec3(1.,.55,.2):b>=1.?vec3(1.,.78,.3):vec3(1.,.93,.55);
       float ln=(1.-smoothstep(0.,fw*1.6+1e-4,min(f,1.-f)))*(1.-step(72.5,L)),a=L<55.?smoothstep(53.,55.,L)*.1:.2+.09*min(b,3.);
+      ${LK2?'a*=.45;ln*=step(.45,fract((vW.x+vW.y)/26.));':''}   // the new look: an estimate is dotted, its bands light
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,
     {u:{uA:{value:XA.seg.map(s=>xv3(s.A))},uB:{value:XA.seg.map(s=>xv3(s.B))},uK:{value:XA.seg.map(s=>s.K)},uDataA:{value:0}}});
   const nq=new T.Mesh(new T.PlaneGeometry(44000,44000),nm);nq.position.set(ctr[0],ctr[1],1.6);nq.renderOrder=3;nq.frustumCulled=false;grp.add(nq);XA.noise=nq;

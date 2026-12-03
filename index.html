@@ -185,6 +185,12 @@ background:linear-gradient(180deg,rgba(95,224,255,.10),rgba(5,10,19,.74) 42%);bo
 .gsub{display:none;padding:0 0 6px 26px}
 .op .gsub{display:block}
 .row{display:grid;grid-template-columns:24px 1fr auto 22px;align-items:center;gap:4px;height:26px;font-size:12px;color:var(--mute)}
+.row .sw{display:inline-block;width:22px;height:12px;margin:0 7px -1px 0;flex:none;overflow:visible}
+.row .sw *{vector-effect:non-scaling-stroke}
+.xlg{display:grid;grid-template-columns:auto 1fr auto;gap:3px 6px;align-items:center;margin:8px 0 2px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--mute)}
+.xlg i{grid-column:1/-1;height:8px;border-radius:2px;border:1px solid rgba(150,205,255,.18)}
+.xlg span:nth-of-type(2){text-align:center}.xlg span:nth-of-type(3){text-align:right}
+.xlg b{grid-column:1/-1;font-weight:500;color:var(--dim)}
 .row.off span{opacity:.45}
 .solo{width:20px;height:18px;border:1px solid var(--edge);border-radius:3px;font:600 9px "IBM Plex Mono",monospace;color:var(--dim)}
 .solo[aria-pressed="true"]{border-color:var(--sun);color:var(--sun);background:rgba(245,165,36,.12)}
@@ -3599,6 +3605,30 @@ function twinClose(){
 }
 
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
+// the new look for every layer (Raed, 3 Dec 2026: "improve everything"): only with ?bones until he approves it
+const LK2=/[?&]bones\b/.test(location.search);
+// each layer's own mark in the layer list, so the list is also the key
+const SWS=b=>`<svg class="sw" viewBox="0 0 22 12" aria-hidden="true">${b}</svg>`;
+const SW={
+  xbld:SWS('<rect x="6" y="1.5" width="10" height="9" fill="rgba(95,224,255,.16)" stroke="#5fe0ff"/>'),
+  xsun:SWS('<circle cx="11" cy="6" r="4.3" fill="#f5a524"/><path d="M11 1.7a4.3 4.3 0 0 1 0 8.6z" fill="#5a3a0c"/>'),
+  xroad:SWS('<path d="M1 6h20" stroke="#7f95ab" stroke-width="3.2"/><path d="M3.5 6h4M12 6h3.5" stroke="#fff" stroke-width="1.1"/><path d="M17.5 6h2" stroke="#ff6a55" stroke-width="1.1"/>'),
+  xmetro:SWS('<path d="M2 6h18" stroke="#9fb3c4" stroke-width="1"/><circle cx="5" cy="6" r="2.6" fill="#e8423f"/><circle cx="11" cy="6" r="2.6" fill="#2fb457"/><circle cx="17" cy="6" r="2.1" fill="none" stroke="#3b78e7" stroke-width="1.5"/>'),
+  xgrid:SWS('<path d="M7 1.5h8l3.6 4.5-3.6 4.5H7L3.4 6z" fill="rgba(34,197,139,.38)" stroke="#22c58b"/>'),
+  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#f87171"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#f87171" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
+  xzone:SWS('<rect x="3" y="1.5" width="16" height="9" fill="none" stroke="#5b8cff" stroke-width=".9"/><path d="M3 8.5l5.5-7M8 10.5l7.5-9M13 10.5l6-7.4" stroke="#5b8cff" stroke-width=".8"/>'),
+  xair:SWS('<path d="M2 10.5a9 9 0 0 1 18 0" fill="none" stroke="#ff9a3c" stroke-width="1.3" stroke-dasharray="1.2 2"/><path d="M7.5 6l7-3.3-1.8 3.3 1.8 3.3z" fill="#e8f4ff"/>'),
+  xwind:SWS('<path d="M2 3.5h11M6 7h13M3 10.5h8" stroke="#bfeaff" stroke-width="1.3" stroke-linecap="round"/>'),
+  btag:SWS('<rect x="4" y="1.5" width="14" height="8" rx="1.5" fill="#fafaf7" stroke="#8b95a6" stroke-width=".8"/><path d="M7.5 5.5h7" stroke="#1b2130" stroke-width="1.1"/>'),
+  bproj:SWS('<path d="M3 1.5v9" stroke="#e9eef5" stroke-width="2"/><path d="M6.5 4h12M6.5 8h8" stroke="#9fb3c4" stroke-width="1.2"/>'),
+  bstat:SWS('<rect x="2" y="2" width="8" height="8" fill="#14a5d9"/><rect x="12.5" y="2.5" width="7.5" height="7.5" fill="none" stroke="#9fb3c4" stroke-dasharray="1.6 1.4"/>'),
+  bdist:SWS('<path d="M2 6h18" stroke="#e9eef5" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M20 3.5v5" stroke="#e9eef5" stroke-width="1.2"/>'),
+  bfloor:SWS('<path d="M2 6h18" stroke="#1ec0ff" stroke-width="1.8"/>'),
+  bview:SWS('<path d="M11 10.5L3 2h16z" fill="rgba(107,204,242,.35)" stroke="#6bccf2" stroke-width=".8"/>'),
+  bring:SWS('<path d="M2 10.5a9 9 0 0 1 18 0M6 10.5a5 5 0 0 1 10 0" fill="none" stroke="#e9eef5" stroke-width=".9" stroke-dasharray="1.6 1.6"/>'),
+  btree:SWS('<circle cx="11" cy="5.5" r="4" fill="#e9eef5"/><path d="M11 9v2.5" stroke="#e9eef5" stroke-width="1.4"/>'),
+  bcity:SWS('<rect x="3" y="4.5" width="5" height="7" fill="#c9cfd6"/><rect x="9" y="1" width="5" height="10.5" fill="#e9eef5"/><rect x="15" y="5.5" width="4" height="6" fill="#c9cfd6"/>'),
+};
 const SRC={
   // the 4503 film: the approved flight to Creek Waters 2 (frames 0-240), then four 1080p moves down to home 4503 (240-732)
   in:{hi:CDN+'5aa7e7fa-189a-47b8-93ca-27d8f56f7854.mp4',lo:CDN+'3a840338-9c5d-4ef6-a864-8c6b94daa8f5.mp4'},
@@ -4410,7 +4440,7 @@ function buildLayers(){
   lgEl.innerHTML=LAYERS.map(g=>{
     const op=S.gx[g.g]!=null?S.gx[g.g]:!!GDEF[g.g];
     return `<div class="grp${op?' op':''}" data-g="${g.g}" style="--c:var(--${g.g})"><div class="gh"><button class="gx" data-gx="${g.g}" aria-expanded="${op}" aria-label="${g.n}: show sub-layers"><i class="chev"></i></button><i class="cdot"></i><span class="gn">${g.n}</span><span class="gc" data-gc="${g.g}"></span><button class="eye" data-ge="${g.g}" aria-pressed="true" aria-label="${g.n} on or off">${EYE}</button></div>`+
-      `<div class="gsub">${g.sub.map(s=>`<div class="row" data-r="${s.id}"><button class="eye" data-se="${s.id}" aria-pressed="true" aria-label="${s.n} on or off">${EYE}</button><span>${s.n}</span><span class="sc2" data-sc="${s.id}"></span>${g.g==='hud'?'<i></i>':`<button class="solo" data-so="${s.id}" aria-pressed="false" title="Solo: show only this layer" aria-label="Solo ${s.n}">S</button>`}</div>`).join('')}</div></div>`;
+      `<div class="gsub">${g.sub.map(s=>`<div class="row" data-r="${s.id}"><button class="eye" data-se="${s.id}" aria-pressed="true" aria-label="${s.n} on or off">${EYE}</button><span>${LK2&&SW[s.id]?SW[s.id]:''}${s.n}</span><span class="sc2" data-sc="${s.id}"></span>${g.g==='hud'?'<i></i>':`<button class="solo" data-so="${s.id}" aria-pressed="false" title="Solo: show only this layer" aria-label="Solo ${s.n}">S</button>`}</div>`).join('')}</div></div>`;
   }).join('');
   syncLayers();layerCounts();
 }
@@ -5356,7 +5386,7 @@ const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
-const XRW=[24,18,14,11,8,7,5],XRB=[1.15,1.05,.95,.85,.75,.7,.58],XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
+const XRW=[24,18,14,11,8,7,5],XRW2=[26,19,14,10.5,8,6.5,5.5],XRB=[1.15,1.05,.95,.85,.75,.7,.58]   // XRW2: the new look's carriageways, metres,XRSP=[30,26,17,14,12,15,8],XRGAP=[46,52,66,80,96,86,170];
 const XLUC=[[.357,.549,1],[.97,.44,.44],[.62,.62,.76],[.961,.647,.141],[.133,.773,.545],[.91,.93,.97]];
 const XLUN=['Residential','Commercial','Industrial','Under construction','Recreation','Education'];
 const XHEX=220;                                   // grid cell: hexagon, 220 m to the corner (0.126 km²)
@@ -5511,24 +5541,24 @@ function xmRibbon(lines){
 const XRV2=`attribute vec4 aR,aP;attribute vec2 aD;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
 void main(){vR=aR;vP=aP;vD=aD;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 function xmRoads(){
-  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
-  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
+  const g=xmRibbon(XM.rd.map(r=>({P:r.P,w:LK2?XRW2[r.c]*(r.one?.62:1):XRW[r.c]*(r.one?.62:1)*2.4,c:r.c,one:r.one,p:[XRSP[r.c],XRGAP[r.c],XRB[r.c],r.i]})));
+  const m=xrMat(`uniform float uTraf,uSelRoad,uDataA,uLiveDim,uQ;varying vec4 vR,vP;varying vec2 vD;varying vec3 vW;
     float xh(float n){return fract(sin(n*91.7)*43758.55);}
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float u=vR.x,v=vR.y,one=vR.w,br=vP.z;
       float core=exp(-v*v*20.),glow=exp(-v*v*3.5)*.3;
-      vec3 col=vec3(.45,.8,1.)*(core*.9+glow)*br*1.1;col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.8*uLiveDim);
+      vec3 col=mix(vec3(.45,.8,1.),vec3(.4,.55,.7),uQ)*(core*.9+glow*(1.-.7*uQ))*br*mix(1.1,.5,uQ);col*=mix(vec3(1.),vec3(1.5,1.38,1.2),uLit)*(1.-.8*uLiveDim);
       float lane=v>0.?1.:-1.,dirn=one>.5?1.:lane,lc=one>.5?exp(-v*v*25.):exp(-(abs(v)-.18)*(abs(v)-.18)*100.);
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
       vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
-      col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br);
+      col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br)*mix(1.,.55,uQ);
       if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
-    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0}}},XRV2);
+    }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0},uQ:{value:LK2?1:0}}},XRV2);
   XM.roadMat=m;const me=new TW.T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=12;xmGroup('xroad',12).add(me);
 }
 // metro: Red and Green lines on their viaducts, trains as light (DEMO timing); the Blue Line dashed, opens 2029
@@ -5575,7 +5605,45 @@ function xmDots(list,px,ro){
     }`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
 }
-function xmPois(){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),7.5,28))}
+function xmPois(){
+  if(!LK2){xmGroup('xlife',28).add(XM.poiMesh=xmDots(XM.po.map(p=>[p.x,p.y,7,p.c]),7.5,28));return}
+  // the new look: an icon per kind of place; large if named and within 1.5 km of 4503, middle if named, small if not
+  const H=xmHome();xmGroup('xlife',28).add(XM.poiMesh=xmIcons(XM.po.map(p=>[p.x,p.y,7,p.c,p.n?(Math.hypot(p.x-H.x,p.y-H.y)<1500?2:1):0]),28));
+}
+// one family of icons for daily life: white glyphs in an atlas, each tinted by its kind in the shader
+function xmAtlas(){
+  const T=TW.T,S=64,cv=document.createElement('canvas');cv.width=S*6;cv.height=S;const g=cv.getContext('2d');
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+  const at=(k,f)=>{g.save();g.translate(k*S+S/2,S/2);f();g.restore()};
+  at(0,()=>{g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(-9,-15,-18,-12);g.lineTo(-18,12);g.quadraticCurveTo(-9,9,0,13);g.quadraticCurveTo(9,9,18,12);g.lineTo(18,-12);g.quadraticCurveTo(9,-15,0,-10);g.closePath();g.stroke();
+    g.beginPath();g.moveTo(0,-10);g.lineTo(0,13);g.stroke()});                                           // school: an open book
+  at(1,()=>{g.fillRect(-5,-16,10,32);g.fillRect(-16,-5,32,10)});                                         // health: a cross
+  at(2,()=>{g.beginPath();g.arc(0,-5,12,0,Math.PI*2);g.fill();g.fillRect(-3,3,6,15)});                   // park: a tree
+  at(3,()=>{g.fillRect(-13,-5,26,20);g.lineWidth=4;g.beginPath();g.arc(0,-5,7,Math.PI,0);g.stroke()});   // shop: a bag
+  at(4,()=>{g.beginPath();g.arc(-2,1,15,0,Math.PI*2);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(5,-3,12,0,Math.PI*2);g.fill();
+    g.globalCompositeOperation='source-over'});                                                           // mosque: a crescent
+  at(5,()=>{g.fillRect(-11,-3,22,6);g.fillRect(-18,-11,6,22);g.fillRect(12,-11,6,22)});                 // sport: a dumbbell
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;return t;
+}
+function xmIcons(list,ro){
+  const T=TW.T,g=new T.InstancedBufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  const a=new Float32Array(list.length*4),b=new Float32Array(list.length);list.forEach((p,i)=>{a.set(p.slice(0,4),i*4);b[i]=p[4]});
+  g.setAttribute('aC',new T.InstancedBufferAttribute(a,4));g.setAttribute('aS',new T.InstancedBufferAttribute(b,1));g.instanceCount=list.length;
+  const m=xrMat(`uniform vec3 uPC[6];uniform sampler2D uAt;uniform float uDataA,uSelDot,uSelSet;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
+    void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
+      vec3 c=uPC[int(vC+.5)];float gl=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
+      float ring=smoothstep(.11,0.,abs(r-.88)),halo=exp(-r*r*2.2)*.1;
+      vec3 col=c*(gl*1.5+ring*(.35+.2*vS)+halo);
+      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gl)*1.3;
+      gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);}`,
+    {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
+    `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
+    void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float dist=distance(aC.xyz,uCam);
+      float s=(aS>1.5?15.:aS>.5?11.5:8.5)*clamp(2400./dist,.55,1.3);
+      c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vC=aC.w;vS=aS;vI=float(gl_InstanceID);vW=aC.xyz;gl_Position=c;}`);
+  const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
+}
 
 // communities (outlines) and land use (fills: residential, commercial, industrial, under construction, recreation, education)
 function xmZones(){
@@ -5585,11 +5653,11 @@ function xmZones(){
     for(const f of T.ShapeUtils.triangulateShape(P,[]))for(const k of f){pos.push(P[k].x,P[k].y,0);cat.push(l.c)}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aK',new T.Float32BufferAttribute(cat,1));
-  const m=xrMat(`uniform vec3 uLC[6];uniform float uDataA;varying vec3 vW;varying float vK;
+  const m=xrMat(`uniform vec3 uLC[6];uniform float uDataA,uQ;varying vec3 vW;varying float vK;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       vec2 w=xrW(vW.xy);float s=(w.x-w.y)/30.,f=abs(fract(s)-.5),fw=fwidth(s);
       float h=(1.-smoothstep(fw*.5,fw*1.5,f))*(1.-smoothstep(.15,.45,fw));
-      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07+h*.13)*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0}}},
+      vec3 c=uLC[int(vK+.5)]*(1.-.5*xrSh(vW.xy));gl_FragColor=vec4(xrFog(xrWave(c,d),vW,1.),(.07*(1.-uQ)+h*mix(.13,.2,uQ))*uDataA);}`,{u:{uLC:{value:XLUC.map(xv3)},uDataA:{value:0},uQ:{value:LK2?1:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=3;grp.add(me);XM.zoneMat=m;
   const lp=[];for(const c of XM.cm){const P=xmS(c.P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];lp.push(a[0],a[1],.8,b[0],b[1],.8)}}
@@ -5700,7 +5768,7 @@ function xmWind(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));
   g.setAttribute('aB',new T.BufferAttribute(aB,4));g.setAttribute('aE',new T.BufferAttribute(aE,1));
   const U={uWind:{value:new T.Vector3(1,0,0)},uWC:{value:new T.Vector2()},uWA:{value:0}};
-  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*.55*uWA,1.);}`,{add:true,dt:true,u:U},
+  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
     `attribute vec4 aB;attribute float aE;uniform vec3 uWind;uniform vec2 uWC;varying float vE;varying vec3 vW;
     void main(){float L=9000.;vec2 p=aB.xy+uWind.xy*(uTime*uWind.z+aB.w*L);p=uWC+mod(p-uWC+L*.5,L)-L*.5;
       vec3 w=vec3(p+uWind.xy*aE*(60.+50.*fract(aB.w*7.3)),aB.z);vE=aE;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`);
@@ -5807,11 +5875,18 @@ function xmSelHTML(){
   h+=xsRows(s)+xaRows(s);
   return `<section class="sc xsel" data-sec="xsel" style="--c:var(--lock)"><div class="sh"><button class="tg" aria-expanded="true"><i class="chev"></i><span class="st">${esc(t)}</span><span class="ss">${esc(sub)}</span></button><button class="si" data-xsel="x" aria-label="Close">×</button></div><div class="sb">${h}</div></section>`;
 }
+// the grid's colour scale with its numbers (the new look)
+function xmScale(){
+  const k=XM.metric,c=XMC[k].map(v=>Math.round(v*255)).join(','),cap=XM.popCap,n=v=>Math.round(v).toLocaleString('en-US');
+  const R={life:['0','5','10'],dens:['0','1.25','2.5+'],asset:['1','5','10'],pulse:['1','5','10'],alpha:['1','5','10'],pop:cap?['0',n(cap/4),n(cap)+'+']:['','','']}[k];
+  const u={life:'Quality of life, 0 to 10 · calculated',dens:'Floor area ratio: floor area over land',asset:'Atlas score DEMO',pulse:'Atlas score DEMO',alpha:'Atlas score DEMO',pop:'People in a cell · WorldPop 2026'}[k];
+  return `<div class="xlg"><i style="background:linear-gradient(90deg,rgba(${c},.08),rgba(${c},.55) 55%,rgb(${c}))"></i><span>${R[0]}</span><span>${R[1]}</span><span>${R[2]}</span><b>${u}</b></div>`;
+}
 // the grid's metric, the way back to the stop, and what is loading
 function xmKeyHTML(){
   const st=XM.st===1?'<p class="sig">Loading the map data…</p>':XM.st<0?'<p class="sig">Map data could not load: buildings and water only.</p>':'';
   return `<div class="xmet" role="group" aria-label="The data grid shows">${XMET.map(k=>`<button data-xm="${k}" aria-pressed="${XM.metric===k}">${k==='life'?'Life':k==='dens'?'Density':XMN[k]}</button>`).join('')}</div>`+
-    `<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
+    (LK2?xmScale():'')+`<p class="sig">Grid: ${XMN[XM.metric]}${XM.metric==='pop'?(XM.pop?' · modelled, WorldPop 2026':' · no data'):XM.metric==='life'||XM.metric==='dens'?'':' <span class="xdm">DEMO</span>'} · tap a cell for its numbers.</p>`+st;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xm],[data-xsel],#xback');if(!b)return;
@@ -6004,6 +6079,7 @@ function xaBuild(){
       float b=floor((L-55.)/5.),f=(L-55.)/5.-b,fw=fwidth((L-55.)/5.);
       vec3 c=b>=3.?vec3(1.,.3,.25):b>=2.?vec3(1.,.55,.2):b>=1.?vec3(1.,.78,.3):vec3(1.,.93,.55);
       float ln=(1.-smoothstep(0.,fw*1.6+1e-4,min(f,1.-f)))*(1.-step(72.5,L)),a=L<55.?smoothstep(53.,55.,L)*.1:.2+.09*min(b,3.);
+      ${LK2?'a*=.45;ln*=step(.45,fract((vW.x+vW.y)/26.));':''}   // the new look: an estimate is dotted, its bands light
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,
     {u:{uA:{value:XA.seg.map(s=>xv3(s.A))},uB:{value:XA.seg.map(s=>xv3(s.B))},uK:{value:XA.seg.map(s=>s.K)},uDataA:{value:0}}});
   const nq=new T.Mesh(new T.PlaneGeometry(44000,44000),nm);nq.position.set(ctr[0],ctr[1],1.6);nq.renderOrder=3;nq.frustumCulled=false;grp.add(nq);XA.noise=nq;

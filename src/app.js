@@ -1,4 +1,28 @@
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
+// the new look for every layer (Raed, 3 Dec 2026: "improve everything"): only with ?bones until he approves it
+const LK2=/[?&]bones\b/.test(location.search);
+// each layer's own mark in the layer list, so the list is also the key
+const SWS=b=>`<svg class="sw" viewBox="0 0 22 12" aria-hidden="true">${b}</svg>`;
+const SW={
+  xbld:SWS('<rect x="6" y="1.5" width="10" height="9" fill="rgba(95,224,255,.16)" stroke="#5fe0ff"/>'),
+  xsun:SWS('<circle cx="11" cy="6" r="4.3" fill="#f5a524"/><path d="M11 1.7a4.3 4.3 0 0 1 0 8.6z" fill="#5a3a0c"/>'),
+  xroad:SWS('<path d="M1 6h20" stroke="#7f95ab" stroke-width="3.2"/><path d="M3.5 6h4M12 6h3.5" stroke="#fff" stroke-width="1.1"/><path d="M17.5 6h2" stroke="#ff6a55" stroke-width="1.1"/>'),
+  xmetro:SWS('<path d="M2 6h18" stroke="#9fb3c4" stroke-width="1"/><circle cx="5" cy="6" r="2.6" fill="#e8423f"/><circle cx="11" cy="6" r="2.6" fill="#2fb457"/><circle cx="17" cy="6" r="2.1" fill="none" stroke="#3b78e7" stroke-width="1.5"/>'),
+  xgrid:SWS('<path d="M7 1.5h8l3.6 4.5-3.6 4.5H7L3.4 6z" fill="rgba(34,197,139,.38)" stroke="#22c58b"/>'),
+  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#f87171"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#f87171" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
+  xzone:SWS('<rect x="3" y="1.5" width="16" height="9" fill="none" stroke="#5b8cff" stroke-width=".9"/><path d="M3 8.5l5.5-7M8 10.5l7.5-9M13 10.5l6-7.4" stroke="#5b8cff" stroke-width=".8"/>'),
+  xair:SWS('<path d="M2 10.5a9 9 0 0 1 18 0" fill="none" stroke="#ff9a3c" stroke-width="1.3" stroke-dasharray="1.2 2"/><path d="M7.5 6l7-3.3-1.8 3.3 1.8 3.3z" fill="#e8f4ff"/>'),
+  xwind:SWS('<path d="M2 3.5h11M6 7h13M3 10.5h8" stroke="#bfeaff" stroke-width="1.3" stroke-linecap="round"/>'),
+  btag:SWS('<rect x="4" y="1.5" width="14" height="8" rx="1.5" fill="#fafaf7" stroke="#8b95a6" stroke-width=".8"/><path d="M7.5 5.5h7" stroke="#1b2130" stroke-width="1.1"/>'),
+  bproj:SWS('<path d="M3 1.5v9" stroke="#e9eef5" stroke-width="2"/><path d="M6.5 4h12M6.5 8h8" stroke="#9fb3c4" stroke-width="1.2"/>'),
+  bstat:SWS('<rect x="2" y="2" width="8" height="8" fill="#14a5d9"/><rect x="12.5" y="2.5" width="7.5" height="7.5" fill="none" stroke="#9fb3c4" stroke-dasharray="1.6 1.4"/>'),
+  bdist:SWS('<path d="M2 6h18" stroke="#e9eef5" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M20 3.5v5" stroke="#e9eef5" stroke-width="1.2"/>'),
+  bfloor:SWS('<path d="M2 6h18" stroke="#1ec0ff" stroke-width="1.8"/>'),
+  bview:SWS('<path d="M11 10.5L3 2h16z" fill="rgba(107,204,242,.35)" stroke="#6bccf2" stroke-width=".8"/>'),
+  bring:SWS('<path d="M2 10.5a9 9 0 0 1 18 0M6 10.5a5 5 0 0 1 10 0" fill="none" stroke="#e9eef5" stroke-width=".9" stroke-dasharray="1.6 1.6"/>'),
+  btree:SWS('<circle cx="11" cy="5.5" r="4" fill="#e9eef5"/><path d="M11 9v2.5" stroke="#e9eef5" stroke-width="1.4"/>'),
+  bcity:SWS('<rect x="3" y="4.5" width="5" height="7" fill="#c9cfd6"/><rect x="9" y="1" width="5" height="10.5" fill="#e9eef5"/><rect x="15" y="5.5" width="4" height="6" fill="#c9cfd6"/>'),
+};
 const SRC={
   // the 4503 film: the approved flight to Creek Waters 2 (frames 0-240), then four 1080p moves down to home 4503 (240-732)
   in:{hi:CDN+'5aa7e7fa-189a-47b8-93ca-27d8f56f7854.mp4',lo:CDN+'3a840338-9c5d-4ef6-a864-8c6b94daa8f5.mp4'},
@@ -810,7 +834,7 @@ function buildLayers(){
   lgEl.innerHTML=LAYERS.map(g=>{
     const op=S.gx[g.g]!=null?S.gx[g.g]:!!GDEF[g.g];
     return `<div class="grp${op?' op':''}" data-g="${g.g}" style="--c:var(--${g.g})"><div class="gh"><button class="gx" data-gx="${g.g}" aria-expanded="${op}" aria-label="${g.n}: show sub-layers"><i class="chev"></i></button><i class="cdot"></i><span class="gn">${g.n}</span><span class="gc" data-gc="${g.g}"></span><button class="eye" data-ge="${g.g}" aria-pressed="true" aria-label="${g.n} on or off">${EYE}</button></div>`+
-      `<div class="gsub">${g.sub.map(s=>`<div class="row" data-r="${s.id}"><button class="eye" data-se="${s.id}" aria-pressed="true" aria-label="${s.n} on or off">${EYE}</button><span>${s.n}</span><span class="sc2" data-sc="${s.id}"></span>${g.g==='hud'?'<i></i>':`<button class="solo" data-so="${s.id}" aria-pressed="false" title="Solo: show only this layer" aria-label="Solo ${s.n}">S</button>`}</div>`).join('')}</div></div>`;
+      `<div class="gsub">${g.sub.map(s=>`<div class="row" data-r="${s.id}"><button class="eye" data-se="${s.id}" aria-pressed="true" aria-label="${s.n} on or off">${EYE}</button><span>${LK2&&SW[s.id]?SW[s.id]:''}${s.n}</span><span class="sc2" data-sc="${s.id}"></span>${g.g==='hud'?'<i></i>':`<button class="solo" data-so="${s.id}" aria-pressed="false" title="Solo: show only this layer" aria-label="Solo ${s.n}">S</button>`}</div>`).join('')}</div></div>`;
   }).join('');
   syncLayers();layerCounts();
 }
