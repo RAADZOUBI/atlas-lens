@@ -1,5 +1,5 @@
 // The new screen (src/shell.js): node tv2.js <tag> <desk|phone> [lens.html] — Real, place menu, X-ray, All data, Bones at the Creek Harbour stop.
-// ONLY=real,menu,lv0,lv2,lv3,lv4,lv5,lv6,xray,data,bones picks shots; FULL=1 takes full-length phone shots. Prints __lens.v2() (Around you and the metro as counted).
+// ONLY=real,menu,lv0,lv2,lv3,lv4,lv5,lv6,xray,data,bones picks shots; FULL=1 takes full-length phone shots; SCROLL=1 also shoots each stop with the left column scrolled down; RING=life clicks that score ring at home 4503. Prints __lens.v2() (Around you and the metro as counted).
 // Same routing as tlk.js: the film's MP4s are answered with local WebM (/home/user/prod/asm/webmap.json).
 const {chromium,devices}=require('playwright');
 const fs=require('fs');
@@ -35,7 +35,10 @@ const ISL=w2s(-330,-470);
   if(want('menu')){await pg.click('#v2pl');await raf();await shot('menu');await pg.click('#v2pl');await raf()}
   // the cards and callouts at other stops (the film flies there): lv0 Dubai, lv2 Creek Waters 2, lv3 the tower, lv4 level 45, lv5 home 4503, lv6 the view; then back to Creek Harbour
   for(const j of [0,2,3,4,5,6]){if(!want('lv'+j))continue;await pg.evaluate(j=>__lens.go(j),j);
-    await pg.waitForFunction(j=>!__lens.flying&&__lens.cur===j,j,{timeout:90000}).catch(()=>console.log('no arrival',j));await pg.waitForTimeout(1500);await shot('lv'+j)}
+    await pg.waitForFunction(j=>!__lens.flying&&__lens.cur===j,j,{timeout:90000}).catch(()=>console.log('no arrival',j));await pg.waitForTimeout(1500);await shot('lv'+j);
+    const low=async n=>{await pg.evaluate(()=>{const e=document.querySelector('#v2L');if(e)e.scrollTop=e.scrollHeight});await raf();await pg.waitForTimeout(400);await shot(n)};
+    if(process.env.SCROLL)await low('lv'+j+'s');
+    if(process.env.RING&&j===5){await pg.click(`[data-v2sc="${process.env.RING}"]`);await raf();await low('lv5'+process.env.RING)}}
   if(['lv0','lv2','lv3','lv4','lv5','lv6'].some(n=>ONLY.includes(n))){await pg.evaluate(()=>__lens.go(1));await pg.waitForFunction(()=>!__lens.flying&&__lens.cur===1,null,{timeout:90000}).catch(()=>{});await pg.waitForTimeout(1000)}
   await pg.evaluate(()=>{window.__xrHold=1;window.__xrT=1003.6;__lens.xr(true)});
   await pg.waitForFunction(()=>document.body.classList.contains('xr2')&&__lens.xm.st===2,null,{timeout:150000}).catch(async()=>{console.log('NOT READY',await pg.evaluate('JSON.stringify({xm:__lens.xm.st,err:window.__lensErr||[]})'));console.log(errs.slice(0,8).join('\n'));process.exit(1)});
