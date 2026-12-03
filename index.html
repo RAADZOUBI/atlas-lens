@@ -1156,6 +1156,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2qf{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(110,210,255,.14)}
 #v2aum .v2qf button{width:auto;height:30px;padding:0 12px;border:1px solid rgba(110,210,255,.28);color:var(--v2t);letter-spacing:.1em}
 #v2aum .v2qf button[data-v2q="done"]{border-color:var(--v2c);background:rgba(56,225,255,.14);color:#fff}
+#v2aul{display:inline-block;max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 </style>
 </head>
 <body>
@@ -8311,7 +8312,8 @@ function v2AfSave(){try{localStorage.setItem(V2AFK,JSON.stringify(V2.af))}catch(
 const v2QLab=(k,v)=>{const q=V2Q.find(x=>x[0]===k),o=q&&q[2].find(x=>x[0]===v);return o?o[1]:''};
 function v2AuLabel(){
   const A=V2.af||{},el=$('#v2aul');if(!el)return;
-  el.textContent=A.use?`For · ${[v2QLab('who',A.who),v2QLab('use',A.use).toLowerCase()].filter(Boolean).join(', ')}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+  const U={enduser:'live in',yield:'rent out',investor:'growth',flipper:'flip'},W={single:'Single',couple:'Couple',kids:'Kids',teens:'Teens',retired:'Retired'};
+  el.textContent=A.use?`For · ${A.who?W[A.who]+', ':''}${U[A.use]}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
 }
 function v2QForm(){
   const A=V2.af||{};

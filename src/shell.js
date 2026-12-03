@@ -462,7 +462,8 @@ function v2AfSave(){try{localStorage.setItem(V2AFK,JSON.stringify(V2.af))}catch(
 const v2QLab=(k,v)=>{const q=V2Q.find(x=>x[0]===k),o=q&&q[2].find(x=>x[0]===v);return o?o[1]:''};
 function v2AuLabel(){
   const A=V2.af||{},el=$('#v2aul');if(!el)return;
-  el.textContent=A.use?`For · ${[v2QLab('who',A.who),v2QLab('use',A.use).toLowerCase()].filter(Boolean).join(', ')}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+  const U={enduser:'live in',yield:'rent out',investor:'growth',flipper:'flip'},W={single:'Single',couple:'Couple',kids:'Kids',teens:'Teens',retired:'Retired'};
+  el.textContent=A.use?`For · ${A.who?W[A.who]+', ':''}${U[A.use]}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
 }
 function v2QForm(){
   const A=V2.af||{};
