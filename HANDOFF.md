@@ -332,7 +332,15 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   buyer); `v2Match()` scores five dimensions → match %, strongest, biggest gap, and Present / Present and explain the gap / Show
   alternatives (75 / 55). Home stop: match, verdict, timing, scores | layout, money, rent and yield, light, the AI-render label.
   Phone: the questions open as a bottom sheet. Test: `tools/test/tmatch.js <tag> desk|phone` (no page errors on both).
-  Next (Raed): "work out the graphic layer for the filters".
+  Live behind `?bones` since 3 Dec (main c9a3db8).
+- **The graphic layer for the filters: mockup first** (Raed, 3 Dec: "yes"). Design canvas "Atlas Lens: the new screen design"
+  (https://claude.ai/artifact/8EEigUpkGmAM7CVTJYfwDe), new page "Filters on the map": `Filters-Family` (Living lens, for a young
+  family: schools, parks and the clinic lit on stems, walk rings 5/10/15 min in green, a 10-minute drive ring in cyan, routes with
+  minutes, shops/mosques/metro at 30%, three numbered points in their layer's colour, the "On the map" panel of switches with the
+  buyer's answers on top), `Filters-Investor` (Growth lens: districts filled by price in five steps, change since spring by the name,
+  hatched "no homes", the Blue Line dashed with hollow stations and an 800 m ring, towers tagged by handover year 2026–29),
+  `Filters-Phone` (the family state; numbers on the map, the list and the layer chips in the sheet), `Filters-Kit` (places, reach,
+  value, time, focus and context, the filter row). Over the X-ray still; positions and figures illustrative. Not built in the app yet.
 
 ## Where we stopped (1 Dec 2026)
 
