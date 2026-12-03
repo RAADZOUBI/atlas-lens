@@ -703,7 +703,7 @@ function renderIntel(j,anim){
   ih.innerHTML=`<p class="k"><span>Layer ${j+1} / ${L.length} · ${l.kind}</span><span>${dateF.format(new Date())}</span></p><h2>${esc(l.name)}</h2><p class="q45"><b>The question</b><span>${esc(l.q)}</span></p><p>${esc(l.sub)}</p><p class="tbar" hidden></p>`;
   const o=intelOf(j),K=o.K.filter(k=>grpOn(k.c)),X=buyerOrder(o.X.filter(x=>x.c==='verdict'||grpOn(x.c)));
   const keys=[];X.forEach(x=>x.s.forEach(k=>{if(!keys.includes(k))keys.push(k)}));
-  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?(bnOn()?bnKey()+(bnXL()?xrKey():''):xrKey()):'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
+  ib.innerHTML=(isPhone()?`<div class="hero">${heroHTML(j)}</div>`:'')+(XR.want?(bnOn()?(bnXL()&&XM.sel&&!BN.sel?xmSelHTML():'')+bnKey()+(bnXL()?xrKey(true):''):xrKey()):'')+(K.length?`<div class="kp">${K.map(k=>k.h).join('')}</div>`:'')+X.map(x=>x.h).join('')+(X.length?'':'<p class="sig">Every data layer is switched off. Turn one on in the layer manager.</p>')+
     `<div id="srcs"><p class="k">Sources on this layer</p><ol>${keys.map(k=>{const s=SRCS[k];return `<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`:s[0]}</li>`}).join('')}</ol><p id="note">Demo build, ${SRC.label}. Click any number to see the figures behind it, how it was produced and where it comes from. ≈ marks approximate positions. The film is a rendered draft, not site footage.</p></div>`;
   ib._j=j;if(same)ib.scrollTop=st;else ib.scrollTop=0;
   requestAnimationFrame(()=>{ib.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'})});
