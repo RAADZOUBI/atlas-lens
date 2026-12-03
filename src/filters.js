@@ -392,7 +392,7 @@ function flDraw(C,j){
   for(const k of [...ko,...[0,1,2,3,4,5].filter(k=>!ko.includes(k))]){
     const L=vis.filter(v=>!v.f&&v.s.on&&v.s.k===k&&!fv.some(f=>f.s.k===k&&near(f,v))).sort((u,v)=>u.s.p.d-v.s.p.d),used=new Set();
     for(const v of L){if(used.has(v))continue;const m=L.filter(u=>!used.has(u)&&near(u,v));m.forEach(u=>used.add(u));
-      const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?12:10),Hf=flMastH(v.q.Y,S),Hs=Math.min(Hf,S.R+6);let Hm=null;
+      const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?12:10),Hf=flMastH(v.q.Y-(st==='grp'?10:0),S),Hs=Math.min(Hf,S.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
       I.push({...v,st,n:m.length,H:Hm??Hs,so:Hm==null})}}
   // reach: the rings' labels and the routes' badges, each at the first free spot along its line (they can move, the heads can't)
