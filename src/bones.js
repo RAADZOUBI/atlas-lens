@@ -525,7 +525,8 @@ function bnLabels(C,on){
   hideFrom('p',np);
   let nd=0;
   if(on&&subOn('bdist')&&BN.dlm){const g=get('d','bd');
-    for(const m of BN.dlm){if(nd>=dn.dl)break;const el=g(nd),sub=`${fmD(m.d)} · ${fmB(m.b)}`;setT(el,`${esc(m.s)}<span>${sub}</span>`,'bd',lw(m.s,sub),32);
+    for(const m of BN.dlm){if(nd>=dn.dl)break;if(m.id==='metro'&&mtOn()&&subOn('xmetro'))continue;   // the rebuilt metro labels its own stations
+     const el=g(nd),sub=`${fmD(m.d)} · ${fmB(m.b)}`;setT(el,`${esc(m.s)}<span>${sub}</span>`,'bd',lw(m.s,sub),32);
       for(const t of [.92,.84,.76,.68,.6,.52,.44,.36])if(putC(el,prj(C,[H.x+(m.x-H.x)*t,H.y+(m.y-H.y)*t,1.2]),false)){nd++;break}}}   // labels towards the far end: they point where the line goes
   hideFrom('d',nd);
   let nt=0;

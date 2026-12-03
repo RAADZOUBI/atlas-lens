@@ -6,7 +6,7 @@
 // Data: tools/metro (metro_data.py, OpenStreetMap Dec 2026) -> metro.json on the CDN.
 const XMT_URL=CDN+'bf5f4907-72e3-4877-88d0-f3d5db7d5bb5.json';
 const MT={st:0,d:null,tr:[],sts:[],wa:[],pl:[],en:[],lm:null,x:null,b:null,tn:[],xc:null,bc:null,bw:null,sel:-1,bsel:-2,lab:[]};
-const MTC=[[1,.3,.3],[.3,.92,.5],[.4,.64,1]],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'];
+const MTC=[[1,.3,.3],[.3,.92,.5],[.4,.64,1]],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'],MTP='#1d4aa8';   // MTP: Bones' planned outlines, dark enough to read on water too
 const MT_W=5.4,MT_D=1.7;                          // deck: width per track (two tracks side by side read as one deck), depth under the rail
 const MT_SPD=15,MT_GAP=2600,MT_CAR=17.4,MT_CARS=5,MT_MAX=900;   // trains DEMO: 54 km/h, one every 2.6 km a track, five cars of 17.4 m
 const mtOn=()=>BN_GATE;
@@ -193,20 +193,20 @@ function mtB(){
   const PB=mtB0();for(const p of MT.pl){const O=p.con?PB:B;mtBox(O,p.x,p.y,0,p.z-1.3,p.a,1.3,1,w0,0);mtBox(O,p.x,p.y,p.z-1.3,p.z,p.a,1.2,4.4,w0,0)}
   for(const e of MT.en){const s=MT.sts[e.s];mtBox(B,e.x,e.y,0,3.6,s?Math.atan2(s.uy,s.ux):0,3.5,2,w0,0)}
   const pg=mtGeo(B.pos,B.nor,B.col,B.au,B.ak);mesh(pg,white);edge(pg,.32);
-  if(PB.pos.length){const L=new T.LineSegments(new T.EdgesGeometry(mtGeo(PB.pos,PB.nor,PB.col,PB.au,PB.ak),28),new T.LineDashedMaterial({color:mtHexN(MTH[2]),dashSize:2.2,gapSize:1.6,transparent:true,opacity:.75}));L.computeLineDistances();L.frustumCulled=false;g.add(L)}
+  if(PB.pos.length){const L=new T.LineSegments(new T.EdgesGeometry(mtGeo(PB.pos,PB.nor,PB.col,PB.au,PB.ak),28),new T.LineDashedMaterial({color:mtHexN(MTP),dashSize:2.2,gapSize:1.6,transparent:true,opacity:.75}));L.computeLineDistances();L.frustumCulled=false;g.add(L)}
   // shells: one mesh each (the tap tints its own); ribs in ink
   MT.bs=[];const sm=bnStd(0xf6f5f1,{},{side:T.DoubleSide,roughness:.5,metalness:.05}),ss=bnStd(0xf4d9a8,{},{side:T.DoubleSide,roughness:.5});MT.bsm=[sm,ss];
   for(const s of MT.sts){if(s.lvl<=0||(MT.lm&&MT.lm.s===s.i))continue;const S=mtShell(s),sg=new T.BufferGeometry();
     sg.setAttribute('position',new T.Float32BufferAttribute(S.pos,3));sg.setIndex(S.idx);sg.computeVertexNormals();
     if(s.con){const r=[];mtRibs(s,r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
-      const L=new T.LineSegments(lg,new T.LineDashedMaterial({color:mtHexN(MTH[2]),dashSize:3,gapSize:2.2,transparent:true,opacity:.9}));L.computeLineDistances();L.frustumCulled=false;g.add(L);MT.bs.push({s,o:L});continue}
+      const L=new T.LineSegments(lg,new T.LineDashedMaterial({color:mtHexN(MTP),dashSize:3,gapSize:2.2,transparent:true,opacity:.9}));L.computeLineDistances();L.frustumCulled=false;g.add(L);MT.bs.push({s,o:L});continue}
     const o=mesh(sg,sm);MT.bs.push({s,o});const r=[];mtRibs(s,r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
     const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:ink,transparent:true,opacity:.42,depthWrite:false}));L.frustumCulled=false;L.userData.noAO=true;g.add(L)}
   // what is planned or underground: dashed outlines (the Blue Line's viaduct and tunnels; tunnels under the open lines show as a band on the ground)
-  {const pl=mtSweep(R.up.filter(r=>r.con),MT_W,MT_D),L=new T.LineSegments(new T.EdgesGeometry(pl,28),new T.LineDashedMaterial({color:mtHexN(MTH[2]),dashSize:5,gapSize:3.5,transparent:true,opacity:.9}));
+  {const pl=mtSweep(R.up.filter(r=>r.con),MT_W,MT_D),L=new T.LineSegments(new T.EdgesGeometry(pl,28),new T.LineDashedMaterial({color:mtHexN(MTP),dashSize:5,gapSize:3.5,transparent:true,opacity:.9}));
     L.computeLineDistances();L.frustumCulled=false;g.add(L)}
   {const r=[];mtLandmark(r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
-    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTH[2]),transparent:true,opacity:.95}));L.frustumCulled=false;g.add(L)}
+    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTP),transparent:true,opacity:.95}));L.frustumCulled=false;g.add(L)}
   for(const k of [0,1,2]){const rs=R.dn.filter(r=>!r.con&&r.l===k);if(!rs.length)continue;
     const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
     o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
