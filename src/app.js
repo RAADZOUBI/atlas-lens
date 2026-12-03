@@ -285,6 +285,7 @@ function updMarks(C,j,lv0){
   if(TW.on&&LM.flBox)placed.push(LM.flBox);   // the 3D model's floor tape
   if(TW.on&&TW.uBox)placed.push(TW.uBox);     // and the chosen home's tag
   if(BNBOX)for(const b of BNBOX)placed.push(b);
+  if(v2On()&&CONBOX)placed.push(CONBOX);
   let nl=0,ne=0;const edges=[],marks=[];
   const ids=[];lv.m.forEach(id=>{if(id==='@rooms')RM.forEach(r=>ids.push([r.id,1]));else if(id==='@rooms45')RM45.forEach(r=>ids.push([r.id,1]));else ids.push([id,1])});lv.e.forEach(id=>ids.push([id,0]));
   // pass 1: who is on screen, who points from the edge
@@ -1287,6 +1288,7 @@ function xdStep(dt){
 
 // ---------- v4: construction fill on the tower, by date ----------
 const gboxEl=$('#gbox'),gfill=document.createElementNS(SVGN,'path'),glvl=document.createElementNS(SVGN,'path'),gflt=document.createElementNS(SVGN,'text');
+let CONBOX=null;   // the tower's "82% BUILT" line: a taken box for the tags and the buyer's layer
 gfill.setAttribute('class','cfill');glvl.setAttribute('class','clvl');gflt.setAttribute('class','clt');
 gboxEl.insertBefore(gfill,gboxEl.firstChild);gboxEl.appendChild(glvl);gboxEl.appendChild(gflt);
 function hull(P){
@@ -1300,7 +1302,8 @@ function progTags(){
   for(const id of ['cw2','cw1']){const el=MK[id],sp=el&&el.querySelector('.lb span');if(!sp)continue;const v=line2(PI[id]);if(sp._s!==v){sp.innerHTML=v;sp._s=v;el._w=0}}
 }
 function conFill(C,j){
-  const off=()=>{gfill.setAttribute('d','');glvl.setAttribute('d','');gflt.textContent=''};
+  const off=()=>{gfill.setAttribute('d','');glvl.setAttribute('d','');gflt.textContent='';CONBOX=null};
+  const put=(tp,tx)=>{gflt.setAttribute('x',(tp[0]+10).toFixed(1));gflt.setAttribute('y',(tp[1]+4).toFixed(1));gflt.textContent=tx;CONBOX={x:tp[0]+8,y:tp[1]-7,w:tx.length*7.2+4,h:14}};
   if(!(j===1||j===2)||!fxOn('wire'))return off();
   const t=S.t,f=t>=HANDOVER?1:cw2Prog(t)/100;
   if(t<BUILD0)BXP[0].classList.add('ghost');
@@ -1308,20 +1311,16 @@ function conFill(C,j){
     // on the live map the tower is solid and grows by floors: the label sits on its working floor (or its top)
     gfill.setAttribute('d','');glvl.setAttribute('d','');
     const T2=TWT[0],st=towerState(T2),zl=st.pr>0&&st.pr<1?st.hb:st.full+8.5,TP=[];
-    for(const [e,n] of towerEN(T2,T2.len/2,T2.dep/2)){const [x,y]=w2s(e,n),q=toCam(C,[x,y,zl]);if(q[2]<NEAR){gflt.textContent='';return}TP.push(scr(C,q))}
-    const tp=TP.reduce((a,p)=>p[0]>a[0]?p:a,[-1e9,0]);
-    gflt.setAttribute('x',(tp[0]+10).toFixed(1));gflt.setAttribute('y',(tp[1]+4).toFixed(1));
-    gflt.textContent=conTxt(t,f);return;
+    for(const [e,n] of towerEN(T2,T2.len/2,T2.dep/2)){const [x,y]=w2s(e,n),q=toCam(C,[x,y,zl]);if(q[2]<NEAR){gflt.textContent='';CONBOX=null;return}TP.push(scr(C,q))}
+    put(TP.reduce((a,p)=>p[0]>a[0]?p:a,[-1e9,0]),conTxt(t,f));return;
   }
   const [x0,y0,z0,x1,y1,z1]=TOWER,zf=z0+(z1-z0)*f,zl=f>0?zf:z1;
   const V=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,zf],[x1,y0,zf],[x1,y1,zf],[x0,y1,zf]],P=[];
   for(const v of V){const q=toCam(C,v);if(q[2]<NEAR)return off();P.push(scr(C,q))}
   const pth=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
   if(f>0&&f<1){gfill.setAttribute('d',pth(hull(P)));glvl.setAttribute('d',pth(P.slice(4)))}else if(f>=1){gfill.setAttribute('d',pth(hull(P)));glvl.setAttribute('d','')}else{gfill.setAttribute('d','');glvl.setAttribute('d','')}
-  const TP=[];for(const v of [[x0,y0,zl],[x1,y0,zl],[x1,y1,zl],[x0,y1,zl]]){const q=toCam(C,v);if(q[2]<NEAR){gflt.textContent='';return}TP.push(scr(C,q))}
-  const tp=TP.reduce((a,p)=>p[0]>a[0]?p:a,[-1e9,0]);
-  gflt.setAttribute('x',(tp[0]+10).toFixed(1));gflt.setAttribute('y',(tp[1]+4).toFixed(1));
-  gflt.textContent=conTxt(t,f);
+  const TP=[];for(const v of [[x0,y0,zl],[x1,y0,zl],[x1,y1,zl],[x0,y1,zl]]){const q=toCam(C,v);if(q[2]<NEAR){gflt.textContent='';CONBOX=null;return}TP.push(scr(C,q))}
+  put(TP.reduce((a,p)=>p[0]>a[0]?p:a,[-1e9,0]),conTxt(t,f));
 }
 function conTxt(t,f){return t<LAUNCH?'NOT LAUNCHED':t<BUILD0?'LAUNCHED · NOT STARTED':t>=HANDOVER?'HANDED OVER':t>=2026.54&&t<=NOWT+.01?`${Math.round(f*100)}% BUILT · DLD, JUL 2026`:`${Math.round(f*100)}% BUILT · ${fmY(t).toUpperCase()}${t>NOWT?' · FORECAST':''}`}
 
