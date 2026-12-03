@@ -8977,7 +8977,7 @@ function flVtag(){
   g.append(ld,dt,pl,dm,nm,de,pr,un,ch,tk,fb,gt,rl);Object.assign(g,{_ld:ld,_dt:dt,_pl:pl,_nm:nm,_de:de,_pr:pr,_un:un,_ch:ch,_tk:tk,_fb:fb,_gt:gt,_rl:rl});return g;
 }
 const flVchipW=(x,chg)=>{const nm=(FLNM[x.n]||x.n).toUpperCase(),de=x.dp?'DEMO':x.dc&&chg?'CHANGE DEMO':'',p=fmI(x.pr),cv=chg?x.ch():null;
-  return Math.round(Math.max(20+nm.length*7.03+(de?de.length*5.6+8:0),16+p.length*8+44+(cv!=null?52:0))+8)};
+  return Math.round(Math.max(20+nm.length*7.4+(de?de.length*6+16:0),16+p.length*8+44+(cv!=null?52:0))+8)};
 function flVtagSet(g,x,chg,cp){
   const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#f5b83d':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls,!!cp].join('|');
   if(g._k===k)return;g._k=k;g.setAttribute('class','flvt '+cls+(cp?' cp':''));g.style.setProperty('--vc',col);
