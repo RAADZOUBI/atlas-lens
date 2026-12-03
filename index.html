@@ -7992,7 +7992,7 @@ function v2Build(){
   const pr=Math.round((H45PSF/2238-1)*100),M=v2Money();
   return v2c('Price of 4503 <span class="v2demo">DEMO</span>',`<p class="v2s">AED/ft² · the home against its tower and its area</p>${v2bars([['Area median',2238],['Tower, from',2432],['Tower, to',2802],['3 BR sold',Math.round(M.med)],['Home 4503',H45PSF,1]],'h45Price','The price of 4503 against the tower and the area')}`+
     `<div class="v2rl">${v2r('h45Price','Home 4503, asking',`AED ${(H45V/1e6).toFixed(2)}M`,`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft² · demo`)}${v2r('h45Price','Over the area median',`+${pr}%`,'The corner, level 45, the view to Burj Khalifa')}`+
-    `${v2r('v2m_comps','3-bed sales in the tower',`AED ${fmI(Math.round(M.lo))}–${fmI(Math.round(M.hi))}/ft²`,`5 sales, Aug 2025–May 2026 · the asking is ${Math.round((H45PSF/M.hi-1)*100)}% over the highest`)}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
+    `${v2r('v2m_comps','3-bed sold, tower',`${fmI(Math.round(M.lo))}–${fmI(Math.round(M.hi))}/ft²`,`5 sales, Aug 2025–May 2026 · the asking is ${Math.round((H45PSF/M.hi-1)*100)}% over the highest`)}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
 }
 function v2Tower(){
   return v2c('The tower',`<div class="v2rl">${v2r('cw2H','Height','≈196 m','To the crown')}${v2r('cw2Floors','Floors','54')}${v2r('h45Plate','Homes a floor','8')}${v2r('cw2Dev','Developer','Emaar')}${v2r('cw2Plan','Payment plan','10 / 80 / 10')}</div>`);
@@ -8164,7 +8164,7 @@ Object.assign(SRCS,{
   cbdrate:['CBD: 3-year fixed 3.99% with a salary transfer, from 15 Nov 2026 (Mortgease)','https://mortgease.ae/market-brief/2026-11-13-cbd-november-pricing/'],
   dldfees:['Property Finder: DLD fees 2026 (4%, title deed, trustee, mortgage registration)','https://www.propertyfinder.ae/blog/dld-fees-dubai/']});
 const V2R3=[['1 Jun 2026',245000],['26 May 2026',230000],['15 May 2026',250000],['1 Apr 2026',240000]];   // 3-bed rents, Creek Crescent: new Emaar tower, 1,578 ft²
-const V2R3B=[['20 Jun 2026',215000],['15 May 2026',200000],['25 Apr 2026',200000]];   // Harbour Views 1: five years old, 1,707 ft² (context)
+const V2R3B=[['20 Jun 2026',215000,1707],['15 May 2026',200000,1708],['15 May 2026',200000,1709],['25 Apr 2026',200000,1708]];   // Harbour Views 1: five years old (context)
 const V2SVC=[['Creek Gate',20.21],['Harbour Gate',19.55],['Creek Horizon',19.51]];   // AED/ft² a year, Emaar towers in Creek Harbour
 const V2CW3=[['1 May 2026',3881900,1848],['12 Dec 2025',3807888,1848],['8 Dec 2025',4524888,1857],['30 Sep 2025',3550000,1598],['6 Aug 2025',3250000,1598]];   // Creek Waters 2 3-bed sales, off-plan
 const V2LOAN={rate:3.99,yrs:25,ltv:.8,off:.5};   // 3-year fixed with a salary transfer (FAB, CBD); expat first home up to AED 5M: 80%; off-plan: 50%
@@ -8197,7 +8197,7 @@ Object.assign(MET,{
     r:()=>{const M=v2Money();return [...M.plan.map(([f,n,x])=>[`${n} · ${f*100}%`,v2M(M.P*f)+(x?' · '+x:'')]),['DLD registration (Oqood) · 4%',v2M(M.oq)],['DLD admin, off-plan','AED 40 · developer fees vary']]},
     h:'Emaar\'s plan for Creek Waters 2: 10% on booking, 80% during construction, 10% on handover (December 2027). An off-plan sale is registered with the Dubai Land Department (Oqood) at 4% of the price, and there is no second 4% at handover. The price of 4503 is demo.',s:['baycw2','dldfees','demo']},
   v2m_rent:{t:'3-bed rents · Creek Harbour',g:'pub',v:()=>`${v2M(v2Money().rent)} a year`,
-    r:()=>[...V2R3.map(r=>['Creek Crescent · '+r[0],`AED ${fmI(r[1])} · 1,578 ft²`]),...V2R3B.map(r=>['Harbour Views 1 · '+r[0],`AED ${fmI(r[1])} · 1,707 ft²`])],
+    r:()=>[...V2R3.map(r=>['Creek Crescent · '+r[0],`AED ${fmI(r[1])} · 1,578 ft²`]),...V2R3B.map(r=>['Harbour Views 1 · '+r[0],`AED ${fmI(r[1])} · ${fmI(r[2])} ft²`])],
     h:'Registered 3-bed rents. Creek Crescent is the closest match to 4503: a new Emaar tower in Creek Harbour, homes of 1,578 ft² against 1,552. The figure used is the mean of its four contracts. Harbour Views 1, five years old, is shown for context. 2-bed rents in the area were down 7% on the year in Q3 2026.',s:['pfrent3','pfrent3b','mpq3']},
   v2m_svc:{t:'Service charge',g:'pub',v:()=>`AED ${v2Money().sc.toFixed(1)}/ft² a year`,
     r:()=>[...V2SVC.map(r=>[r[0],`AED ${r[1].toFixed(2)}/ft²`]),['4503 at the mean',`${v2M(v2Money().svc)} a year`]],
