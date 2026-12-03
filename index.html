@@ -8966,7 +8966,7 @@ function flBnSites(P){
 }
 // ---- the marks (design canvas, Map layers · 01 grammar): anchor on the ground, mast, round head, the minutes dial round it ----
 const FLST={on:{R:12,H:36,ar:6},fx:{R:15,H:50,ar:7.5},off:{R:6.2,H:9,ar:4.6}},FLSTP={on:{R:10,H:27,ar:5},fx:{R:12.5,H:37,ar:6.5},off:{R:5.4,H:8,ar:4}};
-const flMastH=(Y,S)=>Math.round(Math.max(S.R+6,Math.min(S.H,Y-LW.t-S.R-8)));   // a mast short enough to keep its head in the window
+const flMastH=(Y,S)=>Math.round(Math.max(S.R+6,Math.min(S.H,Y-LW.t-S.R-12)));   // a mast short enough to keep its head in the window
 function flPin(){
   const g=flSv('g',{class:'fp'}),p1=flSv('ellipse',{class:'fp1',rx:14,ry:5}),p2=flSv('ellipse',{class:'fp2',rx:22,ry:8}),a=flSv('ellipse',{class:'fa',rx:6,ry:2.3}),d=flSv('circle',{class:'fg',r:1.8}),
     u=flSv('line',{class:'fu',x1:0,y1:-1,x2:0,y2:-24}),s=flSv('line',{class:'fs',x1:0,y1:-2,x2:0,y2:-24}),h=flSv('g',{class:'fh'}),
