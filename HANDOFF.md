@@ -261,6 +261,23 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   own mark in the layer list (`SW`), so the list is also the key.
 - Without `?bones` everything is as it was.
 
+## The new screen (branch `layers`, 3 Dec 2026) — step 2 of the lens system plan; only with `?bones`
+- Raed approved the command-centre design (Design canvas https://claude.ai/artifact/8EEigUpkGmAM7CVTJYfwDe: desktop, phone, kit) and said
+  "yes" to building it, starting with the Value lens. `src/shell.js` (last in the build) builds it when `LK2`; every hook (`v2Render`,
+  `v2Path`, `v2Tv`, `v2Mood`) is a function declaration that first checks `body.lk2`, so the earlier files can call it at any time.
+- Layout (desktop): title plate (place, layer, date, live weather) between the place selector (crumbs + `#v2pl` menu of every stop and
+  Descend) and the clock; search (`.srch` moved out of the layer manager), six lens tabs (Value built, the rest disabled "next"), four
+  number tiles (`#v2kp`); left column Area prices, Resale Q3 2026, Atlas scores (DEMO; a ring sets the X-ray grid via `data-xm`); right
+  column what was tapped (X-ray or Bones card), Home 4503 (progress ring follows the time rail), Around you 1.5 km, Metro; footer = `#depth`
+  as a grid: day bar, mood (Real / X-ray / Bones, clicks `#xrB`/`#bnB`; the world switch beside it in Real), time rail.
+- Nothing is lost: "Layers" and "All data" open the layer manager and the classic intel panel as drawers; every number keeps `data-m`.
+  Hidden in the new screen: compass tape, telemetry, radar, holo card, Demo badge (DEMO sits on the cards). The 3D model world (`body.twin`)
+  switches the new screen off and back (a MutationObserver), because it has its own panels.
+- `measure()` takes the lens window between the two columns when `lk2`. Around you and the metro count from the X-ray's data once loaded
+  (`XM.po`, `MT.sts`), else the same counts kept in `V2AR0` / `V2MT0`. `__lens.v2()` returns them for tests.
+- Phone: header = place + mood, lens chips over the map (46svh), then the sheet: plate, tiles 2×2, cards, day bar, time rail, drawers.
+- Test: `tv2.js <tag> desk|phone [lens.html]` in the sandbox (shots real, menu, xray, data, bones; `FULL=1` for a full-length phone shot).
+
 ## Where we stopped (1 Dec 2026)
 
 **Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Raed saw the screenshots and said "yes" to putting it on the live site behind `?bones` (atlas-lens.replit.app/?bones) so he can try it; public once he approves. The tower-naming step is part of the Projects layer.
