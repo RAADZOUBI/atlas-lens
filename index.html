@@ -1265,7 +1265,8 @@ body.bn2 #gflt .flu{stroke-width:4.4px;stroke-opacity:.6}
 #gflt .flpx.nh{fill:url(#flhatch);fill-opacity:1;stroke:#6f8aa0;stroke-dasharray:4 4;stroke-opacity:.5}
 body.v2real #gflt .flpx{fill-opacity:.24;stroke-opacity:.85}
 body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.36;stroke-width:1.4px;stroke-opacity:.95}
-body.xr2:not(.bn2) #gflt .flpx.s0{stroke:#4aa6d6}body.xr2:not(.bn2) #gflt .flpx.s1{stroke:#7cc8ee}
+body.xr2:not(.bn2) #gflt .flpx.s0{stroke:#4aa6d6;fill:#2a6fa8;fill-opacity:.5}body.xr2:not(.bn2) #gflt .flpx.s1{stroke:#7cc8ee;fill:#2f93c8;fill-opacity:.46}
+body.xr2:not(.bn2) #gflt .flpx.s2{fill-opacity:.4}
 body.bn2 #gflt .flpx{fill-opacity:.17;stroke-opacity:.6}body.bn2 #gflt .flpx.s0{stroke:#1b4f7a}body.bn2 #gflt .flpx.s3{stroke:#c99a2e}
 #gflt .flpc rect{fill:rgba(4,11,20,.9);stroke:var(--sb);stroke-width:1px}
 #gflt .flpc text{stroke-width:0}
@@ -8812,9 +8813,20 @@ function flClip(R){
 }
 function flPoly(C,P){
   const R=flClip(P.map(p=>toCam(C,[p[0],p[1],0])));if(R.length<3)return null;
-  let d='',x0=1e9,x1=-1e9,sx=0,sy=0;
-  for(let i=0;i<R.length;i++){const s=scr(C,R[i]);d+=(i?'L':'M')+s[0].toFixed(1)+' '+s[1].toFixed(1);x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);sx+=s[0];sy+=s[1]}
-  return {d:d+'Z',w:x1-x0,cx:sx/R.length,cy:sy/R.length};
+  let d='';const S2=[];
+  for(let i=0;i<R.length;i++){const s=scr(C,R[i]);S2.push(s);d+=(i?'L':'M')+s[0].toFixed(1)+' '+s[1].toFixed(1)}
+  return {d:d+'Z',S:S2};
+}
+// where a district's name goes: the middle (area-weighted) of its part inside the lens window, with that part's area
+function flLab(S2,m){
+  let R=S2;const l=LW.l+m,r=LW.r-m,t=LW.t+m,b=LW.b-m;
+  for(const f of [q=>q[0]-l,q=>r-q[0],q=>q[1]-t,q=>b-q[1]]){if(R.length<3)return null;const O=[];
+    for(let i=0;i<R.length;i++){const a=R[i],c=R[(i+1)%R.length],fa=f(a),fc=f(c);if(fa>=0)O.push(a);
+      if((fa>=0)!==(fc>=0)){const k=fa/(fa-fc);O.push([a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k])}}
+    R=O}
+  if(R.length<3)return null;let A=0,x=0,y=0;
+  for(let i=0;i<R.length;i++){const p=R[i],q=R[(i+1)%R.length],c=p[0]*q[1]-q[0]*p[1];A+=c;x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c}
+  if(Math.abs(A)<1e-6)return null;return {x:x/(3*A),y:y/(3*A),a:Math.abs(A)/2};
 }
 function flPool(par,arr,mk){const e=mk();par.appendChild(e);arr.push(e);return e}
 const flHide=(arr,n)=>{for(let i=n;i<arr.length;i++)if(arr[i].style.display!=='none')arr[i].style.display='none'};
@@ -8829,8 +8841,8 @@ function flDrawPx(C,P,B){
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
       el.setAttribute('d',r.d);const k='flpx '+(x.nh?'nh':'s'+x.st)+(x.isl?' isl':'');if(el._k!==k){el._k=k;el.setAttribute('class',k)}flShowEl(el)}
     // names with price and change: the nearest five in view that are wide enough on screen, none over a callout or another chip
-    const cand=L.filter(x=>!x.isl&&!FLTAG.has(x.n)&&x._r&&x._r.w>90).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
-    for(const x of cand){if(m>=mx)break;const q={X:x._r.cx,Y:x._r.cy};if(!inLW(q.X,q.Y,50))continue;
+    const cand=L.filter(x=>!x.isl&&!FLTAG.has(x.n)&&x._r).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
+    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||c.a<9000)continue;const q={X:c.x,Y:c.y};
       const nm=x.nh?'NO HOMES':x.n.toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?x.n:fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
       if(!flFree(b,B))continue;B.push(b);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,()=>{const g=flSv('g',{class:'flpc'}),r=flSv('rect',{y:-16,height:32}),t=flSv('text',{class:'n',y:-3}),u=flSv('text',{class:'p',y:12}),
@@ -8978,7 +8990,7 @@ function flToggle(id){
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   FL.key='';flSync();
-  const b=document.querySelector(`[data-flsw="${id}"]`);if(b)b.focus();
+  const b=[...document.querySelectorAll(`[data-flsw="${id}"]`)].find(e=>e.offsetParent);if(b)b.focus();
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-flsw]');if(b&&FLREADY)flToggle(b.dataset.flsw)});
 
@@ -8997,7 +9009,7 @@ if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shown
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   focus:FL.focus.map(f=>f.m?'metro':f.px?'price':f.sw?'supply':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),
   px:FL.px?[FL.px.length,FL.pxp.filter(e=>e.style.display!=='none').length,FL.pxc.filter(e=>e.style.display!=='none').map(e=>e._k)]:null,
-  pxd:FL.px?FL.px.filter(x=>x._r).map(x=>[x.n,Math.round(x._r.w),Math.round(x._r.cx),Math.round(x._r.cy)]).slice(-8):null,lw:[LW.l,LW.t,LW.r,LW.b].map(Math.round),
+  pxd:FL.px?FL.px.filter(x=>x._r).map(x=>{const c=flLab(x._r.S,30);return [x.n,c?Math.round(c.x):null,c?Math.round(c.y):null,c?Math.round(c.a):0]}).slice(-8):null,lw:[LW.l,LW.t,LW.r,LW.b].map(Math.round),
   pxs:[...document.querySelectorAll('#gflt .flpxs path')].slice(-3).map(p=>[p.getAttribute('class'),(p.getAttribute('d')||'').slice(0,60),getComputedStyle(p).fill,getComputedStyle(p).fillOpacity]),
   bl:FL.bl?[FL.bl.tr.length,FL.bl.st.length,FL.bls.filter(e=>e.style.display!=='none').length]:FL.mld,
   su:FL.su?[FL.su.length,FL.sup.filter(e=>e.style.display!=='none').length,FL.sut.filter(e=>e.style.display!=='none').length,(W=>W&&[W.y0,W.y1,W.n])(flWave())]:null});

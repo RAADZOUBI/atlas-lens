@@ -346,6 +346,25 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   points, no fill), `Filters-Bones-Family` (darker greens and cyan on the light model, dark stems), `Filters-Bones-Investor`
   (towers tinted by handover year, light price tint, Blue Line dashed). Backgrounds: clean frames from the app (UI hidden; Bones at
   the X-ray free camera), assets /_blob/2ccd62a158f885241d21859af29300e0 (Real) and /_blob/d6c3d86d9ec983b1d2c492aa7d1e6668 (Bones).
+- **The filters, built** (Raed, 3 Dec: "oky approved 4 stpes"; on `layers`, not live). `src/filters.js` (last in the build), one SVG
+  group `#gflt` in `#geo`, drawn by `flDraw(C,j)` from `render()` with the tags' camera. Where: the district stop in every mood, the
+  X-ray/Bones free camera at any stop, and for an investor the city stop too (`flStop`); not while flying. Hooks in earlier files are
+  guarded by `var FLREADY` (`render`, `updGeo` walk rings, `xmFrame` hides X-ray's Daily life, `xmUI` → `flSync`, `v2CoList`, `v2Render`).
+  1. **Family layer**: `flPlan0()` from the answers (`V2.af`, else `S.buyer`): kinds lit on stems (enduser: school, clinic, park; yield:
+     park, shop, sport; who/care add), the rest faint; walk rings 5/10/15 min (`FLW`), 10-min drive ring (`FLD`), labelled at the front,
+     left out when edge-on; routes to the first point on foot and by car; three points (`flFocusList`) replace the stop's callouts.
+  2. **"On the map"** (`flPanel`, top of the left column): answers as chips (tap → the five questions), one switch per layer, the story.
+     Switches (`flToggle`) are kept per set of answers in localStorage `atlasLens.onmap`; back to the plan drops the change.
+  3. **Investor layers** (use investor/flipper; Blue Line also for yield and metro): districts from OpenStreetMap (`XM.cm`, or the
+     X-ray file read alone) filled by price in five steps (`FLPS`/`FLPB`), clipped to the frame in camera space (`flClip`); chips with
+     price and change since spring (`FLPX`: market data for Creek Harbour = the island, Downtown, Business Bay, Al Jaddaf; the rest DEMO,
+     the airport hatched "no homes"; no chip where the lens tags the district); the Blue Line from the metro file (`flBl`), dashed with
+     hollow stations until `BLUE`, 800 m round the nearest station; building sites = OpenStreetMap construction land within 4 km,
+     handover years DEMO (`FLSY`), tags in Real/X-ray, plots tinted in Bones; points: Creek Harbour's price, Festival City station,
+     the supply wave (`flWave`).
+  4. **Phone** (`flPhone` into `#v2st.fl`, right under the place's name): who it is for in one line, the layers as 40 px chips, the
+     points as a list with minutes; the desktop card is hidden on phones; numbers only on the map.
+  Test: `tools/test/tflt.js` in the sandbox (`ANS=use:investor,hz:l`, `ONLY=rd,rc,rp,sw,xr,bn`, `XD=` X-ray distance); `__lens.fl()`.
 
 ## Where we stopped (1 Dec 2026)
 
