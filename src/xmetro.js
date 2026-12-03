@@ -112,7 +112,7 @@ function mtX(){
   const sm=(ghost)=>xrMat(`uniform float uDataA,uMtSel;varying vec3 vW,vN,vC;varying float vU,vK,vSt;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       vec3 v=normalize(uCam-vW),n=normalize(vN);float fr=pow(max(1.-abs(dot(n,v)),0.),2.),top=step(.7,abs(n.z));
-      vec3 c=vec3(.012,.03,.05)+vC*(.05+.16*fr+.05*top);
+      vec3 c=vec3(.012,.03,.05)+vC*(${ghost?'.05+.16*fr':'.26+.3*fr+.08*top'});
       if(abs(vSt-uMtSel)<.5)c=mix(c,vec3(1.,.84,.42),.35);
       c=xrWave(c,d);gl_FragColor=vec4(xrFog(c,vW,.6)*uDataA,${ghost?'.35':'1.'});}`,
     {dt:true,dw:!ghost,side:T.DoubleSide,u:{uDataA:{value:0},uMtSel:{value:-1}}},vs);
@@ -127,7 +127,7 @@ function mtX(){
   for(const k of [0,1,2]){
     const up=R.up.filter(r=>r.l===k&&!r.con),pl=R.up.filter(r=>r.l===k&&r.con),dn=R.dn.filter(r=>r.l===k);
     if(up.length){const gg=mtSweep(up,MT_W,MT_D);add(gg,solid,30);edges(gg,MTC[k],1.15,0)}
-    if(pl.length)edges(mtSweep(pl,MT_W,MT_D),MTC[k],.9,7);
+    if(pl.length)edges(mtSweep(pl,MT_W,MT_D),MTC[k],1.25,7);
     if(dn.length){const gg=mtSweep(dn,MT_W,MT_D);add(gg,ghost,29);edges(gg,MTC[k],.6,4)}
   }
   // pillars, entrances, underground station boxes
