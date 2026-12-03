@@ -242,7 +242,13 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
 - **Gate**: `mtOn()` is `BN_GATE` (`?bones`). Without it the public X-ray keeps today's metro (`xmMetro`), so nothing changes for everyone else.
 - Walk from 4503: along the mapped streets (Creek 1.1 km in a straight line has no walking route: it is across the Creek); straight line in the card
   when there is none. Creek is the Blue Line's interchange (RTA), added by hand (`EXTRA`) because OSM's Blue track stops short of it.
-- Tests: `tmt.js` / `tmt2.js` in the sandbox (as `tbn.js`, plus `__lens.mt()`, `mtSel(name)`, `mtSt(name)`, `mtCars()`).
+- Looks: X-ray bodies are dark and glow in the line's colour, edges lit, dashed where planned or under the ground; Bones: white deck with the
+  line's colour as a band, white pillars, shells and kiosks with ink edges, trains in the line's colour; planned outlines in a darker blue (`MTP`)
+  so they read on water. In Bones the Distances layer leaves its Creek metro label to the metro's own labels.
+- A station's card (and any X-ray card) now sits at the top of Bones' panel, above Bones' key (`xrKey(true)` skips it lower down).
+- Roads in X-ray glow as wide ribbons and can outshine the metro; the shots for Raed were taken with Roads, Data grid, Daily life,
+  Communities, Flights and Wind off.
+- Tests: `tmt.js` / `tmt2.js` in the sandbox (as `tbn.js`, plus `__lens.mt()`, `mtSel(name)`, `mtSt(name)`, `mtCars()`, `mtDbg()`).
 
 ## Where we stopped (1 Dec 2026)
 
