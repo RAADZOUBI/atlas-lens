@@ -341,6 +341,11 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   hatched "no homes", the Blue Line dashed with hollow stations and an 800 m ring, towers tagged by handover year 2026–29),
   `Filters-Phone` (the family state; numbers on the map, the list and the layer chips in the sheet), `Filters-Kit` (places, reach,
   value, time, focus and context, the filter row). Over the X-ray still; positions and figures illustrative. Not built in the app yet.
+  Raed, 3 Dec: the filters show in Bones too, not only X-ray → one map layer in all three moods, strength by mood. Row "The same
+  filters in Real and Bones": `Filters-Real-Family` (lighter over the film: thin rings with a dark under-line, pins and three
+  points, no fill), `Filters-Bones-Family` (darker greens and cyan on the light model, dark stems), `Filters-Bones-Investor`
+  (towers tinted by handover year, light price tint, Blue Line dashed). Backgrounds: clean frames from the app (UI hidden; Bones at
+  the X-ray free camera), assets /_blob/2ccd62a158f885241d21859af29300e0 (Real) and /_blob/d6c3d86d9ec983b1d2c492aa7d1e6668 (Bones).
 
 ## Where we stopped (1 Dec 2026)
 
