@@ -223,6 +223,27 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
 - **Tap**: a building names its project (status, height and its source, floors and source, towers, your floor, your view, distance from 4503).
 - **Tests**: `tools/test/tbn.js <tag> desk|phone` (sandbox; opens `?bones=1`): the stop, the island, Creek Waters in the afternoon, a tapped tower, the height filter (by height, above your floor), night (stays white), half way X-ray to Bones. The test clock is pinned, so the crossfade is pinned too (`__bnHold`). Hooks: `__lens.bones(on)`, `__lens.bnMood(b)`, `__lens.bn` (state), `__lens.bnPick(x,y)`, `__lens.bnSel(o)`, `__lens.bnHF(v)`.
 
+## The lens system plan and the metro, rebuilt (branch `metro`, 3 Dec 2026) — only with `?bones`
+- **The plan** (Raed: "restructure and build the lens system, functional and design"): on a Whiteboard, https://claude.ai/artifact/FXgbigWVzjmmW7h8pJ42X8 —
+  four controls (Place, Question, Time, Mood), six lenses instead of 39 switches (Value, Access, Living, Light & air, Growth, Home), highlights in
+  three levels (focus, context, ground), one visual language (solid exists, dashed planned, dotted estimated; one icon family; three kinds of label),
+  controls to add (smart search, filter chips, compare, presenter mode, saved views), more data (DLD prices, handover pipeline, Blue Line, walking times,
+  every floor). Raed asked first for the metro and the layers' look; nothing of the rest is built yet.
+- **The metro** (`src/xmetro.js`, data `tools/metro`): tracks at their true height from OpenStreetMap (bridge = viaduct, rail 13 m up; tunnel = 15 m down;
+  ramps about 1 in 20; yards at ground), a pillar every 30 m (one row for two tracks), stations sized by their platforms with a shell roof (concourse
+  6 m under the rail to 9 m over it), entrances, underground stations as boxes under the ground, the Blue Line (OSM: construction) dashed as planned
+  with its pillars, the Emaar Properties station at Creek Harbour as a 74 m x 38 m see-through outline (RTA, Railway Gazette; the line opens 9 Sep 2029),
+  trains on a DEMO timetable (5:00 to midnight by the day bar, 54 km/h, one every 2.6 km a track, five cars, right-hand running), walk areas of
+  5 and 10 minutes along OSM's paths and streets (stations within 2.6 km of 4503; round Blue Line stations on building sites a dotted estimate:
+  a circle of the walk over 1.3), labels like a transit map (`#mtl`: the lines' dots, name, walk from 4503; tap one for the card), and a station
+  card (lines, the walk along the streets or "no walking route on the map", platform level and length, metro hours from RTA, walk areas, DEMO trains).
+- **Two finishes, one structure**: X-ray draws it in light (its group `xmetro`); Bones draws it in white with ink edges and the line's colour as a band
+  along the deck (`MT.b` in Bones' scene; `xrInk` leaves X-ray's metro out so it is not drawn twice). Washes and lines are kept out of Bones' AO.
+- **Gate**: `mtOn()` is `BN_GATE` (`?bones`). Without it the public X-ray keeps today's metro (`xmMetro`), so nothing changes for everyone else.
+- Walk from 4503: along the mapped streets (Creek 1.1 km in a straight line has no walking route: it is across the Creek); straight line in the card
+  when there is none. Creek is the Blue Line's interchange (RTA), added by hand (`EXTRA`) because OSM's Blue track stops short of it.
+- Tests: `tmt.js` / `tmt2.js` in the sandbox (as `tbn.js`, plus `__lens.mt()`, `mtSel(name)`, `mtSt(name)`, `mtCars()`).
+
 ## Where we stopped (1 Dec 2026)
 
 **Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Raed saw the screenshots and said "yes" to putting it on the live site behind `?bones` (atlas-lens.replit.app/?bones) so he can try it; public once he approves. The tower-naming step is part of the Projects layer.
