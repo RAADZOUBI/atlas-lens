@@ -52,8 +52,9 @@ function flSel(P){
   FL.key=key;return FL;
 }
 function flOn(){if(!FLREADY||!document.body.classList.contains('lk2'))return false;return !!flPlan()}
-// drawn now: in X-ray and Bones at every stop, on the film at the district and the project (the ground is in view there)
-function flShow(j){return flOn()&&!flying&&!scrubbing&&(!!XF.C||j===1||j===2)}
+// drawn now: in X-ray and Bones at every stop; on the film at the district, where the camera looks down on the ground
+// (from Creek Waters 2 it is low and the rings would read as lines across the picture)
+function flShow(j){return flOn()&&!flying&&!scrubbing&&(!!XF.C||j===1)}
 // the three numbered points for this buyer (v2CoList asks first); null keeps the stop's own story
 function flFocus(j){
   if(!FLREADY||!flShow(j))return null;
@@ -67,11 +68,12 @@ function flFocus(j){
 }
 // a ring on the ground round home, and a straight line on the ground, as screen paths
 function flCircle(C,H,r){
-  let d='',pen=false,best=null;
+  let d='',pen=false,best=null,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(let k=0;k<=96;k++){const a=k/96*2*Math.PI,q=prj(C,[H[0]+r*Math.sin(a),H[1]+r*Math.cos(a),0]);
     if(!q.front||Math.abs(q.X)>3e4||Math.abs(q.Y)>3e4){pen=false;continue}
-    d+=(pen?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);pen=true;if(inLW(q.X,q.Y,24)&&q.X<LW.r-120&&(!best||q.X>best[0]))best=[q.X,q.Y]}
-  return {d,best};
+    x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y);
+    d+=(pen?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);pen=true;if(inLW(q.X,q.Y,24)&&q.X<LW.r-130&&(!best||q.Y>best[1]))best=[q.X,q.Y]}
+  return {d,best,flat:x1>x0&&(y1-y0)<(x1-x0)/12};
 }
 function flLine(C,A,B){
   let d='',pen=false,mid=null;const n=24;
@@ -93,11 +95,12 @@ function flDraw(C,j){
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';return}
   FL.g.style.display='';
   const H=flHome(),rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':(i?'10':'5')+' MIN','flr r'+i]):[]),...(P.drive?[[FLD,'10 MIN BY CAR','flr dr']]:[])];
-  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flSet(o,'','','flr');const c=flCircle(C,H,r[0]);o.x.setAttribute('class','flrt'+(r[2].includes('dr')?' dr':''));
-    flSet(o,c.d,c.best?r[1]:'',r[2],c.best?c.best[0]+6:0,c.best?c.best[1]+4:0)});
+  FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flSet(o,'','','flr');const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
+    if(c.flat)return flSet(o,'','','flr');o.x.setAttribute('class','flrt'+(dr?' dr':''));o.u.setAttribute('class','flu'+(dr?' d':''));
+    flSet(o,c.d,c.best?r[1]:'',r[2],c.best?c.best[0]+6:0,c.best?c.best[1]+14:0)});
   // routes: on foot to the first point reached on foot, by car to the first reached by car
   const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
-  FL.ro.forEach((o,i)=>{const f=rt[i];if(!f)return flSet(o,'','','flro');const l=flLine(C,H,[f.p.x,f.p.y]),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d);o.x.setAttribute('class','flrt'+(f.dr?' dr':''));
+  FL.ro.forEach((o,i)=>{const f=rt[i];if(!f)return flSet(o,'','','flro');const l=flLine(C,H,[f.p.x,f.p.y]),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d);o.x.setAttribute('class','flrt'+(f.dr?' dr':''));o.u.setAttribute('class','flu'+(f.dr?' d':''));
     flSet(o,l.d,l.mid?`${mn} MIN${f.dr?' BY CAR':''}`:'',f.dr?'flro d':'flro w',l.mid?l.mid[0]+8:0,l.mid?l.mid[1]-6:0)});
   // the places
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p));let n=0;
