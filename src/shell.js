@@ -123,8 +123,9 @@ function v2Kp(j){
     return k('Bedrooms','3','walk-in · 2 baths','h45Layout')+k('Living & dining',`45<small> m²</small>`,'7.5 × 6.0 m','h45Living')+
       k('Corner glass',`2<small> sides</small>`,'south-west and north-west','h45Face')+k('Sun on the glass',lit?'Yes':'No',`at ${fmT(sn.t)}`,'sunNow',lit?'gold':'')}
   if(g==='view'){const D=day();
-    return k('Burj Khalifa',`${(PI.burj.d/1000).toFixed(1)}<small> km</small>`,`${fmB(PI.burj.b)} · in the view`,'p:burj')+k('Eye height',`${H45Y}<small> m</small>`,'level 45','h45Pos')+
-      k('Sunset',fmT(D.set),`in the view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',`${(PI.creek.d/1000).toFixed(1)}<small> km</small>`,fmB(PI.creek.b),'p:creek')}
+    const km=d=>d>=1000?`${(d/1000).toFixed(1)}<small> km</small>`:`${Math.round(d)}<small> m</small>`;   // as the list writes it (fmD)
+    return k('Burj Khalifa',km(PI.burj.d),`${fmB(PI.burj.b)} · in the view`,'p:burj')+k('Eye height',`${H45Y}<small> m</small>`,'level 45','h45Pos')+
+      k('Sunset',fmT(D.set),`in the view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',km(PI.creek.d),fmB(PI.creek.b),'p:creek')}
   return k('Median · AED/ft²',cu(2238),`${v2d(-6.4)} · Jul–Oct 2026`,'areaMed')+k('Gross yield',`${cu(5.56,2)}<small> %</small>`,'Resale · Q3 2026','dchQ3')+
     k('Resale deals',cu(294),`${v2d(-28.1)} · Q3 2026`,'dchQ3')+blue;
 }
@@ -177,7 +178,7 @@ function v2Sun(j,t){
   const D=day(),sn=sunSel(),dl=D.set-D.rise,pc=v=>(v/1440*100).toFixed(2)+'%';
   const strip=`<div class="v2day" aria-hidden="true"><i class="d" style="left:${pc(D.rise)};width:${pc(D.set-D.rise)}"></i>${D.glass.map(w=>`<i class="g" style="left:${pc(w[0])};width:${pc(w[1]-w[0])}"></i>`).join('')}<b style="left:${pc(sn.t)}"></b></div>`+
     `<div class="v2dax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
-  return v2c(t,strip+`<div class="v2rl">${v2r('glass','Sun on the glass',winTxt(D.glass),'The west corner: the sun reaches it from the afternoon')}${v2r('sunNow','Now',sunTxt(sn))}`+
+  return v2c(t,strip+`<div class="v2rl">${v2r('glass','Sun on the glass',winTxt(D.glass),'Glass facing south-west and north-west')}${v2r('sunNow','Now',sunTxt(sn))}`+
     `${v2r('sunT','Sunrise · sunset',`${fmT(D.rise)} · ${fmT(D.set)}`,`daylight ${Math.floor(dl/60)}h ${String(Math.round(dl%60)).padStart(2,'0')}m`)}`+
     (j===6&&D.gPm!=null?v2r('sunT','Golden hour',`from ${fmT(D.gPm)}`,`the sun sets at ${fmB(D.setAz)}`):'')+`</div>`);
 }

@@ -288,6 +288,10 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   dimmer. Phone: numbers on the map, the list (`#v2st`) in the sheet. **Cards follow the place** (`v2G(j)`): city = Dubai market, area
   prices, scores; district = area prices, resale, scores; project = pricing, the project, scores; home (level 3 down) = price of 4503
   (DEMO), area prices, scores; tiles likewise. The right column stays (home, around you, metro).
+- Every stop from the tower down has its own cards again (Raed, 3 Dec: "why the data cards are not changed in each layer when we zoom
+  in"): tower = the tower, construction, price of 4503 | where 4503 is, sun on the tower; level 45 = the floor's 8 homes (`TWU`), price |
+  sun and light; home 4503 = layout room by room (`H45R`) | light today, the AI-render label; the view = what is in it (places, `data-p`) |
+  sun and sunset, the roadmap. Tiles per stop as the classic panel's (`intel45`). `sunRefresh()` re-renders, so the sun cards follow the day bar.
 
 ## Where we stopped (1 Dec 2026)
 
