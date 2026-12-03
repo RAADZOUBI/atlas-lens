@@ -1,0 +1,8 @@
+Overpass queries for tools/metro/metro_data.py. Run in the Higgsfield sandbox on https://maps.mail.ru/osm/tools/overpass/api/interpreter
+(the cloud workspace cannot reach Overpass), save as m1.json .. m3.json, then: PYTHONPATH=/home/user/pylib python3 metro_data.py -> metro.json
+
+BBOX (the X-ray's box): 25.1646,55.2490,25.2913,55.4078      WBOX (walking, round Creek Harbour): 25.150,55.290,25.262,55.405
+
+m1  [out:json][timeout:240];(way["railway"~"^(subway|light_rail|construction|platform)$"](BBOX);way["public_transport"="platform"](BBOX);way["building"="train_station"](BBOX);way["railway"="station"](BBOX);way["public_transport"="station"](BBOX);node["railway"~"^(station|halt|subway_entrance|train_station_entrance)$"](BBOX);node["public_transport"="station"](BBOX);node["railway"="construction"](BBOX););out tags geom;
+m2  [out:json][timeout:240];relation["route"~"^(subway|light_rail)$"](BBOX);out body;
+m3  [out:json][timeout:300];way["highway"~"^(footway|path|pedestrian|steps|living_street|residential|service|unclassified|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|track|cycleway|corridor)$"]["foot"!~"^(no|private)$"]["access"!~"^(no|private)$"](WBOX);out tags geom;
