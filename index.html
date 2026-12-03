@@ -5640,7 +5640,7 @@ function xmIcons(list,ro){
     {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
     void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float dist=distance(aC.xyz,uCam);
-      float s=(aS>1.5?15.:aS>.5?11.5:8.5)*clamp(2400./dist,.55,1.3);
+      float s=(aS>1.5?19.:aS>.5?14.5:10.5)*clamp(2400./dist,.7,1.3);
       c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vC=aC.w;vS=aS;vI=float(gl_InstanceID);vW=aC.xyz;gl_Position=c;}`);
   const me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=ro;me.userData.list=list;return me;
 }
@@ -5740,7 +5740,7 @@ function xmGrid(){
       vec3 c=mix(xmCol(uMet0),xmCol(uMet),uMix);bool sel=abs(vC.z-uSelCell)<.5;
       float fc=1.-smoothstep(1200.,5200.,distance(vW,uCam));
       vec3 col=c*(.15+.9*vZ*vZ)*(.4+vV)*(.45+.55*fc)+(sel?vec3(1.,.9,.6)*1.2:vec3(0.));
-      gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.6)*uDataA*(1.-smoothstep(4000.,6200.,d)),1.);
+      gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.6)*uDataA*(1.-smoothstep(4000.,6200.,d))*${LK2?'.6':'1.'},1.);   // the new look: columns quieter
     }`,{u:U,add:true,dt:true},pick+`uniform float uMet,uMet0,uMix;attribute vec4 aC,aV,aV2;varying vec4 vC;varying float vV,vZ;varying vec3 vW;
     void main(){
       float v=mix(xmVal(aV,aV2,uMet0),xmVal(aV,aV2,uMet),uMix);vC=aC;vV=v;vZ=position.z;
