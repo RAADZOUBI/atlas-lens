@@ -238,8 +238,8 @@ function measure(){
   G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
   if(isPhone())LW={l:8,t:104,r:W-8,b:H-10};
   else{
-    const a=layersEl.getBoundingClientRect(),b=intel.getBoundingClientRect(),pn=!document.body.classList.contains('nopanel');
-    LW={l:a.right+20,t:120,r:(pn?b.left:W-16)-20,b:H-158};
+    const lk=document.body.classList.contains('lk2'),a=(lk?$('#v2L'):layersEl).getBoundingClientRect(),b=(lk?$('#v2R'):intel).getBoundingClientRect(),pn=lk||!document.body.classList.contains('nopanel');
+    LW={l:a.right+20,t:lk?178:120,r:(pn?b.left:W-16)-20,b:H-(lk?96:158)};
   }
   Object.assign(win.style,{left:LW.l+'px',top:LW.t+'px',width:(LW.r-LW.l)+'px',height:(LW.b-LW.t)+'px'});
   Object.assign(sweepEl.style,{left:LW.l+'px',top:LW.t+'px',width:(LW.r-LW.l)+'px',height:(LW.b-LW.t)+'px'});
@@ -732,7 +732,7 @@ function renderIntel(j,anim){
   ib._j=j;if(same)ib.scrollTop=st;else ib.scrollTop=0;
   requestAnimationFrame(()=>{ib.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%'})});
   if(anim&&!reduce)countUp(ib);
-  tvRefresh();
+  tvRefresh();v2Render(j,anim);
 }
 function countUp(root){
   root.querySelectorAll('.cu').forEach(el=>{
@@ -805,7 +805,7 @@ function fitDepth(){
 function renderPath(j){
   $('#crumbs').innerHTML=L.slice(0,j+1).map((x,i)=>i<j?`<button data-i="${i}">${x.short}</button><span class="sep">›</span>`:`<span aria-current="page">${x.short}</span>`).join('');
   [...stopsEl.children].forEach((li,i)=>{li.classList.toggle('cur',i===j);li.querySelector('button').setAttribute('aria-current',i===j?'true':'false')});
-  $('#up').disabled=j===0;$('#down').disabled=j===TOP;tourLabel();
+  $('#up').disabled=j===0;$('#down').disabled=j===TOP;tourLabel();v2Path(j);
 }
 const dateF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',weekday:'short',day:'2-digit',month:'short'});
 const clkF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -1234,6 +1234,7 @@ function tvRefresh(){
   for(const el of document.querySelectorAll('[data-tv]')){const f=TV[el.dataset.tv];if(!f)continue;const v=f(S.t);if(el._v!==v){el._v=v;el.innerHTML=v}}
   for(const g of document.querySelectorAll('.tcur')){const t0=+g.dataset.t0,t1=+g.dataset.t1,on=S.t>=t0&&S.t<=t1;g.style.opacity=on?1:0;if(on)g.setAttribute('transform',`translate(${(+g.dataset.x0+(S.t-t0)/(t1-t0)*(+g.dataset.x1-+g.dataset.x0)).toFixed(1)},0)`)}
   const tb=ih.querySelector('.tbar');if(tb){const now=Math.abs(S.t-NOWT)<.01;tb.hidden=now;if(!now)tb.textContent=`◆ ${fmY(S.t)} · ${S.t>NOWT?'forecast':'history'}. Underlined values follow the time rail.`}
+  v2Tv();
 }
 let tphase='',tLast=0;
 function timeTick(ts){

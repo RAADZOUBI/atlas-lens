@@ -45,7 +45,7 @@ function bnMood(b){
 }
 function bnUI(){
   const b=$('#bnB');if(!b)return;b.setAttribute('aria-pressed',bnOn()?'true':'false');b.classList.toggle('busy',BN.busy);b.disabled=!!BN.err;
-  b.title=BN.err||(bnOn()?'Back to the photo (B)':'Bones: the city as a white model (B)');
+  b.title=BN.err||(bnOn()?'Back to the photo (B)':'Bones: the city as a white model (B)');v2Mood();
 }
 
 // ---- materials: three.js's standard material, with the lens's reveal, facade lines, your floor and the view patched in ----

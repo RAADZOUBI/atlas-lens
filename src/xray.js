@@ -313,7 +313,7 @@ async function xrToggle(on){
 }
 function xrUI(){
   const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want&&!BN.want?'true':'false');bnUI();b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;
-  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');xdUI();
+  b.title=XR.err||(XR.want?'Back to the photo (X)':'X-ray: the city as data (X)');xdUI();v2Mood();
 }
 // the key to what the X-ray shows, at the top of the intel panel
 function xrKey(noSel){
