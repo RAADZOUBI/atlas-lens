@@ -271,10 +271,11 @@ function flDrawPx(C,P,B,fl,j){
     // value tags: the nearest districts in view, clear of everything placed; at the district stop only a couple (Map layers · 02: value is the city's layer)
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
     const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
-    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||(!x.isl&&c.a<9000))continue;
+    FL.vdbg=[];
+    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<9000))continue;
       let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
         const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
-      if(!at)continue;const [bx,off]=at;B.push(bx);
+      FL.vdbg[FL.vdbg.length-1].push(at?1:0);if(!at)continue;const [bx,off]=at;B.push(bx);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg);
       // off its district: a leader to the district's point
       const px=(c.x-bx.x)/sc,py=(c.y-bx.y)/sc,qx=Math.max(0,Math.min(184,px)),qy=Math.max(0,Math.min(62,py));
@@ -309,10 +310,11 @@ function flDrawYd(C,P,B,fl){
   const L=P.yld&&flPx();let m=0;
   if(L){const ph=isPhone(),sc=ph?.8:1,mx=ph?2:4;
     const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
-    for(const x of cand){if(m>=mx)break;const q=prj(C,[x.c[0],x.c[1],0]);if(!q.front||!inLW(q.X,q.Y,20))continue;
+    FL.ydbg=[];
+    for(const x of cand){if(m>=mx)break;const q=prj(C,[x.c[0],x.c[1],0]);FL.ydbg.push([x.n,q.front&&inLW(q.X,q.Y,20)?1:0]);if(!q.front||!inLW(q.X,q.Y,20))continue;
       const r=flGr(x.yv)*sc,Hf=flGaugeH(q.Y,r),e=r+9,dw=x.yd?28:0;let H=null;
-      for(const h of Hf>r+8?[Hf,r+8]:[Hf]){const b={x:q.X-e,y:q.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;B.push(b,{x:q.X-8,y:q.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
-      if(H==null)continue;
+      for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(q.Y-h-e<LW.t+4)continue;const b={x:q.X-e,y:q.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;B.push(b,{x:q.X-8,y:q.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
+      FL.ydbg[FL.ydbg.length-1].push(H==null?0:1);if(H==null)continue;
       const g=FL.ygs[m]||flPool(FL.gy,FL.ygs,flGauge);m++;flGaugeSet(g,x.yv,x.yd,H,r,fl);
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
   flHide(FL.ygs,m);
@@ -584,6 +586,6 @@ if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shown
   su:FL.su?[FL.su.length,FL.sup.filter(e=>e.style.display!=='none').length,FL.sut.filter(e=>e.style.display!=='none').length,(W=>W&&[W.y0,W.y1,W.n])(flWave())]:null,
   ps:(()=>{const c={};FL.pins.forEach(p=>{if(p.style.display==='none')return;const k=(p.getAttribute('class')||'').slice(3);c[k]=(c[k]||0)+1});return c})(),
   grp:FL.pins.filter(p=>p.style.display!=='none'&&p.classList.contains('grp')).map(p=>p._ct.textContent),taken:(V2.taken||[]).length,
-  yg:FL.ygs.filter(e=>e.style.display!=='none').map(e=>e._k),
+  yg:FL.ygs.filter(e=>e.style.display!=='none').map(e=>e._k),vd:FL.vdbg||null,yd:FL.ydbg||null,
   badges:FL.ro.map(o=>o.b.style.display==='none'?'':o.b._n.textContent)});
 if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}
