@@ -172,8 +172,8 @@ function flFocusList(){
       return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
-    const S=(isPhone()?FLSTP:FLST).fx,o=Math.round(S.R*.74);
-    return {at:()=>[p.x,p.y,0],dyf:Y=>-(flMastH(Y,S)+o),dx:o,hb:[-o,o,S.R+6],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
+    const SF=(isPhone()?FLSTP:FLST).fx,o=Math.round(SF.R*.74);   // not S: that is the lens's state, read above for the metro
+    return {at:()=>[p.x,p.y,0],dyf:Y=>-(flMastH(Y,SF)+o),dx:o,hb:[-o,o,SF.R+6],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
       h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
   }).filter(Boolean);
 }
@@ -303,7 +303,7 @@ function flPin(){
 }
 // its shape for a state and a number of minutes (only when they change)
 function flPinSet(el,s,st,mn,Hm,cnt,so){
-  const S=(isPhone()?FLSTP:FLST)[st],R=S.R,H=Hm||S.H,dial=(st==='on'||st==='fx')&&mn!=null,sc=st==='off'?R/11:R/12*.98;
+  const Z=(isPhone()?FLSTP:FLST)[st],R=Z.R,H=Hm||Z.H,dial=(st==='on'||st==='fx')&&mn!=null,sc=st==='off'?R/11:R/12*.98;
   el.setAttribute('class','fp '+st+(so?' so':''));
   // a group: two plates behind the head, the count on a pill (Map layers · 02 groups)
   const gp=st==='grp';for(const e of [el._q1,el._q2,el._c])e.style.display=gp?'':'none';
@@ -315,7 +315,7 @@ function flPinSet(el,s,st,mn,Hm,cnt,so){
   for(const e of [el._t,el._dl,el._tk])e.style.display=dial?'':'none';
   if(dial){el._t.setAttribute('r',R+5);el._dl.setAttribute('d',flArc(0,0,R+5,0,360*Math.min(mn,15)/15));
     el._tk.setAttribute('d',[120,240,360].map(a=>{const p=flPol(a,R+7.2),q=flPol(a,R+10);return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`}).join(''))}
-  el._s.setAttribute('y1',st==='off'?0:-2);el._s.setAttribute('y2',-(H-R-(dial?7:1)));el._u.setAttribute('y2',-(H-R));el._ar=S.ar;el._f=-1;
+  el._s.setAttribute('y1',st==='off'?0:-2);el._s.setAttribute('y2',-(H-R-(dial?7:1)));el._u.setAttribute('y2',-(H-R));el._ar=Z.ar;el._f=-1;
   el._p1.style.display=el._p2.style.display=st==='fx'?'':'none';
 }
 function flSet(o,d,t,cls,x,y){o.u.setAttribute('d',d);o.t.setAttribute('d',d);o.t.setAttribute('class',cls);
@@ -344,10 +344,10 @@ function flRoute(o,C,H,f,ph,B){
   if(!f){flSet(o,'','','flro',0,0);o.c.setAttribute('d','');o.b.style.display='none';return}
   const D=[f.p.x,f.p.y],l=flLine(C,H,D),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d),dx=D[0]-H[0],dy=D[1]-H[1],L=Math.hypot(dx,dy)||1;
   flSet(o,l.d,'',f.dr?'flro d':'flro w',0,0);o.u.setAttribute('class','flu'+(f.dr?' d':''));
-  const S=[];for(let k=0;k<=24;k++){const q=prj(C,[H[0]+dx*k/24,H[1]+dy*k/24,0]);if(q.front&&Math.abs(q.X)<3e4)S.push([q.X,q.Y])}
+  const SC=[];for(let k=0;k<=24;k++){const q=prj(C,[H[0]+dx*k/24,H[1]+dy*k/24,0]);if(q.front&&Math.abs(q.X)<3e4)SC.push([q.X,q.Y])}
   let c='';
-  if(!f.dr)for(const [x,y,a] of flAlong(S,26,13).slice(1,-1)){const nx=-Math.sin(a)*3.6,ny=Math.cos(a)*3.6;c+=`M${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}L${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`}
-  else for(const [x,y,a] of flAlong(S,64,40)){const ca=Math.cos(a),sa=Math.sin(a);c+=`M${(x-4.5*ca+4*sa).toFixed(1)} ${(y-4.5*sa-4*ca).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x-4.5*ca-4*sa).toFixed(1)} ${(y-4.5*sa+4*ca).toFixed(1)}`}
+  if(!f.dr)for(const [x,y,a] of flAlong(SC,26,13).slice(1,-1)){const nx=-Math.sin(a)*3.6,ny=Math.cos(a)*3.6;c+=`M${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}L${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`}
+  else for(const [x,y,a] of flAlong(SC,64,40)){const ca=Math.cos(a),sa=Math.sin(a);c+=`M${(x-4.5*ca+4*sa).toFixed(1)} ${(y-4.5*sa-4*ca).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x-4.5*ca-4*sa).toFixed(1)} ${(y-4.5*sa+4*ca).toFixed(1)}`}
   o.c.setAttribute('d',c);o.c.setAttribute('class',f.dr?'flcv':'flwt');
   if(ph){o.b.style.display='none';return}
   const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.setAttribute('class','flrb'+(f.dr?' d':''));o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
@@ -378,7 +378,7 @@ function flDraw(C,j){
   // the story's places first: their heads are kept before anything else is placed
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p)),vis=[],I=[];
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
-    for(const v of vis)if(v.f){const S=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,S);I.push(v);B.push(box(v.q,v.H,S.R+6))}}
+    for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then value tags, the Blue Line, supply tags
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
@@ -392,7 +392,7 @@ function flDraw(C,j){
   for(const k of [...ko,...[0,1,2,3,4,5].filter(k=>!ko.includes(k))]){
     const L=vis.filter(v=>!v.f&&v.s.on&&v.s.k===k&&!fv.some(f=>f.s.k===k&&near(f,v))).sort((u,v)=>u.s.p.d-v.s.p.d),used=new Set();
     for(const v of L){if(used.has(v))continue;const m=L.filter(u=>!used.has(u)&&near(u,v));m.forEach(u=>used.add(u));
-      const st=m.length>1?'grp':'on',S=SP[st],e=S.R+(st==='grp'?9:6),Hf=flMastH(v.q.Y-(st==='grp'?10:0),S),Hs=Math.min(Hf,S.R+6);let Hm=null;
+      const st=m.length>1?'grp':'on',Z=SP[st],e=Z.R+(st==='grp'?9:6),Hf=flMastH(v.q.Y-(st==='grp'?10:0),Z),Hs=Math.min(Hf,Z.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
       I.push({...v,st,n:m.length,H:Hm??Hs,so:Hm==null})}}
   // reach: the rings' labels and the routes' badges, each at the first free spot along its line (they can move, the heads can't)
@@ -402,7 +402,7 @@ function flDraw(C,j){
   const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
   FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,B));
   // faint places last, only where there is room
-  for(const v of vis)if(!v.f&&!v.s.on){const S=SP.off,b=box(v.q,S.H,S.R+3);if(!flFree(b,B))continue;B.push(b);I.push({...v,st:'off',H:S.H})}
+  for(const v of vis)if(!v.f&&!v.s.on){const Z=SP.off,b=box(v.q,Z.H,Z.R+3);if(!flFree(b,B))continue;B.push(b);I.push({...v,st:'off',H:Z.H})}
   // drawn far to near, the story's on top
   I.sort((u,v)=>(u.st==='fx')-(v.st==='fx')||u.q.Y-v.q.Y);let n=0;
   for(const v of I){const s=v.s,q=v.q,st=v.st,el=FL.pins[n]||flPin();n++;
