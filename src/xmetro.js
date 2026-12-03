@@ -250,7 +250,7 @@ function mtLabels(C){
   const on=MT.st===2&&subOn('xmetro')&&XR.P>=1&&(BN.M<=0||BN.M>=1);root.hidden=!on;if(!on)return;
   const H=xmHome(),dn=S.dens==='low'?4:S.dens==='high'?11:7,bx=[];if(document.body.classList.contains('bn2')&&BNBOX)for(const b of BNBOX)bx.push(b);
   const F=XF.C?[XF.T[0],XF.T[1]]:[H.x,H.y];
-  const os=MT.sts.map(s=>({s,q:prj(C,[s.x,s.y,s.lvl>0?s.z+10:3]),d:Math.hypot(s.x-F[0],s.y-F[1])})).filter(o=>o.q.front).sort((a,b)=>a.d-b.d);
+  const os=MT.sts.map(s=>({s,q:prj(C,[s.x,s.y,MT.lm&&MT.lm.s===s.i?MT.lm.h+6:s.lvl>0?s.z+10:3]),d:Math.hypot(s.x-F[0],s.y-F[1])})).filter(o=>o.q.front).sort((a,b)=>a.d-b.d);
   let n=0;
   for(const o of os){if(n>=dn)break;const s=o.s,el=MT.lab[n]||(MT.lab[n]=(()=>{const e=document.createElement('button');e.className='mtl';e.hidden=true;root.appendChild(e);return e})());
     const sub=[s.lines.map(k=>MTN[k].split(' ')[0]+(k===2?' 2029':'')).join(' · '),s.con?'opens 2029':mtWalkTxt(s)].join(' · ');
