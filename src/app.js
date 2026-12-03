@@ -749,7 +749,7 @@ function sunRefresh(){
   xdUI();
   if(shownL>=0&&holo._j===shownL)renderHolo(shownL);
   if(!dcard.hidden&&dcard._k&&(dcard._k[1]==='sunNow'||dcard._k[1]==='glass'))openCard(dcard._k[0],dcard._k[1],true);
-  dirty=true;
+  dirty=true;v2Render(shownL,false);
 }
 
 // ---------- data cards: the numbers behind a row ----------

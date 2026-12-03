@@ -1083,6 +1083,24 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   #v2st .v2cb{position:static;width:22px;height:22px;font-size:12px}
   #v2L{order:4}#v2R{order:5}.lk2 #depth{order:6}#v2tools{order:7}.lk2.v2dat #intel{order:8}.lk2.v2lay #layers{order:9}
 }
+
+/* the stops from the tower down: progress, the floor's homes, the day's sun, the picture's label */
+.v2pg{position:relative;height:8px;margin:12px 0 4px;background:rgba(245,184,61,.14)}
+.v2pg i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(245,184,61,.35),var(--v2g));box-shadow:0 0 10px rgba(245,184,61,.35)}
+.v2pg b{position:absolute;top:-3px;width:1px;height:14px;background:rgba(255,255,255,.55)}
+.v2fl{display:grid;gap:2px;margin:0 -4px;padding:2px 4px}
+.v2fl>div{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:3px 0;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2fl b{font-weight:600;color:var(--v2t)}.v2fl em{font-style:normal;color:var(--v2t)}
+.v2fl small{display:block;font-size:9.5px;color:var(--v2n);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2fl>div.hi{margin:0 -4px;padding:3px 4px;background:rgba(245,184,61,.1);box-shadow:inset 2px 0 0 var(--v2g)}
+.v2fl>div.hi b,.v2fl>div.hi em,.v2fl>div.hi span{color:var(--v2g2)}
+.v2day{position:relative;height:10px;margin:12px 0 3px;background:rgba(80,120,200,.16)}
+.v2day i{position:absolute;top:0;bottom:0}.v2day i.d{background:rgba(245,165,36,.22)}.v2day i.g{top:2px;bottom:2px;background:var(--v2g);box-shadow:0 0 8px rgba(245,184,61,.5)}
+.v2day b{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.v2dax{display:flex;justify-content:space-between;font:500 8.5px "IBM Plex Mono",monospace;color:var(--v2n)}
+.v2tag{display:inline-block;margin:11px 0 0;padding:3px 7px;border:1px solid rgba(255,111,174,.6);color:#ff9fc8;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.v2go2{margin-top:10px;height:34px;padding:0 12px;border:1px solid var(--v2c);background:rgba(56,225,255,.12);color:#f2fbff;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.v2go2:hover{background:rgba(56,225,255,.22)}
 </style>
 </head>
 <body>

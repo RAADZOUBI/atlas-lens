@@ -15,7 +15,7 @@ function v2On(){return document.body.classList.contains('lk2')}   // a declarati
 function v2Boxes(){return v2On()&&V2.box?V2.box.slice():[]}
 function v2Skip(k){return v2On()&&V2.skip.has(k)}
 // which group of cards a stop belongs to
-function v2G(j){return j<=0?'city':j===1?'district':j===2?'project':'home'}
+function v2G(j){return j<=0?'city':j===1?'district':j===2?'project':j===3?'tower':j===4?'floor':j===5?'home':'view'}
 const v2el=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`:''}>${label}</button>`;
 
@@ -105,7 +105,7 @@ function v2SetMood(m){
 
 // ---- the cards ----
 const v2c=(t,body,cls)=>`<section class="v2c${cls?' '+cls:''}"><h2 class="v2h">${t}</h2>${body}</section>`;
-const v2a=(m,lab)=>`${Mm(m)} role="button" tabindex="0"${lab?` aria-label="${lab}"`:''}`;
+const v2a=(m,lab)=>`${m.startsWith('p:')?Pp(m.slice(2)):Mm(m)} role="button" tabindex="0"${lab?` aria-label="${lab}"`:''}`;
 const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Math.abs(v).toLocaleString('en-US')}%</span>`,v2u=v=>`<span class="v2up">▲ ${v.toLocaleString('en-US')}%</span>`;
 function v2Kp(j){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
@@ -115,9 +115,16 @@ function v2Kp(j){
     k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
   if(g==='project')return k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),'DLD · 31 Jul 2026','cw2Prog')+k('Handover','Dec 2027',`${tv('hand',TV.hand(S.t))} · Emaar`,'cw2Time')+
     k('2 BR asking · AED/ft²','2,432<small>–2,802</small>','2026 listings','cw2Ask')+k('Over the area median','+9<small>% to </small>+25<small>%</small>','vs AED 2,238/ft²','cw2Prem','gold');
-  if(g==='home')return k('4503 asking · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45FT)} ft² · 3 bed`,'h45Price','gold')+
-    k('Per ft² · DEMO',cu(H45PSF),`<span class="v2up">+${Math.round((H45PSF/2238-1)*100)}%</span> vs the area`,'h45Price')+
-    k('Tower, 2 BR asks','2,432<small>–2,802</small>','AED/ft² · 2026','cw2Ask')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Time');
+  if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
+    k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),tv('cw2State',TV.cw2State(S.t)),'cw2Time')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Prog');
+  if(g==='floor')return k('Home 4503',`3<small> BR</small>`,'west corner · level 45','h45Home')+k('Size',`${cu(H45FT)}<small> ft²</small>`,`${Math.round(H45FT/10.764)} m² · 3D model`,'h45Home')+
+    k('Price · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Faces',`259°<small> W</small>`,'Burj Khalifa','h45Face');
+  if(g==='home'){const sn=sunSel(),lit=glassLit(sn);
+    return k('Bedrooms','3','walk-in · 2 baths','h45Layout')+k('Living & dining',`45<small> m²</small>`,'7.5 × 6.0 m','h45Living')+
+      k('Corner glass',`2<small> sides</small>`,'south-west and north-west','h45Face')+k('Sun on the glass',lit?'Yes':'No',`at ${fmT(sn.t)}`,'sunNow',lit?'gold':'')}
+  if(g==='view'){const D=day();
+    return k('Burj Khalifa',`${(PI.burj.d/1000).toFixed(1)}<small> km</small>`,`${fmB(PI.burj.b)} · in the view`,'p:burj')+k('Eye height',`${H45Y}<small> m</small>`,'level 45','h45Pos')+
+      k('Sunset',fmT(D.set),`in the view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',`${(PI.creek.d/1000).toFixed(1)}<small> km</small>`,fmB(PI.creek.b),'p:creek')}
   return k('Median · AED/ft²',cu(2238),`${v2d(-6.4)} · Jul–Oct 2026`,'areaMed')+k('Gross yield',`${cu(5.56,2)}<small> %</small>`,'Resale · Q3 2026','dchQ3')+
     k('Resale deals',cu(294),`${v2d(-28.1)} · Q3 2026`,'dchQ3')+blue;
 }
@@ -150,6 +157,50 @@ function v2Build(){
   const pr=Math.round((H45PSF/2238-1)*100);
   return v2c('Price of 4503 <span class="v2demo">DEMO</span>',`<p class="v2s">AED/ft² · the home against its tower and its area</p>${v2bars([['Area median',2238],['Tower, from',2432],['Tower, to',2802],['Home 4503',H45PSF,1]],'h45Price','The price of 4503 against the tower and the area')}`+
     `<div class="v2rl">${v2r('h45Price','Home 4503, asking',`AED ${(H45V/1e6).toFixed(2)}M`,`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft² · demo`)}${v2r('h45Price','Over the area median',`+${pr}%`,'The corner, level 45, the view to Burj Khalifa')}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
+}
+function v2Tower(){
+  return v2c('The tower',`<div class="v2rl">${v2r('cw2H','Height','≈196 m','To the crown')}${v2r('cw2Floors','Floors','54')}${v2r('h45Plate','Homes a floor','8')}${v2r('cw2Dev','Developer','Emaar')}${v2r('cw2Plan','Payment plan','10 / 80 / 10')}</div>`);
+}
+function v2Constr(){
+  const p=S.t>=HANDOVER?100:cw2Prog(S.t);
+  return v2c('Construction',`<div class="v2pg ck" ${v2a('cw2Prog','Construction progress')}><i style="width:${p}%"></i><b style="left:74%" title="74%, April 2026"></b><b style="left:82%" title="82%, July 2026"></b></div>`+
+    `<div class="v2rl">${v2r('cw2Prog','Built · DLD','82% · 31 Jul 2026','74% in April 2026')}${v2r('cw2Prog','Built · Emaar','95% · Sep 2026')}${v2r('cw2Time','Handover','Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`)}`+
+    `${v2r('cw2Time','At the rail date',`<span data-tv="cw2State">${TV.cw2State(S.t)}</span>`)}</div>`);
+}
+function v2Where(){
+  const ab=BN.above&&BN.above.length;
+  return v2c('Where 4503 is',`<div class="v2rl">${v2r('h45Pos','Level','45 of 54')}${v2r('h45Pos','Height',`≈${H45Y} m up`)}${v2r('h45Face','Corner','west','glass on two sides')}${v2r('h45Face','Faces','Burj Khalifa and the Creek')}`+
+    (ab?v2r('h45Pos','Towers above your floor',String(ab),'counted in Bones'):'')+`</div>`,'gold');
+}
+// the sun on the stop: the day's numbers, the hours the sun is on the home's glass, and now
+function v2Sun(j,t){
+  const D=day(),sn=sunSel(),dl=D.set-D.rise,pc=v=>(v/1440*100).toFixed(2)+'%';
+  const strip=`<div class="v2day" aria-hidden="true"><i class="d" style="left:${pc(D.rise)};width:${pc(D.set-D.rise)}"></i>${D.glass.map(w=>`<i class="g" style="left:${pc(w[0])};width:${pc(w[1]-w[0])}"></i>`).join('')}<b style="left:${pc(sn.t)}"></b></div>`+
+    `<div class="v2dax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  return v2c(t,strip+`<div class="v2rl">${v2r('glass','Sun on the glass',winTxt(D.glass),'The west corner: the sun reaches it from the afternoon')}${v2r('sunNow','Now',sunTxt(sn))}`+
+    `${v2r('sunT','Sunrise · sunset',`${fmT(D.rise)} · ${fmT(D.set)}`,`daylight ${Math.floor(dl/60)}h ${String(Math.round(dl%60)).padStart(2,'0')}m`)}`+
+    (j===6&&D.gPm!=null?v2r('sunT','Golden hour',`from ${fmT(D.gPm)}`,`the sun sets at ${fmB(D.setAz)}`):'')+`</div>`);
+}
+function v2Floor(){
+  return v2c('Level 45 · 8 homes',`<p class="v2s">4503 is the west corner, glass on two sides</p><div class="v2fl ck" ${v2a('h45Plate','The homes on level 45')}>`+
+    TWU.map(u=>`<div${u.no==='03'?' class="hi"':''}><b>45${u.no}</b><span>${u.type}<small>${esc(u.face)}</small></span><em>${fmI(u.ft)} ft²</em></div>`).join('')+`</div>`);
+}
+function v2Layout(){
+  const R=H45R.map(r=>[r.n,r.a,r.k==='living']).sort((a,b)=>b[1]-a[1]),mx=R[0][1];
+  return v2c(`Layout · ${fmI(H45FT)} ft²`,`<p class="v2s">Room by room, m² · from the 3D model</p><div class="v2bars ck" ${v2a('h45Layout','The layout of 4503')}>`+
+    R.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${esc(r[0])}</span><i><b style="width:${(r[1]/mx*100).toFixed(1)}%"></b></i><em>${r[1].toFixed(1)}</em></div>`).join('')+`</div>`+
+    `<div class="v2rl">${v2r('h45Layout','Bedrooms','3','walk-in · 2 baths')}${v2r('h45Living','Ceiling','3.0 m')}${v2r('h45Home','Size',`${fmI(H45FT)} ft² · ${Math.round(H45FT/10.764)} m²`)}</div>`);
+}
+function v2Pic(){
+  return v2c('About the picture',`<p class="v2tag">AI render of this 3D model · not a photograph</p><p class="v2sig">The interior is an AI render of the finished home, made from the 3D model's plan. Furniture and finishes are illustrative.</p>`);
+}
+function v2View(){
+  const pv=(id,lab)=>{const q=PI[id];return q?`<div class="v2r ck" ${v2a('p:'+id)}><span>${esc(lab||q.n)}</span><b>${fmD(q.d)}${q.ax?' ≈':''}</b><small>${fmB(q.b)}</small></div>`:''};
+  return v2c('In the view',`<p class="v2s">From level 45, west: what you see and how far</p><div class="v2rl">${pv('burj')}${pv('m_dt','Downtown')}${pv('difc')}${pv('frame')}${pv('creek')}${pv('rak')}`+
+    `${v2r('qibla','Qibla','258° WSW','within 1° of the line to Burj Khalifa')}</div>`);
+}
+function v2Next(){
+  return v2c('What comes next',`<p class="v2sig">From one home to the whole market: the plan for Atlas.</p><button type="button" class="v2go2" data-act="road">Open the roadmap ▸</button>`);
 }
 const V2SC=[['Asset','asset','#1A56DB','26,86,219'],['Life','life','#0EA47A','14,164,122'],['Pulse','pulse','#F59E0B','245,158,11'],['Alpha','alpha','#8B5CF6','139,92,246']];
 function v2Scores(){
@@ -208,9 +259,12 @@ function v2Render(j,anim){
   if(j==null||j<0)j=cur;
   const first=V2.j!==j;V2.j=j;
   const kp=$('#v2kp'),cL=$('#v2L'),cR=$('#v2R');
-  const g=v2G(j),left=g==='city'?v2Market()+v2Prices()+v2Scores():g==='project'?v2Pricing()+v2Project()+v2Scores():g==='home'?v2Build()+v2Prices()+v2Scores():v2Prices()+v2Resale()+v2Scores();
-  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,left),c=v2Set(cR,v2Sel()+v2Home()+v2Around().h+v2Metro());v2Set($('#v2st'),v2Story(j));
-  for(const e of document.querySelectorAll('#v2co .v2cl'))e.dataset.k='';dirty=true;   // the callouts' words may have changed: redraw them
+  const g=v2G(j),C={city:[v2Market()+v2Prices()+v2Scores(),0],district:[v2Prices()+v2Resale()+v2Scores(),0],project:[v2Pricing()+v2Project()+v2Scores(),0],
+    tower:[v2Tower()+v2Constr()+v2Build(),v2Where()+v2Sun(j,'Sun on the tower')],floor:[v2Floor()+v2Build(),v2Sun(j,'Sun and light')],
+    home:[v2Layout(),v2Sun(j,'Light today')+v2Pic()],view:[v2View(),v2Sun(j,'Sun and sunset')+v2Next()]}[g];
+  const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
+  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,C[0]),c=v2Set(cR,right);v2Set($('#v2st'),v2Story(j));
+  dirty=true;   // the callouts compare their words on the next frame
   v2Sub(base());$('#v2aul').textContent=`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
   if((anim||first)&&!reduce){if(a)countUp(kp)}
 }
