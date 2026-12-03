@@ -330,6 +330,7 @@ function updMarks(C,j,lv0){
   for(const id in MK)MK[id].classList.toggle('hl',id===hid&&!!SPOT[id]);
   const cnt={};for(const id in SPOT){const k=SUBOF[id];if(k)cnt[k]=(cnt[k]||0)+1}
   const sig=JSON.stringify(cnt);if(sig!==S.cntSig){S.cntSig=sig;S.cnt=cnt;layerCounts()}
+  if(v2On()&&!lv0)V2.taken=placed;   // the buyer's layer (filters.js) places its marks clear of these
 }
 function lbSize(el){if(!el._w){el._w=el._lb.offsetWidth||120;el._h=el._lb.offsetHeight||34}return [el._w,el._h]}
 // far: the towers' tags may also sit further out on a longer leader when the near spots are taken
