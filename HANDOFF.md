@@ -375,7 +375,21 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   add), reach (bezel rings with minute ticks, measured routes, end badges), value (halftone dots against Creek Harbour), yield (gauges
   with a gold Creek Harbour tick), supply (year tags, ripples, Bones tint, the wave on the time rail with 4503's window), transport
   (before/after opening, station states), tap cards (8), three moods. Generator: /home/claude/design-canvas/gen/kit_*.py (not in the
-  repo). Not built in the app yet.
+  repo).
+- **Map layers, building on `layers`** (Raed, 3 Dec: "Oky let build this"), in five steps, screenshots after each, nothing live until
+  Raed says: 1 grammar, places and reach; 2 shared collision and same-kind groups; 3 price dots and yield gauges (Al Jaddaf change
+  marked DEMO); 4 supply wave and transport; 5 tap cards.
+  - **Step 1 (built, 781dfef):** filters.js `flPin`/`flPinSet` — anchor ellipse on the ground (flattened by the camera: a 12 m
+    circle round home, projected, `fl`), mast, round head (plate, X-ray glow, Bones inner ring in the kind's darker colour `FLKB`),
+    the kit's line glyphs `FLG` (health places named "hospital" get the H square), the minutes dial round the head (a full turn
+    is 15 min, ticks at 5/10/15); states `on` (R12 H36), `fx` story point (R15 H50, ground pulses), `off` faint (R6.2, no dial);
+    smaller on a phone (`FLSTP`). Heads drawn far-to-near, story points on top. Schools and clinics count by car only when the buyer
+    drives. Rings: `flTicks` (a tick each minute, long each five, in screen pixels), pill labels kept inside the window
+    (`flCircle(C,H,r,hw)`). Routes: `flRoute` — walk dotted with chain ticks every 26 px, drive dashed with chevrons every 64 px,
+    a badge (walker/car, minutes) at the first of seven points along the line clear of the heads and story boxes. Home 4503: three
+    gold rings on the ground + crosshair ticks (`flHomeMark`). Story points of places: number on the head's shoulder
+    (`dy/dx/hb` in flFocusList, shell.js moves it and keeps boxes off the head), a 15-cell minutes bar in the box (`.v2mb`).
+    Panel icons: the same head with the nearest one's dial (`FL.nm`). CSS per mood in head.html (#gflt block).
 
 ## Where we stopped (1 Dec 2026)
 
