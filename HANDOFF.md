@@ -401,7 +401,10 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     Heads come before the ring labels and route badges (those can move along their lines). Story boxes now sit beside their
     number (the head's square `hb` is tight to its dial, R+6; a hidden number still keeps its head clear). X-ray metro labels
     (xmetro.js `mtLabels`) avoid `V2.taken`, keep their boxes in `MT.box` for the buyer's layer, and mark the frame dirty when
-    they move (22ea1ec).
+    they move (22ea1ec). The tower's "82% BUILT" line is a taken box too (`CONBOX`, app.js conFill; 59b58c8).
+  - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
+    and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
+    both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
 
 ## Where we stopped (1 Dec 2026)
 
