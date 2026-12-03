@@ -1246,6 +1246,7 @@ body.bn2 #gflt .flpx{fill-opacity:.17;stroke-opacity:.6}body.bn2 #gflt .flpx.s0{
 #gflt .flpc .n{fill:var(--st);font-size:10px;letter-spacing:.12em}
 #gflt .flpc .p{fill:#eef3fa;font-size:12px;letter-spacing:.02em}
 #gflt .flpc .dn{fill:#ff8a7f}#gflt .flpc .up{fill:#4ade80}
+#gflt .flpc.nh rect{stroke-dasharray:3 3}#gflt .flpc.nh .p{fill:#c7d6e2;font-size:10.5px}
 #gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:7px;stroke-opacity:.22;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3px}
@@ -8733,7 +8734,7 @@ function flSel(P){
 function flOn(){if(!FLREADY||!document.body.classList.contains('lk2'))return false;return !!flPlan()}
 // the layer belongs here: at the district in every mood, where the camera looks down on the ground, and with the free camera
 // of X-ray and Bones at any stop (from Creek Waters 2 on the film's camera is low: the rings would read as lines across the picture)
-function flStop(j){return flOn()&&(j===1||!!XF.C)}
+function flStop(j){if(!flOn())return false;return j===1||!!XF.C||(j===0&&flPlan().inv)}
 function flShow(j){return flStop(j)&&!flying&&!scrubbing}
 // the free camera came or went (xmUI), or a switch moved: the cards follow
 function flSync(){if(FLREADY&&v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}}
@@ -8767,11 +8768,21 @@ function flLine(C,A,B){
   return {d,mid};
 }
 function flPath3(C,P){let d='',pen=false;for(const p of P){const q=prj(C,p);if(!q.front||Math.abs(q.X)>4e4||Math.abs(q.Y)>4e4){pen=false;continue}d+=(pen?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);pen=true}return d}
+// a closed outline on the ground, clipped in camera space to the frame and a quarter more on each side (and 20 m in front of the
+// camera), so a district that reaches behind the camera still draws its visible part; cx, cy: the middle of what is left
+function flClip(R){
+  const ax=.75/KX,ay=.75/KY;
+  for(const f of [q=>q[2]-20,q=>q[0]+ax*q[2],q=>ax*q[2]-q[0],q=>q[1]+ay*q[2],q=>ay*q[2]-q[1]]){if(R.length<3)return R;const O=[];
+    for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],fa=f(a),fb=f(b);if(fa>=0)O.push(a);
+      if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);O.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}}
+    R=O}
+  return R;
+}
 function flPoly(C,P){
-  let d='',x0=1e9,x1=-1e9;
-  for(let i=0;i<P.length;i++){const q=prj(C,[P[i][0],P[i][1],0]);if(!q.front||Math.abs(q.X)>4e4||Math.abs(q.Y)>4e4)return null;
-    d+=(i?'L':'M')+q.X.toFixed(1)+' '+q.Y.toFixed(1);x0=Math.min(x0,q.X);x1=Math.max(x1,q.X)}
-  return {d:d+'Z',w:x1-x0};
+  const R=flClip(P.map(p=>toCam(C,[p[0],p[1],0])));if(R.length<3)return null;
+  let d='',x0=1e9,x1=-1e9,sx=0,sy=0;
+  for(let i=0;i<R.length;i++){const s=scr(C,R[i]);d+=(i?'L':'M')+s[0].toFixed(1)+' '+s[1].toFixed(1);x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);sx+=s[0];sy+=s[1]}
+  return {d:d+'Z',w:x1-x0,cx:sx/R.length,cy:sy/R.length};
 }
 function flPool(par,arr,mk){const e=mk();par.appendChild(e);arr.push(e);return e}
 const flHide=(arr,n)=>{for(let i=n;i<arr.length;i++)if(arr[i].style.display!=='none')arr[i].style.display='none'};
@@ -8783,17 +8794,17 @@ const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+
 function flDrawPx(C,P,B){
   const L=P.price&&flPx();let n=0,m=0;
   if(L){
-    for(const x of L){const r=flPoly(C,x.P);x._w=r?r.w:0;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
+    for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
       el.setAttribute('d',r.d);const k='flpx '+(x.nh?'nh':'s'+x.st)+(x.isl?' isl':'');if(el._k!==k){el._k=k;el.setAttribute('class',k)}flShowEl(el)}
     // names with price and change: the nearest five in view that are wide enough on screen, none over a callout or another chip
-    const cand=L.filter(x=>!x.isl&&!x.nh&&x._w>70).sort((a,b)=>a.d-b.d);
-    for(const x of cand){if(m>=5)break;const q=prj(C,[x.c[0],x.c[1],0]);if(!q.front||!inLW(q.X,q.Y,50))continue;
-      const nm=x.n.toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg?flPct(cv):'',pr=fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
+    const cand=L.filter(x=>!x.isl&&x._r&&x._r.w>90).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
+    for(const x of cand){if(m>=mx)break;const q={X:x._r.cx,Y:x._r.cy};if(!inLW(q.X,q.Y,50))continue;
+      const nm=x.nh?'NO HOMES':x.n.toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?x.n:fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
       if(!flFree(b,B))continue;B.push(b);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,()=>{const g=flSv('g',{class:'flpc'}),r=flSv('rect',{y:-16,height:32}),t=flSv('text',{class:'n',y:-3}),u=flSv('text',{class:'p',y:12}),
         a=flSv('tspan',{}),c=flSv('tspan',{dx:7});u.append(a,c);g.append(r,t,u);g._r=r;g._t=t;g._u=u;g._a=a;g._c=c;return g});m++;
       const k=nm+'|'+pr+'|'+ch+'|'+x.st;
-      if(g._k!==k){g._k=k;g.style.setProperty('--sb',FLPT[x.st][0]);g.style.setProperty('--st',FLPT[x.st][1]);g._r.setAttribute('x',(-w/2).toFixed(1));g._r.setAttribute('width',w.toFixed(1));
+      if(g._k!==k){g._k=k;g.style.setProperty('--sb',x.nh?'rgba(111,138,160,.6)':FLPT[x.st][0]);g.style.setProperty('--st',x.nh?'#9fb6c8':FLPT[x.st][1]);g.setAttribute('class','flpc'+(x.nh?' nh':''));g._r.setAttribute('x',(-w/2).toFixed(1));g._r.setAttribute('width',w.toFixed(1));
         g._t.setAttribute('x',(-w/2+9).toFixed(1));g._t.textContent=nm;g._u.setAttribute('x',(-w/2+9).toFixed(1));g._a.textContent=pr;g._c.textContent=ch;
         g._c.setAttribute('class',ch?(cv<0?'dn':'up'):'')}
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}
@@ -8844,8 +8855,9 @@ function flDraw(C,j){
   const P=flShow(j)&&flPlan(),F=P&&flSel(P);
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';return}
   FL.g.style.display='';
-  const B=(V2.box||[]).slice();
+  const B=(V2.box||[]).slice(),city=j===0&&!XF.C;
   flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
+  if(city){FL.rg.forEach(o=>flSet(o,'','','flr'));FL.ro.forEach(o=>flSet(o,'','','flro'));flHide(FL.pins,0);return}
   const H=flHome(),rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':(i?'10':'5')+' MIN','flr r'+i]):[]),...(P.drive?[[FLD,'10 MIN BY CAR','flr dr']]:[])];
   FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flSet(o,'','','flr');const c=flCircle(C,H,r[0]),dr=r[2].includes('dr');
     if(c.flat)return flSet(o,'','','flr');o.x.setAttribute('class','flrt'+(dr?' dr':''));o.u.setAttribute('class','flu'+(dr?' d':''));
