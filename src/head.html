@@ -1137,6 +1137,25 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2vd b{font-weight:600;color:var(--vc);text-align:right;white-space:nowrap}
 .v2vd strong{font:700 15px Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-align:right}
 .v2vd em{grid-column:1/-1;font-style:normal;font-size:9.5px;color:var(--v2n)}
+
+/* timing (Buy, Hold, Wait) and the buyer match: the headline, then the parts in the micro rows */
+.v2tm,.v2bm{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;margin:10px -4px 4px;padding:2px 4px}
+.v2tm b{font:700 28px/1 Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--vc)}
+.v2bm b{font:700 32px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-shadow:0 0 12px rgba(56,225,255,.45)}
+.v2tm>span,.v2bm>span{font:500 12px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2tm>span small{font-size:11px}.v2bm>span small{display:block;font-size:9.5px;color:var(--v2n)}
+.v2tm em,.v2bm em{grid-column:1/-1;font:500 10.5px/1.5 "IBM Plex Mono",monospace;font-style:normal;color:var(--v2t)}
+.v2bm em{color:var(--v2c)}
+.v2mic .v2mr>u{display:block}
+#v2aum{min-width:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 12px 10px;gap:10px}
+#v2aum .v2qh{margin:0;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9ff0ff}
+.v2q>span{display:block;margin-bottom:5px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
+.v2q>div{display:flex;flex-wrap:wrap;gap:4px}
+#v2aum .v2q button{width:auto;height:28px;padding:0 9px;border:1px solid rgba(110,210,255,.28);background:rgba(10,24,40,.8);color:var(--v2l);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.04em;justify-content:center}
+#v2aum .v2q button[aria-pressed="true"]{border-color:var(--v2c);background:rgba(56,225,255,.2);color:#fff}
+.v2qf{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(110,210,255,.14)}
+#v2aum .v2qf button{width:auto;height:30px;padding:0 12px;border:1px solid rgba(110,210,255,.28);color:var(--v2t);letter-spacing:.1em}
+#v2aum .v2qf button[data-v2q="done"]{border-color:var(--v2c);background:rgba(56,225,255,.14);color:#fff}
 </style>
 </head>
 <body>

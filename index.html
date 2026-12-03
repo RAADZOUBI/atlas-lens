@@ -1137,6 +1137,25 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2vd b{font-weight:600;color:var(--vc);text-align:right;white-space:nowrap}
 .v2vd strong{font:700 15px Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-align:right}
 .v2vd em{grid-column:1/-1;font-style:normal;font-size:9.5px;color:var(--v2n)}
+
+/* timing (Buy, Hold, Wait) and the buyer match: the headline, then the parts in the micro rows */
+.v2tm,.v2bm{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;margin:10px -4px 4px;padding:2px 4px}
+.v2tm b{font:700 28px/1 Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--vc)}
+.v2bm b{font:700 32px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff;text-shadow:0 0 12px rgba(56,225,255,.45)}
+.v2tm>span,.v2bm>span{font:500 12px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2tm>span small{font-size:11px}.v2bm>span small{display:block;font-size:9.5px;color:var(--v2n)}
+.v2tm em,.v2bm em{grid-column:1/-1;font:500 10.5px/1.5 "IBM Plex Mono",monospace;font-style:normal;color:var(--v2t)}
+.v2bm em{color:var(--v2c)}
+.v2mic .v2mr>u{display:block}
+#v2aum{min-width:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 12px 10px;gap:10px}
+#v2aum .v2qh{margin:0;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9ff0ff}
+.v2q>span{display:block;margin-bottom:5px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
+.v2q>div{display:flex;flex-wrap:wrap;gap:4px}
+#v2aum .v2q button{width:auto;height:28px;padding:0 9px;border:1px solid rgba(110,210,255,.28);background:rgba(10,24,40,.8);color:var(--v2l);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.04em;justify-content:center}
+#v2aum .v2q button[aria-pressed="true"]{border-color:var(--v2c);background:rgba(56,225,255,.2);color:#fff}
+.v2qf{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(110,210,255,.14)}
+#v2aum .v2qf button{width:auto;height:30px;padding:0 12px;border:1px solid rgba(110,210,255,.28);color:var(--v2t);letter-spacing:.1em}
+#v2aum .v2qf button[data-v2q="done"]{border-color:var(--v2c);background:rgba(56,225,255,.14);color:#fff}
 </style>
 </head>
 <body>
@@ -7869,7 +7888,7 @@ function v2Init(){
   const kp=v2el('div','v2kp');kp.setAttribute('role','group');kp.setAttribute('aria-label','The lens in four numbers');app.append(kp);
   const st=v2el('div','v2st');st.setAttribute('aria-label','The numbers on the map');app.append(st);   // phone: the callouts as a list
   const nL=LAYERS.reduce((n,g)=>n+g.sub.length,0);
-  app.append(v2el('div','v2tools','',`<div class="v2au">${v2btn('id="v2au" aria-haspopup="menu" aria-expanded="false" aria-controls="v2aum" title="Who the lens is for: sets the layers and the order of the cards"','<span id="v2aul">For · All</span> ▾')}<div id="v2aum" class="gl" role="menu" aria-label="Who the lens is for" hidden></div></div>`+
+  app.append(v2el('div','v2tools','',`<div class="v2au">${v2btn('id="v2au" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2aum" title="Who the lens is for: five questions that match 4503 to the buyer"','<span id="v2aul">For · All</span> ▾')}<div id="v2aum" class="gl" role="dialog" aria-label="Buyer match: five questions" hidden></div></div>`+
     v2btn('id="v2dat" aria-pressed="false" title="The classic intel panel: every section, chart and source"','All data ▸')+v2btn(`id="v2ly" aria-pressed="false" title="Every layer, one by one"`,`Layers · ${nL} ▸`)));
   // the two columns of cards
   const cL=v2el('aside','v2L');cL.setAttribute('aria-label','Value lens: the area');app.append(cL);
@@ -7885,7 +7904,9 @@ function v2Init(){
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
-    units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)])}};
+    units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)]),
+    vd:v2Verdicts().map(v=>[v.b,v.lab,f(v.s)]),tm:(T=>T&&[T.lab,f(T.s),T.phase,T.rec])(v2Time()),af:V2.af,
+    mt:(M=>M&&[Math.round(M.mt),M.rec,M.D.map(x=>[x.n,f(x.v)])])(v2Match())}};
 }
 
 // ---- the plate and the place menu ----
@@ -7910,7 +7931,7 @@ function v2PlaceMenu(){
 function v2Menu(k){
   V2.menu=k;const pm=$('#v2pm'),am=$('#v2aum');
   if(k==='pl')v2PlaceMenu();
-  if(k==='au')am.innerHTML=Object.entries(PRESETS).map(([p,o])=>`<button type="button" role="menuitemradio" data-pre="${p}" aria-checked="${S.preset===p}">${o.n}</button>`).join('');
+  if(k==='au')am.innerHTML=v2QForm();
   pm.hidden=k!=='pl';am.hidden=k!=='au';
   $('#v2pl').setAttribute('aria-expanded',k==='pl'?'true':'false');$('#v2au').setAttribute('aria-expanded',k==='au'?'true':'false');
 }
@@ -8095,7 +8116,7 @@ function v2Place(){
 // the four scores and the Atlas score of home 4503 at the rail date, for the chosen buyer
 function v2Atlas(){
   const P=v2Place(),U=v2Units(),me=U.find(u=>u.no==='03'),blue=S.t>=BLUE,prog=S.t>=HANDOVER?100:cw2Prog(S.t);
-  const wl=S.buyer==='enduser'?[.12,.3,.2,.23,.12,.03]:S.buyer?[.35,.12,.12,.13,.23,.05]:[.25,.2,.17,.18,.15,.05];
+  const wl=v2LifeW();
   P.forEach((p,i)=>{p.w=wl[i]});
   const prem=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ratio=supRatio(S.t);
   const fest=(MT.st===2&&MT.sts.length?MT.sts.map(s=>[s.n,s.walk]).find(r=>r[0]==='Dubai Festival City'):null)||[V2MT0[0][0],V2MT0[0][3]],fm=Math.max(1,Math.round(fest[1]/80));
@@ -8140,7 +8161,7 @@ function v2Scores(j){
   const rings=V2SC.map(([m,n,c,rgb])=>`<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: its parts">`+
     `<span class="rg"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},.25)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(sc[m].v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${sc[m].v.toFixed(1)}</b></span><span>${n}${sc[m].demo?'*':''}</span></button>`).join('');
   const mic=a.parts.map(p=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${p.n}<em>${Math.round(p.w*100)}%</em></span><i><b style="width:${(p.v*10).toFixed(0)}%"></b></i><strong>${p.v.toFixed(1)}</strong>${v2tg(p.g)}<small>${esc(p.d)}</small></div>`).join('');
-  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${sc.atlas.toFixed(1)}</b><span>/ 10</span><small>Asset 35 · Pulse 25 · Alpha 20 · Life 20${S.buyer?` · for ${BUY[S.buyer].n.toLowerCase()}`:''}</small></div>`+
+  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${sc.atlas.toFixed(1)}</b><span>/ 10</span><small>Asset 35 · Pulse 25 · Alpha 20 · Life 20${V2.af&&V2.af.use?' · Life for this buyer':S.buyer?` · for ${BUY[S.buyer].n.toLowerCase()}`:''}</small></div>`+
     `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]}</p>${mic}</div>`+
     `<p class="v2n">* part demo. Tap a ring for its parts, a part for the numbers and sources.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
 }
@@ -8245,6 +8266,101 @@ for(const b of Object.keys(BUY))MET['v2vd_'+b]={t:()=>`${BUY[b].n} · 4503`,g:'c
   r:()=>v2Verdicts().find(x=>x.b===b).p.map(x=>[`${x.n} · ${Math.round(x.w*100)}%`,`${x.v.toFixed(1)} · ${x.d}${x.g==='demo'?' (demo)':''}`]),
   h:`What a buyer who wants ${BUY[b].ask.toLowerCase()} would weigh, from the parts of the Atlas scores and the money for 4503. Bands: 7.5 and above, ${BUY[b].labs[0]}; 6 to 7.5, ${BUY[b].labs[1]}; 4.5 to 6, ${BUY[b].labs[2]}; below 4.5, ${BUY[b].labs[3]}. Move the time rail to see it change. A model's reading of the numbers, not financial advice.`,
   s:['atlas','osm','mpq3','pfrent3','famsc','fabrate','demo']};
+// ---------- timing: Buy, Hold or Wait, from the area's price cycle (demo series: published to Q3 2026, then the forecast) ----------
+const V2HZ={s:'under 2 years',m:'2 to 5 years',l:'5 years or more'};
+function v2Time(){
+  const t=S.t,now=chAt(t).v;if(now==null)return null;
+  let pk=0;for(let k=0;k<=24;k++){const v=chAt(t-k/12).v;if(v!=null&&v>pk)pk=v}
+  const off=(1-now/pk)*100,dir=(chAt(t+1).v/now-1)*100,sr=supRatio(t),liq=liqAt(t),mb=(BLUE-t)*12;
+  let turn=null;for(let k=0;k<=48;k++){const x=t+k/12,a=chAt(x).v,b=chAt(x+1).v;if(a&&b&&(b/a-1)*100>=1){turn=x;break}}
+  const ch=chAt(t).ch||0,ac=ch-(chAt(t-.5).ch||0);
+  const phase=ch>=3?(ac>=0?'growth':'late growth'):ch<=-3?(ac<0?'cooling':'bottoming'):(ac>=0?'early recovery':'topping out');
+  const hz=V2.af&&V2.af.hz,W=hz==='s'?[.15,.35,.15,.25,.1]:hz==='l'?[.3,.15,.2,.1,.25]:[.25,.25,.2,.15,.15];
+  const parts=[
+    {n:'Prices now',v:v2lin(off,0,15),w:W[0],d:`${off.toFixed(1)}% under the two-year high · 15% under = 10`,g:'demo'},
+    {n:'Direction',v:v2lin(dir,-8,8),w:W[1],d:`${dir>=0?'+':'−'}${Math.abs(dir).toFixed(1)}% in the next 12 months, forecast · −8% = 0, +8% = 10`,g:'demo'},
+    {n:'New supply ahead',v:v2lin(sr,2.5,.5),w:W[2],d:`handovers ${sr.toFixed(1)}× what the area takes in a year · 2.5× = 0`,g:'demo'},
+    {n:'Sales pace',v:liq,w:W[3],d:`resale index ${liq.toFixed(1)} of 10`,g:'demo'},
+    {n:'Blue Line ahead',v:t<BLUE?clamp(10-Math.abs(mb-24)/3,0,10):0,w:W[4],d:t<BLUE?`opens in ${Math.round(mb)} months (9 Sep 2029) · best 12 to 36 months ahead`:'open: in the price now',g:'pub'}];
+  const sc=parts.reduce((a,p)=>a+p.v*p.w,0)/parts.reduce((a,p)=>a+p.w,0),k=sc>=6.5?0:sc>=4.5?1:2;
+  const win=turn&&turn>t+.05?`window ${fmY(Math.max(t,turn-.25))} to ${fmY(turn+.5)}`:'';
+  return {s:sc,k,lab:['Buy','Hold','Wait'][k],col:['#34d399','#f5a524','#f87171'][k],phase,parts,turn,hz,
+    rec:k===0?'Enter now':`${k===1?'Watch':'Wait'} for the turn${win?' · '+win:''}`};
+}
+function v2Timing(){
+  const T=v2Time();if(!T)return '';
+  return v2c('Timing · when to buy <span class="v2demo">DEMO</span>',`<div class="v2tm ck" ${v2a('v2tim','Timing: how it is worked out')} style="--vc:${T.col}"><b>${T.lab}</b><span>${T.s.toFixed(1)}<small> / 10</small></span>`+
+    `<em>Creek Harbour's prices: ${T.phase}<br>${T.rec}</em></div><div class="v2mic">`+
+    T.parts.map(p=>`<div class="v2mr ck" ${v2a('v2tim')}><span>${p.n}<em>${Math.round(p.w*100)}%</em></span><i><b style="width:${(p.v*10).toFixed(0)}%"></b></i><strong>${p.v.toFixed(1)}</strong>${v2tg(p.g)}<small>${esc(p.d)}</small></div>`).join('')+
+    `</div><p class="v2n">${T.hz?`Weighted for keeping it ${V2HZ[T.hz]}. `:''}Move the time rail to watch the timing change.</p>`);
+}
+MET.v2tim={t:'Timing · when to buy',g:'demo',v:()=>{const T=v2Time();return T?`<span style="color:${T.col}">${T.lab}</span> · ${T.s.toFixed(1)} / 10`:'—'},
+  r:()=>{const T=v2Time();return T?[['Price cycle',T.phase],...T.parts.map(p=>[`${p.n} · ${Math.round(p.w*100)}%`,`${p.v.toFixed(1)} · ${p.d}`]),['The turn',T.turn?fmY(T.turn)+': the next 12 months turn up by 1% or more':'not within four years']]:[]},
+  h:'When to buy, 0 to 10. Prices now: how far under the two-year high. Direction: the forecast for the next 12 months. New supply ahead: homes handed over this year and next against what the area takes in a year. Sales pace: the resale index. Blue Line ahead: prices tend to move in the years before a line opens. 6.5 and above: Buy; 4.5 to 6.5: Hold; under 4.5: Wait. The window runs from three months before the turn to six months after it. The weights follow how long the buyer will keep the home. The price series is published to Q3 2026 and demo after it.',
+  s:['mpq3','ktblue','demo']};
+// ---------- buyer match: five quick questions (Holmes' cold read) build the buyer's profile (Afile); 4503 is matched to it ----------
+const V2Q=[
+  ['use','What is it for?',[['enduser','Live in it'],['yield','Rent it out'],['investor','Grow my money'],['flipper','Sell before handover']]],
+  ['who','Who will live there?',[['single','Single'],['couple','Couple'],['kids','Young children'],['teens','Teenagers'],['retired','Retired']]],
+  ['go','Getting around',[['car','Car'],['metro','Metro'],['foot','On foot'],['mix','A mix']]],
+  ['hz','How long will you keep it?',[['s','Under 2 years'],['m','2–5 years'],['l','5 years +']]],
+  ['care','What matters most?',[['school','Schools'],['health','Health'],['park','Parks'],['shop','Shops'],['mosque','Mosque'],['view','The view']]]];
+const V2AFK='atlasLens.afile';
+V2.af=(()=>{try{return JSON.parse(localStorage.getItem(V2AFK))||{}}catch(e){return {}}})();
+function v2AfSave(){try{localStorage.setItem(V2AFK,JSON.stringify(V2.af))}catch(e){}}
+const v2QLab=(k,v)=>{const q=V2Q.find(x=>x[0]===k),o=q&&q[2].find(x=>x[0]===v);return o?o[1]:''};
+function v2AuLabel(){
+  const A=V2.af||{},el=$('#v2aul');if(!el)return;
+  el.textContent=A.use?`For · ${[v2QLab('who',A.who),v2QLab('use',A.use).toLowerCase()].filter(Boolean).join(', ')}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+}
+function v2QForm(){
+  const A=V2.af||{};
+  return `<p class="v2qh">Buyer match · five questions</p>`+V2Q.map(([k,q,o])=>`<div class="v2q" role="group" aria-label="${q}"><span>${q}</span><div>`+
+    o.map(([v,l])=>`<button type="button" data-v2q="${k}:${v}" aria-pressed="${A[k]===v}">${l}</button>`).join('')+`</div></div>`).join('')+
+    `<div class="v2qf"><button type="button" data-v2q="clear">Clear · all buyers</button><button type="button" data-v2q="done">Done</button></div>`;
+}
+function v2Answer(q){
+  if(q==='done'){v2Menu('');$('#v2au').focus();return}
+  if(q==='clear'){V2.af={};v2AfSave();applyPreset('all');v2Menu('au');v2AuLabel();return}
+  const [k,v]=q.split(':'),A=Object.assign({},V2.af);A[k]=A[k]===v?undefined:v;V2.af=A;v2AfSave();
+  if(k==='use')applyPreset(A.use||'all');else v2Render(shownL<0?cur:shownL,false);
+  v2Menu('au');v2AuLabel();const b=$(`[data-v2q="${q}"]`);if(b)b.focus();
+}
+// Life's weights for this buyer: metro, school, clinic, park, shop, mosque (the X-ray's lenses, then the answers)
+function v2LifeW(){
+  const A=V2.af||{},b=A.use||S.buyer,w=b==='enduser'?[.12,.3,.2,.23,.12,.03]:b?[.35,.12,.12,.13,.23,.05]:[.25,.2,.17,.18,.15,.05];
+  if(!A.use)return w;
+  const m=(i,f)=>{w[i]*=f};
+  ({single:()=>{m(4,1.5);m(0,1.3);m(1,.2)},couple:()=>{m(4,1.3);m(3,1.2);m(1,.5)},kids:()=>{m(1,2);m(3,1.5)},teens:()=>{m(1,1.8);m(0,1.3)},retired:()=>{m(2,2);m(5,1.5);m(1,.2)}}[A.who]||(()=>{}))();
+  ({metro:()=>m(0,2.5),foot:()=>{m(0,1.5);m(3,1.3);m(4,1.3);m(5,1.3)},car:()=>m(0,.4)}[A.go]||(()=>{}))();
+  const ci={school:1,health:2,park:3,shop:4,mosque:5}[A.care];if(ci!=null)m(ci,2);
+  const t=w.reduce((a,x)=>a+x,0);return w.map(x=>x/t);
+}
+// the match report: five dimensions 0-10, the match %, the strongest match, the biggest gap and what the agent does next
+function v2Match(){
+  const A=V2.af||{};if(!A.use)return null;
+  const {sc,me}=v2Atlas(),V=v2Verdicts().find(x=>x.b===A.use),T=v2Time(),L=sc.life.parts,lv=i=>L[i].v,ld=i=>L[i].d;
+  const D=[{n:'What it is for',v:V.s,d:`${BUY[A.use].n}: ${V.lab}`}];
+  const who={single:[[4,0],'shops and the metro'],couple:[[4,3],'shops and a park'],kids:[[1,3],'schools and a park'],teens:[[1,0],'schools and the metro'],retired:[[2,5],'a clinic and a mosque']}[A.who];
+  if(who)D.push({n:'Who lives there',v:who[0].reduce((a,i)=>a+lv(i),0)/who[0].length,d:`${v2QLab('who',A.who)}: ${who[1]} · ${who[0].map(i=>ld(i).split(' · ').pop()).join(', ')}`});
+  if(A.go){const g={car:[[1,2],'school and clinic by car'],metro:[[0],'the metro on foot'],foot:[[3,4,5],'park, shop and mosque on foot'],mix:[[0,1,2],'the metro, and school and clinic by car']}[A.go];
+    D.push({n:'Getting around',v:g[0].reduce((a,i)=>a+lv(i),0)/g[0].length,d:`${v2QLab('go',A.go)}: ${g[1]}${A.go==='metro'&&S.t<BLUE?' · no station on foot until the Blue Line, 9 Sep 2029':''}`})}
+  if(A.hz&&T)D.push({n:'How long',v:T.s,d:`${V2HZ[A.hz]}: timing ${T.lab}, prices ${T.phase}`});
+  if(A.care){const ci={school:1,health:2,park:3,shop:4,mosque:5}[A.care];D.push({n:'What matters most',v:ci!=null?lv(ci):me.view,d:`${v2QLab('care',A.care)}: ${ci!=null?ld(ci):'faces '+me.seen.slice(0,3).join(', ')}`})}
+  const mt=D.reduce((a,x)=>a+x.v,0)/D.length*10,o=[...D].sort((a,b)=>b.v-a.v);
+  return {mt,life:sc.life.v,D,best:o[0],gap:o[o.length-1],rec:mt>=75?'Present 4503':mt>=55?'Present 4503, and explain the gap':'Show alternatives'};
+}
+function v2MatchCard(){
+  const M=v2Match();
+  if(!M)return v2c('Buyer match',`<p class="v2s">Five quick questions match 4503 to the buyer in front of you, and set every score for them.</p><button type="button" class="v2go2" data-v2act="match">Answer five questions ▸</button>`);
+  return v2c('Buyer match · 4503 <span class="v2calc">calculated</span>',`<div class="v2bm ck" ${v2a('v2match','The buyer match: how it is worked out')}><b>${Math.round(M.mt)}%</b><span>match<small>Life for this buyer ${M.life.toFixed(1)} / 10</small></span><em>${M.rec}</em></div>`+
+    `<div class="v2mic">`+M.D.map(x=>`<div class="v2mr ck" ${v2a('v2match')}><span>${x.n}</span><i><b style="width:${(x.v*10).toFixed(0)}%"></b></i><strong>${x.v.toFixed(1)}</strong><u></u><small>${esc(x.d)}</small></div>`).join('')+`</div>`+
+    `<p class="v2n"><b>Strongest</b> · ${esc(M.best.n.toLowerCase())} · <b>Biggest gap</b> · ${esc(M.gap.n.toLowerCase())}. <button type="button" class="v2lnk" data-v2act="match">Change the answers</button></p>`);
+}
+MET.v2match={t:'Buyer match · 4503',g:'ctx',v:()=>{const M=v2Match();return M?`${Math.round(M.mt)}% · ${M.rec}`:'Answer the five questions'},
+  r:()=>{const M=v2Match();return M?[...M.D.map(x=>[x.n,`${x.v.toFixed(1)} · ${x.d}`]),['Life for this buyer',M.life.toFixed(1)+' / 10'],['Strongest match',M.best.n],['Biggest gap',M.gap.n]]:[]},
+  h:'Five questions build the buyer\'s profile. What it is for sets the buyer type and its verdict; who lives there and getting around pick the places that matter; how long sets the timing; what matters most adds its own score. The answers also re-weight the Life score. Match: the mean of the five, as a percentage. 75% and above: present 4503; 55% to 75%: present it and explain the gap; below 55%: show alternatives. A model\'s reading, not advice.',
+  s:['atlas','osm','demo']};
 function v2Home(){
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),r=35,cf=2*Math.PI*r,ab=BN.above&&BN.above.length?` · ${BN.above.length} towers above`:'';
   const row=(m,a,b)=>`<div class="ck" ${v2a(m)}>${a}${b?`<small>${b}</small>`:''}</div>`;
@@ -8296,13 +8412,13 @@ function v2Render(j,anim){
   const first=V2.j!==j;V2.j=j;
   const kp=$('#v2kp'),cL=$('#v2L'),cR=$('#v2R');
   const g=v2G(j),sc=()=>v2Scores(j);
-  const C=g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
+  const C=g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+v2Timing()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
     g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
-    g==='home'?[v2Layout()+v2Verdict()+sc(),v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
+    g==='home'?[v2MatchCard()+v2Verdict()+v2Timing()+sc(),v2Layout()+v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
   const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
   const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,C[0]),c=v2Set(cR,right);v2Set($('#v2st'),v2Story(j));
   dirty=true;   // the callouts compare their words on the next frame
-  v2Sub(base());$('#v2aul').textContent=`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+  v2Sub(base());v2AuLabel();
   if((anim||first)&&!reduce){if(a)countUp(kp)}
 }
 // ---- the callouts: three numbered points that tell the stop's story (focus); every other tag steps back (context) ----
@@ -8352,7 +8468,7 @@ function v2Story(j){
 function v2Tv(){
   if(!v2On())return;const c=$('#v2hr');if(!c)return;
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),cf=2*Math.PI*35;c.setAttribute('stroke-dasharray',`${(p/100*cf).toFixed(1)} ${cf.toFixed(1)}`);
-  const key=`${S.t>=BLUE}|${p}|${Math.floor(S.t)}`;if(V2.tk!==key){const first=V2.tk==null;V2.tk=key;if(!first)v2Render(shownL,false)}
+  const key=`${S.t>=BLUE}|${p}|${Math.floor(S.t*4)}`;if(V2.tk!==key){const first=V2.tk==null;V2.tk=key;if(!first)v2Render(shownL,false)}
 }
 
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
@@ -8365,7 +8481,8 @@ document.addEventListener('click',e=>{
   if(c('#v2au')){v2Menu(V2.menu==='au'?'':'au');return}
   if(c('#v2ly')){v2Drawer('lay');return}
   if(c('#v2dat')){v2Drawer('dat');return}
-  if(el=c('[data-v2act]')){v2Menu('');if(el.dataset.v2act==='tour')tour();return}
+  if(el=c('[data-v2q]')){v2Answer(el.dataset.v2q);return}
+  if(el=c('[data-v2act]')){const a=el.dataset.v2act;v2Menu(a==='match'?'au':'');if(a==='tour')tour();return}
   if(V2.menu&&(!c('#v2pm,#v2aum')||c('[data-i],[data-pre]')))v2Menu('');
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');$(k==='pl'?'#v2pl':'#v2au').focus()}},true);
