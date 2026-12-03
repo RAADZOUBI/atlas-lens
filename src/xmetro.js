@@ -279,14 +279,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('#mtl .mtl');if(!
   if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);ib.scrollTop=0;xmChip();say(xmTitle(XM.sel))});
 
 // ---- the card for a tapped station ----
-function mtCard(q,R2){
-  const s=q.mt,H=xmHome(),d=Math.hypot(s.x-H.x,s.y-H.y),src='<span class="xdm">DEMO</span>';
-  const lines=s.lines.map(k=>MTN[k]+(k===2?' (opens 9 Sep 2029)':'')).join(' · ');
-  let h=R2('Lines',lines)+R2('From 4503',s.walk>0&&s.walk<4000?`${fmD(s.walk)} on foot · ${Math.max(1,Math.round(s.walk/80))} min, along the streets`:`${fmD(d)} in a straight line · no walking route on the map`);
-  h+=R2('Platforms',s.lvl>0?`on the viaduct, ${Math.round(s.z)} m up · station about ${Math.round(s.L)} m long`:s.lvl<0?'underground · entrances at street level':'at street level');
-  if(MT.lm&&MT.lm.s===s.i)h+=R2('Landmark','74 m tall, 38 m wide · RTA');
-  h+=R2('Metro hours','5:00 to midnight · Fri to 1:00 · Sun from 8:00 · first and last trains vary by station (RTA)');
-  const wa=MT.wa.filter(w=>w.s===s.i);if(wa.length)h+=R2('Walk areas',wa.some(w=>w.est)?'5 and 10 min · estimate: the streets round it are a building site':'5 and 10 min along the streets · OpenStreetMap');
-  h+=R2('Trains',`shown on a timetable ${src}`);
+function mtCard(q){
+  const s=q.mt,H=xmHome(),d=Math.hypot(s.x-H.x,s.y-H.y),walk=s.walk>0&&s.walk<4000;
+  let h=rw('Lines',s.lines.map(k=>MTN[k].split(' ')[0]).join(' · '),s.lines.includes(2)?'The Blue Line opens on 9 Sep 2029 (RTA)':'');
+  h+=rw('From 4503',walk?`${Math.max(1,Math.round(s.walk/80))} min walk`:fmD(d),walk?`${fmD(s.walk)} along the streets (OpenStreetMap)`:'In a straight line: there is no walking route on the map');
+  h+=rw('Platforms',s.lvl>0?`viaduct · ${Math.round(s.z)} m up`:s.lvl<0?'underground':'street level',`The station is about ${Math.round(s.L)} m long`);
+  if(MT.lm&&MT.lm.s===s.i)h+=rw('Landmark','74 m tall · 38 m wide','RTA: the Blue Line\'s station at Creek Harbour');
+  h+=rw('Metro hours','5:00 to 24:00','Friday to 1:00, Sunday from 8:00; first and last trains vary by station (RTA)');
+  const wa=MT.wa.filter(w=>w.s===s.i);if(wa.length)h+=rw('Walk areas','5 and 10 min',wa.some(w=>w.est)?'An estimate: the streets round it are a building site':'Along the streets (OpenStreetMap)');
+  h+=rw('Trains','<span class="xdm">DEMO</span>','Shown on a made-up timetable');
   return h;
 }

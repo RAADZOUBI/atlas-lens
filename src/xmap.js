@@ -448,7 +448,7 @@ function xmSelHTML(){
     h=R2('Home','3 bed · 1,552 ft² · west corner')+R2('Tower','54 floors · 82% built (DLD, Jul 2026)')+R2('Handover','Dec 2027')+scores(c)}
   else if(s.k==='burj'){const [x,y]=xrS(-7467,-1405),[he,hn]=xmW(H.x,H.y);sub='828 m · Downtown Dubai';h=R2('From 4503',`${fmD(dist(x,y))} · ${fmB(norm(Math.atan2(-7467-he,-1405-hn)*R2D))}`)}
   else if(s.k==='st'){const q=XM.sts[s.i];sub=q.mt?q.mt.lines.map(k=>XLN[k]).join(' · ')+(q.con?' · opens 2029':''):XLN[q.l]+(q.con?' · opens 2029':'');
-    h=q.mt?mtCard(q,R2):R2('From 4503',wk(dist(q.x,q.y)))+R2('Status',q.con?'Under construction':'Open')}
+    h=q.mt?mtCard(q):R2('From 4503',wk(dist(q.x,q.y)))+R2('Status',q.con?'Under construction':'Open')}
   else if(s.k==='po'){const q=XM.po[s.i],[e,n]=xmW(q.x,q.y);sub=XPN[q.c]+(xmCommunity(e,n)?' · '+xmCommunity(e,n):'');h=R2('From 4503',wk(dist(q.x,q.y)))}
   else if(s.k==='bld'){const b=XR.B[s.i],[e,n]=xmW(b[0],b[1]),c=cellAt(b[0],b[1]);sub=(xmCommunity(e,n)||'Dubai')+(b[6]>=2?' · Emaar':'');
     h=R2('Height',`${Math.round(b[5])} m · about ${Math.max(1,Math.round(b[5]/3.5))} floors`)+R2('Footprint',`${Math.round(b[2]*b[3]).toLocaleString('en-US')} m²`)+R2('From 4503',wk(dist(b[0],b[1])))+
