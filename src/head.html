@@ -1096,7 +1096,8 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   .flch i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #22c58b}
   .flch i.cd{width:12px;height:7px;border-radius:50%;border:1.5px dotted #38e1ff}
   .flch i.cb{width:14px;height:0;border-top:2px dashed #6f9cf0}
-  .flch i.cp{width:14px;height:6px;background:linear-gradient(90deg,#1b4f7a,#38c4e8,#f5c96b,#f59e0b)}
+  .flch i.cp{width:14px;height:8px;background:radial-gradient(circle,#4aa6d6 1px,transparent 1.4px) 0 0/4px 4px,radial-gradient(circle,#f5c96b 1.6px,transparent 2px) 8px 0/6px 6px no-repeat}
+  .flch i.cy{width:10px;height:10px;border-radius:50%;border:2px solid #38e1ff;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(245,184,61,.0)}
   .flch i.cc{font-size:9px;color:#ff8a7f}
   .flch i.cs{width:9px;height:9px;background:#f5b83d;box-shadow:4px 0 0 #a78bfa}
   .flch button[aria-pressed="false"] i{opacity:.55}
@@ -1303,8 +1304,9 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flrw.ni{grid-template-columns:32px minmax(0,1fr) auto}
 .flrw .flx{grid-column:2/-1;margin-top:2px}
 .flrw.off .flx{opacity:.45}
-.flbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flbar i{height:8px}
-.flbk{display:flex;justify-content:space-around;margin-top:4px;font:500 9.5px "IBM Plex Mono",monospace;color:#9fb6c8}
+.flht{display:flex;justify-content:space-between;gap:4px}
+.flht>span{display:grid;gap:3px;justify-items:center;font:500 8.5px "IBM Plex Mono",monospace;color:#9fb6c8}.flht svg{display:block}
+.fli .gp{fill:#0a1626;stroke:#38e1ff;stroke-opacity:.5}.fli .gt{fill:none;stroke:#38e1ff;stroke-opacity:.22;stroke-width:2.2}.fli .gv{fill:none;stroke:#38e1ff;stroke-width:2.2}.fli .gr{stroke:#f5b83d;stroke-width:1.6}
 .flx small{display:block;margin-top:5px;font:400 9.5px/1.35 "IBM Plex Mono",monospace;color:#7d93a6}
 .flyr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 9.5px "IBM Plex Mono",monospace}
 .flyr span{padding:2px 6px;border:1px solid var(--yc);color:var(--yt)}
@@ -1312,22 +1314,51 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#ff8a7f}
 .fli .b{fill:none;stroke:#6f9cf0;stroke-width:2.2;stroke-dasharray:5 3}.fli .bs{fill:#040b14;stroke:#6f9cf0;stroke-width:2.2}
 /* on the map: price by district, the Blue Line, building sites by handover year */
-#gflt .flpx{stroke-width:1.1px;fill-opacity:.2;stroke-opacity:.7;stroke-linejoin:round}
-#gflt .flpx.s0{fill:#1b4f7a;stroke:#2f6fa5}#gflt .flpx.s1{fill:#227fae;stroke:#4aa6d6}#gflt .flpx.s2{fill:#38c4e8;stroke:#38c4e8}
-#gflt .flpx.s3{fill:#f5c96b;stroke:#f5c96b}#gflt .flpx.s4{fill:#f59e0b;stroke:#f59e0b}
-#gflt .flpx.isl{stroke-width:1.8px;stroke-opacity:.95}
-#gflt .flpx.nh{fill:url(#flhatch);fill-opacity:1;stroke:#6f8aa0;stroke-dasharray:4 4;stroke-opacity:.5}
-body.v2real #gflt .flpx{fill-opacity:.24;stroke-opacity:.85}
-body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.36;stroke-width:1.4px;stroke-opacity:.95}
-body.xr2:not(.bn2) #gflt .flpx.s0{stroke:#4aa6d6;fill:#2a6fa8;fill-opacity:.5}body.xr2:not(.bn2) #gflt .flpx.s1{stroke:#7cc8ee;fill:#2f93c8;fill-opacity:.46}
-body.xr2:not(.bn2) #gflt .flpx.s2{fill-opacity:.4}
-body.bn2 #gflt .flpx{fill-opacity:.24;stroke-opacity:.7;stroke-width:1.4px}body.bn2 #gflt .flpx.s0{stroke:#1b4f7a}body.bn2 #gflt .flpx.s3{stroke:#c99a2e}
-#gflt .flpc rect{fill:rgba(4,11,20,.9);stroke:var(--sb);stroke-width:1px}
-#gflt .flpc text{stroke-width:0}
-#gflt .flpc .n{fill:var(--st);font-size:10px;letter-spacing:.12em}
-#gflt .flpc .p{fill:#eef3fa;font-size:12px;letter-spacing:.02em}
-#gflt .flpc .dn{fill:#ff8a7f}#gflt .flpc .up{fill:#4ade80}
-#gflt .flpc.nh rect{stroke-dasharray:3 3}#gflt .flpc.nh .p{fill:#c7d6e2;font-size:10.5px}
+/* value (Map layers · 05): districts printed in dots against Creek Harbour (the patterns carry colour and size; filters.js flPxDefs) */
+#gflt .flpx{stroke-width:1px;stroke-opacity:.6;stroke-linejoin:round}
+#gflt .flpx.c2{stroke:#4aa6d6}#gflt .flpx.c1{stroke:#8fd0f2}#gflt .flpx.n{stroke:#c7d6e2}#gflt .flpx.w1{stroke:#f5c96b}#gflt .flpx.w2{stroke:#f59e0b}
+#gflt .flpx.ref{stroke:#f5b83d;stroke-width:1.8px;stroke-opacity:.95}
+#gflt .flpx.nh{stroke:#8aa0b4;stroke-dasharray:4 4;stroke-opacity:.7;stroke-width:1.1px}
+#gflt .flpxr{fill:none;stroke:#f5b83d;stroke-width:1px;stroke-opacity:.9;stroke-dasharray:1 4;stroke-linecap:round;transform:translateY(4px)}
+body.v2real #gflt .flpx{stroke-opacity:.75}
+body.xr2:not(.bn2) #gflt .flpx{stroke-opacity:.85}
+body.bn2 #gflt .flpx{stroke:#1b2130;stroke-opacity:.55}body.bn2 #gflt .flpx.ref{stroke:#b07a10;stroke-opacity:1}
+body.bn2 #gflt .flhtp.c2 circle,body.bn2 #gflt .flhtp.c2 rect{fill:#2f86bf}body.bn2 #gflt .flhtp.c1 circle,body.bn2 #gflt .flhtp.c1 rect{fill:#4aa6d6}
+body.bn2 #gflt .flhtp.n circle{fill:#7d93a6}body.bn2 #gflt .flhtp.w1 circle,body.bn2 #gflt .flhtp.w1 rect{fill:#c99a2e}body.bn2 #gflt .flhtp.w2 circle,body.bn2 #gflt .flhtp.w2 rect{fill:#d97a06}
+body.bn2 #gflt .flhtp.ref circle,body.bn2 #gflt .flhtp.ref rect{fill:#b07a10}
+/* the value tag: class diamond, name, DEMO, price, change, the bar against Creek Harbour with its gold tick */
+#gflt .flvt{--vc:#4aa6d6}
+#gflt .flvt .pl{fill:rgba(6,16,28,.95);stroke:var(--vc);stroke-opacity:.6;stroke-width:1px}
+#gflt .flvt .dm,#gflt .flvt .dt{fill:var(--vc)}#gflt .flvt .ld{stroke:var(--vc);stroke-opacity:.7;stroke-width:1px}
+#gflt .flvt text{stroke-width:0}
+#gflt .flvt .nm{fill:var(--vc);font-size:9.5px;letter-spacing:.14em}
+#gflt .flvt .de{fill:#ff8a7f;font-size:8px;letter-spacing:.1em;text-anchor:end}
+#gflt .flvt .pr{fill:#eef3fa;font:700 23px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flvt .un{fill:#7d93a6;font-size:8.5px;letter-spacing:.08em}
+#gflt .flvt .ch{font-size:11px;letter-spacing:0;text-anchor:end}#gflt .flvt .ch.dn{fill:#ff8a7f}#gflt .flvt .ch.up{fill:#4ade80}
+#gflt .flvt .tk{fill:rgba(255,255,255,.1)}#gflt .flvt .fb{fill:var(--vc)}#gflt .flvt .gt{fill:#f5b83d}
+#gflt .flvt .rl{fill:#7d93a6;font-size:8.5px;letter-spacing:.06em;text-anchor:end}
+body.xr2:not(.bn2) #gflt .flvt .pl{fill:rgba(4,14,26,.86);stroke-opacity:.75}
+body.bn2 #gflt .flvt .pl{fill:#fff;stroke:#1b2130;stroke-opacity:1}body.bn2 #gflt .flvt .nm,body.bn2 #gflt .flvt .pr{fill:#1b2130}
+body.bn2 #gflt .flvt .un,body.bn2 #gflt .flvt .rl{fill:#5b6575}body.bn2 #gflt .flvt .de,body.bn2 #gflt .flvt .ch.dn{fill:#c2412d}body.bn2 #gflt .flvt .ch.up{fill:#15803d}
+body.bn2 #gflt .flvt .tk{fill:#e3e6ea}body.bn2 #gflt .flvt .ld{stroke:#1b2130}
+/* yield gauges (Map layers · 06): cyan above Creek Harbour's 5.56%, orange below, a gold tick at it */
+#gflt .flyg{--gc:#38e1ff}#gflt .flyg.dn{--gc:#fb923c}
+#gflt .flyg .ga{fill:none;stroke:var(--gc);stroke-width:1.2px;stroke-opacity:.8}
+#gflt .flyg .gu{display:none;stroke:rgba(4,11,20,.6);stroke-width:3.4px}body.v2real #gflt .flyg .gu{display:inline}
+#gflt .flyg .gs{stroke:var(--gc);stroke-width:1.3px;stroke-opacity:.8}
+#gflt .flyg .go{display:none;fill:none;stroke:var(--gc);stroke-width:7px;stroke-opacity:.12}body.xr2:not(.bn2) #gflt .flyg .go{display:inline}
+#gflt .flyg .gp{fill:#0a1626;stroke:var(--gc);stroke-width:1px;stroke-opacity:.5}
+#gflt .flyg .gt{fill:none;stroke:var(--gc);stroke-width:2.8px;stroke-opacity:.22}
+#gflt .flyg .gv{fill:none;stroke:var(--gc);stroke-width:2.8px}
+#gflt .flyg .gr{stroke:#f5b83d;stroke-width:1.8px}
+#gflt .flyg text{stroke-width:0;text-anchor:middle}
+#gflt .flyg .gn{fill:#eef3fa;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flyg .gc{fill:#7d93a6;font-size:7.5px;letter-spacing:0}
+#gflt .flyg .gd{fill:#ff8a7f;font-size:7.5px;letter-spacing:.1em;text-anchor:start;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px}
+body.xr2:not(.bn2) #gflt .flyg .gp{fill:rgba(4,16,30,.78)}
+body.bn2 #gflt .flyg{--gc:#0a6fae}body.bn2 #gflt .flyg.dn{--gc:#c2410c}
+body.bn2 #gflt .flyg .gp{fill:#fff}body.bn2 #gflt .flyg .gn{fill:#1b2130}body.bn2 #gflt .flyg .gd{fill:#c2412d;stroke:#fff}
 #gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:7px;stroke-opacity:.22;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3px}

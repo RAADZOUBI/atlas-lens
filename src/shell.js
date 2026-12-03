@@ -590,7 +590,7 @@ function v2CoList(j){
 function v2Callouts(C,j){
   if(!v2On())return;
   const root=$('#v2co');if(!root)return;
-  V2.box=[];V2.skip.clear();V2.taken=null;
+  V2.box=[];V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}

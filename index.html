@@ -1096,7 +1096,8 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   .flch i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #22c58b}
   .flch i.cd{width:12px;height:7px;border-radius:50%;border:1.5px dotted #38e1ff}
   .flch i.cb{width:14px;height:0;border-top:2px dashed #6f9cf0}
-  .flch i.cp{width:14px;height:6px;background:linear-gradient(90deg,#1b4f7a,#38c4e8,#f5c96b,#f59e0b)}
+  .flch i.cp{width:14px;height:8px;background:radial-gradient(circle,#4aa6d6 1px,transparent 1.4px) 0 0/4px 4px,radial-gradient(circle,#f5c96b 1.6px,transparent 2px) 8px 0/6px 6px no-repeat}
+  .flch i.cy{width:10px;height:10px;border-radius:50%;border:2px solid #38e1ff;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(245,184,61,.0)}
   .flch i.cc{font-size:9px;color:#ff8a7f}
   .flch i.cs{width:9px;height:9px;background:#f5b83d;box-shadow:4px 0 0 #a78bfa}
   .flch button[aria-pressed="false"] i{opacity:.55}
@@ -1303,8 +1304,9 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flrw.ni{grid-template-columns:32px minmax(0,1fr) auto}
 .flrw .flx{grid-column:2/-1;margin-top:2px}
 .flrw.off .flx{opacity:.45}
-.flbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flbar i{height:8px}
-.flbk{display:flex;justify-content:space-around;margin-top:4px;font:500 9.5px "IBM Plex Mono",monospace;color:#9fb6c8}
+.flht{display:flex;justify-content:space-between;gap:4px}
+.flht>span{display:grid;gap:3px;justify-items:center;font:500 8.5px "IBM Plex Mono",monospace;color:#9fb6c8}.flht svg{display:block}
+.fli .gp{fill:#0a1626;stroke:#38e1ff;stroke-opacity:.5}.fli .gt{fill:none;stroke:#38e1ff;stroke-opacity:.22;stroke-width:2.2}.fli .gv{fill:none;stroke:#38e1ff;stroke-width:2.2}.fli .gr{stroke:#f5b83d;stroke-width:1.6}
 .flx small{display:block;margin-top:5px;font:400 9.5px/1.35 "IBM Plex Mono",monospace;color:#7d93a6}
 .flyr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 9.5px "IBM Plex Mono",monospace}
 .flyr span{padding:2px 6px;border:1px solid var(--yc);color:var(--yt)}
@@ -1312,22 +1314,51 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#ff8a7f}
 .fli .b{fill:none;stroke:#6f9cf0;stroke-width:2.2;stroke-dasharray:5 3}.fli .bs{fill:#040b14;stroke:#6f9cf0;stroke-width:2.2}
 /* on the map: price by district, the Blue Line, building sites by handover year */
-#gflt .flpx{stroke-width:1.1px;fill-opacity:.2;stroke-opacity:.7;stroke-linejoin:round}
-#gflt .flpx.s0{fill:#1b4f7a;stroke:#2f6fa5}#gflt .flpx.s1{fill:#227fae;stroke:#4aa6d6}#gflt .flpx.s2{fill:#38c4e8;stroke:#38c4e8}
-#gflt .flpx.s3{fill:#f5c96b;stroke:#f5c96b}#gflt .flpx.s4{fill:#f59e0b;stroke:#f59e0b}
-#gflt .flpx.isl{stroke-width:1.8px;stroke-opacity:.95}
-#gflt .flpx.nh{fill:url(#flhatch);fill-opacity:1;stroke:#6f8aa0;stroke-dasharray:4 4;stroke-opacity:.5}
-body.v2real #gflt .flpx{fill-opacity:.24;stroke-opacity:.85}
-body.xr2:not(.bn2) #gflt .flpx{fill-opacity:.36;stroke-width:1.4px;stroke-opacity:.95}
-body.xr2:not(.bn2) #gflt .flpx.s0{stroke:#4aa6d6;fill:#2a6fa8;fill-opacity:.5}body.xr2:not(.bn2) #gflt .flpx.s1{stroke:#7cc8ee;fill:#2f93c8;fill-opacity:.46}
-body.xr2:not(.bn2) #gflt .flpx.s2{fill-opacity:.4}
-body.bn2 #gflt .flpx{fill-opacity:.24;stroke-opacity:.7;stroke-width:1.4px}body.bn2 #gflt .flpx.s0{stroke:#1b4f7a}body.bn2 #gflt .flpx.s3{stroke:#c99a2e}
-#gflt .flpc rect{fill:rgba(4,11,20,.9);stroke:var(--sb);stroke-width:1px}
-#gflt .flpc text{stroke-width:0}
-#gflt .flpc .n{fill:var(--st);font-size:10px;letter-spacing:.12em}
-#gflt .flpc .p{fill:#eef3fa;font-size:12px;letter-spacing:.02em}
-#gflt .flpc .dn{fill:#ff8a7f}#gflt .flpc .up{fill:#4ade80}
-#gflt .flpc.nh rect{stroke-dasharray:3 3}#gflt .flpc.nh .p{fill:#c7d6e2;font-size:10.5px}
+/* value (Map layers · 05): districts printed in dots against Creek Harbour (the patterns carry colour and size; filters.js flPxDefs) */
+#gflt .flpx{stroke-width:1px;stroke-opacity:.6;stroke-linejoin:round}
+#gflt .flpx.c2{stroke:#4aa6d6}#gflt .flpx.c1{stroke:#8fd0f2}#gflt .flpx.n{stroke:#c7d6e2}#gflt .flpx.w1{stroke:#f5c96b}#gflt .flpx.w2{stroke:#f59e0b}
+#gflt .flpx.ref{stroke:#f5b83d;stroke-width:1.8px;stroke-opacity:.95}
+#gflt .flpx.nh{stroke:#8aa0b4;stroke-dasharray:4 4;stroke-opacity:.7;stroke-width:1.1px}
+#gflt .flpxr{fill:none;stroke:#f5b83d;stroke-width:1px;stroke-opacity:.9;stroke-dasharray:1 4;stroke-linecap:round;transform:translateY(4px)}
+body.v2real #gflt .flpx{stroke-opacity:.75}
+body.xr2:not(.bn2) #gflt .flpx{stroke-opacity:.85}
+body.bn2 #gflt .flpx{stroke:#1b2130;stroke-opacity:.55}body.bn2 #gflt .flpx.ref{stroke:#b07a10;stroke-opacity:1}
+body.bn2 #gflt .flhtp.c2 circle,body.bn2 #gflt .flhtp.c2 rect{fill:#2f86bf}body.bn2 #gflt .flhtp.c1 circle,body.bn2 #gflt .flhtp.c1 rect{fill:#4aa6d6}
+body.bn2 #gflt .flhtp.n circle{fill:#7d93a6}body.bn2 #gflt .flhtp.w1 circle,body.bn2 #gflt .flhtp.w1 rect{fill:#c99a2e}body.bn2 #gflt .flhtp.w2 circle,body.bn2 #gflt .flhtp.w2 rect{fill:#d97a06}
+body.bn2 #gflt .flhtp.ref circle,body.bn2 #gflt .flhtp.ref rect{fill:#b07a10}
+/* the value tag: class diamond, name, DEMO, price, change, the bar against Creek Harbour with its gold tick */
+#gflt .flvt{--vc:#4aa6d6}
+#gflt .flvt .pl{fill:rgba(6,16,28,.95);stroke:var(--vc);stroke-opacity:.6;stroke-width:1px}
+#gflt .flvt .dm,#gflt .flvt .dt{fill:var(--vc)}#gflt .flvt .ld{stroke:var(--vc);stroke-opacity:.7;stroke-width:1px}
+#gflt .flvt text{stroke-width:0}
+#gflt .flvt .nm{fill:var(--vc);font-size:9.5px;letter-spacing:.14em}
+#gflt .flvt .de{fill:#ff8a7f;font-size:8px;letter-spacing:.1em;text-anchor:end}
+#gflt .flvt .pr{fill:#eef3fa;font:700 23px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flvt .un{fill:#7d93a6;font-size:8.5px;letter-spacing:.08em}
+#gflt .flvt .ch{font-size:11px;letter-spacing:0;text-anchor:end}#gflt .flvt .ch.dn{fill:#ff8a7f}#gflt .flvt .ch.up{fill:#4ade80}
+#gflt .flvt .tk{fill:rgba(255,255,255,.1)}#gflt .flvt .fb{fill:var(--vc)}#gflt .flvt .gt{fill:#f5b83d}
+#gflt .flvt .rl{fill:#7d93a6;font-size:8.5px;letter-spacing:.06em;text-anchor:end}
+body.xr2:not(.bn2) #gflt .flvt .pl{fill:rgba(4,14,26,.86);stroke-opacity:.75}
+body.bn2 #gflt .flvt .pl{fill:#fff;stroke:#1b2130;stroke-opacity:1}body.bn2 #gflt .flvt .nm,body.bn2 #gflt .flvt .pr{fill:#1b2130}
+body.bn2 #gflt .flvt .un,body.bn2 #gflt .flvt .rl{fill:#5b6575}body.bn2 #gflt .flvt .de,body.bn2 #gflt .flvt .ch.dn{fill:#c2412d}body.bn2 #gflt .flvt .ch.up{fill:#15803d}
+body.bn2 #gflt .flvt .tk{fill:#e3e6ea}body.bn2 #gflt .flvt .ld{stroke:#1b2130}
+/* yield gauges (Map layers · 06): cyan above Creek Harbour's 5.56%, orange below, a gold tick at it */
+#gflt .flyg{--gc:#38e1ff}#gflt .flyg.dn{--gc:#fb923c}
+#gflt .flyg .ga{fill:none;stroke:var(--gc);stroke-width:1.2px;stroke-opacity:.8}
+#gflt .flyg .gu{display:none;stroke:rgba(4,11,20,.6);stroke-width:3.4px}body.v2real #gflt .flyg .gu{display:inline}
+#gflt .flyg .gs{stroke:var(--gc);stroke-width:1.3px;stroke-opacity:.8}
+#gflt .flyg .go{display:none;fill:none;stroke:var(--gc);stroke-width:7px;stroke-opacity:.12}body.xr2:not(.bn2) #gflt .flyg .go{display:inline}
+#gflt .flyg .gp{fill:#0a1626;stroke:var(--gc);stroke-width:1px;stroke-opacity:.5}
+#gflt .flyg .gt{fill:none;stroke:var(--gc);stroke-width:2.8px;stroke-opacity:.22}
+#gflt .flyg .gv{fill:none;stroke:var(--gc);stroke-width:2.8px}
+#gflt .flyg .gr{stroke:#f5b83d;stroke-width:1.8px}
+#gflt .flyg text{stroke-width:0;text-anchor:middle}
+#gflt .flyg .gn{fill:#eef3fa;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
+#gflt .flyg .gc{fill:#7d93a6;font-size:7.5px;letter-spacing:0}
+#gflt .flyg .gd{fill:#ff8a7f;font-size:7.5px;letter-spacing:.1em;text-anchor:start;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px}
+body.xr2:not(.bn2) #gflt .flyg .gp{fill:rgba(4,16,30,.78)}
+body.bn2 #gflt .flyg{--gc:#0a6fae}body.bn2 #gflt .flyg.dn{--gc:#c2410c}
+body.bn2 #gflt .flyg .gp{fill:#fff}body.bn2 #gflt .flyg .gn{fill:#1b2130}body.bn2 #gflt .flyg .gd{fill:#c2412d;stroke:#fff}
 #gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:7px;stroke-opacity:.22;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3px}
@@ -8635,7 +8666,7 @@ function v2CoList(j){
 function v2Callouts(C,j){
   if(!v2On())return;
   const root=$('#v2co');if(!root)return;
-  V2.box=[];V2.skip.clear();V2.taken=null;
+  V2.box=[];V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
@@ -8700,7 +8731,7 @@ v2Init();
 // Prices: the Area prices card's medians (Creek Harbour, Downtown, Business Bay, Al Jaddaf); every other district DEMO.
 // Handover years of the building sites: DEMO (the sites are OpenStreetMap's construction land; their years are not in the lens yet).
 var FLREADY=false;   // var: read by hooks in earlier files (render, updGeo, xmFrame, xmUI, v2CoList, v2Render) before this file has run
-const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,
+const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,ygs:[],gy:null,df:null,pxr:null,pdf:0,pfl:0,
   D:null,px:null,su:null,bl:null,mld:0,gx:null,gs:null,gb:null,gc:null,gt:null,pxp:[],pxc:[],sup:[],sut:[],blp:[],bls:[],blr:null};
 const FLK=[['School','#e9eef7'],['Clinic','#f87070'],['Park','#22c58b'],['Shop','#6f97ff'],['Mosque','#d8c48c'],['Sport','#a78bfa']];
 const FLN=['Schools','Clinics','Parks','Shops','Mosques','Sport'];
@@ -8728,11 +8759,16 @@ function flArc(cx,cy,r,a0,a1){
 }
 const FLW=[5,10,15].map(t=>t*80/1.3),FLD=10*450/1.4;   // metres: the minutes back to a straight line
 // price in five steps (AED/ft²) and the colours of the handover years (the mockup's)
-const FLPS=['#1b4f7a','#227fae','#38c4e8','#f5c96b','#f59e0b'],FLPB=[1400,1800,2200,2500];
-const FLPT=[['#2f6fa5','#8fc3ea'],['#4aa6d6','#9fd4f0'],['#38c4e8','#a6ecff'],['#f5c96b','#ffe3a6'],['#f59e0b','#ffd08a']];
-const flStep=v=>FLPB.filter(b=>v>=b).length;
-const FLTAG=new Set(['Downtown Dubai','Business Bay']);
-const FLNM={'MBR- Al Merkad':'Al Merkad','Dubai International Airport':'DXB airport','Umm Hurair 1':'Umm Hurair'};   // OpenStreetMap's names, shortened for the chips   // the lens tags these itself (price and change): no second chip
+// value (design canvas, Map layers · 05): price against Creek Harbour in five classes, printed on the ground in dots; dot size is the price
+const FLVC={c2:['#4aa6d6','Much cheaper'],c1:['#8fd0f2','Cheaper'],n:['#c7d6e2','About the same'],w1:['#f5c96b','Dearer'],w2:['#f59e0b','Much dearer']},FLVK=['c2','c1','n','w1','w2'];
+const flRef=()=>MKT.m_dch[0];
+const flVcl=p=>{const r=(p-flRef())/flRef()*100;return r<=-20?'c2':r<-5?'c1':r<=5?'n':r<20?'w1':'w2'};
+const flDotR=p=>Math.max(.8,Math.min(2.8,.8+(p-1100)/1500*2));
+// yield (Map layers · 06): gross; Creek Harbour from the resale data (Q3 2026, 294 deals), every other district DEMO
+// (Downtown, Business Bay and Al Jaddaf as in the Gravity demo, demo.js GD)
+const FLYREF=5.56,FLYD={'Downtown Dubai':5.2,'Business Bay':6.1,'Al Jaddaf':7.0,'Nadd Al Hamar':7.2,'Al Garhoud':6.4,'Umm Ramool':7.4,'Port Saeed':6.8,'Umm Hurair':6.5,
+  'Bukadra':6.0,'Zabeel':5.3,'Oud Metha':6.6,'Al Karama':7.3,'Riggat Al Buteen':7.1,'Al Twar':7.0,'Nad Al Sheba':5.7,'MBR- Al Merkad':5.4,'Al Rashidiya':6.9,'Mirdif':6.2};
+const FLNM={'MBR- Al Merkad':'Al Merkad','Dubai International Airport':'DXB airport','Umm Hurair 1':'Umm Hurair','Downtown Dubai':'Downtown'};   // OpenStreetMap's names, shortened for the chips   // the lens tags these itself (price and change): no second chip
 // districts round home (OpenStreetMap's names): [AED/ft², change since spring (or the market key), flags]; d = DEMO, c = change DEMO, n = no homes
 const FLPX={'Downtown Dubai':[2363,'m_dt',''],'Business Bay':[1715,'m_bb',''],'Al Jaddaf':[1585,-4.1,'c'],
   'Nadd Al Hamar':[1240,-2.1,'d'],'Al Garhoud':[1380,-3.4,'d'],'Umm Ramool':[1150,-1.8,'d'],'Port Saeed':[1260,-2.6,'d'],'Umm Hurair':[1310,-3,'d'],
@@ -8767,10 +8803,10 @@ function flPx(){
   if(FL.px)return FL.px;const G=flGeo();if(!G)return null;const H=flHome(),out=[];
   for(const c of G.cm){const e=FLPX[c.n];if(!e)continue;const P=c.P.map(p=>xrS(p[0],p[1])),m=flMid(P);
     out.push({n:c.n,P,c:m,d:Math.hypot(m[0]-H[0],m[1]-H[1]),pr:e[0],ch:typeof e[1]==='string'?(k=>()=>MKT[k][1])(e[1]):(v=>()=>v)(e[1]),
-      dp:e[2]==='d',dc:e[2]==='d'||e[2]==='c',nh:e[2]==='n',st:flStep(e[0])})}
+      dp:e[2]==='d',dc:e[2]==='d'||e[2]==='c',nh:e[2]==='n',cls:e[2]==='n'?'nh':flVcl(e[0]),dr:flDotR(e[0]),yv:FLYD[c.n]??null,yd:true})}
   const I=MAP.island[0],P=[];for(let i=0;i+1<I.length;i+=2)P.push(xrS(I[i],I[i+1]));
-  out.push({n:'Creek Harbour',P,c:flMid(P),d:0,pr:MKT.m_dch[0],ch:()=>MKT.m_dch[1],dp:false,dc:false,nh:false,st:flStep(MKT.m_dch[0]),isl:true});
-  out.sort((a,b)=>b.d-a.d);FL.px=out;return out;   // far first: the near ones draw on top
+  out.push({n:'Creek Harbour',P,c:flMid(P),d:0,pr:MKT.m_dch[0],ch:()=>MKT.m_dch[1],dp:false,dc:false,nh:false,cls:'ref',dr:flDotR(MKT.m_dch[0]),yv:FLYREF,yd:false,isl:true});
+  out.sort((a,b)=>b.d-a.d);out.forEach((x,i)=>{x.i=i});FL.px=out;return out;   // far first: the near ones draw on top
 }
 // building sites (OpenStreetMap's construction land) within 4 km, with a DEMO handover year
 function flSu(){
@@ -8810,16 +8846,16 @@ function flPlan0(){
   ({kids:[0,2],teens:[0],retired:[1,4],single:[3],couple:[2,3]}[A.who]||[]).forEach(k=>lit.add(k));
   const care={school:0,health:1,park:2,shop:3,mosque:4}[A.care];if(care!=null)lit.add(care);
   const walk=use==='enduser'||use==='yield'||A.go==='foot'||A.go==='metro',drive=(use==='enduser'&&A.go!=='foot'&&A.go!=='metro')||A.go==='car';
-  const base=use==='enduser'?(A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:[0,2,1]):use==='yield'?['m',3,2]:inv?['px','m','sw']:[];
+  const base=use==='enduser'?(A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:[0,2,1]):use==='yield'?['yl','m',3,2]:inv?['px','m','sw']:[];
   const order=use==='enduser'||use==='yield'?[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3):base;
-  return {use,inv,lit,care,walk,drive,price:inv,chg:inv,blue:inv||use==='yield'||A.go==='metro',sup:inv,order,key:[use,A.who,A.go,A.care].join('|')};
+  return {use,inv,lit,care,walk,drive,price:inv,chg:inv,yld:use==='investor'||use==='yield',blue:inv||use==='yield'||A.go==='metro',sup:inv,order,key:[use,A.who,A.go,A.care].join('|')};
 }
 function flPlan(){
   const P=flPlan0();if(!P)return null;
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
-  const b=k=>o[k]!=null?o[k]:P[k],R={use:P.use,inv:P.inv,lit,care:P.care,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),blue:b('blue'),sup:b('sup'),key:P.key+'|'+JSON.stringify(o)};
-  R.order=P.order.filter(k=>k==='px'?R.price:k==='sw'?R.sup:k==='m'?(!P.inv||R.blue):lit.has(k));
+  const b=k=>o[k]!=null?o[k]:P[k],R={use:P.use,inv:P.inv,lit,care:P.care,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),key:P.key+'|'+JSON.stringify(o)};
+  R.order=P.order.filter(k=>k==='px'?R.price:k==='sw'?R.sup:k==='yl'?R.yld:k==='m'?(!P.inv||R.blue):lit.has(k));
   return R;
 }
 // how many of each kind round home: schools and clinics to 3 km, the rest to 1.5 km
@@ -8838,15 +8874,16 @@ function flSel(P){
   byK.forEach((a,k)=>{a.sort((u,v)=>u.d-v.d);const on=P.lit.has(k);
     a.slice(0,on?10:6).forEach(p=>FL.sel.push({p,k,on,dr:k<2&&P.drive}))});
   FL.nm=byK.map((a,k)=>a[0]?(k<2&&P.drive?xmDrive(a[0].d):xmWalk(a[0].d)):null);
-  FL.focus=P.order.map(k=>k==='m'?{m:true}:k==='px'?{px:true}:k==='sw'?{sw:true}:byK[k]&&byK[k][0]?{p:byK[k][0],k,dr:k<2&&P.drive}:null).filter(Boolean);
+  FL.focus=P.order.map(k=>k==='m'?{m:true}:k==='px'?{px:true}:k==='sw'?{sw:true}:k==='yl'?{yl:true}:byK[k]&&byK[k][0]?{p:byK[k][0],k,dr:k<2&&P.drive}:null).filter(Boolean);
   FL.sel.sort((a,b)=>(a.on-b.on)||(b.p.d-a.p.d));   // faint first, far first: the near and lit ones draw on top
   FL.key=key;return FL;
 }
 function flOn(){if(!FLREADY||!document.body.classList.contains('lk2'))return false;return !!flPlan()}
 // the layer belongs here: at the district in every mood, where the camera looks down on the ground, and with the free camera
 // of X-ray and Bones at any stop (from Creek Waters 2 on the film's camera is low: the rings would read as lines across the picture)
-function flStop(j){if(!flOn())return false;return j===1||!!XF.C||(j===0&&flPlan().inv)}
+function flStop(j){if(!flOn())return false;const P=flPlan();return j===1||!!XF.C||(j===0&&(P.inv||P.use==='yield'))}
 function flShow(j){return flStop(j)&&!flying&&!scrubbing}
+function flSkipTags(j){const P=flShow(j)&&flPlan();if(P&&P.price)for(const id of ['m_dch','m_dt','m_bb','m_jd'])V2.skip.add(id)}
 // the free camera came or went (xmUI), or a switch moved: the cards follow
 function flSync(){if(FLREADY&&v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}}
 // the three numbered points for this buyer (v2CoList asks first); null keeps the stop's own story
@@ -8859,6 +8896,9 @@ function flFocusList(){
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
       return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${yy}`,s:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy}}
+    if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
+      return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#38e1ff',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
+        h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · gold tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
       return {at:v2FestP,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
@@ -8920,25 +8960,84 @@ const flShowEl=e=>{if(e.style.display)e.style.display=''};
 const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
 
 // ---- the investor's layers ----
-function flDrawPx(C,P,B){
+// one dot pattern per district (its class colour, its price as the dot's size), flattened like the ground under the camera
+function flPxDefs(L,fl){
+  if(!FL.pdf){FL.pdf=1;
+    for(const x of L){if(x.nh)continue;const col=x.isl?'#f5b83d':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:7,height:7,patternUnits:'userSpaceOnUse'});
+      p.append(flSv('rect',{width:7,height:7,fill:col,'fill-opacity':.05}),flSv('circle',{cx:3.5,cy:3.5,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:.95}));FL.df.appendChild(p)}}
+  const f=Math.max(.45,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
+}
+// a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its gold tick
+function flVtag(){
+  const g=flSv('g',{class:'flvt'}),ld=flSv('line',{class:'ld'}),dt=flSv('circle',{class:'dt',r:2.6}),pl=flSv('rect',{class:'pl',width:184,height:62}),
+    dm=flSv('polygon',{class:'dm',points:'10,7 15,12 10,17 5,12'}),nm=flSv('text',{class:'nm',x:21,y:15.5}),de=flSv('text',{class:'de',x:175,y:15.5}),
+    pr=flSv('text',{class:'pr',x:10,y:40}),un=flSv('text',{class:'un',y:39}),ch=flSv('text',{class:'ch',x:175,y:39}),
+    tk=flSv('rect',{class:'tk',x:10,y:49,width:96,height:3}),fb=flSv('rect',{class:'fb',y:49,height:3}),gt=flSv('rect',{class:'gt',x:57.4,y:46,width:1.2,height:9}),rl=flSv('text',{class:'rl',x:175,y:54});
+  g.append(ld,dt,pl,dm,nm,de,pr,un,ch,tk,fb,gt,rl);Object.assign(g,{_ld:ld,_dt:dt,_nm:nm,_de:de,_pr:pr,_un:un,_ch:ch,_fb:fb,_rl:rl});return g;
+}
+function flVtagSet(g,x,chg){
+  const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#f5b83d':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls].join('|');
+  if(g._k===k)return;g._k=k;g.setAttribute('class','flvt '+cls);g.style.setProperty('--vc',col);
+  g._nm.textContent=(FLNM[x.n]||x.n).toUpperCase();g._de.textContent=x.dp?'DEMO':x.dc&&cv!=null?'CHANGE DEMO':'';
+  const p=fmI(x.pr);g._pr.textContent=p;g._un.setAttribute('x',(13+p.replace(',','').length*11.2+(p.includes(',')?4:0)).toFixed(1));g._un.textContent='AED/FT²';
+  g._ch.textContent=cv==null?'':flPct(cv);g._ch.setAttribute('class','ch '+(cv<0?'dn':'up'));
+  const L=ref?0:Math.max(-48,Math.min(48,rel/50*48));g._fb.setAttribute('x',(58+Math.min(0,L)).toFixed(1));g._fb.setAttribute('width',Math.abs(L).toFixed(1));
+  g._rl.textContent=ref?'REFERENCE':`${rel>0?'+':'−'}${Math.abs(rel).toFixed(0)}% VS CREEK H.`;
+}
+function flDrawPx(C,P,B,fl,j){
   const L=P.price&&flPx();let n=0,m=0;
-  if(L){
+  if(L){flPxDefs(L,fl);
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
-      el.setAttribute('d',r.d);const k='flpx '+(x.nh?'nh':'s'+x.st)+(x.isl?' isl':'');if(el._k!==k){el._k=k;el.setAttribute('class',k)}flShowEl(el)}
-    // names with price and change: the nearest five in view that are wide enough on screen, none over a callout or another chip
-    const cand=L.filter(x=>!x.isl&&!FLTAG.has(x.n)&&x._r).sort((a,b)=>a.d-b.d),mx=isPhone()?3:5;
-    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||c.a<9000)continue;const q={X:c.x,Y:c.y};
-      const nm=x.nh?'NO HOMES':(FLNM[x.n]||x.n).toUpperCase()+(x.dp?' · DEMO':''),cv=x.ch(),ch=P.chg&&!x.nh?flPct(cv):'',pr=x.nh?(FLNM[x.n]||x.n):fmI(x.pr),w=Math.max(nm.length*7.1,(pr.length+(ch?ch.length+1:0))*7.3)+18,b={x:q.X-w/2,y:q.Y-16,w,h:32};
-      if(!flFree(b,B))continue;B.push(b);
-      const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,()=>{const g=flSv('g',{class:'flpc'}),r=flSv('rect',{y:-16,height:32}),t=flSv('text',{class:'n',y:-3}),u=flSv('text',{class:'p',y:12}),
-        a=flSv('tspan',{}),c=flSv('tspan',{dx:7});u.append(a,c);g.append(r,t,u);g._r=r;g._t=t;g._u=u;g._a=a;g._c=c;return g});m++;
-      const k=nm+'|'+pr+'|'+ch+'|'+x.st;
-      if(g._k!==k){g._k=k;g.style.setProperty('--sb',x.nh?'rgba(111,138,160,.6)':FLPT[x.st][0]);g.style.setProperty('--st',x.nh?'#9fb6c8':FLPT[x.st][1]);g.setAttribute('class','flpc'+(x.nh?' nh':''));g._r.setAttribute('x',(-w/2).toFixed(1));g._r.setAttribute('width',w.toFixed(1));
-        g._t.setAttribute('x',(-w/2+9).toFixed(1));g._t.textContent=nm;g._u.setAttribute('x',(-w/2+9).toFixed(1));g._a.textContent=pr;g._c.textContent=ch;
-        g._c.setAttribute('class',ch?(cv<0?'dn':'up'):'')}
-      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}
-  }
+      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;if(el._k!==k){el._k=k;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls));el.setAttribute('fill',x.nh?'url(#flhatch)':`url(#flht${x.i})`)}flShowEl(el)}
+    const isl=L.find(x=>x.isl);FL.pxr.setAttribute('d',isl&&isl._r?isl._r.d:'');
+    // value tags: the nearest districts in view, clear of everything placed; at the district stop only a couple (Map layers · 02: value is the city's layer)
+    const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
+    const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
+    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);if(!c||(!x.isl&&c.a<9000))continue;
+      let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48]]){
+        const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
+      if(!at)continue;const [bx,off]=at;B.push(bx);
+      const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg);
+      // off its district: a leader to the district's point
+      const px=(c.x-bx.x)/sc,py=(c.y-bx.y)/sc,qx=Math.max(0,Math.min(184,px)),qy=Math.max(0,Math.min(62,py));
+      for(const e of [g._ld,g._dt])e.style.display=off?'':'none';
+      if(off){g._ld.setAttribute('x1',px.toFixed(1));g._ld.setAttribute('y1',py.toFixed(1));g._ld.setAttribute('x2',qx.toFixed(1));g._ld.setAttribute('y2',qy.toFixed(1));g._dt.setAttribute('cx',px.toFixed(1));g._dt.setAttribute('cy',py.toFixed(1))}
+      g.setAttribute('transform',`translate(${bx.x.toFixed(1)},${bx.y.toFixed(1)})${sc!==1?` scale(${sc})`:''}`);flShowEl(g)}
+  }else FL.pxr.setAttribute('d','');
   flHide(FL.pxp,n);flHide(FL.pxc,m);
+}
+// yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
+// a gold tick at Creek Harbour's 5.56% on every one; cyan above Creek Harbour, orange below
+const flGr=yv=>Math.max(10,Math.min(30,11+(yv-4)*4.2));
+const flGaugeH=(Y,r)=>Math.round(Math.max(r+8,Math.min(34+r,Y-LW.t-r-14)));
+function flGauge(){
+  const g=flSv('g',{class:'flyg'}),a=flSv('ellipse',{class:'ga',rx:7,ry:2.6}),u=flSv('line',{class:'gu',x1:0,y1:-1,x2:0,y2:-20}),s=flSv('line',{class:'gs',x1:0,y1:-2,x2:0,y2:-20}),h=flSv('g',{}),
+    o=flSv('circle',{class:'go'}),pl=flSv('circle',{class:'gp'}),t=flSv('path',{class:'gt'}),v=flSv('path',{class:'gv'}),rf=flSv('line',{class:'gr'}),n=flSv('text',{class:'gn'}),pc=flSv('text',{class:'gc'}),dm=flSv('text',{class:'gd'});
+  h.append(o,pl,t,v,rf,n,pc,dm);g.append(a,u,s,h);Object.assign(g,{_a:a,_u:u,_s:s,_h:h,_o:o,_p:pl,_t:t,_v:v,_rf:rf,_n:n,_pc:pc,_dm:dm});return g;
+}
+function flGaugeSet(g,yv,demo,H,r,fl){
+  const k=[yv,demo,H,r.toFixed(1),fl].join('|');if(g._k===k)return;g._k=k;
+  g.setAttribute('class','flyg '+(yv>=FLYREF?'up':'dn'));g._a.setAttribute('ry',(7*fl).toFixed(2));
+  g._h.setAttribute('transform',`translate(0,${-H})`);g._u.setAttribute('y2',(-(H-r-4)).toFixed(1));g._s.setAttribute('y2',(-(H-r-4)).toFixed(1));
+  const R=+(r+4).toFixed(1);g._o.setAttribute('r',R);g._p.setAttribute('r',r.toFixed(1));
+  g._t.setAttribute('d',flArc(0,0,R,-135,135));g._v.setAttribute('d',flArc(0,0,R,-135,-135+270*Math.min(yv/10,1)));
+  const a=-135+270*FLYREF/10,p0=flPol(a,r+.5),p1=flPol(a,r+8.5);
+  g._rf.setAttribute('x1',p0[0].toFixed(1));g._rf.setAttribute('y1',p0[1].toFixed(1));g._rf.setAttribute('x2',p1[0].toFixed(1));g._rf.setAttribute('y2',p1[1].toFixed(1));
+  const fs=Math.max(10,r*.78);g._n.setAttribute('y',(fs*.36).toFixed(1));g._n.style.fontSize=fs.toFixed(1)+'px';g._n.textContent=yv.toFixed(1);
+  g._pc.setAttribute('y',(fs*.36+9.5).toFixed(1));g._pc.textContent='%';
+  g._dm.setAttribute('x',(r+7).toFixed(1));g._dm.setAttribute('y','3');g._dm.textContent=demo?'DEMO':'';
+}
+function flDrawYd(C,P,B,fl){
+  const L=P.yld&&flPx();let m=0;
+  if(L){const ph=isPhone(),sc=ph?.8:1,mx=ph?2:4;
+    const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
+    for(const x of cand){if(m>=mx)break;const q=prj(C,[x.c[0],x.c[1],0]);if(!q.front||!inLW(q.X,q.Y,20))continue;
+      const r=flGr(x.yv)*sc,Hf=flGaugeH(q.Y,r),e=r+9,dw=x.yd?28:0;let H=null;
+      for(const h of Hf>r+8?[Hf,r+8]:[Hf]){const b={x:q.X-e,y:q.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;B.push(b,{x:q.X-8,y:q.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
+      if(H==null)continue;
+      const g=FL.ygs[m]||flPool(FL.gy,FL.ygs,flGauge);m++;flGaugeSet(g,x.yv,x.yd,H,r,fl);
+      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
+  flHide(FL.ygs,m);
 }
 function flDrawBl(C,P){
   const L=P.blue&&flBl();let n=0,m=0;
@@ -9065,17 +9164,17 @@ function flDraw(C,j){
   FL.g.style.display='';flBnSites(P);
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
   const B=[...(V2.taken||V2.box||[]),...(typeof MT!=='undefined'&&MT.box&&document.body.classList.contains('xr2')?MT.box:[]),...(CONBOX?[CONBOX]:[])],city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
+  // the camera's flattening of the ground, for the anchors, home's rings and the price dots (a 12 m circle round home, projected)
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let a=0;a<8;a++){const q=prj(C,[H[0]+12*Math.cos(a*Math.PI/4),H[1]+12*Math.sin(a*Math.PI/4),0]);if(q.front){x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y)}}
+  const fl=x1>x0?Math.round(Math.min(1,Math.max(.2,(y1-y0)/(x1-x0)))*20)/20:.38;
   const box=(q,Hm,e)=>({x:q.X-e,y:q.Y-Hm-e,w:2*e,h:2*e});
   // the story's places first: their heads are kept before anything else is placed
   const fx=new Set(F.focus.filter(f=>f.p).map(f=>f.p)),vis=[],I=[];
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
-  // then value tags, the Blue Line, supply tags
-  flDrawPx(C,P,B);flDrawBl(C,P);flDrawSu(C,P,B);
+  // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
+  flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawBl(C,P);flDrawSu(C,P,B);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
-  // the camera's flattening of the ground, for the anchors and home's rings (a 12 m circle round home, projected)
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let a=0;a<8;a++){const q=prj(C,[H[0]+12*Math.cos(a*Math.PI/4),H[1]+12*Math.sin(a*Math.PI/4),0]);if(q.front){x0=Math.min(x0,q.X);x1=Math.max(x1,q.X);y0=Math.min(y0,q.Y);y1=Math.max(y1,q.Y)}}
-  const fl=x1>x0?Math.round(Math.min(1,Math.max(.2,(y1-y0)/(x1-x0)))*20)/20:.38;
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
   // a head with no room comes down its mast, and with still none steps out (its anchor stays on the ground)
@@ -9110,13 +9209,19 @@ const FLRI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hid
 const FLDI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="d" cx="12" cy="12" rx="10.5" ry="6"></ellipse><path class="d2" d="M4 16l6-4 5 1 6-5"></path></svg>';
 const FLBI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M1 15l22-6"></path><circle class="bs" cx="12" cy="12" r="5"></circle></svg>';
 const flIc=(k,mn)=>`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="--pc:${FLK[k][1]}">${mn!=null?`<circle class="dt" cx="12" cy="12" r="10.8"></circle><path class="da" d="${flArc(12,12,10.8,0,360*Math.min(mn,15)/15)}"></path>`:''}<circle class="o" cx="12" cy="12" r="${mn!=null?7.6:10}"></circle><g class="gl" transform="translate(${mn!=null?6.9:5.2},${mn!=null?6.9:5.2}) scale(${mn!=null?.64:.85})">${FLG[k]}</g></svg>`;
-const flLegend=()=>`<div class="flx"><div class="flbar">${FLPS.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="flbk">${FLPB.map(v=>`<span>${fmI(v)}</span>`).join('')}</div>`+
-  `<small>Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf · other districts DEMO</small></div>`;
+// the key: five swatches of dots, much cheaper to much dearer than Creek Harbour
+const flSwatch=k=>{const r={c2:1,c1:1.45,n:1.55,w1:2,w2:2.6}[k],c=FLVC[k][0];let d='';for(let y=3.5;y<16;y+=7)for(let x=3.5;x<46;x+=7)d+=`<circle cx="${x}" cy="${y}" r="${r}"></circle>`;
+  return `<span><svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><rect width="46" height="16" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".5"></rect><g fill="${c}">${d}</g></svg>${{c2:'−20%',c1:'−5',n:'±5',w1:'+5',w2:'+20%'}[k]}</span>`};
+const flLegend=()=>`<div class="flx"><div class="flht" role="img" aria-label="Dots: much cheaper, cheaper, about the same, dearer, much dearer than Creek Harbour">${FLVK.map(flSwatch).join('')}</div>`+
+  `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (gold). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
+const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Gold tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Cyan above it, orange below. Other districts DEMO</small></div>`;
+const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',ks=[...new Set([...(P0.care!=null?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
-  if(P0.inv){R.push({id:'price',on:P.price,lab:'Price by district',n:'Price by district',m:'AED/ft²',x:flLegend()});
+  if(P0.inv){R.push({id:'price',on:P.price,lab:'Price against Creek Harbour',n:'Price against Creek Harbour',m:'AED/ft²',x:flLegend()});
     R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true">▼▲</span>',n:'Change since spring',m:'%'})}
+  if(P0.yld||P.yld)R.push({id:'yld',on:P.yld,lab:'Gross yield',ic:FLGI,n:'Gross yield',m:'size = %',x:flYLegend()});
   ks.forEach(k=>{const on=P.lit.has(k);R.push({id:'k'+k,on,lab:FLN[k],ic:flIc(k,on&&FL.nm?FL.nm[k]:null),n:FLN[k]+(k===P0.care?' <em>· matters most</em>':''),m:on?(cnt?`${cnt[k]} · ${rad(k)}`:rad(k)):'faint'})});
   if(P0.walk||P.walk)R.push({id:'walk',on:P.walk,lab:'Walk rings',ic:FLRI,n:'Walk rings',m:'5 · 10 · 15 min'});
   const sch=(A.who==='kids'||A.who==='teens')&&P0.lit.has(0)?'School run':'Drive ring';
@@ -9135,7 +9240,7 @@ function flPanel(j){
   const rows=flRows(P0,P,A,flCount()).map(r=>`<div class="flrw${r.on?'':' off'}${r.ic?'':' ni'}"><button type="button" class="flsw" data-flsw="${r.id}" aria-pressed="${r.on}" aria-label="${esc(r.lab)} on the map"><i></i></button>${r.ic||''}<span>${r.n}</span><small>${r.m}</small>${r.x||''}</div>`).join('');
   const fo=flFocusList()||[];
   return v2c('On the map',`<button type="button" class="flans" data-v2act="match" title="The buyer's answers: change them">${ans.map((a,i)=>`<span${i?'':' class="u"'}>${esc(a)}</span>`).join('')}</button>`+
-    `<p class="v2s">${A.use?'From the buyer match':'From the buyer type'}. ${P0.inv?'Price, transport and supply come first; places stay faint.':'These layers come first; everything else stays faint.'}</p>`+
+    `<p class="v2s">${A.use?'From the buyer match':'From the buyer type'}. ${P0.inv?(P0.yld?'Price, yield, transport and supply come first; places stay faint.':'Price, transport and supply come first; places stay faint.'):'These layers come first; everything else stays faint.'}</p>`+
     `<div class="flrws" role="group" aria-label="Layers for this buyer">${rows}</div>`+
     (fo.length?`<p class="flsh">The story · ${fo.length} point${fo.length>1?'s':''}</p><div class="flsl">${fo.map((c,i)=>`<div class="ck" ${v2a(c.m)}><span class="v2cb" style="background:${c.col};color:#071019" aria-hidden="true">${i+1}</span><span>${esc(c.t)}</span></div>`).join('')}</div>`:''),'flp');
 }
@@ -9148,10 +9253,10 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',sup:'<i class="cs"></i>'};
+const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',blue:'Blue Line',sup:'Handover'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover'};
   const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
     i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
   [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
@@ -9166,7 +9271,7 @@ function flToggle(id){
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
-  else if(['walk','drive','price','chg','blue','sup'].includes(id))v[id]=!P[id];
+  else if(['walk','drive','price','chg','yld','blue','sup'].includes(id))v[id]=!P[id];
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   FL.key='';flSync();
@@ -9178,6 +9283,7 @@ function flInit(){
   if(!LK2||!grings)return;
   const g=flSv('g',{id:'gflt'}),df=flSv('defs',{}),pt=flSv('pattern',{id:'flhatch',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
   pt.appendChild(flSv('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#6f8aa0','stroke-width':1.2,'stroke-opacity':.5}));df.appendChild(pt);
+  FL.df=df;FL.pxr=flSv('path',{class:'flpxr'});FL.gy=flSv('g',{class:'flygs'});
   FL.gx=flSv('g',{class:'flpxs'});FL.gs=flSv('g',{class:'flsus'});FL.gb=flSv('g',{class:'flbls'});FL.blr=flSv('path',{class:'flbr'});FL.gb.appendChild(FL.blr);
   const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gp=flSv('g',{class:'flps'});
   const gh=flSv('g',{class:'flhms'});FL.hm=[0,1,2].map(i=>flSv('ellipse',{class:'flhm h'+i}));FL.hm.push(flSv('path',{class:'flhm t'}));gh.append(...FL.hm);FL.gb2=flSv('g',{class:'flrbs'});
@@ -9187,7 +9293,7 @@ function flInit(){
   for(let i=0;i<2;i++){const o=slot(go,'flro');o.c=flSv('path',{class:'flwt'});go.insertBefore(o.c,o.x);
     const b=flSv('g',{class:'flrb'}),r=flSv('rect',{y:-13,height:26,rx:13}),g=flSv('g',{}),n=flSv('text',{class:'n',y:5.5}),u=flSv('text',{class:'u',y:4});
     b.append(r,g,n,u);b._r=r;b._g=g;b._n=n;b._u=u;b.style.display='none';FL.gb2.appendChild(b);o.b=b;FL.ro.push(o)}
-  g.append(df,FL.gx,FL.gs,FL.gb,gr,gh,go,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
+  g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,gr,gh,go,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
@@ -9200,6 +9306,7 @@ if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shown
   su:FL.su?[FL.su.length,FL.sup.filter(e=>e.style.display!=='none').length,FL.sut.filter(e=>e.style.display!=='none').length,(W=>W&&[W.y0,W.y1,W.n])(flWave())]:null,
   ps:(()=>{const c={};FL.pins.forEach(p=>{if(p.style.display==='none')return;const k=(p.getAttribute('class')||'').slice(3);c[k]=(c[k]||0)+1});return c})(),
   grp:FL.pins.filter(p=>p.style.display!=='none'&&p.classList.contains('grp')).map(p=>p._ct.textContent),taken:(V2.taken||[]).length,
+  yg:FL.ygs.filter(e=>e.style.display!=='none').map(e=>e._k),
   badges:FL.ro.map(o=>o.b.style.display==='none'?'':o.b._n.textContent)});
 if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}
 
