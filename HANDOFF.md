@@ -250,6 +250,17 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
   Communities, Flights and Wind off.
 - Tests: `tmt.js` / `tmt2.js` in the sandbox (as `tbn.js`, plus `__lens.mt()`, `mtSel(name)`, `mtSt(name)`, `mtCars()`, `mtDbg()`).
 
+## The layers' new look (branch `layers`, 3 Dec 2026) — step 1 of the lens system plan; only with `?bones`
+- Raed: "keep the current one saved and apply a new branch for this". The live site as it was is saved as branch `saved-2026-12-03`
+  (= `main` at e33ab87; a tag push was cut off by the proxy, so it is a branch). This work is on `layers`; nothing is on `main` yet.
+- `LK2` (app.js, the `?bones` test, so it exists before bones.js runs: the layer list is built at start) switches the new look:
+  roads at real carriageway widths (`XRW2`) in a quieter grey-blue with dimmer traffic (`uQ`); daily life as one family of icons drawn
+  into an atlas at run time (`xmAtlas`: book, cross, tree, bag, crescent, dumbbell), three sizes: named and within 1.5 km of 4503,
+  named, unnamed (`xmIcons`); the data grid's colour scale with its numbers in the key (`xmScale`); communities and land use as
+  hatching and outlines only (no flat fill); the noise estimate's contours dotted and its bands lighter; wind subtler; each layer's
+  own mark in the layer list (`SW`), so the list is also the key.
+- Without `?bones` everything is as it was.
+
 ## Where we stopped (1 Dec 2026)
 
 **Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Raed saw the screenshots and said "yes" to putting it on the live site behind `?bones` (atlas-lens.replit.app/?bones) so he can try it; public once he approves. The tower-naming step is part of the Projects layer.
