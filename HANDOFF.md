@@ -472,7 +472,29 @@ Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The pla
   verdict, scores | distances, money, yield, layout). Data we do not have reads "to add · source" (`v2add`).
 - Test: sandbox `tlens.js <tag> desk|phone [lens.html]` (LENSES, STOP=0, XR=1, ANS).
 
+## The corner map and the map tools (branch `layers`, 4 Dec 2026) — not live
+Raed, 4 Dec: "bring back the map square [that] was in the corner and add advanced map control tools: zoom, zoom out, camera tilt,
+3D, hand, rotate camera, and more". His choice for Real: "Zoom only in Real" (the film is a fixed flight).
+- **Corner map**: the old lens's radar (`#radar`, app.js `drawRadar`) is shown again in the new screen, at the picture's
+  bottom-left (`.lk2 #radar`, left 352 px, bottom 96 px, 206 px wide); on a phone it is a card in the page after the tiles. In the
+  free camera its range grows (steps of 15%) so the camera stays on it. Its canvas text is 10–11 px now.
+- **Tool bar** (`#v2nav`, shell.js `v2NavInit`, `v2NavDo`, `v2Nav` every frame from `main`): compass (heading, tap = north up),
+  zoom + / −, tilt toward the horizon / down, turn 15° left / right, 2D / 3D, hand or rotate (what a plain drag does), back to 4503,
+  back to the stop, measure (readout `#v2mr` at the top of the picture: the old `#measR` moved there), spin (a slow turn). Phone:
+  compass, + / −, one 2D / 3D button (`dim`), 4503, under the lens tabs.
+- **How they move**: X-ray and Bones step the free camera with eased moves (xmap.js `xfTo(f,dur)`, tween in `xfStep`; a second
+  press adds to the step in flight; any drag or wheel stops a step or the spin); `XF.tool` 'rot' makes a plain drag turn. Real:
+  + / − fly the film a layer (`go(base()±1)`), 4503 = `go(5)`, measure works; the camera tools are greyed (`.off`,
+  aria-disabled) and a tap opens `#v2nvh` ("Turn, tilt and move the camera freely in X-ray or Bones …" with the two moods).
+- The radar and the bar are obstacles for the callouts, the tags and the buyer's marks (`v2UIBoxes` seeds `V2.box`); the supply
+  wave starts right of the radar (filters.js `flDrawWave`). Test hook `__lens.xf`; sandbox `tnav.js <tag> desk|phone <file>`
+  (Real: greyed hint, + / −, measure, Growth; X-ray: zoom, turn, 2D, north, tilt, rotate-drag, hand-drag, spin, back),
+  `tnb.js` (Bones). Checked 4 Dec on desktop and phone: every tool as above, no page errors.
+
 ## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, 13:15):** the corner map and the map tools are built on `layers` (see the section above), tested on desktop and
+phone, screenshots sent to Raed; **not live** — waiting for his go (then fast-forward `main`, publish, check live).
 
 **Latest (4 Dec, 12:35):** speed and text from the audit (Raed: "yes", then "put it") are **live**: `main` = fc17638, published
 on Replit (deployment 7c40cea2), checked on the live site with sandbox `tlive43.js` (desktop and phone: the new header line and
