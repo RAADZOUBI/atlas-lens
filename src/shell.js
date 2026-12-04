@@ -949,12 +949,13 @@ function v2Focus(on){if(!v2Desk())return;if(on==null)on=!v2Focused();v2Col('L',o
 // a double tap (or double click) on the film in Real toggles focus; the free camera keeps its own double tap (the live map's zoom)
 function v2DblInit(){
   const ok=e=>v2On()&&v2Desk()&&v2NavMode()==='real'&&!TW.on&&!(e.target&&e.target.closest&&e.target.closest('.mk .lb,.mk .rt,#v2co,button,a,input,[role="button"],#flcard,#radar,#v2nav,#v2nvh,#v2mr'));
-  const hit=e=>{const t=performance.now();if(t-(V2.dblT||0)<500)return;V2.dblT=t;v2Focus()};
+  const hit=e=>{const t=e.timeStamp;if(Math.abs(t-(V2.dblT||-1e9))<500)return;V2.dblT=t;v2Focus()};
   stage.addEventListener('dblclick',e=>{if(ok(e)){e.preventDefault();hit(e)}});
   let t0=0,x0=0,y0=0,st=0,sx=0,sy=0,multi=false;
-  stage.addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;return}multi=false;const t=e.touches[0];st=performance.now();sx=t.clientX;sy=t.clientY},{passive:true});
+  // times from the events themselves (when the finger touched), not from when a busy frame let the handler run
+  stage.addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;return}multi=false;const t=e.touches[0];st=e.timeStamp;sx=t.clientX;sy=t.clientY},{passive:true});
   stage.addEventListener('touchend',e=>{
-    if(multi||e.touches.length)return;const t=e.changedTouches[0],now=performance.now();
+    if(multi||e.touches.length)return;const t=e.changedTouches[0],now=e.timeStamp;
     if(now-st>300||Math.hypot(t.clientX-sx,t.clientY-sy)>14){t0=0;return}   // a hold or a drag, not a tap
     if(t0&&now-t0<330&&Math.hypot(t.clientX-x0,t.clientY-y0)<44){t0=0;if(ok(e)){e.preventDefault();hit(e)}return}
     t0=now;x0=t.clientX;y0=t.clientY},{passive:false});
