@@ -466,7 +466,7 @@ function flPin(){
   Object.assign(g,{_p1:p1,_p2:p2,_a:a,_u:u,_s:s,_h:h,_t:t,_dl:dl,_tk:tk,_o:o,_b:b,_r:r,_i:i,_q1:q1,_q2:q2,_c:c,_cr:cr,_ct:ct});FL.pins.push(g);return g;
 }
 // its shape for a state and a number of minutes (only when they change)
-function flPinSet(el,s,st,mn,Hm,cnt,so){
+function flPinSet(el,s,st,mn,Hm,cnt,so,ox=0){
   const Z=(isPhone()?FLSTP:FLST)[st],R=Z.R,H=Hm||Z.H,dial=(st==='on'||st==='fx')&&mn!=null,sc=st==='off'?R/11:R/12*.98;
   el.setAttribute('class','fp '+st+(so?' so':''));
   // a group: two plates behind the head, the count on a pill (Map layers · 02 groups)
@@ -475,11 +475,13 @@ function flPinSet(el,s,st,mn,Hm,cnt,so){
     const t=String(cnt),cw=10+t.length*7,x=R*.45,y=R*.25;el._cr.setAttribute('x',x.toFixed(1));el._cr.setAttribute('y',y.toFixed(1));el._cr.setAttribute('width',cw);
     el._ct.setAttribute('x',(x+cw/2).toFixed(1));el._ct.setAttribute('y',(y+11.2).toFixed(1));el._ct.textContent=t}el.style.setProperty('--pc',FLK[s.k][1]);el.style.setProperty('--pb',FLKB[s.k]);
   el._i.innerHTML=flGlyph(s.k,s.p.n);el._i.setAttribute('transform',`translate(${(-8*sc).toFixed(2)},${(-8*sc).toFixed(2)}) scale(${sc.toFixed(3)})`);
-  el._h.setAttribute('transform',`translate(0,${-H})`);el._b.setAttribute('r',R);el._o.setAttribute('r',R+.5);el._r.setAttribute('r',(R-2.6).toFixed(1));
+  el._h.setAttribute('transform',`translate(${ox.toFixed(1)},${-H})`);el._b.setAttribute('r',R);el._o.setAttribute('r',R+.5);el._r.setAttribute('r',(R-2.6).toFixed(1));
   for(const e of [el._t,el._dl,el._tk])e.style.display=dial?'':'none';
   if(dial){el._t.setAttribute('r',R+5);el._dl.setAttribute('d',flArc(0,0,R+5,0,360*Math.min(mn,15)/15));
     el._tk.setAttribute('d',[120,240,360].map(a=>{const p=flPol(a,R+7.2),q=flPol(a,R+10);return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`}).join(''))}
-  el._s.setAttribute('y1',st==='off'?0:-2);el._s.setAttribute('y2',-(H-R-(dial?7:1)));el._u.setAttribute('y2',-(H-R));el._ar=Z.ar;el._f=-1;
+  const ml=Math.hypot(ox,H)||1,ux=ox/ml,uy=-H/ml,m1=Math.max(0,ml-R),m2=Math.max(0,ml-R-(dial?7:1));
+  el._s.setAttribute('y1',st==='off'?0:(uy*2).toFixed(1));el._s.setAttribute('x1',(ux*2).toFixed(1));el._s.setAttribute('x2',(ux*m2).toFixed(1));el._s.setAttribute('y2',(uy*m2).toFixed(1));
+  el._u.setAttribute('x2',(ux*m1).toFixed(1));el._u.setAttribute('y2',(uy*m1).toFixed(1));el._ar=Z.ar;el._f=-1;
   el._p1.style.display=el._p2.style.display=st==='fx'?'':'none';
 }
 function flSet(o,d,t,cls,x,y){o.u.setAttribute('d',d);o.t.setAttribute('d',d);o.t.setAttribute('class',cls);
@@ -554,10 +556,17 @@ function flDraw(C,j){
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
   // a head with no room comes down its mast, and with still none steps out (its anchor stays on the ground)
   const near=(u,v)=>Math.hypot(u.q.X-v.q.X,u.q.Y-v.q.Y)<48,fv=vis.filter(v=>v.f),ko=P.order.filter(k=>typeof k==='number');
+  // a group fanned out from its card: its places' heads on an arc round their spot, left to right, each on a leader to its own anchor
+  // (up when there is room under the top cards, else down); they are placed before the other lit heads
+  const fm=FL.fan?vis.filter(v=>!v.f&&v.s.on&&FL.fan.set.has(v.s.p)).sort((u,v)=>u.q.X-v.q.X):[];
+  if(fm.length){const n=fm.length,Z=SP.on,cx=fm.reduce((a,v)=>a+v.q.X,0)/n,cy=fm.reduce((a,v)=>a+v.q.Y,0)/n,sp=n<2?0:n<3?100:n<5?140:180,
+      da=n<2?1:sp/(n-1)*Math.PI/180,r=Math.max(Z.H,(2*Z.R+10)/da),up=cy-r-Z.R-6>LW.t;
+    fm.forEach((v,i)=>{const a=(up?270-sp/2+i*(n<2?0:sp/(n-1)):90+sp/2-i*(n<2?0:sp/(n-1)))*Math.PI/180,hx=cx+r*Math.cos(a),hy=cy+r*Math.sin(a),e=Z.R+6;
+      B.push({x:hx-e,y:hy-e,w:2*e,h:2*e});const H=v.q.Y-hy;I.push({...v,st:'on',H:Math.abs(H)<1?1:H,ox:hx-v.q.X,fan:1})})}
   for(const k of [...ko,...[0,1,2,3,4,5].filter(k=>!ko.includes(k))]){
     const L=vis.filter(v=>!v.f&&v.s.on&&v.s.k===k&&!fv.some(f=>f.s.k===k&&near(f,v))).sort((u,v)=>u.s.p.d-v.s.p.d),used=new Set();
     const fan=u=>!!FL.fan&&FL.fan.set.has(u.s.p);
-    for(const v of L){if(used.has(v))continue;const m=fan(v)?[v]:L.filter(u=>!used.has(u)&&!fan(u)&&near(u,v));m.forEach(u=>used.add(u));
+    for(const v of L){if(used.has(v)||fan(v))continue;const m=L.filter(u=>!used.has(u)&&!fan(u)&&near(u,v));m.forEach(u=>used.add(u));
       const st=m.length>1?'grp':'on',Z=SP[st],e=Z.R+(st==='grp'?9:6),Hf=flMastH(v.q.Y-(st==='grp'?10:0),Z),Hs=Math.min(Hf,Z.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
       I.push({...v,st,n:m.length,mem:m.map(u=>u.s),H:Hm??Hs,so:Hm==null})}}
@@ -572,14 +581,14 @@ function flDraw(C,j){
   // drawn far to near, the story's on top
   I.sort((u,v)=>(u.st==='fx')-(v.st==='fx')||u.q.Y-v.q.Y);let n=0;
   for(const v of I){const s=v.s,q=v.q,st=v.st,el=FL.pins[n]||flPin();n++;
-    const mn=st==='on'||st==='fx'?(s.dr?xmDrive(s.p.d):xmWalk(s.p.d)):null,k=[s.k,st,mn,s.k===1&&/hospital/i.test(s.p.n||''),ph,v.H,v.n||0,!!v.so].join('|');
-    if(el._k!==k){el._k=k;flPinSet(el,s,st,mn,v.H,v.n,v.so)}
+    const mn=st==='on'||st==='fx'?(s.dr?xmDrive(s.p.d):xmWalk(s.p.d)):null,ox=v.ox||0,k=[s.k,st,mn,s.k===1&&/hospital/i.test(s.p.n||''),ph,v.H.toFixed(1),v.n||0,!!v.so,ox.toFixed(1)].join('|');
+    if(el._k!==k){el._k=k;flPinSet(el,s,st,mn,v.H,v.n,v.so,ox)}
     if(el._f!==fl){el._f=fl;el._a.setAttribute('ry',(el._ar*fl).toFixed(2));el._p1.setAttribute('ry',(14*fl).toFixed(2));el._p2.setAttribute('ry',(22*fl).toFixed(2))}
     el.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);if(el.style.display)el.style.display='';
     // its card: a place, or the group's places
     const fi=F.focus.findIndex(f=>f.p===s.p),nm=s.p.n||'Unnamed '+FLK[s.k][0].toLowerCase();
     if(st==='grp'){flTapAttr(el,{t:'group',k:s.k,mem:v.mem},`${v.n} ${FLN[s.k].toLowerCase()} together: open the list`);el.classList.toggle('tap',!!FL.tap&&FL.tap.t==='group'&&FL.tap.mem.includes(s))}
-    else{flTapAttr(el,{t:'place',p:s.p,k:s.k,dr:s.dr,fi:fi<0?null:fi,m:fi<0?null:'v2sc_life'},`${FLK[s.k][0]}: ${nm}`);el.classList.toggle('tap',flTapIs(FL.tap,'place',s.p))}
+    else{flTapAttr(el,{t:'place',p:s.p,k:s.k,dr:s.dr,fi:fi<0?null:fi,m:fi<0?null:'v2sc_life'},`${FLK[s.k][0]}: ${nm}`);el.classList.toggle('tap',flTapIs(FL.tap,'place',s.p)||(!!v.fan&&!!FL.tap&&FL.tap.t==='group'))}
   }
   for(let i=n;i<FL.pins.length;i++)if(FL.pins[i].style.display!=='none')FL.pins[i].style.display='none';
 }
