@@ -453,6 +453,25 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
 
+## The six lenses (branch `layers`, 4 Dec 2026) — not live yet
+Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The plan on the Whiteboard (section 2): six lenses replace the
+39 switches; each sets the layers, the map's three points, the key and the cards; the buyer's answers choose what comes first.
+- **Switch**: `V2.lens` (shell.js), the tabs `[data-v2lens]` → `v2Lens(k)`; kept in localStorage `atlasLens.lens`; `?lens=access` opens on one.
+  `body[data-lens]`; each tab has its colour (`V2LQ`: colour and question).
+- **Layers**: `V2LL[lens]` = the photo's marks, X-ray's and Bones' layers turned on (`v2LensApply`, everything else off, not saved);
+  re-applied after the buyer's "what for" changes the preset. The Layers drawer still changes any of them.
+- **Map layer** (filters.js `flPlan0`): the lens sets the flags (price, chg, yld, blue, sup, walk, drive, view, lit places) and the
+  three points; it now draws for all buyers (no answers needed). City stop too for Value, Access, Light, Growth, Home (`P.city`).
+  Points: Value px · yl · hm (the order follows the buyer), Access m · dt · ap (car: dt first), Living the buyer's places,
+  Light sn · vw · wd, Growth px · sw · m (flipper sw first), Home fl · vw · ap. The lens's own points are `FLX` (no tap card; they
+  open their data card). Light and Home draw sight lines from level 45 (`flDrawVw`); Access walks to Festival City station
+  (`flStRt`, minutes along the streets). A point off the window waits at the window's edge with an arrow (`v2Callouts`, `.edge`).
+- **Cards** (`v2LensCards`) and **four numbers** (`v2KpL`): Access (getting around with published drive times, Blue Line, metro,
+  airports), Living (schools, health, daily life, scores | around you, community), Light & air (sun by the standard, sun today, the
+  8 homes | the view, air now), Growth (price trend sparkline, timing, scores | supply ahead, construction), Home (where, match,
+  verdict, scores | distances, money, yield, layout). Data we do not have reads "to add · source" (`v2add`).
+- Test: sandbox `tlens.js <tag> desk|phone [lens.html]` (LENSES, STOP=0, XR=1, ANS).
+
 ## Where we stopped (4 Dec 2026)
 
 **Latest (4 Dec, morning):** the map-layer kit, all 5 steps (grammar and places, shared collision and groups, price dots and
