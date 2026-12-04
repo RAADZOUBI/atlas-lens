@@ -1525,6 +1525,83 @@ body:not(.lk2) #v2nav,body:not(.lk2) #v2nvh,body:not(.lk2) #v2mr{display:none}
   #v2nav .nvc svg{width:34px;height:34px}#v2nav .nvc span{display:none}
   #v2nvh{right:56px;top:96px;transform:none;width:min(236px,calc(100vw - 80px))}
 }
+/* liquid glass (Raed, 4 Dec: "transparent liquid glass"): every card, tile, bar and tool is see-through glass over the map.
+   The backdrop is blurred, saturated and dimmed (brightness), so the map shows through and the text still reads on a bright sky */
+body.lk2{--gl1:rgba(16,36,58,.46);--gl2:rgba(6,16,28,.38);--glf:blur(24px) saturate(165%) brightness(.62);--gle:rgba(170,225,255,.26);
+  --glh:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),0 10px 30px rgba(0,0,0,.26);--glbt:rgba(12,28,46,.38)}
+.lk2 .v2c,.lk2 .v2k,.lk2 #depth .trow,.lk2 #radar,#v2nav,#v2nvh,#v2mr,.lk2 #flwave{
+  background:linear-gradient(var(--bc),var(--bc)) left top/10px 2px no-repeat,linear-gradient(var(--bc),var(--bc)) left top/2px 10px no-repeat,linear-gradient(var(--bc),var(--bc)) right bottom/10px 2px no-repeat,linear-gradient(var(--bc),var(--bc)) right bottom/2px 10px no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),linear-gradient(180deg,var(--gl1),var(--gl2));
+  border-color:var(--gle);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--glh);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lk2 .v2k.gold{border-color:rgba(245,184,61,.5)}
+.lk2 #v2t{background:linear-gradient(180deg,rgba(18,40,64,.5),rgba(6,16,28,.4));-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:rgba(56,225,255,.45)}
+.lk2 #v2lens button,.lk2 #v2tools button,.lk2 .v2mood button,.lk2 #v2srch .srch input,.lk2 #v2pl,#v2nav button{background-color:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:var(--gle)}
+.lk2 #v2lens button[aria-current]{background:linear-gradient(180deg,color-mix(in srgb,var(--lc,#38e1ff) 34%,transparent),color-mix(in srgb,var(--lc,#38e1ff) 10%,transparent)),var(--glbt)}
+.lk2 .v2mood button[aria-pressed="true"],#v2nav button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.34),rgba(56,225,255,.12)),var(--glbt)}
+.lk2 #v2tools button[aria-pressed="true"],.lk2 #v2tools button[aria-expanded="true"]{background:linear-gradient(rgba(56,225,255,.2),rgba(56,225,255,.2)),var(--glbt)}
+#v2nav button{background-color:rgba(12,28,46,.3)}
+.v2cx{background:rgba(6,16,28,.58);-webkit-backdrop-filter:blur(14px) saturate(150%) brightness(.66);backdrop-filter:blur(14px) saturate(150%) brightness(.66)}
+.lk2 .mk .lb{background:rgba(6,16,28,.58);-webkit-backdrop-filter:blur(12px) saturate(150%) brightness(.68);backdrop-filter:blur(12px) saturate(150%) brightness(.68)}
+#v2pm,#v2aum,.lk2 #qres{background:rgba(6,14,26,.78);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf)}
+.lk2.v2lay #layers,.lk2.v2dat #intel{background:rgba(6,14,26,.7);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf)}
+/* the sun bar is gone (Raed, 4 Dec): the hour follows Dubai's clock. The left column and the corner map run down to the foot */
+.lk2 #depth .trow.xdrow,.lk2.xr #depth .trow.xdrow{display:none!important}
+.lk2 #depth{pointer-events:none}.lk2 #depth>*{pointer-events:auto}
+@media (min-width:900px) and (min-aspect-ratio:1001/1000){.lk2 #v2L{bottom:12px}.lk2 #radar{bottom:12px}}
+/* folding cards: the title is the fold button; a folded card shows its title and its key number */
+.v2h::after{display:none}
+.v2fb{all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;width:100%;min-height:18px;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;line-height:1.25}
+.v2fb:focus-visible{outline:1px solid var(--v2c);outline-offset:4px}
+.v2ht{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;max-width:calc(100% - 40px)}
+.v2ln{flex:1 1 12px;min-width:10px;height:1px;background:linear-gradient(90deg,rgba(56,225,255,.55),rgba(56,225,255,0))}
+.v2c.gold .v2ln{background:linear-gradient(90deg,rgba(245,184,61,.55),rgba(245,184,61,0))}
+.v2cv{flex:none;width:7px;height:7px;margin:0 3px 3px 2px;border-right:1.5px solid var(--v2c);border-bottom:1.5px solid var(--v2c);transform:rotate(45deg);transition:transform .2s}
+.v2c.gold .v2cv{border-color:var(--v2g)}
+.v2sum{display:none;order:9;flex:0 0 100%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px "IBM Plex Mono",monospace;letter-spacing:0;text-transform:none;color:#f2fbff}
+.v2c.fold{padding-top:11px;padding-bottom:11px}
+.v2c.fold>:not(.v2h){display:none!important}
+.v2c.fold .v2sum{display:block}
+.v2c.fold .v2cv{transform:rotate(-45deg);margin:0 3px 0 2px}
+.v2c.v2hl{animation:v2hl 1.5s ease-out}
+@keyframes v2hl{0%{box-shadow:0 0 0 2px var(--v2c),0 0 26px rgba(56,225,255,.55)}100%{box-shadow:var(--glh,none)}}
+/* the columns fold away; a tab on the column's edge folds it and, folded, brings it back */
+body.lk2{--fl:352px;--fr:372px}
+.v2edge{display:none}
+@media (min-width:900px) and (min-aspect-ratio:1001/1000){
+  #v2L,#v2R{transition:transform .28s ease,opacity .28s ease}
+  .v2fL #v2L{transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none}
+  .v2fR #v2R{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+  body.lk2.v2fL{--fl:36px}body.lk2.v2fR{--fr:36px}
+  .lk2 #radar{left:var(--fl)}.v2fL #radar{left:16px}
+  #v2nav{right:var(--fr)}
+  #v2kp{left:calc(var(--fl) + (100vw - var(--fl) - var(--fr)) / 2);width:min(740px,calc(100vw - var(--fl) - var(--fr) - 12px))}
+  .lk2 .v2edge{position:absolute;z-index:10;top:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:22px;height:46px;padding:0;
+    border:1px solid var(--gle);background:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);color:var(--v2c);cursor:pointer}
+  .lk2 .v2edge i{width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
+  .lk2 .v2edge span{display:none;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v2t)}
+  #v2eL{left:calc(var(--fl) - 20px);border-left:0}#v2eL i{transform:translateX(1px) rotate(45deg)}
+  #v2eR{right:calc(var(--fr) - 20px);border-right:0}#v2eR i{transform:translateX(-1px) rotate(-135deg)}
+  .v2fL #v2eL{left:0;top:calc(50% - 60px);width:30px;height:120px;border-left:1px solid var(--gle)}.v2fL #v2eL i{transform:translateX(-1px) rotate(-135deg)}
+  .v2fR #v2eR{right:0;top:calc(50% - 60px);width:30px;height:120px;border-right:1px solid var(--gle)}.v2fR #v2eR i{transform:translateX(1px) rotate(45deg)}
+  .v2fL #v2eL span,.v2fR #v2eR span{display:block}
+  .v2fR #v2eR span{transform:none}
+}
+/* iPad landscape and small laptops (900–1279 px): narrower columns, tighter tabs and tools */
+@media (min-width:900px) and (max-width:1279px) and (min-aspect-ratio:1001/1000){
+  body.lk2{--fl:316px;--fr:336px}
+  #v2L{width:280px}#v2R{width:300px}#v2srch{width:220px}
+  #v2lens{gap:4px}#v2lens button{padding:0 9px;letter-spacing:.07em}
+  #v2tools{gap:4px}#v2tools button{padding:0 8px;letter-spacing:.05em}
+  .v2k p{letter-spacing:.03em}
+  #v2nvh{right:calc(var(--fr) + 92px)}
+}
+@media (min-width:1280px) and (max-width:1439px){.v2k p{letter-spacing:.04em}}
+/* touch screens: bigger targets */
+@media (pointer:coarse){
+  #v2nav button{width:42px;height:40px}#v2nav{grid-template-columns:repeat(2,42px)}
+  #v2lens button,#v2tools button,.lk2 .v2mood button{min-height:38px}
+  .v2fb{min-height:30px}
+}
 </style>
 </head>
 <body>

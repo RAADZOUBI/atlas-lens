@@ -1137,7 +1137,7 @@ function wheel(e){
 }
 stage.addEventListener('wheel',wheel,{passive:false});depthEl.addEventListener('wheel',wheel,{passive:false});
 let sy=null,sx=0;
-stage.addEventListener('touchstart',e=>{const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});
+stage.addEventListener('touchstart',e=>{if(e.touches.length>1){sy=null;return}const t=e.touches[0];sy=t.clientY;sx=t.clientX},{passive:true});   // two fingers: a pinch (shell.js), not a swipe
 stage.addEventListener('touchend',e=>{
   if(sy===null)return;if(LIVE.act||TW.on||XR.P>0){sy=null;return}const t=e.changedTouches[0],dy=t.clientY-sy,dx=t.clientX-sx;sy=null;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){stopTour();go(base()+(dx<0?1:-1))}

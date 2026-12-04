@@ -4,7 +4,7 @@
 // The Value lens is built first; the other tabs say they come next. Nothing is lost: "Layers" opens the layer manager and
 // "All data" the classic intel panel. Every number keeps its card with the figures and sources behind it (data-m).
 // Every hook below starts by checking body.lk2, so it is safe to call from the earlier files at any time.
-const V2={menu:'',j:-1,off:false,box:[],skip:new Set()};
+const V2={menu:'',j:-1,off:false,box:[],skip:new Set(),fold:new Set((()=>{try{const a=JSON.parse(localStorage.getItem('atlasLens.fold')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch(e){return []}})())};
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
 // the six lenses (Raed, 4 Dec: "build them all"; the plan: each lens sets the layers, the map's three points, the key and the cards;
 // the buyer's answers choose what comes first): the lens colour and its question
@@ -67,6 +67,9 @@ function v2Init(){
     else if(!tw&&V2.off){V2.off=false;document.body.classList.add('lk2');v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();try{measure()}catch(e){}}
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
   v2NavInit();
+  for(const sd of ['L','R']){const e=v2el('button','v2e'+sd,'v2edge',`<i aria-hidden="true"></i><span>${sd==='L'?'The area':'4503'}</span>`);e.type='button';e.setAttribute('aria-expanded','true');e.setAttribute('aria-controls','v2'+sd);e.title=`Fold ${sd==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title);app.append(e)}
+  try{const cs=String(localStorage.getItem('atlasLens.cols')||'');for(const sd of ['L','R'])if(cs.includes(sd))v2Col(sd,true)}catch(e){}
+  v2Touch();
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
@@ -125,7 +128,9 @@ function v2SetMood(m){
 }
 
 // ---- the cards ----
-const v2c=(t,body,cls)=>`<section class="v2c${cls?' '+cls:''}"><h2 class="v2h">${t}</h2>${body}</section>`;
+const v2k=t=>t.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const v2c=(t,body,cls,sum)=>{const k=v2k(t),f=V2.fold.has(k);
+  return `<section class="v2c${cls?' '+cls:''}${f?' fold':''}" data-k="${esc(k)}"><h2 class="v2h"><button type="button" class="v2fb" aria-expanded="${f?'false':'true'}" title="Fold or open this card"><span class="v2ht">${t}</span><i class="v2ln" aria-hidden="true"></i><span class="v2sum"${sum!=null?' data-fix="1"':''}>${sum||''}</span><i class="v2cv" aria-hidden="true"></i></button></h2>${body}</section>`};
 const v2a=(m,lab)=>`${m.startsWith('p:')?Pp(m.slice(2)):Mm(m)} role="button" tabindex="0"${lab?` aria-label="${lab}"`:''}`;
 const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Math.abs(v).toLocaleString('en-US')}%</span>`,v2u=v=>`<span class="v2up">▲ ${v.toLocaleString('en-US')}%</span>`;
 function v2Kp(j){
@@ -538,7 +543,7 @@ function v2Home(){
   return v2c('Home 4503 · Creek Waters 2',`<div class="v2home"><div class="v2ring ck" ${v2a('cw2Prog','Construction progress')}><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(245,184,61,.18)" stroke-width="6"/>`+
     `<circle id="v2hr" cx="42" cy="42" r="${r}" fill="none" stroke="#f5b83d" stroke-width="6" stroke-dasharray="${(p/100*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="27" fill="none" stroke="rgba(245,184,61,.25)" stroke-width="1" stroke-dasharray="2 3"/></svg>`+
     `<div><b data-tv="cw2Prog">${TV.cw2Prog(S.t)}</b><span>BUILT</span></div></div><div class="v2rows">${row('h45Home','3 bed · 1,552 ft² · west corner')}${row('h45Pos',`Level 45 · ${H45Y} m${ab}`)}${row('cw2Time','Handover Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`)}${row('cw2Prog','DLD 82% · 31 Jul 2026','Emaar 95% · Sep 2026')}</div></div>`+
-    `<div class="v2ask ck" ${v2a('cw2Ask')}><span>2 BR asking in the tower</span><b>AED 2,432–2,802<small>/ft²</small></b></div>`,'gold');
+    `<div class="v2ask ck" ${v2a('cw2Ask')}><span>2 BR asking in the tower</span><b>AED 2,432–2,802<small>/ft²</small></b></div>`,'gold',`${TV.cw2Prog(S.t)} built · handover ${TV.hand(S.t)}`);
 }
 // daily life within 1.5 km of 4503, from the X-ray's places when they are loaded
 function v2Around(){
@@ -555,7 +560,7 @@ function v2Around(){
     [1,'Clinic','Clinics','#f87070','248,112,112','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z" fill="#f87070"/>'],
     [0,'School','Schools','#c9d3e3','201,211,227','<path d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6" fill="none" stroke="#c9d3e3" stroke-width="1.3"/>']];
   const h=v2c('Around you · 1.5 km',`<div class="v2ic">${I.map(([c,one,many,col,rgb,svg])=>`<div><i style="border-color:${col};box-shadow:0 0 10px rgba(${rgb},.32)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${svg}</svg></i><b>${v.n[c]}</b><span>${v.n[c]===1?one:many}</span></div>`).join('')}</div>`+
-    `<p class="v2n">Nearest: ${esc(v.shop[0])} ${fmD(v.shop[1])}, ${esc(v.health[0])} ${fmD(v.health[1])}. Schools: ${v.sch3} within 3 km.</p>`);
+    `<p class="v2n">Nearest: ${esc(v.shop[0])} ${fmD(v.shop[1])}, ${esc(v.health[0])} ${fmD(v.health[1])}. Schools: ${v.sch3} within 3 km.</p>`,null,`${v.n[2]} parks · ${v.n[3]} shops · ${v.n[1]} clinic${v.n[1]===1?'':'s'}`);
   return {h,v};
 }
 // the three nearest stations, with the walk along the streets when the map has one
@@ -568,7 +573,7 @@ function v2MetroRows(){
 function v2Metro(){
   // the Blue Line is still being built: its dot is a ring, as on the map
   const rows=v2MetroRows().map(([n,ls,con,w,d,lm])=>`<div><span class="v2dots">${ls.map(k=>`<i class="${k===2?'pl':''}" style="--c:${MTH[k]}"></i>`).join('')}</span><span class="v2mn">${esc(n)}<small>${ls.map(k=>MTN[k].split(' ')[0]).join(' + ')}${ls.includes(2)?' · 2029':''}${lm?' · 74 m landmark':''}</small></span><b>${w?`${Math.max(1,Math.round(w/80))} min walk<small>${fmD(w)} on foot</small>`:`${fmD(d)}<small>no walking route</small>`}</b></div>`).join('');
-  return v2c('Metro',`<div class="v2mt ck" ${v2a('blue','The Blue Line: when it opens and where')}>${rows}</div><p class="v2n">Walks along the mapped streets (OpenStreetMap). Blue Line stations open 9 Sep 2029 (RTA).</p>`);
+  return v2c('Metro',`<div class="v2mt ck" ${v2a('blue','The Blue Line: when it opens and where')}>${rows}</div><p class="v2n">Walks along the mapped streets (OpenStreetMap). Blue Line stations open 9 Sep 2029 (RTA).</p>`,null,(r=>r?`${r[0].replace(/^Dubai /,'')} · ${r[3]?Math.max(1,Math.round(r[3]/80))+' min walk':fmD(r[4])}`:'')(v2MetroRows()[0]));
 }
 // what was tapped on the map, at the top of the right-hand column
 function v2Sel(){
@@ -587,7 +592,7 @@ function v2Render(j,anim){
     g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
     g==='home'?[v2MatchCard()+v2Verdict()+v2Timing()+sc(),v2Layout()+v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
   const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
-  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,(FLREADY?flPanel(j):'')+C[0]),c=v2Set(cR,right);
+  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,(FLREADY?flPanel(j):'')+C[0]),c=v2Set(cR,right);if(b)v2SumFill(cL);if(c)v2SumFill(cR);
   const st=$('#v2st'),fh=FLREADY?flPhone(j):'';v2Set(st,fh||v2Story(j));st.classList.toggle('fl',!!fh);   // phone: the buyer's layer, else the stop's points
   dirty=true;   // the callouts compare their words on the next frame
   v2Sub(base());v2AuLabel();
@@ -870,11 +875,74 @@ function v2UIBoxes(){
   return o;
 }
 
+// ---- folding cards (Raed, 4 Dec: "keep the cards, smarter navigation"): a card's title folds it to two lines, the title and its
+// key number; the choice is remembered. A tap on a story point or a map tag opens its card in the column and lights it.
+function v2Fold(sec,fold){
+  if(!sec)return;const k=sec.dataset.k;if(fold==null)fold=!sec.classList.contains('fold');
+  sec.classList.toggle('fold',fold);const b=sec.querySelector('.v2fb');if(b)b.setAttribute('aria-expanded',fold?'false':'true');
+  if(fold)V2.fold.add(k);else V2.fold.delete(k);try{localStorage.setItem('atlasLens.fold',JSON.stringify([...V2.fold]))}catch(e){}
+  if(fold){const sm=sec.querySelector('.v2sum');if(sm&&!sm.dataset.fix&&!sm.textContent)sm.textContent=v2SumOf(sec)}
+  V2.box=[];dirty=true;
+}
+// a card's key number, read off the card: its big number, its highlighted bar, its first tile or its first row
+function v2SumOf(sec){
+  const q=x=>sec.querySelector(x),t=e=>e?e.textContent.replace(/\s+/g,' ').trim():'',cut=x=>x.length>40?x.slice(0,39)+'…':x;let e;
+  if(sec.classList.contains('flp')){const n=sec.querySelectorAll('.flsw[aria-pressed="true"]').length,pt=sec.querySelectorAll('.flsl>div').length;return `${n} layer${n===1?'':'s'} on${pt?` · ${pt} points`:''}`}
+  if(e=q('.v2atl'))return cut([t(e.querySelector('b')),t(e.querySelector('span'))].filter(Boolean).join(' '));
+  if(e=q('.v2tm'))return cut([t(e.querySelector('b')),t(e.querySelector('span'))].filter(Boolean).join(' · '));
+  if(e=q('.v2bm'))return cut(t(e.querySelector('b'))+' match');
+  if(e=q('.v2hs>div.hi'))return cut(`${t(e.querySelector('b'))} · ${t(e.querySelector('strong'))} / 10`);
+  if(e=q('.v2vd>div.on')||q('.v2vd>div')){const sp=e.querySelector('span');return cut(`${sp&&sp.firstChild?sp.firstChild.textContent.trim():''} · ${t(e.querySelector('b'))}`)}
+  if(e=q('.v2b.hi'))return cut(`${t(e.querySelector('span'))} ${t(e.querySelector('em'))}`);
+  if(e=q('.v2tile'))return cut(`${t(e.querySelector('p'))} ${t(e.querySelector('b'))}`);
+  if(e=q('.v2r')){const l=t(e.querySelector('span')),v=t(e.querySelector('b'));return cut(l&&v?`${l} · ${v}`:v||l)}
+  return '';
+}
+function v2SumFill(root){if(root)for(const sm of root.querySelectorAll('.v2c.fold .v2sum:not([data-fix])'))if(!sm.textContent)sm.textContent=v2SumOf(sm.closest('.v2c'))}
+function v2Reveal(sel,src){
+  const own=src&&src.closest('.v2c');
+  for(const id of ['v2L','v2R']){const col=$('#'+id);if(!col)continue;
+    for(const hit of col.querySelectorAll(sel)){const sec=hit.closest('.v2c');if(!sec||sec===own)continue;
+      if(document.body.classList.contains(id==='v2L'?'v2fL':'v2fR'))v2Col(id==='v2L'?'L':'R',false);
+      if(sec.classList.contains('fold'))v2Fold(sec,false);
+      sec.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+      sec.classList.remove('v2hl');void sec.offsetWidth;sec.classList.add('v2hl');clearTimeout(sec._hl);sec._hl=setTimeout(()=>sec.classList.remove('v2hl'),1600);
+      return true}}
+  return false;
+}
+// ---- the columns fold away (desktop and iPad): a swipe toward the edge, or the tab on the column's edge; the tab brings it back
+const v2Desk=()=>!isPhone();
+function v2Col(side,fold){
+  const c='v2f'+side,b=document.body;if(fold==null)fold=!b.classList.contains(c);
+  b.classList.toggle(c,fold);const e=$('#v2e'+side);
+  if(e){e.setAttribute('aria-expanded',fold?'false':'true');e.title=e.ariaLabel=`${fold?'Open':'Fold'} ${side==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title)}
+  try{localStorage.setItem('atlasLens.cols',(b.classList.contains('v2fL')?'L':'')+(b.classList.contains('v2fR')?'R':''))}catch(e){}
+  clearTimeout(V2.colT);V2.colT=setTimeout(()=>{try{measure()}catch(e){}dirty=true},320);
+}
+function v2Touch(){
+  // a swipe on the four numbers changes the lens
+  const swipe=(el,fn)=>{let o=null;
+    el.addEventListener('touchstart',e=>{const t=e.touches[0];o=e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{passive:true});
+    el.addEventListener('touchend',e=>{if(!o)return;const t=e.changedTouches[0],dx=t.clientX-o.x,dy=t.clientY-o.y;o=null;if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4)fn(dx)},{passive:true})};
+  swipe($('#v2kp'),dx=>{const i=V2LENS.findIndex(l=>l[0]===V2.lens),n=V2LENS.length;v2Lens(V2LENS[(i+(dx<0?1:-1)+n)%n][0])});
+  // a column swiped toward its edge folds away
+  swipe($('#v2L'),dx=>{if(v2Desk()&&dx<0)v2Col('L',true)});
+  swipe($('#v2R'),dx=>{if(v2Desk()&&dx>0)v2Col('R',true)});
+  // a pinch on the film flies it a layer in or out, like + and − (X-ray and Bones pinch the free camera themselves)
+  let pz=null;const gap=e=>{const [a,b]=e.touches;return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+  stage.addEventListener('touchstart',e=>{pz=e.touches.length===2&&v2On()&&!XR.want&&!(XR.P>0)&&!LIVE.act&&!TW.on?{d:gap(e),done:false}:null},{passive:true});
+  stage.addEventListener('touchmove',e=>{if(!pz||pz.done||e.touches.length!==2)return;const k=gap(e)/pz.d;if(k>1.28||k<.78){pz.done=true;stopTour();go(base()+(k>1?1:-1))}},{passive:true});
+  stage.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null},{passive:true});
+}
+
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
 document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
   if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
+  if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
+  if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}
+  if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id;v2Reveal(m?`[data-m="${CSS.escape(m)}"]`:`[data-p="${CSS.escape(pp)}"]`,el)}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
