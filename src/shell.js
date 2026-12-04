@@ -809,13 +809,13 @@ const NVI={in:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M5 12h14"/>',
   home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',back:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   meas:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',spin:'<circle cx="12" cy="12" r="2"/><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>'};
 const NVHOME=Math.max(0,L.findIndex(l=>l.id==='home-4503'));
-const NVCAM=['north','tup','tdn','rl','rr','d2','d3','hand','rot','back','spin'];   // the tools that need the free camera
+const NVCAM=['north','tup','tdn','rl','rr','d2','d3','dim','hand','rot','back','spin'];   // the tools that need the free camera
 function v2NavInit(){
   const app=$('#app'),b=(k,t,cls,inner)=>`<button type="button" data-nv="${k}" title="${t}" aria-label="${t}"${cls?` class="${cls}"`:''}>${inner||`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI[k]}</svg>`}</button>`;
   const nv=v2el('div','v2nav','',
     `<button type="button" data-nv="north" class="nvc" title="Compass: turn north up" aria-label="Compass: turn north up"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="r" r="18"/><g id="v2nvn"><path class="n" d="M0-14 4.2 0h-8.4z"/><path class="s" d="M0 14 4.2 0h-8.4z"/></g><circle class="c" r="2"/></svg><span id="v2nvr"><b>---°</b><small>--</small></span></button>`+
     b('in','Zoom in')+b('out','Zoom out')+b('tup','Tilt toward the horizon','nvd')+b('tdn','Tilt down to the ground','nvd')+
-    b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+
+    b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+b('dim','2D: look straight down','nvt nvp','2D')+
     b('hand','Hand: drag moves the map','nvd')+b('rot','Rotate: drag turns the camera','nvd')+b('home','Back to 4503')+b('back','Back to the stop','nvd')+
     b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd'));
   nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
@@ -843,6 +843,7 @@ function v2NavDo(k){
     else if(k==='rr')xfTo(c=>({az:c.az-D}));
     else if(k==='d2')xfTo(()=>({el:1.45}),650);
     else if(k==='d3')xfTo(()=>({el:.6}),650);
+    else if(k==='dim')xfTo(c=>({el:c.el>1.25?.6:1.45}),650);   // the phone's one 2D / 3D button
     else if(k==='spin'){XF.spin=!XF.spin;if(XF.spin)xfStart()}
   }
   V2.nvk='';v2Nav(S.cam);
@@ -858,7 +859,8 @@ function v2Nav(C){
     const off=cam?(!free||!lv||(k==='back'&&!XF.C)):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
     bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
     const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:null;
-    if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false')}
+    if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false');
+    if(k==='dim'){const t=free&&two?'3D':'2D';if(bt.textContent!==t){bt.textContent=t;bt.title=bt.ariaLabel=t==='2D'?'2D: look straight down':'3D: look across'}}}
   const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
 }
 // what the corner map and the tool bar cover on the picture: the callouts, the tags and the buyer's marks keep clear of it
