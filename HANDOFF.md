@@ -538,7 +538,7 @@ Raed, 4 Dec: "looks good, but still can improve"; of the six ideas he said "yes"
 - Sandbox `tquiet.js <tag> desk|ipadL|phone <file>` (env `H` = hash, default `#creek-harbour`): tools per mode, tags, chips,
   gauges, focus button, double tap (iPad: touch events dispatched in the page with exact timing), a dot tap, X-ray tools.
 
-## Bones without white graphics (branch `layers`, 4 Dec 2026) — not live
+## Bones without white graphics (branch `layers`, 4 Dec 2026) — live since 4 Dec (main b9c8799)
 Raed, 4 Dec (screenshot of Bones, Growth): "I don't like the white graphics on the Bones mood"; his choice: "White tags and chart"
 (the city stays white). In head.html the Bones (`body.bn2`) paper-white plates and dark text are gone: metro labels (`#mtl`), pins
 (`.fp`), ring and station plates (`.flrp`, `.flrb`, `.flbrp`, `.flbs`), value tags (`.flvt`), gauges (`.flyg`), supply tags
@@ -549,6 +549,10 @@ heat-dot and district colours. Sandbox `tbn61.js <tag> desk|ipadL <file>` (env `
 plates' colours, one shot (Bones frames are slow in the sandbox: the shot has a 170 s timeout).
 
 ## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, 19:35):** Bones without white graphics is **live** (Raed: "oky better", then "Put it live"): `main` = `layers` at
+b9c8799, published on Replit (deployment 7c40cea2). Checked live: the page serves the dark casings; sandbox `tlive62.js` (desktop,
+Growth, Bones on): the height tag and the station plates are dark, no page errors.
 
 **Latest (4 Dec, 18:45):** the quieter map, focus mode and the smarter tools are **live** (Raed: "pu ti" = put it): `main` =
 `layers` at 1aa8b94, published on Replit (deployment 7c40cea2). Checked on the live site from the sandbox with `tlive60.js`
