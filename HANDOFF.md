@@ -453,7 +453,7 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
 
-## The six lenses (branch `layers`, 4 Dec 2026) — not live yet
+## The six lenses (branch `layers`, 4 Dec 2026) — live for everyone since 4 Dec (main 4d6a14e)
 Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The plan on the Whiteboard (section 2): six lenses replace the
 39 switches; each sets the layers, the map's three points, the key and the cards; the buyer's answers choose what comes first.
 - **Switch**: `V2.lens` (shell.js), the tabs `[data-v2lens]` → `v2Lens(k)`; kept in localStorage `atlasLens.lens`; `?lens=access` opens on one.
@@ -473,6 +473,13 @@ Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The pla
 - Test: sandbox `tlens.js <tag> desk|phone [lens.html]` (LENSES, STOP=0, XR=1, ANS).
 
 ## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, 11:30):** the new screen is the site for everyone (Raed: "yes"): `LK2` and `BN_GATE` are now on unless the
+address has `?classic` (the old lens, kept as a fallback). Old `?bones` links still open the new screen. The six lenses are live with
+it. `main` = `layers` at 4d6a14e, published on Replit. `tools/check.js` dry-runs both screens. Sandbox test of the switch: `tflip.js
+<file> [live]` (no query, `?classic`, `?lens=living` on a phone, an old `?bones` link). Still open from the audit: compression and
+caching in the Replit server (`serve.mjs` sends 0.96 MB uncompressed, `no-store`), text under 11 px, test scripts into the repo,
+lock the Mapbox key to the site's address in the Mapbox account.
 
 **Latest (4 Dec, morning):** the map-layer kit, all 5 steps (grammar and places, shared collision and groups, price dots and
 yield gauges, supply wave and Blue Line, tap cards), is live behind `?bones`: Raed's "yes allive" after the step 5 screenshots.
