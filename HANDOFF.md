@@ -538,6 +538,16 @@ Raed, 4 Dec: "looks good, but still can improve"; of the six ideas he said "yes"
 - Sandbox `tquiet.js <tag> desk|ipadL|phone <file>` (env `H` = hash, default `#creek-harbour`): tools per mode, tags, chips,
   gauges, focus button, double tap (iPad: touch events dispatched in the page with exact timing), a dot tap, X-ray tools.
 
+## Bones without white graphics (branch `layers`, 4 Dec 2026) — not live
+Raed, 4 Dec (screenshot of Bones, Growth): "I don't like the white graphics on the Bones mood"; his choice: "White tags and chart"
+(the city stays white). In head.html the Bones (`body.bn2`) paper-white plates and dark text are gone: metro labels (`#mtl`), pins
+(`.fp`), ring and station plates (`.flrp`, `.flrb`, `.flbrp`, `.flbs`), value tags (`.flvt`), gauges (`.flyg`), supply tags
+(`.flsg`) and the supply chart (`#flwave`) now take the X-ray / default dark plates (`body.xr2` rules no longer say `:not(.bn2)`);
+Bones' own tags (`#bnl .bl/.bt/.bp/.bd`: heights, names, plots) are dark glass without live blur (they move with the camera); the
+casings under the walk rings (`.flu`) and the Blue Line (`.flbg`) are dark instead of white. Kept for the white city: the route,
+heat-dot and district colours. Sandbox `tbn61.js <tag> desk|ipadL <file>` (env `Q`, default `?lens=growth`): Bones on, reads the
+plates' colours, one shot (Bones frames are slow in the sandbox: the shot has a 170 s timeout).
+
 ## Where we stopped (4 Dec 2026)
 
 **Latest (4 Dec, 18:45):** the quieter map, focus mode and the smarter tools are **live** (Raed: "pu ti" = put it): `main` =
