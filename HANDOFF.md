@@ -523,7 +523,7 @@ and gestures can help".
   `Q`, `SHOT`): lens tabs vs the top-right buttons, the current tab in view. `trv.js`: fold the right column, tap a map point with
   a card (the column comes back, the card flashes), tap marker labels (no errors).
 
-## Quieter map, focus mode, smarter tools (branch `layers`, 4 Dec 2026) — not live
+## Quieter map, focus mode, smarter tools (branch `layers`, 4 Dec 2026) — live since 4 Dec (main 1aa8b94)
 Raed, 4 Dec: "looks good, but still can improve"; of the six ideas he said "yes" to 1–3 (built on the branch, shown as screenshots).
 - **Quieter map** (`v2Quiet()` in shell.js: the new screen, unless the free camera is closer than 900 m): two place tags and one
   edge pointer (phone: two, none) instead of four and two (app.js `updMarks`); value tags are chips, the full tag on a tap or when
@@ -539,6 +539,14 @@ Raed, 4 Dec: "looks good, but still can improve"; of the six ideas he said "yes"
   gauges, focus button, double tap (iPad: touch events dispatched in the page with exact timing), a dot tap, X-ray tools.
 
 ## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, 18:45):** the quieter map, focus mode and the smarter tools are **live** (Raed: "pu ti" = put it): `main` =
+`layers` at 1aa8b94, published on Replit (deployment 7c40cea2). Checked on the live site from the sandbox with `tlive60.js`
+(desktop, iPad Pro 11 landscape, phone): new build served; Real tools = compass, + / −, 4503, measure, focus (phone: compass,
++ / −, 4503); two place tags and one edge pointer on desktop; value chips; two gauges; focus folds both columns (716 → 1368 px)
+and back; the iPad opens with the 4503 column folded (842 px film); no page errors. Next ideas Raed has seen but not ordered:
+a shorter "On the map" card (explanations behind an "i"), lens dots and a one-time swipe hint under the four numbers, one-line
+numbers on iPad; still open from the audit: compression, test scripts into the repo, lock the Mapbox key to the site's address.
 
 **Latest (4 Dec, 15:30):** glass, folding cards, touch, the corner map and the map tools are **live** (Raed: "ok" to "put it"):
 `main` = `layers` at 7623bff, published on Replit (deployment 7c40cea2). Checked on the live site from the sandbox with
