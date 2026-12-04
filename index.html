@@ -1205,7 +1205,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 #gflt .flro.d{stroke:#38e1ff;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
 #gflt .flwt{fill:none;stroke:#7ff0c0;stroke-width:1.1px;stroke-opacity:.65}
 #gflt .flro.w.sel{stroke-width:3.2px;stroke-dasharray:.5 4.6}#gflt .flro.d.sel{stroke-width:2.8px}
-body.xr2:not(.bn2) #gflt .flu.sel{stroke-opacity:.32;stroke-width:9px}
+body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:8px}body.xr2:not(.bn2) #gflt .flro.w.sel{stroke:#eafff6}
 #gflt .flcv{fill:none;stroke:#38e1ff;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flrb{--rc:#7ff0c0}#gflt .flrb.d{--rc:#38e1ff}
 #gflt .flrb rect{fill:rgba(6,16,28,.95);stroke:var(--rc);stroke-opacity:.8;stroke-width:1px}
@@ -9330,14 +9330,14 @@ function flRoute(o,C,H,f,ph,B){
   const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.setAttribute('class','flrb'+(f.dr?' d':''));o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
     const w=30+String(mn).length*8+(f.dr?10:11)*6.1+10;o.b._w=w;o.b._r.setAttribute('width',w.toFixed(1));o.b._r.setAttribute('x',(-w/2).toFixed(1));
     o.b._g.setAttribute('transform',`translate(${(-w/2+8).toFixed(1)},-7.5) scale(.95)`);o.b._n.setAttribute('x',(-w/2+27).toFixed(1));o.b._u.setAttribute('x',(-w/2+30+String(mn).length*8).toFixed(1))}
-  // the badge: the first free spot along the line, or a little to either side of it; a route the buyer asked for always shows its minutes
-  const w=o.b._w,clash=b=>!flFree(b,B);let fb=null;
+  // the badge: the first free spot along the line, or a little to either side of it; a route the buyer asked for also tries
+  // further out and round the place's own spot. Never over another label: with no room it stays off (the card has the minutes)
+  const w=o.b._w,put=(X,Y)=>{const b={x:X-w/2,y:Y-13,w,h:26};if(b.x<LW.l+6||b.x+w>LW.r-6||b.y<LW.t+6||b.y+26>LW.b-6||!flFree(b,B))return false;
+    o.b.setAttribute('transform',`translate(${X.toFixed(1)},${Y.toFixed(1)})`);o.b.style.display='';B.push(b);return true};
   for(const t of [.5,.38,.62,.28,.72,.2,.8,.12,.88]){const q=prj(C,[H[0]+dx*t,H[1]+dy*t,0]),q2=prj(C,[H[0]+dx*(t+.02),H[1]+dy*(t+.02),0]);if(!q.front||!q2.front)continue;
     let nx=q.Y-q2.Y,ny=q2.X-q.X;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-    for(const s of [0,22,-22]){const X=q.X+nx*s,Y=q.Y+ny*s,b={x:X-w/2,y:Y-13,w,h:26};if(b.x<LW.l+6||b.x+w>LW.r-6||b.y<LW.t+6||b.y+26>LW.b-6)continue;
-      if(!fb)fb=[X,Y,b];if(clash(b))continue;
-      o.b.setAttribute('transform',`translate(${X.toFixed(1)},${Y.toFixed(1)})`);o.b.style.display='';B.push(b);return}}
-  if(f.sel&&fb){o.b.setAttribute('transform',`translate(${fb[0].toFixed(1)},${fb[1].toFixed(1)})`);o.b.style.display='';B.push(fb[2]);return}
+    for(const s of f.sel?[0,22,-22,44,-44]:[0,22,-22])if(put(q.X+nx*s,q.Y+ny*s))return}
+  if(f.sel){const q=prj(C,[D[0],D[1],0]);if(q.front)for(const [ax,ay] of [[0,1.3],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]])if(put(q.X+ax*(w/2+14),q.Y+ay*28))return}
   o.b.style.display='none';
 }
 // home: gold rings on the ground under 4503, a crosshair round them
