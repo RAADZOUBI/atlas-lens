@@ -444,6 +444,11 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     heads on an arc round their spot (up, or down when the top cards are in the way), each on a leaning mast to its own anchor
     (`flPinSet(..., ox)`), placed before the other lit heads, all lit while the group's card is open. A head with no room
     steps out (`.so`: anchor only), so a crowded stop can show few heads; the X-ray wide view is the test for groups.
+    (c4fb647, fa0d472, fb6cecb): in X-ray/Bones the free camera's pointerdown skipped buttons only, so it captured the pointer
+    and a real tap on a mark never reached it: xmap.js `xfOn` now skips the marks too. Esc (capture phase) closes the card
+    without also taking the free camera back to the stop. A route the buyer asks for (`sel`) is drawn stronger (X-ray: light
+    on a dark band) and its badge tries more spots (either side of the line, then round the place); never over a label.
+    Test: sandbox tcard.js with real mouse clicks (MODE=family STORY=0|1, inv, group), all cards open, no page errors.
   - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
