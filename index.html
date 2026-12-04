@@ -1614,6 +1614,12 @@ body.lk2{--fl:352px;--fr:372px}
   .v2k p,.v2k>span{white-space:normal;line-height:1.2}
   .lk2 #radar{bottom:84px}
 }
+/* narrow iPad landscape (1024–1139): the lens tabs start after the search and scroll sideways if the row is still too short */
+@media (min-width:900px) and (max-width:1139px) and (min-aspect-ratio:1001/1000){
+  #v2lens{left:252px;transform:none;max-width:calc(100vw - 588px);overflow-x:auto;scrollbar-width:none;padding:6px 2px;margin-top:-6px}
+  #v2lens::-webkit-scrollbar{display:none}
+  #v2lens button{flex:none;padding:0 7px}
+}
 </style>
 </head>
 <body>
@@ -8415,6 +8421,7 @@ function v2Init(){
   v2Touch();
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
+  requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
     units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)]),
@@ -8947,11 +8954,18 @@ function v2LensApply(){
   for(const id in SUBS)S.vis[id]=on.has(id);
   S.solo=null;syncLayers();layerCounts();RAD.key='';dirty=true;
 }
+// when the lens tabs scroll sideways (phone, narrow iPad), keep the current one in the middle of the row
+function v2TabShow(anim){
+  const row=$('#v2lens'),on=row&&row.querySelector('[aria-current]');if(!on||row.scrollWidth<=row.clientWidth+1)return;
+  const a=on.getBoundingClientRect(),r=row.getBoundingClientRect(),x=row.scrollLeft+(a.left+a.width/2)-(r.left+r.width/2);
+  try{row.scrollTo({left:x,behavior:anim&&!reduce?'smooth':'auto'})}catch(e){row.scrollLeft=x}
+}
 function v2Lens(k){
   if(!V2LQ[k])return;
   if(k!==V2.lens){V2.lens=k;try{localStorage.setItem(V2LK,k)}catch(e){}V2.scU=null;v2LensApply();if(FLREADY){FL.key='';if(FL.tap)flClose()}}
   document.body.dataset.lens=k;
   for(const b of document.querySelectorAll('[data-v2lens]'))if(b.dataset.v2lens===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+  v2TabShow(true);
   const n=V2LENS.find(l=>l[0]===k)[1];$('#v2L').setAttribute('aria-label',`${n} lens: the area`);$('#v2R').setAttribute('aria-label',`${n} lens: your home`);
   v2Render(shownL<0?cur:shownL,true);
 }

@@ -1614,6 +1614,12 @@ body.lk2{--fl:352px;--fr:372px}
   .v2k p,.v2k>span{white-space:normal;line-height:1.2}
   .lk2 #radar{bottom:84px}
 }
+/* narrow iPad landscape (1024–1139): the lens tabs start after the search and scroll sideways if the row is still too short */
+@media (min-width:900px) and (max-width:1139px) and (min-aspect-ratio:1001/1000){
+  #v2lens{left:252px;transform:none;max-width:calc(100vw - 588px);overflow-x:auto;scrollbar-width:none;padding:6px 2px;margin-top:-6px}
+  #v2lens::-webkit-scrollbar{display:none}
+  #v2lens button{flex:none;padding:0 7px}
+}
 </style>
 </head>
 <body>
