@@ -953,7 +953,7 @@ document.addEventListener('click',e=>{
   if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}
-  if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id;v2Reveal(m?`[data-m="${CSS.escape(m)}"]`:`[data-p="${CSS.escape(pp)}"]`,el)}
+  if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el)}catch(er){}}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
