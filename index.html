@@ -887,9 +887,9 @@ body.xr #depth .xdrow{display:flex}
   body:not(.xr2) #xchip{display:none}#xchip:not([hidden])~#xhint,#xchip:not([hidden])~#xback{bottom:62px}}
 /* ---------- the new screen (?bones, src/shell.js): title plate, lens tabs, number tiles, two columns of cards, footer ---------- */
 body.lk2{--lw:316px;--rw:336px;--v2c:#38e1ff;--v2g:#f5b83d;--v2g2:#ffd98a;--v2t:#e8f3fb;--v2l:#9fb6c8;--v2n:#6f8aa0;--v2dn:#ff8a7f;--v2up:#3ddc97;--bc:var(--v2c)}
-.lk2 .v2c,.lk2 .v2k,.lk2 #depth .trow{--bc:var(--v2c);border:1px solid rgba(110,210,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+.lk2 .v2c,.lk2 .v2k,.lk2 #depth .trow,.lk2 #radar,#v2nav,#v2nvh,#v2mr{--bc:var(--v2c);border:1px solid rgba(110,210,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   background:linear-gradient(var(--bc),var(--bc)) left top/10px 2px no-repeat,linear-gradient(var(--bc),var(--bc)) left top/2px 10px no-repeat,linear-gradient(var(--bc),var(--bc)) right bottom/10px 2px no-repeat,linear-gradient(var(--bc),var(--bc)) right bottom/2px 10px no-repeat,linear-gradient(180deg,rgba(8,22,38,.9),rgba(4,12,22,.84))}
-.lk2 #demob,.lk2 #modeb,.lk2 #xrB,.lk2 #bnB,.lk2 #pnl,.lk2 #wx,.lk2 #holo,.lk2 #compass,.lk2 #tele,.lk2 #radar,.lk2 #layers,.lk2 #intel,#v2moodp{display:none!important}
+.lk2 #demob,.lk2 #modeb,.lk2 #xrB,.lk2 #bnB,.lk2 #pnl,.lk2 #wx,.lk2 #holo,.lk2 #compass,.lk2 #tele,.lk2 #layers,.lk2 #intel,#v2moodp{display:none!important}
 #v2lens button,#v2tools button,.v2mood button,#v2srch .srch input{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* header: place, plate, clock */
 .lk2 #crumbs>:not(:nth-last-child(-n+3)){display:none}
@@ -1480,6 +1480,49 @@ body.bn2 #gflt .fp.tap .fb,body.bn2 #gflt .flvt.tap .pl,body.bn2 #gflt .flyg.tap
 #flwave .hl{fill:#ffd98a;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.08em}
 #flwave .now{stroke:#eef3fa;stroke-width:1px;stroke-dasharray:2 3}#flwave .nw{fill:#eef3fa;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-anchor:end}
 body.bn2 #flwave{background:rgba(255,255,255,.94);border-color:#1b2130}body.bn2 #flwave .yr{fill:#1b2130}body.bn2 #flwave .flwh b{color:#8a5a00}body.bn2 #flwave .hl{fill:#8a5a00}body.bn2 #flwave .now{stroke:#1b2130}body.bn2 #flwave .nw{fill:#1b2130}
+/* the corner map and the map tools (shell.js v2Nav, Raed 4 Dec): the old lens's round radar, bottom-left of the picture; a tool bar
+   on the picture's right edge: north, zoom, tilt, turn, 2D / 3D, hand or rotate, 4503, back to the stop, measure, spin */
+.lk2 #radar{left:352px;bottom:96px;width:206px;padding:8px 8px 7px;border-radius:0}
+.lk2 #radar::before,.lk2 #radar::after{display:none}
+.lk2 #radar .rl{margin:6px 2px 0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--v2l)}
+.lk2 #radar .rl b{color:var(--v2t)}
+#v2nav{position:absolute;z-index:9;right:372px;top:calc(50% + 41px);transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,36px);gap:3px;padding:5px}
+body:not(.lk2) #v2nav,body:not(.lk2) #v2nvh,body:not(.lk2) #v2mr{display:none}
+.lk2.v2dat #v2nav{right:408px}
+#v2nav button{width:36px;height:34px;display:grid;place-items:center;padding:0;border:1px solid rgba(110,210,255,.2);background:rgba(6,16,28,.9);color:var(--v2t);cursor:pointer}
+#v2nav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v2nav button:hover,#v2nav button:focus-visible{border-color:rgba(110,210,255,.55);color:#fff;outline:none}
+#v2nav button[aria-pressed="true"]{border-color:var(--v2c);background:rgba(56,225,255,.2);color:#fff}
+#v2nav button.off{opacity:.36;cursor:default}
+#v2nav button.off:hover{border-color:rgba(110,210,255,.2);color:var(--v2t)}
+#v2nav .nvt{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em}
+#v2nav .nvc{grid-column:1/-1;width:auto;height:46px;grid-template-columns:38px 1fr;gap:4px;padding:0 6px 0 2px;text-align:left}
+#v2nav .nvc svg{width:38px;height:38px;stroke:none}
+#v2nav .nvc .r{fill:none;stroke:rgba(150,205,255,.45);stroke-width:1.3}
+#v2nav .nvc .n{fill:var(--v2c)}#v2nav .nvc .s{fill:rgba(232,243,251,.45)}#v2nav .nvc .c{fill:#e8f3fb}
+#v2nav .nvc.off{opacity:1}
+#v2nav .nvc span{display:grid;font:600 11px/1.15 "IBM Plex Mono",monospace;color:var(--v2t)}
+#v2nav .nvc small{font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
+#v2nvh{position:absolute;z-index:10;right:464px;top:calc(50% + 41px);transform:translateY(-50%);width:236px;padding:11px 12px 12px}
+#v2nvh[hidden],#v2mr[hidden]{display:none}
+#v2nvh p{margin:0 0 9px;font:500 12px/1.4 "IBM Plex Sans",sans-serif;color:var(--v2t)}
+#v2nvh div{display:flex;gap:6px}
+#v2nvh button{height:30px;padding:0 11px;border:1px solid rgba(110,210,255,.32);background:rgba(10,24,40,.9);color:var(--v2t);font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#v2nvh button:hover{border-color:var(--v2c);color:#fff}
+#v2mr{position:absolute;z-index:10;top:186px;left:calc(50% - 10px);transform:translateX(-50%);max-width:min(520px,calc(100vw - 760px));padding:8px 14px 9px;font:500 11.5px "IBM Plex Mono",monospace;color:var(--v2l);text-align:center}
+#v2mr #measR{display:block;font:inherit;color:inherit}
+#v2mr #measR b{display:block;margin-bottom:2px;font:600 11.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--v2c)}
+#v2mr #measR span{font:700 17px Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  .lk2 #radar{position:relative;left:auto;bottom:auto;width:auto;grid-column:1/-1;order:4;padding:10px 10px 8px}
+  .lk2 #radar canvas{width:min(100%,280px);margin:0 auto}
+  .lk2 #radar .rl{margin:6px 4px 0;font-size:11px}
+  #v2nav{right:8px;top:calc(var(--sh)/2 + 26px);grid-template-columns:36px;padding:3px;gap:3px}
+  #v2nav .nvd{display:none}
+  #v2nav .nvc{grid-column:1;height:40px;grid-template-columns:36px;padding:0}
+  #v2nav .nvc svg{width:34px;height:34px}#v2nav .nvc span{display:none}
+  #v2nvh{right:56px;top:calc(var(--sh)/2 + 26px);width:min(236px,calc(100vw - 80px))}
+}
 </style>
 </head>
 <body>
@@ -2698,7 +2741,7 @@ function liveUI(){
 function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
-  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
+  xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},get xf(){return {on:!!XF.C,d:XF.d,az:XF.az,el:XF.el,T:XF.T.slice(),tool:XF.tool,spin:XF.spin,hd:S.cam&&S.cam.hd,meas:!!S.meas.on}},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
     return {o,rd:XM.rd.length,po:XM.po.length,sts:XM.sts.length,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XM.po[0],rd0:XM.rd[0]&&XM.rd[0].P.slice(0,2),home:[XR.U.uHome.value.x,XR.U.uHome.value.y],cam:S.cam&&[S.cam.x,S.cam.y,S.cam.z]}}};
   try{LIVE.on=!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
@@ -4765,7 +4808,7 @@ function drawRadar(ts){
   const cx=sz/2,R0=cx-3,k=R0/range,O=RAD.c,T=(e,n)=>[cx+(e-O[0])*k,cx-(n-O[1])*k];
   x.save();x.beginPath();x.arc(cx,cx,R0,0,Math.PI*2);x.clip();
   // range rings
-  const st=niceStep(range);x.strokeStyle='rgba(191,234,255,.16)';x.lineWidth=1;x.font='500 8.5px "IBM Plex Mono",monospace';x.fillStyle='rgba(191,234,255,.55)';x.textAlign='left';
+  const st=niceStep(range);x.strokeStyle='rgba(191,234,255,.16)';x.lineWidth=1;x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(191,234,255,.55)';x.textAlign='left';
   for(let r=st;r<range*.99;r+=st){x.beginPath();x.arc(cx,cx,r*k,0,Math.PI*2);x.stroke();const a=-Math.PI/4;x.fillText(fmD(r),cx+Math.cos(a)*r*k+3,cx+Math.sin(a)*r*k-2)}
   // sun rays
   const ray=(az,len,style,w,dash)=>{const a=az*D2R;x.strokeStyle=style;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*len,cx-Math.cos(a)*len);x.stroke();x.setLineDash([])};
@@ -4779,10 +4822,10 @@ function drawRadar(ts){
     if(s.el>-1){ray(s.az,R0,'rgba(245,165,36,.9)',1.4);const a=s.az*D2R;x.fillStyle=cv('--sun');x.beginPath();x.arc(cx+Math.sin(a)*(R0-7),cx-Math.cos(a)*(R0-7),4,0,Math.PI*2);x.fill()}}
   // facade normal at unit scale
   if(range<200){const a=(O[0]?259:FAC)*D2R,l=Math.min(R0*.8,R0);x.strokeStyle=cv('--lock');x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*l,cx-Math.cos(a)*l);x.stroke();
-    x.fillStyle=cv('--lock');x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
+    x.fillStyle=cv('--lock');x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
   // blips
   RAD.hits=[];const j=Math.round(lf(C.p));let nlab=0;const labIds=new Set([...LV[j].m,...LV[j].e]);
-  x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';
+  x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';
   for(const q of POIS){
     if(q.id==='unit'||!poiOn(q))continue;
     const dd=Math.hypot(q.w[0]-O[0],q.w[1]-O[1]);if(dd>range*.97||dd<range*.02)continue;
@@ -4815,7 +4858,7 @@ function drawRadar(ts){
   // rim, ticks and cardinals
   x.strokeStyle='rgba(150,205,255,.35)';x.lineWidth=1;x.beginPath();x.arc(cx,cx,R0,0,Math.PI*2);x.stroke();
   for(let b=0;b<360;b+=10){const a=b*D2R,l=b%90===0?7:b%30===0?5:3;x.strokeStyle=b%90===0?'rgba(191,234,255,.8)':'rgba(191,234,255,.35)';x.beginPath();x.moveTo(cx+Math.sin(a)*R0,cx-Math.cos(a)*R0);x.lineTo(cx+Math.sin(a)*(R0-l),cx-Math.cos(a)*(R0-l));x.stroke()}
-  x.font='600 9px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  x.font='600 11px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
   [['N',0],['E',90],['S',180],['W',270]].forEach(([t,b])=>{const a=b*D2R;x.fillStyle=t==='N'?cv('--lock'):'rgba(238,243,250,.75)';x.fillText(t,cx+Math.sin(a)*(R0-13),cx-Math.cos(a)*(R0-13))});
   x.textBaseline='alphabetic';
   // live wind
@@ -4842,6 +4885,7 @@ function render(p){
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
+  if(XF.C&&!LIVE.act){const [ce,cn]=camEN(C),O=j>=3?PI.unit.w:[0,0],dd=Math.hypot(ce-O[0],cn-O[1])*1.2;if(dd>S.rr)S.rr=Math.min(16000,Math.pow(1.15,Math.ceil(Math.log(dd)/Math.log(1.15))))}   // the free camera stays on the radar (steps of 15%: the map redraws only then)
   conFill(C,j);placeHolo(C,j);v2Callouts(C,j);conYield();updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
@@ -4855,6 +4899,7 @@ function main(ts){
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();
+  if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
 
 // ---------- intel panel: expandable sections, every number clickable ----------
@@ -5983,7 +6028,7 @@ function xrKey(noSel){
 const XMAP_URL=CDN+'289023e7-2c1b-47c4-8be2-18a1f843283a.json';
 const XPOP_URL=CDN+'660bee5e-820e-4492-8f20-81988d6cc80d.json';      // people per 100 m round the home: WorldPop 2026 (tools/xr_data.py)
 const XM={st:0,d:null,rd:[],cells:[],cm:[],po:[],sts:[],sel:null,metric:'life',prev:'life',mt0:0,hint:0,obj:{},hl:null};
-const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null};
+const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null,tool:'hand',tw:null,spin:false,st:0};   // tool, tw, spin: the map tools (shell.js v2Nav)
 const XMET=['life','dens','asset','pulse','alpha','pop'];
 const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
 const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98],pop:[1,.55,.45]};
@@ -6018,12 +6063,27 @@ function xfStart(){
 }
 // back to the film's camera at stop j (the lens's own path), then go on
 function xfBack(j,done){
-  if(XF.anim)return;if(!XF.C){if(done)done();return}
+  if(XF.anim)return;XF.tw=null;XF.spin=false;if(!XF.C){if(done)done();return}
   const T=TW.T,C0=XF.C,C1=camAt(R[j]),q=M=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().set(M[0],M[1],M[2],0,M[3],M[4],M[5],0,M[6],M[7],M[8],0,0,0,0,1));
   const far=Math.hypot(C1.x-C0.x,C1.y-C0.y,C1.z-C0.z);
   XF.anim={t0:performance.now(),dur:clamp(700+far*.12,900,1800),C0,C1,q0:q(C0.M),q1:q(C1.M),K0:KY,K1:.5/Math.tan(fovAt(R[j])*D2R/2),j,done};
 }
+// the map tools: a step of the free camera, eased (a second press adds to the step in flight); f gets the state to step from
+function xfTo(f,dur=420){
+  if(!xfLive())return false;xfStart();if(!XF.C||XF.anim)return false;
+  const c=XF.tw?XF.tw.b:{T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el},b=Object.assign({T:c.T.slice(),d:c.d,az:c.az,el:c.el},f(c));
+  b.d=clamp(b.d,60,16000);b.el=clamp(b.el,Math.max(.08,Math.asin(Math.min(1,25/b.d))),1.45);
+  XF.tw={t0:performance.now(),dur,a:{T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el},b};dirty=true;return true;
+}
 function xfStep(){
+  const now=performance.now();
+  if(XF.tw&&XF.C&&!XF.anim){const W=XF.tw,k=ease(clamp((now-W.t0)/W.dur,0,1));
+    XF.T=[xl(W.a.T[0],W.b.T[0],k),xl(W.a.T[1],W.b.T[1],k),xl(W.a.T[2],W.b.T[2],k)];XF.d=Math.exp(xl(Math.log(W.a.d),Math.log(W.b.d),k));
+    XF.az=xl(W.a.az,W.b.az,k);XF.el=xl(W.a.el,W.b.el,k);xfApply();if(k>=1)XF.tw=null}
+  else if(XF.tw&&!XF.C)XF.tw=null;
+  // spin: a slow turn round the point in the middle, until a hand takes the map
+  if(XF.spin&&XF.C&&!XF.anim&&!XF.tw&&!XF.ptr.size&&xfLive()){const dt=Math.min(.05,(now-(XF.st||now))/1000);XF.az-=dt*.16;xfApply()}
+  XF.st=now;if(XF.spin&&!XF.C&&!XF.anim)XF.spin=false;
   const A=XF.anim;if(!A)return;
   const k=ease(clamp((performance.now()-A.t0)/A.dur,0,1)),T=TW.T,m=new T.Matrix4().makeRotationFromQuaternion(A.q0.clone().slerp(A.q1,k)).elements;
   const M=[m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10]];
@@ -6045,7 +6105,7 @@ const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#g
 stage.addEventListener('pointerdown',e=>{
   if(!xfOn(e)||e.button>2)return;
   e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}
-  XF.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});XF.g=null;
+  XF.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});XF.g=null;XF.tw=null;XF.spin=false;
   if(XF.ptr.size===1){XF.down={x:e.clientX,y:e.clientY,t:performance.now(),btn:e.button,mods:e.ctrlKey||e.shiftKey||e.altKey||e.metaKey};XF.moved=false}
 },true);
 stage.addEventListener('pointermove',e=>{
@@ -6054,7 +6114,7 @@ stage.addEventListener('pointermove',e=>{
   XF.moved=true;xfStart();if(!XF.C||XF.anim)return;
   if(XF.ptr.size===1){
     const dx=e.clientX-P.x,dy=e.clientY-P.y;
-    if(XF.down.btn===2||XF.down.mods){XF.az-=dx*.0055;XF.el+=dy*.0045}
+    if(XF.down.btn===2||XF.down.mods||XF.tool==='rot'){XF.az-=dx*.0055;XF.el+=dy*.0045}   // the Rotate tool: a plain drag turns
     else{const C=XF.C,a=xfHit(C,P.x,P.y,XF.T[2]),b=xfHit(C,e.clientX,e.clientY,XF.T[2]);if(a&&b){XF.T[0]+=a[0]-b[0];XF.T[1]+=a[1]-b[1]}}
   }
   P.x=e.clientX;P.y=e.clientY;
@@ -6071,13 +6131,13 @@ stage.addEventListener('pointermove',e=>{
 },true);
 const xfUp=e=>{
   if(!XF.ptr.has(e.pointerId))return;XF.ptr.delete(e.pointerId);XF.g=null;
-  if(e.type==='pointerup'&&!XF.moved&&XF.ptr.size===0&&XF.down&&performance.now()-XF.down.t<700&&xfLive())xmPick(e.clientX,e.clientY);
+  if(e.type==='pointerup'&&!XF.moved&&XF.ptr.size===0&&XF.down&&performance.now()-XF.down.t<700&&xfLive()&&!S.meas.on)xmPick(e.clientX,e.clientY);   // measuring: the tap is a point
 };
 stage.addEventListener('pointerup',xfUp,true);stage.addEventListener('pointercancel',xfUp,true);
 stage.addEventListener('contextmenu',e=>{if(xfLive())e.preventDefault()});
 stage.addEventListener('wheel',e=>{
   if(!(XR.want&&XR.P>0))return;
-  e.preventDefault();e.stopImmediatePropagation();if(!xfLive())return;xfStart();if(!XF.C||XF.anim)return;
+  e.preventDefault();e.stopImmediatePropagation();if(!xfLive())return;xfStart();if(!XF.C||XF.anim)return;XF.tw=null;XF.spin=false;
   const C=XF.C,g=xfHit(C,e.clientX,e.clientY,XF.T[2]),d2=clamp(XF.d*Math.exp(clamp(e.deltaY,-150,150)*.0016),60,16000),k=d2/XF.d;
   if(g){XF.T[0]=g[0]+(XF.T[0]-g[0])*k;XF.T[1]=g[1]+(XF.T[1]-g[1])*k}
   XF.d=d2;xfApply();
@@ -8252,6 +8312,7 @@ function v2Init(){
     if(tw&&!V2.off){V2.off=true;document.body.classList.remove('lk2')}
     else if(!tw&&V2.off){V2.off=false;document.body.classList.add('lk2');v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();try{measure()}catch(e){}}
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  v2NavInit();
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
@@ -8300,6 +8361,7 @@ function v2Mood(){
   for(const b of document.querySelectorAll('[data-v2mood]')){const k=b.dataset.v2mood;b.setAttribute('aria-pressed',k===m?'true':'false');
     b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy));b.disabled=(k==='xray'&&!!XR.err)||(k==='bones'&&!!BN.err)}
   document.body.classList.toggle('v2real',m==='real');
+  V2.nvk='';if(S.cam)v2Nav(S.cam);
 }
 function v2SetMood(m){
   const x=$('#xrB'),b=$('#bnB'),xp=XR.want&&!BN.want,bp=bnOn();
@@ -8933,7 +8995,7 @@ function v2CoList(j){
 function v2Callouts(C,j){
   if(!v2On())return;
   const root=$('#v2co');if(!root)return;
-  V2.box=[];V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
+  V2.box=v2UIBoxes();V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
   // where each point is: on its mark's shoulder, or (off the window) waiting at the window's edge, pointing the way
   const T=[];
@@ -8981,10 +9043,83 @@ function v2Tv(){
   const key=`${S.t>=BLUE}|${p}|${Math.floor(S.t*4)}`;if(V2.tk!==key){const first=V2.tk==null;V2.tk=key;if(!first)v2Render(shownL,false)}
 }
 
+// ---- the map tools (Raed, 4 Dec: "bring back the map square in the corner, add zoom, zoom out, camera tilt, 3D, hand, rotate camera,
+// and more"): the old lens's radar is back at the picture's bottom-left; the tool bar sits on the picture's right edge.
+// X-ray and Bones: every tool moves the free camera (xmap.js xfTo). Real is the film's fixed flight (Raed: "zoom only in Real"):
+// + / - fly a layer in or out, 4503 flies home, measure works; the camera tools are greyed and say where they work.
+const NVI={in:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M5 12h14"/>',
+  tup:'<path d="M4 19h16M7 14l5-5 5 5"/>',tdn:'<path d="M4 19h16M7 9l5 5 5-5"/>',
+  rl:'<path d="M3 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L3 10"/>',rr:'<path d="M21 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L21 10"/>',
+  hand:'<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 11.5V6.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 12.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V14"/>',
+  rot:'<path d="M12 7C7 7 3 8.8 3 11.5c0 2.2 3 4 7 4.4"/><path d="M14 13l-3 3 3 3"/><path d="M17 15.4c2.4-.7 4-2.1 4-3.9 0-1.6-1.3-3-3.5-3.8"/>',
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',back:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  meas:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',spin:'<circle cx="12" cy="12" r="2"/><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>'};
+const NVHOME=Math.max(0,L.findIndex(l=>l.id==='home-4503'));
+const NVCAM=['north','tup','tdn','rl','rr','d2','d3','hand','rot','back','spin'];   // the tools that need the free camera
+function v2NavInit(){
+  const app=$('#app'),b=(k,t,cls,inner)=>`<button type="button" data-nv="${k}" title="${t}" aria-label="${t}"${cls?` class="${cls}"`:''}>${inner||`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI[k]}</svg>`}</button>`;
+  const nv=v2el('div','v2nav','',
+    `<button type="button" data-nv="north" class="nvc" title="Compass: turn north up" aria-label="Compass: turn north up"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="r" r="18"/><g id="v2nvn"><path class="n" d="M0-14 4.2 0h-8.4z"/><path class="s" d="M0 14 4.2 0h-8.4z"/></g><circle class="c" r="2"/></svg><span id="v2nvr"><b>---°</b><small>--</small></span></button>`+
+    b('in','Zoom in')+b('out','Zoom out')+b('tup','Tilt toward the horizon','nvd')+b('tdn','Tilt down to the ground','nvd')+
+    b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+
+    b('hand','Hand: drag moves the map','nvd')+b('rot','Rotate: drag turns the camera','nvd')+b('home','Back to 4503')+b('back','Back to the stop','nvd')+
+    b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd'));
+  nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
+  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
+  h.hidden=true;h.setAttribute('role','note');app.append(h);
+  const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
+}
+const v2NavMode=()=>bnOn()?'bones':XR.want?'xray':'real';
+function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
+function v2NavDo(k){
+  const m=v2NavMode(),free=m!=='real',D=15*D2R;
+  if(k==='in'||k==='out'){
+    if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}
+    else{stopTour();go(base()+(k==='in'?1:-1))}
+  }else if(k==='home'){stopTour();go(NVHOME)}
+  else if(k==='meas')measToggle();
+  else if(!free)v2NavHint(true);
+  else if(k==='hand'||k==='rot')XF.tool=k;
+  else if(k==='back'){if(XF.C&&!XF.anim)xfBack(cur)}
+  else if(xfLive()){
+    if(k==='north')xfTo(c=>{let d=(HROT-90)*D2R-c.az;d=Math.atan2(Math.sin(d),Math.cos(d));return {az:c.az+d}},650);
+    else if(k==='tup')xfTo(c=>({el:c.el-.14}));
+    else if(k==='tdn')xfTo(c=>({el:c.el+.14}));
+    else if(k==='rl')xfTo(c=>({az:c.az+D}));
+    else if(k==='rr')xfTo(c=>({az:c.az-D}));
+    else if(k==='d2')xfTo(()=>({el:1.45}),650);
+    else if(k==='d3')xfTo(()=>({el:.6}),650);
+    else if(k==='spin'){XF.spin=!XF.spin;if(XF.spin)xfStart()}
+  }
+  V2.nvk='';v2Nav(S.cam);
+}
+// every frame the lens draws: the compass needle, and which tools work now
+function v2Nav(C){
+  if(!v2On()||!C)return;const nv=$('#v2nav');if(!nv)return;
+  const hd=norm(C.hd);
+  if(V2.nvhd==null||Math.abs(hd-V2.nvhd)>.25){V2.nvhd=hd;$('#v2nvn').setAttribute('transform',`rotate(${(-hd).toFixed(1)})`);$('#v2nvr').innerHTML=`<b>${Math.round(hd)%360}°</b><small>${card(hd)}</small>`}
+  const m=v2NavMode(),free=m!=='real',lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
+  const key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv,cam=NVCAM.includes(k);
+    const off=cam?(!free||!lv||(k==='back'&&!XF.C)):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
+    bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
+    const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:null;
+    if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false')}
+  const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
+}
+// what the corner map and the tool bar cover on the picture: the callouts, the tags and the buyer's marks keep clear of it
+function v2UIBoxes(){
+  if(!v2On())return [];const s=stage.getBoundingClientRect(),o=[];
+  for(const id of isPhone()?['v2nav']:['radar','v2nav']){const e=document.getElementById(id);if(!e)continue;const r=e.getBoundingClientRect();if(r.width&&r.height)o.push({x:r.left-s.left-4,y:r.top-s.top-4,w:r.width+8,h:r.height+8})}
+  return o;
+}
+
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
 document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
+  if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
+  if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
   if(el=c('[data-v2sc]')){V2.scU=el.dataset.v2sc;v2Render(shownL,false);return}
@@ -9454,7 +9589,8 @@ function flDrawWave(P,B){
   const el=FL.wv||(FL.wv=(()=>{const e=document.createElement('section');e.id='flwave';e.setAttribute('aria-label','Supply wave, units handing over a quarter (DEMO)');e.hidden=true;document.getElementById('app').appendChild(e);return e})());
   const U=P&&P.sup&&!isPhone()&&flSu();
   if(!U){if(!el.hidden)el.hidden=true;return}
-  const xb=$('#xback'),up=xb&&!xb.hidden?54:0,W=Math.round(Math.min(760,LW.r-LW.l-24)),h=96,x=Math.round((LW.l+LW.r)/2-W/2),y=Math.round(LW.b-10-up-h);
+  // it starts right of the corner map (the radar, bottom-left of the picture)
+  const xb=$('#xback'),up=xb&&!xb.hidden?54:0,rb=v2On()?$('#radar').getBoundingClientRect():null,l0=Math.max(LW.l+12,rb&&rb.width?rb.right+12:0),W=Math.round(Math.min(760,LW.r-12-l0)),h=96,x=Math.round(l0+(LW.r-12-l0-W)/2),y=Math.round(LW.b-10-up-h);
   const Q=[];for(let i=0;i<16;i++)Q.push(0);for(const s of U){const t=flQt(s.yr,s.q)-flQt(2026,1);if(t>=0&&t<16)Q[t]+=s.u}
   const fp=P.use==='flipper',n6=flWin(),mo=Math.round(S.t*12),key=[W,fp,n6,mo,Q.join(',')].join('|');
   if(el._k!==key){el._k=key;

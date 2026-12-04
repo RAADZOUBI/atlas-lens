@@ -564,7 +564,7 @@ function drawRadar(ts){
   const cx=sz/2,R0=cx-3,k=R0/range,O=RAD.c,T=(e,n)=>[cx+(e-O[0])*k,cx-(n-O[1])*k];
   x.save();x.beginPath();x.arc(cx,cx,R0,0,Math.PI*2);x.clip();
   // range rings
-  const st=niceStep(range);x.strokeStyle='rgba(191,234,255,.16)';x.lineWidth=1;x.font='500 8.5px "IBM Plex Mono",monospace';x.fillStyle='rgba(191,234,255,.55)';x.textAlign='left';
+  const st=niceStep(range);x.strokeStyle='rgba(191,234,255,.16)';x.lineWidth=1;x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(191,234,255,.55)';x.textAlign='left';
   for(let r=st;r<range*.99;r+=st){x.beginPath();x.arc(cx,cx,r*k,0,Math.PI*2);x.stroke();const a=-Math.PI/4;x.fillText(fmD(r),cx+Math.cos(a)*r*k+3,cx+Math.sin(a)*r*k-2)}
   // sun rays
   const ray=(az,len,style,w,dash)=>{const a=az*D2R;x.strokeStyle=style;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*len,cx-Math.cos(a)*len);x.stroke();x.setLineDash([])};
@@ -578,10 +578,10 @@ function drawRadar(ts){
     if(s.el>-1){ray(s.az,R0,'rgba(245,165,36,.9)',1.4);const a=s.az*D2R;x.fillStyle=cv('--sun');x.beginPath();x.arc(cx+Math.sin(a)*(R0-7),cx-Math.cos(a)*(R0-7),4,0,Math.PI*2);x.fill()}}
   // facade normal at unit scale
   if(range<200){const a=(O[0]?259:FAC)*D2R,l=Math.min(R0*.8,R0);x.strokeStyle=cv('--lock');x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*l,cx-Math.cos(a)*l);x.stroke();
-    x.fillStyle=cv('--lock');x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
+    x.fillStyle=cv('--lock');x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
   // blips
   RAD.hits=[];const j=Math.round(lf(C.p));let nlab=0;const labIds=new Set([...LV[j].m,...LV[j].e]);
-  x.font='600 8.5px "IBM Plex Mono",monospace';x.textAlign='left';
+  x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';
   for(const q of POIS){
     if(q.id==='unit'||!poiOn(q))continue;
     const dd=Math.hypot(q.w[0]-O[0],q.w[1]-O[1]);if(dd>range*.97||dd<range*.02)continue;
@@ -614,7 +614,7 @@ function drawRadar(ts){
   // rim, ticks and cardinals
   x.strokeStyle='rgba(150,205,255,.35)';x.lineWidth=1;x.beginPath();x.arc(cx,cx,R0,0,Math.PI*2);x.stroke();
   for(let b=0;b<360;b+=10){const a=b*D2R,l=b%90===0?7:b%30===0?5:3;x.strokeStyle=b%90===0?'rgba(191,234,255,.8)':'rgba(191,234,255,.35)';x.beginPath();x.moveTo(cx+Math.sin(a)*R0,cx-Math.cos(a)*R0);x.lineTo(cx+Math.sin(a)*(R0-l),cx-Math.cos(a)*(R0-l));x.stroke()}
-  x.font='600 9px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  x.font='600 11px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
   [['N',0],['E',90],['S',180],['W',270]].forEach(([t,b])=>{const a=b*D2R;x.fillStyle=t==='N'?cv('--lock'):'rgba(238,243,250,.75)';x.fillText(t,cx+Math.sin(a)*(R0-13),cx-Math.cos(a)*(R0-13))});
   x.textBaseline='alphabetic';
   // live wind
@@ -641,6 +641,7 @@ function render(p){
   if(mv!==render.mv){render.mv=mv;document.body.classList.toggle('mv',mv)}
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
+  if(XF.C&&!LIVE.act){const [ce,cn]=camEN(C),O=j>=3?PI.unit.w:[0,0],dd=Math.hypot(ce-O[0],cn-O[1])*1.2;if(dd>S.rr)S.rr=Math.min(16000,Math.pow(1.15,Math.ceil(Math.log(dd)/Math.log(1.15))))}   // the free camera stays on the radar (steps of 15%: the map redraws only then)
   conFill(C,j);placeHolo(C,j);v2Callouts(C,j);conYield();updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
@@ -654,6 +655,7 @@ function main(ts){
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();
+  if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
 
 // ---------- intel panel: expandable sections, every number clickable ----------

@@ -453,7 +453,8 @@ function flDrawWave(P,B){
   const el=FL.wv||(FL.wv=(()=>{const e=document.createElement('section');e.id='flwave';e.setAttribute('aria-label','Supply wave, units handing over a quarter (DEMO)');e.hidden=true;document.getElementById('app').appendChild(e);return e})());
   const U=P&&P.sup&&!isPhone()&&flSu();
   if(!U){if(!el.hidden)el.hidden=true;return}
-  const xb=$('#xback'),up=xb&&!xb.hidden?54:0,W=Math.round(Math.min(760,LW.r-LW.l-24)),h=96,x=Math.round((LW.l+LW.r)/2-W/2),y=Math.round(LW.b-10-up-h);
+  // it starts right of the corner map (the radar, bottom-left of the picture)
+  const xb=$('#xback'),up=xb&&!xb.hidden?54:0,rb=v2On()?$('#radar').getBoundingClientRect():null,l0=Math.max(LW.l+12,rb&&rb.width?rb.right+12:0),W=Math.round(Math.min(760,LW.r-12-l0)),h=96,x=Math.round(l0+(LW.r-12-l0-W)/2),y=Math.round(LW.b-10-up-h);
   const Q=[];for(let i=0;i<16;i++)Q.push(0);for(const s of U){const t=flQt(s.yr,s.q)-flQt(2026,1);if(t>=0&&t<16)Q[t]+=s.u}
   const fp=P.use==='flipper',n6=flWin(),mo=Math.round(S.t*12),key=[W,fp,n6,mo,Q.join(',')].join('|');
   if(el._k!==key){el._k=key;

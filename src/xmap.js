@@ -7,7 +7,7 @@
 const XMAP_URL=CDN+'289023e7-2c1b-47c4-8be2-18a1f843283a.json';
 const XPOP_URL=CDN+'660bee5e-820e-4492-8f20-81988d6cc80d.json';      // people per 100 m round the home: WorldPop 2026 (tools/xr_data.py)
 const XM={st:0,d:null,rd:[],cells:[],cm:[],po:[],sts:[],sel:null,metric:'life',prev:'life',mt0:0,hint:0,obj:{},hl:null};
-const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null};
+const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null,tool:'hand',tw:null,spin:false,st:0};   // tool, tw, spin: the map tools (shell.js v2Nav)
 const XMET=['life','dens','asset','pulse','alpha','pop'];
 const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
 const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98],pop:[1,.55,.45]};
@@ -42,12 +42,27 @@ function xfStart(){
 }
 // back to the film's camera at stop j (the lens's own path), then go on
 function xfBack(j,done){
-  if(XF.anim)return;if(!XF.C){if(done)done();return}
+  if(XF.anim)return;XF.tw=null;XF.spin=false;if(!XF.C){if(done)done();return}
   const T=TW.T,C0=XF.C,C1=camAt(R[j]),q=M=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().set(M[0],M[1],M[2],0,M[3],M[4],M[5],0,M[6],M[7],M[8],0,0,0,0,1));
   const far=Math.hypot(C1.x-C0.x,C1.y-C0.y,C1.z-C0.z);
   XF.anim={t0:performance.now(),dur:clamp(700+far*.12,900,1800),C0,C1,q0:q(C0.M),q1:q(C1.M),K0:KY,K1:.5/Math.tan(fovAt(R[j])*D2R/2),j,done};
 }
+// the map tools: a step of the free camera, eased (a second press adds to the step in flight); f gets the state to step from
+function xfTo(f,dur=420){
+  if(!xfLive())return false;xfStart();if(!XF.C||XF.anim)return false;
+  const c=XF.tw?XF.tw.b:{T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el},b=Object.assign({T:c.T.slice(),d:c.d,az:c.az,el:c.el},f(c));
+  b.d=clamp(b.d,60,16000);b.el=clamp(b.el,Math.max(.08,Math.asin(Math.min(1,25/b.d))),1.45);
+  XF.tw={t0:performance.now(),dur,a:{T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el},b};dirty=true;return true;
+}
 function xfStep(){
+  const now=performance.now();
+  if(XF.tw&&XF.C&&!XF.anim){const W=XF.tw,k=ease(clamp((now-W.t0)/W.dur,0,1));
+    XF.T=[xl(W.a.T[0],W.b.T[0],k),xl(W.a.T[1],W.b.T[1],k),xl(W.a.T[2],W.b.T[2],k)];XF.d=Math.exp(xl(Math.log(W.a.d),Math.log(W.b.d),k));
+    XF.az=xl(W.a.az,W.b.az,k);XF.el=xl(W.a.el,W.b.el,k);xfApply();if(k>=1)XF.tw=null}
+  else if(XF.tw&&!XF.C)XF.tw=null;
+  // spin: a slow turn round the point in the middle, until a hand takes the map
+  if(XF.spin&&XF.C&&!XF.anim&&!XF.tw&&!XF.ptr.size&&xfLive()){const dt=Math.min(.05,(now-(XF.st||now))/1000);XF.az-=dt*.16;xfApply()}
+  XF.st=now;if(XF.spin&&!XF.C&&!XF.anim)XF.spin=false;
   const A=XF.anim;if(!A)return;
   const k=ease(clamp((performance.now()-A.t0)/A.dur,0,1)),T=TW.T,m=new T.Matrix4().makeRotationFromQuaternion(A.q0.clone().slerp(A.q1,k)).elements;
   const M=[m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10]];
@@ -69,7 +84,7 @@ const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#g
 stage.addEventListener('pointerdown',e=>{
   if(!xfOn(e)||e.button>2)return;
   e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}
-  XF.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});XF.g=null;
+  XF.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});XF.g=null;XF.tw=null;XF.spin=false;
   if(XF.ptr.size===1){XF.down={x:e.clientX,y:e.clientY,t:performance.now(),btn:e.button,mods:e.ctrlKey||e.shiftKey||e.altKey||e.metaKey};XF.moved=false}
 },true);
 stage.addEventListener('pointermove',e=>{
@@ -78,7 +93,7 @@ stage.addEventListener('pointermove',e=>{
   XF.moved=true;xfStart();if(!XF.C||XF.anim)return;
   if(XF.ptr.size===1){
     const dx=e.clientX-P.x,dy=e.clientY-P.y;
-    if(XF.down.btn===2||XF.down.mods){XF.az-=dx*.0055;XF.el+=dy*.0045}
+    if(XF.down.btn===2||XF.down.mods||XF.tool==='rot'){XF.az-=dx*.0055;XF.el+=dy*.0045}   // the Rotate tool: a plain drag turns
     else{const C=XF.C,a=xfHit(C,P.x,P.y,XF.T[2]),b=xfHit(C,e.clientX,e.clientY,XF.T[2]);if(a&&b){XF.T[0]+=a[0]-b[0];XF.T[1]+=a[1]-b[1]}}
   }
   P.x=e.clientX;P.y=e.clientY;
@@ -95,13 +110,13 @@ stage.addEventListener('pointermove',e=>{
 },true);
 const xfUp=e=>{
   if(!XF.ptr.has(e.pointerId))return;XF.ptr.delete(e.pointerId);XF.g=null;
-  if(e.type==='pointerup'&&!XF.moved&&XF.ptr.size===0&&XF.down&&performance.now()-XF.down.t<700&&xfLive())xmPick(e.clientX,e.clientY);
+  if(e.type==='pointerup'&&!XF.moved&&XF.ptr.size===0&&XF.down&&performance.now()-XF.down.t<700&&xfLive()&&!S.meas.on)xmPick(e.clientX,e.clientY);   // measuring: the tap is a point
 };
 stage.addEventListener('pointerup',xfUp,true);stage.addEventListener('pointercancel',xfUp,true);
 stage.addEventListener('contextmenu',e=>{if(xfLive())e.preventDefault()});
 stage.addEventListener('wheel',e=>{
   if(!(XR.want&&XR.P>0))return;
-  e.preventDefault();e.stopImmediatePropagation();if(!xfLive())return;xfStart();if(!XF.C||XF.anim)return;
+  e.preventDefault();e.stopImmediatePropagation();if(!xfLive())return;xfStart();if(!XF.C||XF.anim)return;XF.tw=null;XF.spin=false;
   const C=XF.C,g=xfHit(C,e.clientX,e.clientY,XF.T[2]),d2=clamp(XF.d*Math.exp(clamp(e.deltaY,-150,150)*.0016),60,16000),k=d2/XF.d;
   if(g){XF.T[0]=g[0]+(XF.T[0]-g[0])*k;XF.T[1]=g[1]+(XF.T[1]-g[1])*k}
   XF.d=d2;xfApply();

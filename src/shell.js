@@ -66,6 +66,7 @@ function v2Init(){
     if(tw&&!V2.off){V2.off=true;document.body.classList.remove('lk2')}
     else if(!tw&&V2.off){V2.off=false;document.body.classList.add('lk2');v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();try{measure()}catch(e){}}
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  v2NavInit();
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
@@ -114,6 +115,7 @@ function v2Mood(){
   for(const b of document.querySelectorAll('[data-v2mood]')){const k=b.dataset.v2mood;b.setAttribute('aria-pressed',k===m?'true':'false');
     b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy));b.disabled=(k==='xray'&&!!XR.err)||(k==='bones'&&!!BN.err)}
   document.body.classList.toggle('v2real',m==='real');
+  V2.nvk='';if(S.cam)v2Nav(S.cam);
 }
 function v2SetMood(m){
   const x=$('#xrB'),b=$('#bnB'),xp=XR.want&&!BN.want,bp=bnOn();
@@ -747,7 +749,7 @@ function v2CoList(j){
 function v2Callouts(C,j){
   if(!v2On())return;
   const root=$('#v2co');if(!root)return;
-  V2.box=[];V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
+  V2.box=v2UIBoxes();V2.skip.clear();V2.taken=null;if(FLREADY)flSkipTags(j);
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
   // where each point is: on its mark's shoulder, or (off the window) waiting at the window's edge, pointing the way
   const T=[];
@@ -795,10 +797,83 @@ function v2Tv(){
   const key=`${S.t>=BLUE}|${p}|${Math.floor(S.t*4)}`;if(V2.tk!==key){const first=V2.tk==null;V2.tk=key;if(!first)v2Render(shownL,false)}
 }
 
+// ---- the map tools (Raed, 4 Dec: "bring back the map square in the corner, add zoom, zoom out, camera tilt, 3D, hand, rotate camera,
+// and more"): the old lens's radar is back at the picture's bottom-left; the tool bar sits on the picture's right edge.
+// X-ray and Bones: every tool moves the free camera (xmap.js xfTo). Real is the film's fixed flight (Raed: "zoom only in Real"):
+// + / - fly a layer in or out, 4503 flies home, measure works; the camera tools are greyed and say where they work.
+const NVI={in:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M5 12h14"/>',
+  tup:'<path d="M4 19h16M7 14l5-5 5 5"/>',tdn:'<path d="M4 19h16M7 9l5 5 5-5"/>',
+  rl:'<path d="M3 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L3 10"/>',rr:'<path d="M21 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L21 10"/>',
+  hand:'<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 11.5V6.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 12.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V14"/>',
+  rot:'<path d="M12 7C7 7 3 8.8 3 11.5c0 2.2 3 4 7 4.4"/><path d="M14 13l-3 3 3 3"/><path d="M17 15.4c2.4-.7 4-2.1 4-3.9 0-1.6-1.3-3-3.5-3.8"/>',
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',back:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  meas:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',spin:'<circle cx="12" cy="12" r="2"/><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>'};
+const NVHOME=Math.max(0,L.findIndex(l=>l.id==='home-4503'));
+const NVCAM=['north','tup','tdn','rl','rr','d2','d3','hand','rot','back','spin'];   // the tools that need the free camera
+function v2NavInit(){
+  const app=$('#app'),b=(k,t,cls,inner)=>`<button type="button" data-nv="${k}" title="${t}" aria-label="${t}"${cls?` class="${cls}"`:''}>${inner||`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI[k]}</svg>`}</button>`;
+  const nv=v2el('div','v2nav','',
+    `<button type="button" data-nv="north" class="nvc" title="Compass: turn north up" aria-label="Compass: turn north up"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="r" r="18"/><g id="v2nvn"><path class="n" d="M0-14 4.2 0h-8.4z"/><path class="s" d="M0 14 4.2 0h-8.4z"/></g><circle class="c" r="2"/></svg><span id="v2nvr"><b>---°</b><small>--</small></span></button>`+
+    b('in','Zoom in')+b('out','Zoom out')+b('tup','Tilt toward the horizon','nvd')+b('tdn','Tilt down to the ground','nvd')+
+    b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+
+    b('hand','Hand: drag moves the map','nvd')+b('rot','Rotate: drag turns the camera','nvd')+b('home','Back to 4503')+b('back','Back to the stop','nvd')+
+    b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd'));
+  nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
+  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
+  h.hidden=true;h.setAttribute('role','note');app.append(h);
+  const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
+}
+const v2NavMode=()=>bnOn()?'bones':XR.want?'xray':'real';
+function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
+function v2NavDo(k){
+  const m=v2NavMode(),free=m!=='real',D=15*D2R;
+  if(k==='in'||k==='out'){
+    if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}
+    else{stopTour();go(base()+(k==='in'?1:-1))}
+  }else if(k==='home'){stopTour();go(NVHOME)}
+  else if(k==='meas')measToggle();
+  else if(!free)v2NavHint(true);
+  else if(k==='hand'||k==='rot')XF.tool=k;
+  else if(k==='back'){if(XF.C&&!XF.anim)xfBack(cur)}
+  else if(xfLive()){
+    if(k==='north')xfTo(c=>{let d=(HROT-90)*D2R-c.az;d=Math.atan2(Math.sin(d),Math.cos(d));return {az:c.az+d}},650);
+    else if(k==='tup')xfTo(c=>({el:c.el-.14}));
+    else if(k==='tdn')xfTo(c=>({el:c.el+.14}));
+    else if(k==='rl')xfTo(c=>({az:c.az+D}));
+    else if(k==='rr')xfTo(c=>({az:c.az-D}));
+    else if(k==='d2')xfTo(()=>({el:1.45}),650);
+    else if(k==='d3')xfTo(()=>({el:.6}),650);
+    else if(k==='spin'){XF.spin=!XF.spin;if(XF.spin)xfStart()}
+  }
+  V2.nvk='';v2Nav(S.cam);
+}
+// every frame the lens draws: the compass needle, and which tools work now
+function v2Nav(C){
+  if(!v2On()||!C)return;const nv=$('#v2nav');if(!nv)return;
+  const hd=norm(C.hd);
+  if(V2.nvhd==null||Math.abs(hd-V2.nvhd)>.25){V2.nvhd=hd;$('#v2nvn').setAttribute('transform',`rotate(${(-hd).toFixed(1)})`);$('#v2nvr').innerHTML=`<b>${Math.round(hd)%360}°</b><small>${card(hd)}</small>`}
+  const m=v2NavMode(),free=m!=='real',lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
+  const key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv,cam=NVCAM.includes(k);
+    const off=cam?(!free||!lv||(k==='back'&&!XF.C)):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
+    bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
+    const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:null;
+    if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false')}
+  const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
+}
+// what the corner map and the tool bar cover on the picture: the callouts, the tags and the buyer's marks keep clear of it
+function v2UIBoxes(){
+  if(!v2On())return [];const s=stage.getBoundingClientRect(),o=[];
+  for(const id of isPhone()?['v2nav']:['radar','v2nav']){const e=document.getElementById(id);if(!e)continue;const r=e.getBoundingClientRect();if(r.width&&r.height)o.push({x:r.left-s.left-4,y:r.top-s.top-4,w:r.width+8,h:r.height+8})}
+  return o;
+}
+
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
 document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
+  if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
+  if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
   if(el=c('[data-v2sc]')){V2.scU=el.dataset.v2sc;v2Render(shownL,false);return}
