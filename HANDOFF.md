@@ -507,7 +507,9 @@ and gestures can help".
   the radar, the tool bar and the four numbers; `measure()` reads layout edges (offsetLeft/Width + the fold classes), not the
   sliding transform, so the film widens at once.
 - **A tap on a map point** (a callout with `data-m`/`data-p`, a marker label, a filter list row) runs `v2Reveal`: opens the column
-  and the card if folded, scrolls to it, flashes it (`.v2hl`).
+  and the card if folded, scrolls to it, flashes it (`.v2hl`). A data card wins over the On the map list; `V2AKA` sends a point
+  whose own card is not in the lens to a related one (4503's price → the home card). Callouts with `data-flcard` open the map's
+  own story card (filters.js `flOpen`).
 - **Gestures** (`v2Touch`): swipe the four numbers (`#v2kp`) = next / previous lens; swipe a column toward its edge = fold it;
   pinch on the film in Real = fly a layer in / out (1.28 / .78). X-ray and Bones keep their own touch camera.
 - **iPad** (900–1279 px landscape): columns 280 / 300, no Roadmap button in the header, tile labels may wrap, the radar sits above
