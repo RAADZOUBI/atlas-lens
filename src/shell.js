@@ -599,7 +599,7 @@ function v2Callouts(C,j){
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone

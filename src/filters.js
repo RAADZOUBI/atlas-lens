@@ -9,7 +9,7 @@
 // Prices: the Area prices card's medians (Creek Harbour, Downtown, Business Bay, Al Jaddaf); every other district DEMO.
 // Handover years of the building sites: DEMO (the sites are OpenStreetMap's construction land; their years are not in the lens yet).
 var FLREADY=false;   // var: read by hooks in earlier files (render, updGeo, xmFrame, xmUI, v2CoList, v2Render) before this file has run
-const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,ygs:[],gy:null,df:null,pxr:null,pdf:0,pfl:0,
+const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,tap:null,tapJ:-1,rtTo:null,fan:null,cd:null,ygs:[],gy:null,df:null,pxr:null,pdf:0,pfl:0,
   D:null,px:null,su:null,bl:null,mld:0,gx:null,gs:null,gb:null,gc:null,gt:null,pxp:[],pxc:[],sup:[],sut:[],blp:[],bls:[],blr:null};
 const FLK=[['School','#e9eef7'],['Clinic','#f87070'],['Park','#22c58b'],['Shop','#6f97ff'],['Mosque','#d8c48c'],['Sport','#a78bfa']];
 const FLN=['Schools','Clinics','Parks','Shops','Mosques','Sport'];
@@ -190,7 +190,7 @@ function flFocusList(){
     const SF=(isPhone()?FLSTP:FLST).fx,o=Math.round(SF.R*.74);   // not S: that is the lens's state, read above for the metro
     return {at:()=>[p.x,p.y,0],dyf:Y=>-(flMastH(Y,SF)+o),dx:o,hb:[-o,o,SF.R+6],fl:1,bar:mn,col:FLK[f.k][1],t:f.k===0?`School run · ${mn} min ${how}`:`${FLK[f.k][0]} · ${mn} min ${how}`,s:`${p.n||'Unnamed '+FLK[f.k][0].toLowerCase()} · ${fmD(p.d)}`,m:'v2sc_life',
       h:f.k===0&&f.dr?'School run':`${FLK[f.k][0]}, ${how}`,v:`${mn} min`};
-  }).filter(Boolean);
+  }).map((c,i)=>c&&Object.assign(c,{fc:i})).filter(Boolean);
 }
 // screen paths: a ring on the ground round a point, a straight line on the ground, a polyline in 3D, a closed outline on the ground
 function flCircle(C,H,r,hw){
@@ -292,6 +292,7 @@ function flDrawPx(C,P,B,fl,j){
           const bx={x:c.x+dx*sc-w/2,y:c.y+dy*sc-h/2,w,h};if(bx.x<LW.l+4||bx.x+w>LW.r-4||bx.y<LW.t+4||bx.y+h>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];cp=true;break}}
       FL.vdbg[FL.vdbg.length-1].push(at?(cp?2:1):0);if(!at)continue;const [bx,off]=at;B.push(bx);
       const g=FL.pxc[m]||flPool(FL.gc,FL.pxc,flVtag);m++;flVtagSet(g,x,P.chg,cp);
+      flTapAttr(g,{t:'dist',x},`${FLNM[x.n]||x.n}: AED ${fmI(x.pr)} a square foot${x.dp?', DEMO':''}`);g.classList.toggle('tap',flTapIs(FL.tap,'dist',x));
       // off its district: a leader to the district's point
       const px=(c.x-bx.x)/sc,py=(c.y-bx.y)/sc,qx=Math.max(0,Math.min(bx.w/sc,px)),qy=Math.max(0,Math.min(bx.h/sc,py));
       for(const e of [g._ld,g._dt])e.style.display=off?'':'none';
@@ -336,6 +337,7 @@ function flDrawYd(C,P,B,fl){
         if(H!=null)break}
       FL.ydbg.push([x.n,seen,H==null?0:1]);if(H==null)continue;
       const g=FL.ygs[m]||flPool(FL.gy,FL.ygs,flGauge);m++;flGaugeSet(g,x.yv,x.yd,H,r,fl);
+      flTapAttr(g,{t:'yld',x},`Gross yield, ${FLNM[x.n]||x.n}: ${x.yv}%${x.yd?', DEMO':''}`);g.classList.toggle('tap',flTapIs(FL.tap,'yld',x));
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
   flHide(FL.ygs,m);
 }
@@ -375,6 +377,7 @@ function flDrawBl(C,P,B,fl){
         for(const e of [g._rt,g._ra])e.style.display=nr&&!open?'':'none';if(nr&&!open)g._ra.setAttribute('d',flArc(0,0,24,0,360*fr));
         const lb=open?'OPEN':`${fmI(days)} DAYS`,w=lb.length*6.84+16;const sh=nr&&!ph;g._pr.style.display=sh?'':'none';g._pt.textContent=sh?lb:'';
         if(sh){g._pr.setAttribute('x',(-w/2).toFixed(1));g._pr.setAttribute('y',28);g._pr.setAttribute('width',w.toFixed(1))}}
+      flTapAttr(g,{t:'stn',s},`Station: ${s.n}`);g.classList.toggle('tap',flTapIs(FL.tap,'stn',s));
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}
   }else{FL.blr.setAttribute('d','');FL.blrp.style.display='none';FL.blrt.textContent=''}
   flHide(FL.blp,n);flHide(FL.bls,m);
@@ -413,6 +416,7 @@ function flDrawSu(C,P,B,fl){
         if(b.x<LW.l+4||b.x+b.w>LW.r-4||!flFree(b,B))continue;at=[H,side,b];break}
       if(!at)continue;B.push(at[2]);
       const g=FL.sut[m]||flPool(FL.gt,FL.sut,flStag);m++;flStagSet(g,s,at[0],at[1],fl,flDone(s));
+      flTapAttr(g,{t:'site',s},`Building site, hands over ${s.yr} (DEMO)`);g.classList.toggle('tap',flTapIs(FL.tap,'site',s));
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}
   }
   flHide(FL.sup,n);flHide(FL.sut,m);
@@ -530,6 +534,7 @@ function flHomeMark(C,H,fl){
 function flDraw(C,j){
   if(!FLREADY||!FL.g)return;
   const P=flShow(j)&&flPlan(),F=P&&flSel(P);
+  if(FL.tap&&(!flOn()||(j!==FL.tapJ&&!XF.C)))flClose();
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);flDrawWave(null);return}
   FL.g.style.display='';flBnSites(P);
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
@@ -551,15 +556,16 @@ function flDraw(C,j){
   const near=(u,v)=>Math.hypot(u.q.X-v.q.X,u.q.Y-v.q.Y)<48,fv=vis.filter(v=>v.f),ko=P.order.filter(k=>typeof k==='number');
   for(const k of [...ko,...[0,1,2,3,4,5].filter(k=>!ko.includes(k))]){
     const L=vis.filter(v=>!v.f&&v.s.on&&v.s.k===k&&!fv.some(f=>f.s.k===k&&near(f,v))).sort((u,v)=>u.s.p.d-v.s.p.d),used=new Set();
-    for(const v of L){if(used.has(v))continue;const m=L.filter(u=>!used.has(u)&&near(u,v));m.forEach(u=>used.add(u));
+    const fan=u=>!!FL.fan&&FL.fan.set.has(u.s.p);
+    for(const v of L){if(used.has(v))continue;const m=fan(v)?[v]:L.filter(u=>!used.has(u)&&!fan(u)&&near(u,v));m.forEach(u=>used.add(u));
       const st=m.length>1?'grp':'on',Z=SP[st],e=Z.R+(st==='grp'?9:6),Hf=flMastH(v.q.Y-(st==='grp'?10:0),Z),Hs=Math.min(Hf,Z.R+6);let Hm=null;
       for(const h of Hf>Hs?[Hf,Hs]:[Hf]){const b=box(v.q,h,e);if(flFree(b,B)){Hm=h;B.push(b);break}}
-      I.push({...v,st,n:m.length,H:Hm??Hs,so:Hm==null})}}
+      I.push({...v,st,n:m.length,mem:m.map(u=>u.s),H:Hm??Hs,so:Hm==null})}}
   // reach: the rings' labels and the routes' badges, each at the first free spot along its line (they can move, the heads can't)
   const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
   FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0],r[1]?(r[1].length*6.84+16)/2:0),dr=r[2].includes('dr');
     if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr,B)});
-  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=[fw,fd].filter(Boolean);
+  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=FL.rtTo?[{p:FL.rtTo.p,dr:FL.rtTo.dr}]:[fw,fd].filter(Boolean);
   FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,B));
   // faint places last, only where there is room
   for(const v of vis)if(!v.f&&!v.s.on){const Z=SP.off,b=box(v.q,Z.H,Z.R+3);if(!flFree(b,B))continue;B.push(b);I.push({...v,st:'off',H:Z.H})}
@@ -570,9 +576,134 @@ function flDraw(C,j){
     if(el._k!==k){el._k=k;flPinSet(el,s,st,mn,v.H,v.n,v.so)}
     if(el._f!==fl){el._f=fl;el._a.setAttribute('ry',(el._ar*fl).toFixed(2));el._p1.setAttribute('ry',(14*fl).toFixed(2));el._p2.setAttribute('ry',(22*fl).toFixed(2))}
     el.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);if(el.style.display)el.style.display='';
+    // its card: a place, or the group's places
+    const fi=F.focus.findIndex(f=>f.p===s.p),nm=s.p.n||'Unnamed '+FLK[s.k][0].toLowerCase();
+    if(st==='grp'){flTapAttr(el,{t:'group',k:s.k,mem:v.mem},`${v.n} ${FLN[s.k].toLowerCase()} together: open the list`);el.classList.toggle('tap',!!FL.tap&&FL.tap.t==='group'&&FL.tap.mem.includes(s))}
+    else{flTapAttr(el,{t:'place',p:s.p,k:s.k,dr:s.dr,fi:fi<0?null:fi,m:fi<0?null:'v2sc_life'},`${FLK[s.k][0]}: ${nm}`);el.classList.toggle('tap',flTapIs(FL.tap,'place',s.p))}
   }
   for(let i=n;i<FL.pins.length;i++)if(FL.pins[i].style.display!=='none')FL.pins[i].style.display='none';
 }
+
+// ---- tap cards (design canvas, Map layers · 09): tap a mark and its card opens at the top of the right column: the kind and the name,
+// one big number, the facts a buyer asks next, then what to do. Real data where we have it; what we don't have says where it will come from ----
+const flKv=(l,v,o={})=>`<div class="fkv"><span>${l}</span><b${o.col?` style="color:${o.col}"`:''}${o.add?' class="add"':''}>${v}${o.demo?' <em class="v2demo">DEMO</em>':''}</b></div>`;
+const flAdd=(l,src)=>flKv(l,`to add · ${src}`,{add:1});
+const flBig=(v,u,sub,col)=>`<div class="fbig"><b style="color:${col}">${v}</b><span>${u}</span></div>${sub?`<p class="fbs">${sub}</p>`:''}`;
+const flBtn=(lab,act,pri)=>`<button type="button" class="fbt${pri?' p':''}" data-flact="${act}">${lab}</button>`;
+const flMbar=(mn,c)=>`<i class="fmb" aria-hidden="true" style="--fc:${c}"><i style="width:${(Math.min(15,mn)*16).toFixed(0)}px"></i></i>`;
+const flNote=t=>`<p class="fnt">${t}</p>`;
+const FLMIN='Minutes from the lens: straight line × 1.3 at 80 m a minute on foot, × 1.4 at 27 km/h by car.';
+// the mark itself, small, at the card's corner
+function flGlyphHead(k,mn,n,hosp){
+  const c=FLK[k][1],g=k===1&&hosp?FLGH:FLG[k];
+  return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" style="--pc:${c}"><ellipse cx="21" cy="44" rx="6" ry="2.2" fill="none" stroke="${c}" stroke-opacity=".8"></ellipse><line x1="21" y1="43" x2="21" y2="${n?33:38}" stroke="${c}" stroke-width="1.2"></line>`+
+    (n?`<circle cx="30" cy="11" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".35"></circle><circle cx="26" cy="15" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".6"></circle>`:'')+
+    (mn!=null?`<circle cx="21" cy="20" r="16" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="1"></circle><path d="${flArc(21,20,16,0,360*Math.min(mn,15)/15)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"></path>`:'')+
+    `<circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-width="1.5"></circle><g transform="translate(12.4,11.4) scale(1.08)" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${g}</g>`+
+    (n?`<rect x="27" y="23" width="${10+String(n).length*7}" height="15" rx="7.5" fill="${c}" stroke="#0a1626" stroke-width="1.4"></rect><text x="${32+String(n).length*3.5}" y="34.2" text-anchor="middle" fill="#0a1626" style="font:700 11px Rajdhani,sans-serif">${n}</text>`:'')+`</svg>`;
+}
+function flGlyphField(cls){const c=cls==='ref'?'#f5b83d':FLVC[cls][0];let d='';for(let y=8;y<40;y+=6)for(let x=6;x<40;x+=6)d+=`<circle cx="${x}" cy="${y}" r="${cls==='c2'?1:cls==='c1'?1.3:cls==='n'?1.5:cls==='w1'?1.9:2.3}"></circle>`;
+  return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><clipPath id="fgc"><path d="M4 30 14 10 32 7 39 25 24 41z"></path></clipPath><path d="M4 30 14 10 32 7 39 25 24 41z" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="1.2"></path><g clip-path="url(#fgc)" fill="${c}">${d}</g></svg>`}
+function flGlyphGauge(yv){const c=yv>=FLYREF?'#38e1ff':'#fb923c',a=-135+270*FLYREF/10,p0=flPol(a,11),p1=flPol(a,18);
+  return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><line x1="21" y1="44" x2="21" y2="34" stroke="${c}" stroke-width="1.2"></line><circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".5"></circle>`+
+    `<path d="${flArc(21,20,15,-135,135)}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2.6"></path><path d="${flArc(21,20,15,-135,-135+270*Math.min(yv/10,1))}" fill="none" stroke="${c}" stroke-width="2.6"></path>`+
+    `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#f5b83d" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
+function flGlyphStation(open,o){const c=open?'#3b78e7':'#6f9cf0';
+  return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><path d="M1 34 41 18" stroke="${c}" stroke-width="2.2" stroke-dasharray="${open?'none':'7 4'}" fill="none"></path>`+
+    (o!=null?`<polygon transform="translate(21,26)" points="${flHex(15.5)}" fill="#0a1626" stroke="${MTH[o]}" stroke-width="2.2"></polygon>`:'')+
+    `<polygon transform="translate(21,26)" points="${flHex(11)}" fill="${open?'#3b78e7':'#0a1626'}" stroke="${open?'#a9c4f5':c}" stroke-width="2.2"></polygon><g transform="translate(15.7,20.7) scale(.66)" fill="none" stroke="${open?'#fff':c}" stroke-width="1.6" stroke-linecap="round"><rect x="3.6" y="2.6" width="8.8" height="8.8" rx="2"></rect><path d="M3.6 7.1h8.8M5.6 13.6l1-2.2M10.4 13.6l-1-2.2"></path></g></svg>`}
+function flGlyphSite(yr){const c=FLYC[yr];
+  return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><ellipse cx="21" cy="44" rx="13" ry="3" fill="none" stroke="${c}" stroke-opacity=".5"></ellipse><line x1="21" y1="43" x2="21" y2="32" stroke="${c}" stroke-width="1.2"></line><rect x="9" y="8" width="24" height="24" rx="2.5" fill="#0a1626" stroke="${c}" stroke-width="1.7"></rect>`+
+    `<g transform="translate(13.8,12.8) scale(.9)" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2.6h6V14M5 5.6h6M5 8.6h6M5 11.6h6M3 14h10"></path></g></svg>`}
+function flShell(col,kind,name,glyph,key,body,foot){
+  return `<div class="fct">${glyph}<div class="fcn"><p class="fck" style="color:${col}">${kind}</p><h3>${esc(name)}</h3></div><button type="button" class="fcx" data-flact="close" aria-label="Close the card">×</button></div>`+
+    `<div class="fcy">${key}</div>${body?`<div class="fcb">${body}</div>`:''}<div class="fcf">${foot}</div>`;
+}
+function flCardHTML(d){
+  const P=flPlan();
+  if(d.t==='place'){const p=d.p,k=d.k,hosp=k===1&&/hospital/i.test(p.n||''),dr=d.dr,mn=dr?xmDrive(p.d):xmWalk(p.d),c=FLK[k][1],kind=(hosp?'Hospital':FLK[k][0]).toUpperCase()+(d.fi!=null?` · THE STORY’S POINT ${d.fi+1}`:'');
+    const other=dr?`${xmWalk(p.d)} min on foot`:P&&P.drive?`${xmDrive(p.d)} min by car`:'';
+    const key=flBig(mn,dr?'MIN BY CAR':'MIN ON FOOT',`${fmD(p.d)} from 4503${other?' · '+other:''}`,c)+flMbar(mn,c);
+    const R=k===0?[3000,'Schools in 3 km']:k===1?[3000,'Hospitals and clinics in 3 km']:[1500,`${FLN[k]} in 1.5 km`];
+    const body=flKv(R[1],fmI((flCount()||[])[k]||0))+(k===0?flAdd('Curriculum, fees, rating','KHDA'):k===1?flAdd('Emergency, insurers','DHA'):k===2?flAdd('Size, shade at 4 pm','OSM area, sun model'):k===3?flAdd('Opening hours','OpenStreetMap'):'');
+    const foot=`<div class="fbr">${flBtn(d.rt?'ROUTE SHOWN':'ROUTE HERE','route',1)}${d.m?`<button type="button" class="fbt" data-m="${d.m}">HOW IT’S WORKED OUT</button>`:''}</div>`+flNote('Name and place: OpenStreetMap. '+FLMIN);
+    return flShell(c,kind,p.n||`Unnamed ${FLK[k][0].toLowerCase()}`,flGlyphHead(k,mn,0,hosp),key,body,foot)}
+  if(d.t==='group'){const k=d.k,c=FLK[k][1],M=d.mem.slice().sort((a,b)=>a.p.d-b.p.d);
+    const list=M.map((u,i)=>{const dr=u.dr,mn=dr?xmDrive(u.p.d):xmWalk(u.p.d);return `<button type="button" class="fgi" data-flact="mem:${i}"><span>${esc(u.p.n||'Unnamed '+FLK[k][0].toLowerCase())}</span><b>${mn} min${dr?' by car':''}</b></button>`}).join('');
+    return flShell(c,`GROUP · ${M.length} ${FLN[k].toUpperCase()} TOGETHER`,`${FLN[k]} in one spot`,flGlyphHead(k,null,M.length),`<p class="fbs">Nearest first. Too close on screen to show apart; fan them out or zoom in.</p>`,list,
+      `<div class="fbr">${flBtn(d.fan?'FANNED OUT':'FAN OUT ON MAP','fan',1)}</div>`+flNote('Names: OpenStreetMap. '+FLMIN))}
+  if(d.t==='dist'){const x=d.x,ref=!!x.isl,cls=ref?'ref':x.cls,c=ref?'#f5b83d':FLVC[cls][0],R=flRef(),rel=(x.pr-R)/R*100,cv=x.ch(),nm=FLNM[x.n]||x.n;
+    const kind=ref?'DISTRICT · THE REFERENCE':cls==='n'?'DISTRICT · ABOUT THE SAME AS CREEK HARBOUR':`DISTRICT · ${FLVC[cls][1].toUpperCase()} THAN CREEK HARBOUR`;
+    const bar=ref?'':`<div class="fvb"><span>vs Creek H.</span><i><i style="${rel<0?'right':'left'}:50%;width:${Math.min(50,Math.abs(rel)).toFixed(0)}%;background:${c}"></i><i class="g"></i></i><b style="color:${c}">${rel>0?'+':'−'}${Math.abs(rel).toFixed(0)}%</b></div>`;
+    const key=flBig(fmI(x.pr),'AED/FT² · MEDIAN',x.dp?'Price: DEMO':'Ready apartments · Jul–Oct 2026',c)+bar;
+    const bl=flBl(),st=bl&&bl.st.slice().sort((a,b)=>Math.hypot(a.x-x.c[0],a.y-x.c[1])-Math.hypot(b.x-x.c[0],b.y-x.c[1]))[0];
+    const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
+      (ref?flKv('Resale deals, Q3 2026','294'):'')+(st?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
+    return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
+  if(d.t==='yld'){const x=d.x,c=x.yv>=FLYREF?'#38e1ff':'#fb923c',nm=FLNM[x.n]||x.n;
+    if(x.isl){const M=v2Money();
+      return flShell(c,'YIELD · CREEK HARBOUR','Creek Harbour, resale',flGlyphGauge(x.yv),flBig(FLYREF.toFixed(2),'% GROSS','Resale · Q3 2026 · 294 deals',c),
+        flKv('3-bed rent nearby',`AED ${fmI(M.rent)} a year`)+flKv('Service charge',`AED ${M.sc.toFixed(2)}/ft² a year`)+flKv('4503 at its price',`${M.gross.toFixed(1)}% gross · ${M.net.toFixed(1)}% net`),
+        flNote('Gross yield: resale data, Q3 2026. Rents: Creek Crescent, 3 beds. Service charges: fäm Properties (RERA index). Gold tick on every gauge: this 5.56%.'))}
+    return flShell(c,`YIELD · ${nm.toUpperCase()}`,nm,flGlyphGauge(x.yv),flBig(x.yv.toFixed(1),'% GROSS','DEMO',c),
+      flKv('vs Creek Harbour',`${x.yv>=FLYREF?'+':'−'}${Math.abs(x.yv-FLYREF).toFixed(1)} pts`,{demo:1})+flKv('Price',`AED ${fmI(x.pr)}/ft²`,{demo:x.dp})+flAdd('Rents','Ejari'),
+      flNote('DEMO yields, to add from Ejari rents and DLD sales. Creek Harbour’s 5.56% is real.'))}
+  if(d.t==='stn'){const s=d.s,open=S.t>=BLUE,days=Math.abs(S.t-NOWT)<.01?daysTo(2029,9,9):Math.max(0,Math.round((BLUE-S.t)*365.25)),fr=Math.max(0,Math.min(1,(S.t-FLBL0)/(BLUE-FLBL0)));
+    const H=flHome(),r=v2MetroRows().find(x=>x[0]===s.n),w=r&&r[3]?r[3]:0,dd=Math.hypot(s.x-H[0],s.y-H[1]);
+    const key=open?flBig('OPEN','SINCE 9 SEP 2029','Blue Line · RTA','#a9c4f5'):flBig(fmI(days),'DAYS TO OPENING','Opens 9 Sep 2029 · RTA','#a9c4f5')+`<i class="fpg" aria-hidden="true"><i style="width:${(fr*100).toFixed(0)}%"></i></i>`;
+    const body=flKv('On foot from 4503',w?`${Math.max(1,Math.round(w/80))} min · ${fmD(w)}`:`${fmD(dd)} straight line`)+flKv('Lines','Blue'+(s.o!=null?` + ${MTN[s.o].split(' ')[0]}`:''))+flAdd('Homes in 800 m','DLD')+flAdd('Prices near new stations','DLD sales');
+    return flShell('#a9c4f5',`STATION · BLUE LINE${s.o!=null?' + '+MTN[s.o].split(' ')[0].toUpperCase():''}`,s.n,flGlyphStation(open,s.o),key,body,
+      `<div class="fbr">${flBtn(d.rt?'ROUTE SHOWN':'WALK HERE','route',1)}</div>`+flNote('RTA: opening 9 Sep 2029. Walks along OpenStreetMap streets.'))}
+  if(d.t==='site'){const s=d.s,done=flDone(s),c=FLYC[s.yr],win=Math.abs(flQt(s.yr,s.q)-FLHQ)<=2;
+    return flShell(c,`SUPPLY · ${done?'HANDED OVER':'HANDS OVER'} ${s.yr}`,`Building site · ${fmD(s.d)} from 4503`,flGlyphSite(s.yr),flBig(`Q${s.q} ${s.yr}`,'HANDOVER','Year and quarter: DEMO',FLYT[s.yr]),
+      flKv('Units',fmI(s.u),{demo:1})+flKv('Site area',`${fmI(s.a)} m²`)+flKv('With 4503 (Dec 2027 ± 6 months)',win?'yes':'no',{demo:1})+flKv('Sites in that window',fmI(flWin()),{demo:1}),
+      flNote('Outline: OpenStreetMap (land use: construction). Units from the site area. DEMO: years, quarters and units, to add from the DLD project register.'))}
+  return '';
+}
+// open, refresh, close; the card sits over the top of the right column (on a phone, under the map)
+function flCardEl(){
+  if(FL.cd)return FL.cd;const e=document.createElement('section');e.id='flcard';e.setAttribute('aria-live','polite');e.hidden=true;
+  const app=document.getElementById('app'),st=document.getElementById('v2st');if(st&&st.parentNode===app)app.insertBefore(e,st);else app.appendChild(e);FL.cd=e;return e;
+}
+function flOpen(d){FL.tap=d;FL.tapJ=shownL<0?cur:shownL;flCardRender(true);dirty=true}
+function flCardRender(focus){
+  const e=flCardEl(),d=FL.tap;if(!d){if(!e.hidden){e.hidden=true;e.innerHTML=''}return}
+  d.rt=!!(FL.rtTo&&FL.rtTo.d===d);d.fan=!!(FL.fan&&FL.fan.d===d);
+  const h=flCardHTML(d);if(!h){flClose();return}
+  e.innerHTML=h;e.setAttribute('aria-label',(e.querySelector('h3')||{}).textContent||'Card');e.hidden=false;
+  if(focus){const x=e.querySelector('.fcx');if(x)x.focus({preventScroll:true});if(isPhone())e.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+function flClose(){const had=!!FL.tap;FL.tap=null;FL.rtTo=null;FL.fan=null;flCardRender();if(had)dirty=true}
+const flTapIs=(d,t,o)=>!!d&&d.t===t&&(d.p===o||d.x===o||d.s===o);
+// what each story point opens
+function flStoryCard(i){
+  const P=flPlan(),F=P&&flSel(P),f=F&&F.focus[i];if(!f)return null;const L=flPx()||[];
+  if(f.p)return {t:'place',p:f.p,k:f.k,dr:f.dr,fi:i,m:'v2sc_life'};
+  if(f.px||f.yl){const x=L.find(x=>x.isl);return x?{t:f.px?'dist':'yld',x}:null}
+  if(f.m){const B=flBl(),s=B&&(B.st.find(s=>s.n==='Dubai Festival City')||B.st[0]);return s?{t:'stn',s}:null}
+  if(f.sw){const W=flWave();return W?{t:'site',s:W.s}:null}
+  return null;
+}
+document.addEventListener('click',e=>{
+  if(!FLREADY||!e.target.closest)return;const T=e.target;
+  const a=T.closest('#flcard [data-flact]');
+  if(a){const v=a.dataset.flact,d=FL.tap;
+    if(v==='close')flClose();
+    else if(v==='route'&&d){if(FL.rtTo&&FL.rtTo.d===d)FL.rtTo=null;else{const p=d.p||{x:d.s.x,y:d.s.y,d:Math.hypot(d.s.x-flHome()[0],d.s.y-flHome()[1]),n:d.s.n};FL.rtTo={d,p,dr:d.t==='place'?!!d.dr:false}}flCardRender();dirty=true}
+    else if(v==='fan'&&d){FL.fan=FL.fan&&FL.fan.d===d?null:{d,set:new Set(d.mem.map(u=>u.p))};flCardRender();dirty=true}
+    else if(v.startsWith('mem:')&&d){const u=d.mem.slice().sort((a,b)=>a.p.d-b.p.d)[+v.slice(4)];if(u)flOpen({t:'place',p:u.p,k:u.k,dr:u.dr})}
+    return}
+  const c=T.closest('[data-flcard]');if(c){const d=flStoryCard(+c.dataset.flcard);if(d){e.stopPropagation();flOpen(d)}return}
+  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg');if(m&&m._d)flOpen(m._d);
+},true);
+addEventListener('keydown',e=>{
+  if(!FLREADY)return;
+  if(e.key==='Escape'&&FL.tap&&!e.defaultPrevented){flClose();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,[data-flcard]');
+    if(m){e.preventDefault();if(m.dataset&&m.dataset.flcard!=null){const d=flStoryCard(+m.dataset.flcard);if(d)flOpen(d)}else if(m._d)flOpen(m._d)}}
+});
+// a mark's handle for the card and the keyboard
+function flTapAttr(el,d,label){el._d=d;if(!el._ta){el._ta=1;el.setAttribute('role','button');el.setAttribute('tabindex','0')}if(el._al!==label){el._al=label;el.setAttribute('aria-label',label)}}
 
 // ---- "On the map": the buyer's answers on top, one switch per layer, the story's three points (top of the left column) ----
 const FLRI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="w" cx="12" cy="12" rx="10.5" ry="6"></ellipse><ellipse class="w" cx="12" cy="12" rx="5" ry="2.8"></ellipse></svg>';
@@ -612,7 +743,7 @@ function flPanel(j){
   return v2c('On the map',`<button type="button" class="flans" data-v2act="match" title="The buyer's answers: change them">${ans.map((a,i)=>`<span${i?'':' class="u"'}>${esc(a)}</span>`).join('')}</button>`+
     `<p class="v2s">${A.use?'From the buyer match':'From the buyer type'}. ${P0.inv?(P0.yld?'Price, yield, transport and supply come first; places stay faint.':'Price, transport and supply come first; places stay faint.'):'These layers come first; everything else stays faint.'}</p>`+
     `<div class="flrws" role="group" aria-label="Layers for this buyer">${rows}</div>`+
-    (fo.length?`<p class="flsh">The story · ${fo.length} point${fo.length>1?'s':''}</p><div class="flsl">${fo.map((c,i)=>`<div class="ck" ${v2a(c.m)}><span class="v2cb" style="background:${c.col};color:#071019" aria-hidden="true">${i+1}</span><span>${esc(c.t)}</span></div>`).join('')}</div>`:''),'flp');
+    (fo.length?`<p class="flsh">The story · ${fo.length} point${fo.length>1?'s':''}</p><div class="flsl">${fo.map((c,i)=>`<div class="ck" ${c.fc!=null?`data-flcard="${c.fc}" role="button" tabindex="0" aria-label="Open the card: ${esc(c.t)}"`:v2a(c.m)}><span class="v2cb" style="background:${c.col};color:#071019" aria-hidden="true">${i+1}</span><span>${esc(c.t)}</span></div>`).join('')}</div>`:''),'flp');
 }
 // ---- the phone: under the map, who it is for, the layers as chips to tap, the three points as a list (in #v2st; the card above stays on desktop) ----
 function flWho(P0,A){
@@ -633,7 +764,7 @@ function flPhone(j){
   const fo=flFocusList()||[];
   return `<section class="v2c flph" aria-label="On the map"><h2 class="v2h">On the map</h2><p class="v2s">${esc(flWho(P0,A))} Tap a layer to switch it. <button type="button" class="v2lnk" data-v2act="match">Change the answers</button></p>`+
     `<div class="flch" role="group" aria-label="Layers for this buyer">${R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}">${r.i}${esc(r.n)}</button>`).join('')}</div>`+
-    (fo.length?`<div class="flpl">${fo.map((c,i)=>`<div class="ck" ${v2a(c.m)} style="--cc:${c.col}"><span class="v2cb" aria-hidden="true">${i+1}</span><span><b>${esc(c.h||c.t)}</b><small>${esc(c.s2||c.s)}</small></span><em>${esc(c.v||'')}</em></div>`).join('')}</div>`:'')+`</section>`;
+    (fo.length?`<div class="flpl">${fo.map((c,i)=>`<div class="ck" ${c.fc!=null?`data-flcard="${c.fc}" role="button" tabindex="0" aria-label="Open the card: ${esc(c.t)}"`:v2a(c.m)} style="--cc:${c.col}"><span class="v2cb" aria-hidden="true">${i+1}</span><span><b>${esc(c.h||c.t)}</b><small>${esc(c.s2||c.s)}</small></span><em>${esc(c.v||'')}</em></div>`).join('')}</div>`:'')+`</section>`;
 }
 // a switch: lit or faint (a kind of place, or the rest together), a layer on or off; back to the buyer's own plan drops the change
 function flToggle(id){
