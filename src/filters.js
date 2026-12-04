@@ -638,7 +638,7 @@ function flCardHTML(d){
     const key=flBig(fmI(x.pr),'AED/FT² · MEDIAN',x.dp?'Price: DEMO':'Ready apartments · Jul–Oct 2026',c)+bar;
     const bl=flBl(),st=bl&&bl.st.slice().sort((a,b)=>Math.hypot(a.x-x.c[0],a.y-x.c[1])-Math.hypot(b.x-x.c[0],b.y-x.c[1]))[0];
     const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
-      (ref?flKv('Resale deals, Q3 2026','294'):'')+(st?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
+      (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
   if(d.t==='yld'){const x=d.x,c=x.yv>=FLYREF?'#38e1ff':'#fb923c',nm=FLNM[x.n]||x.n;
     if(x.isl){const M=v2Money();
@@ -667,10 +667,11 @@ function flCardEl(){
 }
 function flOpen(d){FL.tap=d;FL.tapJ=shownL<0?cur:shownL;flCardRender(true);dirty=true}
 function flCardRender(focus){
-  const e=flCardEl(),d=FL.tap;if(!d){if(!e.hidden){e.hidden=true;e.innerHTML=''}return}
+  const e=flCardEl(),d=FL.tap,R=document.getElementById('v2R');if(!d){if(!e.hidden){e.hidden=true;e.innerHTML=''}if(R&&R.style.paddingTop)R.style.paddingTop='';return}
   d.rt=!!(FL.rtTo&&FL.rtTo.d===d);d.fan=!!(FL.fan&&FL.fan.d===d);
   const h=flCardHTML(d);if(!h){flClose();return}
   e.innerHTML=h;e.setAttribute('aria-label',(e.querySelector('h3')||{}).textContent||'Card');e.hidden=false;
+  if(R){if(isPhone())R.style.paddingTop='';else{R.style.paddingTop=(e.offsetHeight+12)+'px';if(focus)R.scrollTop=0}}
   if(focus){const x=e.querySelector('.fcx');if(x)x.focus({preventScroll:true});if(isPhone())e.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 function flClose(){const had=!!FL.tap;FL.tap=null;FL.rtTo=null;FL.fan=null;flCardRender();if(had)dirty=true}
