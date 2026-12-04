@@ -474,8 +474,10 @@ Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The pla
 
 ## Where we stopped (4 Dec 2026)
 
-**Latest (4 Dec, afternoon):** speed and text from the audit (Raed: "yes"), on `layers` at f461d1d, **not live** — waiting for
-Raed's go (then fast-forward `main`, publish, check live). Speed: the reverse film `vout` loads `preload="metadata"` and is warmed
+**Latest (4 Dec, 12:35):** speed and text from the audit (Raed: "yes", then "put it") are **live**: `main` = fc17638, published
+on Replit (deployment 7c40cea2), checked on the live site with sandbox `tlive43.js` (desktop and phone: the new header line and
+tile labels, no page errors). Small open nit: on a phone a `?lens=home` link opens with the lens tabs scrolled to the start (the
+Home tab is off-screen until you swipe). Speed: the reverse film `vout` loads `preload="metadata"` and is warmed
 by `warmOut()` 4 s after ready or on the first move (app.js); measured on the real CDN bytes (sandbox `tspeed.js <file> desk`,
 `NOROUTE=1`): the first seconds after ready fetch 24.5 MB instead of 39.9 MB on desktop (phones get the 7 MB films). Text: the
 new screen's 8–10.5 px text is now 10–12 px; text under 11 px went from 77% to 11% on desktop and 93% to 1% on a phone. A fit
