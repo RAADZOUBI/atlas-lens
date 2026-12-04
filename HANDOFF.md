@@ -472,7 +472,7 @@ Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The pla
   verdict, scores | distances, money, yield, layout). Data we do not have reads "to add · source" (`v2add`).
 - Test: sandbox `tlens.js <tag> desk|phone [lens.html]` (LENSES, STOP=0, XR=1, ANS).
 
-## The corner map and the map tools (branch `layers`, 4 Dec 2026) — not live
+## The corner map and the map tools (branch `layers`, 4 Dec 2026) — live since 4 Dec (main 7623bff)
 Raed, 4 Dec: "bring back the map square [that] was in the corner and add advanced map control tools: zoom, zoom out, camera tilt,
 3D, hand, rotate camera, and more". His choice for Real: "Zoom only in Real" (the film is a fixed flight).
 - **Corner map**: the old lens's radar (`#radar`, app.js `drawRadar`) is shown again in the new screen, at the picture's
@@ -491,7 +491,7 @@ Raed, 4 Dec: "bring back the map square [that] was in the corner and add advance
   (Real: greyed hint, + / −, measure, Growth; X-ray: zoom, turn, 2D, north, tilt, rotate-drag, hand-drag, spin, back),
   `tnb.js` (Bones). Checked 4 Dec on desktop and phone: every tool as above, no page errors.
 
-## Glass, folding cards and touch (branch `layers`, 4 Dec 2026) — not live
+## Glass, folding cards and touch (branch `layers`, 4 Dec 2026) — live since 4 Dec (main 7623bff)
 Raed, 4 Dec: rejected the trays mock-up ("I don't like the new layout"; keep every card), "remove the sun bar", cards should be
 "transparent liquid glass"; took option 2 ("oky"): today's layout + glass + no sun bar + cards that fold to one line with their key
 number + a tap on a map point opens its card; and "most use of the portal and the map is on iPad and desktop, so touch UI, swipe
@@ -525,13 +525,17 @@ and gestures can help".
 
 ## Where we stopped (4 Dec 2026)
 
-**Latest (4 Dec, evening):** glass, folding cards and touch are built on `layers` (section above), tested in the sandbox on
-desktop 1440, iPad 1194 and 1080 landscape, iPad portrait and phone (fold, summaries, swipes, pinch, column fold widens the film,
-no page errors; cut-text audit: only the known phone header end); **not live** — waiting for Raed's go, together with the corner
-map and map tools.
+**Latest (4 Dec, 15:30):** glass, folding cards, touch, the corner map and the map tools are **live** (Raed: "ok" to "put it"):
+`main` = `layers` at 7623bff, published on Replit (deployment 7c40cea2). Checked on the live site from the sandbox with
+`tlive55.js` (desktop, iPad Pro 11 landscape, phone `?lens=home`): new build served, glass, 7 fold buttons, edge tabs, tool bar,
+corner map, no sun bar, a card folds to its line, folding the 4503 column widens the film (716 → 1052 px desktop, 542 → 842 iPad),
+the Home tab in view on the phone, no page errors. Before that: tested in the sandbox on desktop 1440, iPad 1194 and 1080
+landscape, iPad portrait and phone (fold, summaries, swipes, pinch, map-point taps; cut-text audit: only the known phone header
+end). Still open from the audit: compression (Replit static → small Node server, uses Replit credit), test scripts into the
+repo, lock the Mapbox key to the site's address. Touch gestures were tested with simulated touch, not on a real iPad.
 
-**Latest (4 Dec, 13:15):** the corner map and the map tools are built on `layers` (see the section above), tested on desktop and
-phone, screenshots sent to Raed; **not live** — waiting for his go (then fast-forward `main`, publish, check live).
+**Earlier (4 Dec, 13:15):** the corner map and the map tools were built on `layers` and shown to Raed (live since 15:30 with the
+glass work).
 
 **Latest (4 Dec, 12:35):** speed and text from the audit (Raed: "yes", then "put it") are **live**: `main` = fc17638, published
 on Replit (deployment 7c40cea2), checked on the live site with sandbox `tlive43.js` (desktop and phone: the new header line and
