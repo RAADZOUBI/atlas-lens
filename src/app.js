@@ -948,7 +948,7 @@ function preseek(){const o=active==='in'?vout:vin;if(o.readyState>=1)o.currentTi
 function start(v){const p=v.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&flying&&target>=0)jump(target)})}
 function stamp(j){try{history.replaceState(null,'','#'+L[j].id)}catch(e){}}
 function go(j,o={}){
-  if(!ready)return;
+  if(!ready)return;warmOut();
   if((XF.C||XF.anim)&&!o.xf){xfBack(cur,()=>go(j,Object.assign({},o,{xf:1})));return}
   j=clamp(j,0,TOP);
   if(reduce||o.jump)return jump(j);
@@ -1405,7 +1405,7 @@ function gravRadar(x,ts,T,cx,R0){
 const hi=stage.clientWidth*(devicePixelRatio||1)>1400&&!(navigator.connection&&navigator.connection.saveData);
 const BOOT=['Calibrating the lens','Georeferencing the scene · ±20 m','Loading 31 places · 3,311 buildings','Computing the sun for today','Locking the camera path'];
 let bi=0;const bt=setInterval(()=>{if(ready){clearInterval(bt);return}bi=Math.min(BOOT.length-1,bi+1);lmsg.textContent=BOOT[bi]},650);
-function progress(){let s=0;for(const v of [vin,vout]){const d=v.duration;if(d){const b=v.buffered;let e=0;for(let i=0;i<b.length;i++)e=Math.max(e,b.end(i));s+=Math.min(1,e/d)/2}}bar.style.width=Math.max(4,s*100)+'%'}
+function progress(){const L=outWarm?[vin,vout]:[vin];let s=0;for(const v of L){const d=v.duration;if(d){const b=v.buffered;let e=0;for(let i=0;i<b.length;i++)e=Math.max(e,b.end(i));s+=Math.min(1,e/d)/L.length}}bar.style.width=Math.max(4,s*100)+'%'}
 function prime(v,t){const p=v.play();if(p)p.then(()=>{if(!(flying&&v===V(active))&&!scrubbing){v.pause();v.currentTime=t()}}).catch(()=>{})}
 for(const v of [vin,vout]){
   v.addEventListener('progress',progress);
@@ -1414,13 +1414,16 @@ for(const v of [vin,vout]){
   v.addEventListener('error',()=>{load.hidden=false;lmsg.textContent='The film could not load here. Open this page in Chrome, Safari or Edge with an internet connection.'});
 }
 function markReady(){
-  if(ready)return;ready=true;load.hidden=true;measure();renderPath(cur);arriveFx(cur);
+  if(ready)return;ready=true;load.hidden=true;measure();renderPath(cur);arriveFx(cur);setTimeout(warmOut,4000);
 }
+// the film back up (vout) waits until the lens is open, so a first visit fetches one film, not two (audit, 4 Dec 2026):
+// it starts buffering 4 s after the lens opens, or at once on the first move
+let outWarm=false;
+function warmOut(){if(outWarm)return;outWarm=true;vout.preload='auto';if(vout.readyState>=1)prime(vout,()=>tOut(R[cur]));else vout.addEventListener('loadedmetadata',()=>prime(vout,()=>tOut(R[cur])),{once:true})}
 const atRest=()=>vin.paused&&!vin.seeking&&vin.readyState>=2&&Math.abs(vin.currentTime-tIn(R[cur]))<.05;
 vin.addEventListener('loadedmetadata',()=>{vin.currentTime=tIn(R[cur]);setTimeout(()=>{if(!ready)prime(vin,()=>tIn(R[cur]))},2500)},{once:true});
 vin.addEventListener('seeked',()=>{if(!ready&&atRest())markReady()});
 vin.addEventListener('canplay',()=>{if(!ready&&atRest())markReady()});
-vout.addEventListener('loadedmetadata',()=>{prime(vout,()=>tOut(R[cur]))},{once:true});
 // A phone may refuse to start the film on its own (iPhone Low Power Mode, data saver, a film hidden under the
 // live map). After a few seconds the loading screen asks for a tap, which may always start it; if the film still
 // will not settle, the lens opens on the poster and the film starts with the first flight.
@@ -1428,7 +1431,7 @@ setTimeout(()=>{if(!ready){lmsg.textContent='Tap to start';load.classList.add('t
 load.addEventListener('click',()=>{
   if(ready||!load.classList.contains('tap'))return;
   lmsg.textContent='Starting the film';load.classList.remove('tap');
-  prime(vin,()=>tIn(R[cur]));prime(vout,()=>tOut(R[cur]));
+  prime(vin,()=>tIn(R[cur]));warmOut();
   setTimeout(()=>{if(!ready)markReady()},3000);
 });
 // start-up runs from the end of home.js, once every part of the page is defined (a link straight to a 4503 stop needs home.js)
