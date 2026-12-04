@@ -523,6 +523,21 @@ and gestures can help".
   `Q`, `SHOT`): lens tabs vs the top-right buttons, the current tab in view. `trv.js`: fold the right column, tap a map point with
   a card (the column comes back, the card flashes), tap marker labels (no errors).
 
+## Quieter map, focus mode, smarter tools (branch `layers`, 4 Dec 2026) — not live
+Raed, 4 Dec: "looks good, but still can improve"; of the six ideas he said "yes" to 1–3 (built on the branch, shown as screenshots).
+- **Quieter map** (`v2Quiet()` in shell.js: the new screen, unless the free camera is closer than 900 m): two place tags and one
+  edge pointer (phone: two, none) instead of four and two (app.js `updMarks`); value tags are chips, the full tag on a tap or when
+  Price / Change was just switched on (`FL.loud`, filters.js `flDrawPx`); two yield gauges (phone one) unless Yield was just
+  switched on (`flDrawYd`); gauges keep their DEMO label inside the film. A tap on a place's dot in Real shows its tag for 8 s
+  (`V2.peek`; the dot gets a 40 px hit area; the tag is forced in, even in a crowded spot, `clampLabel` as the last resort).
+- **Focus mode**: a FOCUS button at the bottom of the tool bar, or a double tap / double click on an empty spot of the film in
+  Real, folds both columns (`v2Focus`, `v2DblInit`: touch timing from `e.timeStamp`; the free camera keeps its own double tap).
+  An iPad (coarse pointer, screen ≥ 700 px on its short side) starts with the 4503 column folded when no column choice is saved.
+- **Smarter tools**: in Real the camera tools are hidden (`.nvx`), not greyed: compass (a reading; a tap says where the camera
+  tools are), zoom + / −, 4503, measure, focus; the full set in X-ray and Bones. Phone: compass, + / −, 4503 in Real.
+- Sandbox `tquiet.js <tag> desk|ipadL|phone <file>` (env `H` = hash, default `#creek-harbour`): tools per mode, tags, chips,
+  gauges, focus button, double tap (iPad: touch events dispatched in the page with exact timing), a dot tap, X-ray tools.
+
 ## Where we stopped (4 Dec 2026)
 
 **Latest (4 Dec, 15:30):** glass, folding cards, touch, the corner map and the map tools are **live** (Raed: "ok" to "put it"):
