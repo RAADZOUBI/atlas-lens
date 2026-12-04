@@ -491,6 +491,30 @@ Raed, 4 Dec: "bring back the map square [that] was in the corner and add advance
   (Real: greyed hint, + / −, measure, Growth; X-ray: zoom, turn, 2D, north, tilt, rotate-drag, hand-drag, spin, back),
   `tnb.js` (Bones). Checked 4 Dec on desktop and phone: every tool as above, no page errors.
 
+## Glass, folding cards and touch (branch `layers`, 4 Dec 2026) — not live
+Raed, 4 Dec: rejected the trays mock-up ("I don't like the new layout"; keep every card), "remove the sun bar", cards should be
+"transparent liquid glass"; took option 2 ("oky"): today's layout + glass + no sun bar + cards that fold to one line with their key
+number + a tap on a map point opens its card; and "most use of the portal and the map is on iPad and desktop, so touch UI, swipe
+and gestures can help".
+- **Liquid glass** (head.html, end of styles): vars on `body.lk2` (`--gl1/--gl2` tint, `--glf` blur 24 px + saturate 165% +
+  brightness .62, `--gle` edge, `--glh` highlights); on cards, tiles, sub rows, radar, tool bar, header plate, buttons, search,
+  menus, drawers. The brightness in the filter keeps text readable over a bright sky.
+- **No sun bar** in the new screen (`.lk2 #depth .trow.xdrow` hidden); the left column and the radar go down to 12 px.
+- **Folding cards**: `v2c(t,body,cls,sum)` makes the title a button (`.v2fb`); a tap folds the card to one line, title + key number
+  (`.v2sum`: given for Home, Around you, Metro; the rest by `v2SumOf`). Kept in localStorage `atlasLens.fold` (keys = title text).
+- **Folding columns** (desktop and iPad): the tab halfway down a column's inner edge (`#v2eL/#v2eR`) or a swipe toward the screen
+  edge; folded, a 30×120 tab with the column's name at the screen edge brings it back. Kept in `atlasLens.cols`. `--fl/--fr` move
+  the radar, the tool bar and the four numbers; `measure()` reads layout edges (offsetLeft/Width + the fold classes), not the
+  sliding transform, so the film widens at once.
+- **A tap on a map point** (a callout with `data-m`/`data-p`, a marker label, a filter list row) runs `v2Reveal`: opens the column
+  and the card if folded, scrolls to it, flashes it (`.v2hl`).
+- **Gestures** (`v2Touch`): swipe the four numbers (`#v2kp`) = next / previous lens; swipe a column toward its edge = fold it;
+  pinch on the film in Real = fly a layer in / out (1.28 / .78). X-ray and Bones keep their own touch camera.
+- **iPad** (900–1279 px landscape): columns 280 / 300, no Roadmap button in the header, tile labels may wrap, the radar sits above
+  the mood switch; touch screens get 42×40 tool buttons (two columns on desktop and iPad landscape, one on phones and portrait).
+- Sandbox `tglass.js <tag> desk|ipadL|ipadS|ipadP|phone <file>`: folds six cards and reads their lines, taps a map point, folds a
+  column, CDP touch swipes and pinch, shots `a_value`, `b_folded`, `c_foldR`.
+
 ## Where we stopped (4 Dec 2026)
 
 **Latest (4 Dec, 13:15):** the corner map and the map tools are built on `layers` (see the section above), tested on desktop and
