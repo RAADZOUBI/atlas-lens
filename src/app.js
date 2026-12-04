@@ -238,8 +238,14 @@ function measure(){
   G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
   if(isPhone())LW={l:8,t:104,r:W-8,b:H-10};
   else{
-    const lk=document.body.classList.contains('lk2'),a=(lk?$('#v2L'):layersEl).getBoundingClientRect(),b=(lk?$('#v2R'):intel).getBoundingClientRect(),pn=lk||!document.body.classList.contains('nopanel');
-    LW={l:a.right+20,t:lk?178:120,r:(pn?b.left:W-16)-20,b:H-(lk?96:158)};
+    const B=document.body.classList,lk=B.contains('lk2');
+    if(lk){ // layout edges, not the sliding transform, so a column that is folding counts as folded at once
+      const cL=$('#v2L'),cR=$('#v2R');
+      LW={l:B.contains('v2fL')||!cL.offsetWidth?36:cL.offsetLeft+cL.offsetWidth+20,t:178,r:B.contains('v2fR')||!cR.offsetWidth?W-36:cR.offsetLeft-20,b:H-96};
+    }else{
+      const a=layersEl.getBoundingClientRect(),b=intel.getBoundingClientRect(),pn=!B.contains('nopanel');
+      LW={l:a.right+20,t:120,r:(pn?b.left:W-16)-20,b:H-158};
+    }
   }
   Object.assign(win.style,{left:LW.l+'px',top:LW.t+'px',width:(LW.r-LW.l)+'px',height:(LW.b-LW.t)+'px'});
   Object.assign(sweepEl.style,{left:LW.l+'px',top:LW.t+'px',width:(LW.r-LW.l)+'px',height:(LW.b-LW.t)+'px'});

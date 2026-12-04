@@ -915,8 +915,9 @@ const v2Desk=()=>!isPhone();
 function v2Col(side,fold){
   const c='v2f'+side,b=document.body;if(fold==null)fold=!b.classList.contains(c);
   b.classList.toggle(c,fold);const e=$('#v2e'+side);
-  if(e){e.setAttribute('aria-expanded',fold?'false':'true');e.title=e.ariaLabel=`${fold?'Open':'Fold'} ${side==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title)}
+  if(e){e.setAttribute('aria-expanded',fold?'false':'true');e.title=`${fold?'Open':'Fold'} ${side==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title)}
   try{localStorage.setItem('atlasLens.cols',(b.classList.contains('v2fL')?'L':'')+(b.classList.contains('v2fR')?'R':''))}catch(e){}
+  try{measure()}catch(e){}dirty=true;
   clearTimeout(V2.colT);V2.colT=setTimeout(()=>{try{measure()}catch(e){}dirty=true},320);
 }
 function v2Touch(){
