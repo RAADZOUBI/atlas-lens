@@ -909,10 +909,12 @@ function v2SumOf(sec){
   return '';
 }
 function v2SumFill(root){if(root)for(const sm of root.querySelectorAll('.v2c.fold .v2sum:not([data-fix])'))if(!sm.textContent)sm.textContent=v2SumOf(sm.closest('.v2c'))}
-function v2Reveal(sel,src){
-  const own=src&&src.closest('.v2c');
-  for(const list of [false,true])for(const id of ['v2L','v2R']){const col=$('#'+id);if(!col)continue; // a data card first; the On the map list only if nothing else has it
-    for(const hit of col.querySelectorAll(sel)){const sec=hit.closest('.v2c');if(!sec||sec===own||sec.classList.contains('flp')!==list)continue;
+// a point whose own card is not in this lens opens the nearest card that has it (4503's price → the home card)
+const V2AKA={h45Price:'[data-m="cw2Ask"],[data-m="h45Home"]'};
+function v2Reveal(sel,src,aka){
+  const own=src&&src.closest('.v2c'),tries=[[sel,false]];if(aka)tries.push([aka,false]);tries.push([sel,true]);
+  for(const [q,list] of tries)for(const id of ['v2L','v2R']){const col=$('#'+id);if(!col)continue; // a data card first; the On the map list only if nothing else has it
+    for(const hit of col.querySelectorAll(q)){const sec=hit.closest('.v2c');if(!sec||sec===own||sec.classList.contains('flp')!==list)continue;
       if(document.body.classList.contains(id==='v2L'?'v2fL':'v2fR'))v2Col(id==='v2L'?'L':'R',false);
       if(sec.classList.contains('fold'))v2Fold(sec,false);
       sec.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
@@ -953,7 +955,7 @@ document.addEventListener('click',e=>{
   if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}
-  if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el)}catch(er){}}
+  if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el,m&&V2AKA[m])}catch(er){}}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
