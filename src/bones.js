@@ -15,7 +15,7 @@ const bnFZ=()=>twY(TWT[0],45);                       // level 45, scene metres u
 const bnOn=()=>BN.built&&BN.want&&XR.want;
 const BN_XL=['xroad','xmetro','xgrid','xlife','xzone','xair','xwind'];   // X-ray's layers drawn over Bones in ink (Buildings and Sun & shade act on Bones itself)
 function bnXL(){return BN_XL.some(k=>subOn(k))}
-const BN_GATE=/[?&]bones\b/.test(location.search);   // until Raed approves the new Bones it opens only with ?bones in the address
+const BN_GATE=!/[?&]classic\b/.test(location.search);   // Bones, the new metro and the new screen for everyone since 4 Dec 2026; ?classic opens the old lens
 if(!BN_GATE)document.documentElement.classList.add('nobn');
 
 // ---- the switch ----

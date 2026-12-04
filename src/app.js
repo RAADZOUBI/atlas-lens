@@ -1,6 +1,6 @@
 const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/';
 // the new look for every layer (Raed, 3 Dec 2026: "improve everything"): only with ?bones until he approves it
-const LK2=/[?&]bones\b/.test(location.search);
+const LK2=!/[?&]classic\b/.test(location.search);   // the new screen for everyone since 4 Dec 2026 (Raed: "yes"); ?classic still opens the old one
 // each layer's own mark in the layer list, so the list is also the key
 const SWS=b=>`<svg class="sw" viewBox="0 0 22 12" aria-hidden="true">${b}</svg>`;
 const SW={
