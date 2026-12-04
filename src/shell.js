@@ -6,6 +6,20 @@
 // Every hook below starts by checking body.lk2, so it is safe to call from the earlier files at any time.
 const V2={menu:'',j:-1,off:false,box:[],skip:new Set()};
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
+// the six lenses (Raed, 4 Dec: "build them all"; the plan: each lens sets the layers, the map's three points, the key and the cards;
+// the buyer's answers choose what comes first): the lens colour and its question
+const V2LQ={value:['#38e1ff','What is it worth?'],access:['#6f9cf0','How do I get around?'],living:['#22c58b','What is daily life like here?'],
+  light:['#facc15','How much sun, view and air?'],growth:['#fb923c','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
+// the layers each lens turns on, everything else off: the photo's marks, X-ray's and Bones' own (the Layers drawer still changes any of them)
+const V2LL={
+  value:['icons','districts','prices','gravity','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],
+  access:['icons','districts','air','metro','walk','creekw','lines','wire','edges','xbld','xroad','xmetro','xair','bdist','bfloor','btree','bcity'],
+  living:['schools','health','amen','walk','creekw','wetland','qibla','icons','wire','edges','xbld','xlife','xzone','xmetro','bfloor','btree','bcity'],
+  light:['sunnow','sunpath','riseset','sea','creekw','wetland','icons','qibla','wire','edges','xbld','xsun','xwind','xair','btag','bview','bfloor','btree','bcity'],
+  growth:['districts','prices','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
+  home:['icons','rings','lines','qibla','creekw','sea','districts','sunnow','wire','edges','xbld','xsun','xmetro','btag','bfloor','bview','bdist','bring','btree','bcity']};
+const V2LK='atlasLens.lens';   // the lens is kept on this browser; ?lens=access in the address opens on that lens
+V2.lens=(()=>{const q=(location.search.match(/[?&]lens=(\w+)/)||[])[1];if(V2LQ[q])return q;try{const v=localStorage.getItem(V2LK);if(V2LQ[v])return v}catch(e){}return 'value'})();
 // Around you and the metro are counted from the X-ray's OpenStreetMap data once it has loaded; until then these, counted the same way
 const V2AR0={n:[0,1,8,3,3,0],shop:['Spinneys',485],health:['Mediclinic',749],sch3:7};
 const V2MT0=[['Dubai Festival City',[2],1,1050,612,0],['Creek',[1,2],0,0,1134,0],['Emaar Properties',[2],1,3116,2386,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
@@ -21,7 +35,7 @@ const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`
 
 function v2Init(){
   if(!LK2)return;
-  document.body.classList.add('lk2');
+  document.body.classList.add('lk2');document.body.dataset.lens=V2.lens;
   const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap';document.head.append(fl);
   const app=$('#app'),top=$('#top'),dp=$('#depth');
   // header: the place selector (the crumbs plus a menu of every stop) and the title plate
@@ -34,7 +48,7 @@ function v2Init(){
   const mp=v2el('div','v2moodp','v2mood',moods);mp.setAttribute('role','group');mp.setAttribute('aria-label','Mood');top.append(mp);   // phone: in the header
   // the lens row: search, the six lenses and the number tiles, the layer and data drawers
   const sr=v2el('div','v2srch');sr.append($('#layers .srch'));app.append(sr);
-  const ln=v2el('nav','v2lens','',V2LENS.map(([k,n])=>k==='value'?v2btn(`data-v2lens="${k}" aria-current="true"`,n):v2btn(`data-v2lens="${k}" disabled title="${n}: next, after the Value lens"`,n)).join(''));
+  const ln=v2el('nav','v2lens','',V2LENS.map(([k,n])=>v2btn(`data-v2lens="${k}"${k===V2.lens?' aria-current="true"':''} title="${n}: ${V2LQ[k][1]}" style="--lc:${V2LQ[k][0]}"`,n)).join(''));
   ln.setAttribute('aria-label','Lenses');app.append(ln);
   const kp=v2el('div','v2kp');kp.setAttribute('role','group');kp.setAttribute('aria-label','The lens in four numbers');app.append(kp);
   const st=v2el('div','v2st');st.setAttribute('aria-label','The numbers on the map');app.append(st);   // phone: the callouts as a list
@@ -42,8 +56,9 @@ function v2Init(){
   app.append(v2el('div','v2tools','',`<div class="v2au">${v2btn('id="v2au" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2aum" title="Who the lens is for: five questions that match 4503 to the buyer"','<span id="v2aul">For · All</span> ▾')}<div id="v2aum" class="gl" role="dialog" aria-label="Buyer match: five questions" hidden></div></div>`+
     v2btn('id="v2dat" aria-pressed="false" title="The classic intel panel: every section, chart and source"','All data ▸')+v2btn(`id="v2ly" aria-pressed="false" title="Every layer, one by one"`,`Layers · ${nL} ▸`)));
   // the two columns of cards
-  const cL=v2el('aside','v2L');cL.setAttribute('aria-label','Value lens: the area');app.append(cL);
-  const cR=v2el('aside','v2R');cR.setAttribute('aria-label','Value lens: your home');app.append(cR);
+  const lnm=V2LENS.find(l=>l[0]===V2.lens)[1];
+  const cL=v2el('aside','v2L');cL.setAttribute('aria-label',`${lnm} lens: the area`);app.append(cL);
+  const cR=v2el('aside','v2R');cR.setAttribute('aria-label',`${lnm} lens: your home`);app.append(cR);
   // footer: the day bar (left), the mood with the world switch (middle), the years (right)
   const md=v2el('div','v2mood','v2mood',moods);md.setAttribute('role','group');md.setAttribute('aria-label','Mood');md.append($('#world'));dp.append(md);
   // the 3D model world keeps its own panels: the new screen steps aside while it is open
@@ -51,7 +66,7 @@ function v2Init(){
     if(tw&&!V2.off){V2.off=true;document.body.classList.remove('lk2')}
     else if(!tw&&V2.off){V2.off=false;document.body.classList.add('lk2');v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();try{measure()}catch(e){}}
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
-  v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
+  v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
@@ -112,6 +127,7 @@ const v2c=(t,body,cls)=>`<section class="v2c${cls?' '+cls:''}"><h2 class="v2h">$
 const v2a=(m,lab)=>`${m.startsWith('p:')?Pp(m.slice(2)):Mm(m)} role="button" tabindex="0"${lab?` aria-label="${lab}"`:''}`;
 const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Math.abs(v).toLocaleString('en-US')}%</span>`,v2u=v=>`<span class="v2up">▲ ${v.toLocaleString('en-US')}%</span>`;
 function v2Kp(j){
+  if(V2.lens!=='value')return v2KpL(V2.lens);
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
   const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
@@ -146,7 +162,7 @@ function v2Resale(){
     `<p class="v2sig"><b>Signal</b> · volume down, prices softening, yield holding above 5.5%.</p>`);
 }
 const v2r=(m,a,b,n)=>`<div class="v2r ck" ${v2a(m)}><span>${a}</span><b>${b}</b>${n?`<small>${n}</small>`:''}</div>`;
-const v2bars=(d,m,lab)=>{const mx=Math.max(...d.map(r=>r[1]));return `<div class="v2bars ck" ${v2a(m,lab)}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b style="width:${(r[1]/mx*100).toFixed(1)}%"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`};
+const v2bars=(d,m,lab)=>{const mx=Math.max(1,...d.map(r=>r[1]));return `<div class="v2bars ck" ${v2a(m,lab)}>${d.map(r=>`<div class="v2b${r[2]?' hi':''}"><span>${r[0]}</span><i><b style="width:${(r[1]/mx*100).toFixed(1)}%"></b></i><em>${fmI(r[1])}</em></div>`).join('')}</div>`};
 function v2Market(){
   return v2c('Dubai market',`<div class="v2rl">${v2r('dld2025','Transactions 2025','AED 917B','+20% · 270,328 deals · 193,100 investors')}${v2r('idx2026','Price trend 2026',v2d(-4.5),'ValuStrat, year on year')}`+
     `${v2r('medianCity','Ready apartments, median','AED 1,368/ft²','Jul to Oct 2026')}${v2r('savills','Apartments, Savills Q3','AED 1,817/ft²')}${v2r('ready','Ready-home sales, Q3',v2u(16.4),'Quarter on quarter: buyers moving from off-plan')}${v2r('pop','Population','4.81M','29 Sep 2026')}</div>`+
@@ -308,7 +324,7 @@ for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=
   h:'From the 3D model: which way each home\'s glass faces. Sun counts both ways. Enough sun is a plus, against the standard: hours of direct sun on the glass on 21 March (at least 1.5 h; 3 h medium, 4 h high: BRE 209, EN 17037). Summer heat is a minus: clear-sky direct sun on the glass from noon to sunset, May to September, in kWh per m² of glass a day (a corner home averages its two sides); none = 10, as much as glass facing west = 0. Both before shade from other towers. View: what lies within 60° of the glass, weighted (Burj Khalifa 3, the Creek 2, Downtown 1.5, the Gulf 1.5, Ras Al Khor 1, the canal 1, the rest 0.5). Home score: sun 2 : view 3 : corner 1.',s:['geo','noaa','bre209','en17037','safat']};
 const v2tg=g=>`<u class="v2g ${g}" title="${g==='calc'?'Computed here':g==='pub'?'Published':'Demo'}">${g==='calc'?'calc':g==='pub'?'pub':'demo'}</u>`;
 function v2Scores(j){
-  const {sc}=v2Atlas(),def={city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
+  const {sc}=v2Atlas(),def=({access:'life',living:'life',light:'asset',growth:'pulse',home:'asset'})[V2.lens]||{city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
   const rings=V2SC.map(([m,n,c,rgb])=>`<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: its parts">`+
     `<span class="rg"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},.25)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(sc[m].v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${sc[m].v.toFixed(1)}</b></span><span>${n}${sc[m].demo?'*':''}</span></button>`).join('');
   const mic=a.parts.map(p=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${p.n}<em>${Math.round(p.w*100)}%</em></span><i><b style="width:${(p.v*10).toFixed(0)}%"></b></i><strong>${p.v.toFixed(1)}</strong>${v2tg(p.g)}<small>${esc(p.d)}</small></div>`).join('');
@@ -474,9 +490,9 @@ function v2QForm(){
 }
 function v2Answer(q){
   if(q==='done'){v2Menu('');$('#v2au').focus();return}
-  if(q==='clear'){V2.af={};v2AfSave();applyPreset('all');v2Menu('au');v2AuLabel();return}
+  if(q==='clear'){V2.af={};v2AfSave();applyPreset('all');v2LensApply();v2Menu('au');v2AuLabel();return}
   const [k,v]=q.split(':'),A=Object.assign({},V2.af);A[k]=A[k]===v?undefined:v;V2.af=A;v2AfSave();
-  if(k==='use')applyPreset(A.use||'all');else v2Render(shownL<0?cur:shownL,false);
+  if(k==='use'){applyPreset(A.use||'all');v2LensApply()}else v2Render(shownL<0?cur:shownL,false);
   v2Menu('au');v2AuLabel();const b=$(`[data-v2q="${q}"]`);if(b)b.focus();
 }
 // Life's weights for this buyer: metro, school, clinic, park, shop, mosque (the X-ray's lenses, then the answers)
@@ -565,7 +581,7 @@ function v2Render(j,anim){
   const first=V2.j!==j;V2.j=j;
   const kp=$('#v2kp'),cL=$('#v2L'),cR=$('#v2R');
   const g=v2G(j),sc=()=>v2Scores(j);
-  const C=g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+v2Timing()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
+  const C=V2.lens!=='value'?v2LensCards(V2.lens,j):g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+v2Timing()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
     g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
     g==='home'?[v2MatchCard()+v2Verdict()+v2Timing()+sc(),v2Layout()+v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
   const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
@@ -575,11 +591,152 @@ function v2Render(j,anim){
   v2Sub(base());v2AuLabel();
   if((anim||first)&&!reduce){if(a)countUp(kp)}
 }
+// ---------- the six lenses: switch, layers, the four numbers and the cards of each ----------
+function v2LensApply(){
+  const on=new Set(V2LL[V2.lens]||V2LL.value);
+  for(const id in SUBS)S.vis[id]=on.has(id);
+  S.solo=null;syncLayers();layerCounts();RAD.key='';dirty=true;
+}
+function v2Lens(k){
+  if(!V2LQ[k])return;
+  if(k!==V2.lens){V2.lens=k;try{localStorage.setItem(V2LK,k)}catch(e){}V2.scU=null;v2LensApply();if(FLREADY){FL.key='';if(FL.tap)flClose()}}
+  document.body.dataset.lens=k;
+  for(const b of document.querySelectorAll('[data-v2lens]'))if(b.dataset.v2lens===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+  const n=V2LENS.find(l=>l[0]===k)[1];$('#v2L').setAttribute('aria-label',`${n} lens: the area`);$('#v2R').setAttribute('aria-label',`${n} lens: your home`);
+  v2Render(shownL<0?cur:shownL,true);
+}
+// the nearest places of a kind from 4503 (the map layer's OpenStreetMap places once loaded; else the nearest known one)
+function v2Near(k,max,r){
+  const po=FLREADY?flPlaces():null,H=FLREADY?flHome():null;
+  if(!po||!H){const f=V2NEAR0[k];return f&&(!r||f[1]<=r)?[{n:f[0],d:f[1]}]:[]}
+  return po.filter(p=>p.c===k).map(p=>({n:p.n,d:Math.hypot(p.x-H[0],p.y-H[1])})).filter(p=>!r||p.d<=r).sort((a,b)=>a.d-b.d).slice(0,max);
+}
+const v2add=(a,src)=>`<div class="v2r v2ad"><span>${a}</span><b>to add · ${src}</b></div>`;   // data we do not have yet, and where it will come from
+const v2mv=k=>{const m=MET[k];return m?(typeof m.v==='function'?m.v():m.v):''};
+const v2walk=r=>r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
+// Access: the metro, roads, airports, walk times
+function v2Getting(){
+  const R=v2MetroRows(),f=R.find(r=>r[0]==='Dubai Festival City')||V2MT0[0],cr=R.find(r=>r[0]==='Creek')||V2MT0[1];
+  return v2c('Getting around · from 4503',`<p class="v2s">Drive times as published (Emaar, Bayut, Engel &amp; Völkers) · walks along the mapped streets</p><div class="v2rl">`+
+    v2r('blue','Metro · Blue Line',v2walk(f),'Dubai Festival City · opens 9 Sep 2029')+
+    v2r('blue','Metro · open now',v2walk(cr),`Creek · Green Line${cr[3]?'':' · across the Creek: no walking route'}`)+
+    v2r('drive','DXB airport','10–18 min',`by car · ${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)}`)+
+    v2r('drive','Downtown · Burj Khalifa','15–20 min',`by car · ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`)+
+    v2r('drive','Ras Al Khor sanctuary','5–12 min',`by car · ${fmD(PI.rak.d)}`)+
+    v2r('drive','Dubai Marina','25–35 min','by car')+v2r('drive','Al Maktoum airport · DWC','40–50 min','by car')+`</div>`);
+}
+function v2BlueCard(){
+  const open=S.t>=BLUE,f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
+  return v2c('Blue Line · 2029',`<div class="v2atl ck" ${v2a('blue','The Blue Line: when it opens and where')}><b>${open?'Open':cu(daysTo(2029,9,9))}</b><span>${open?'since 9 Sep 2029':'days to opening'}</span><small>9 Sep 2029 · RTA · 30 km, 14 stations</small></div><div class="v2rl">`+
+    v2r('blue','Nearest station','Dubai Festival City',f[3]?`${v2walk(f)} · ${fmD(f[3])} along the streets`:fmD(f[4]))+
+    v2r('blue','Creek Harbour station','Emaar Properties','74 m, by SOM · the world\'s tallest metro station')+
+    v2r('blue','Across the Creek','1.3 km viaduct','to Creek station · Green Line')+
+    v2add('Homes within 800 m','DLD')+v2add('Prices near new stations','DLD sales')+`</div>`);
+}
+function v2Airports(){
+  return v2c('Airports',`<div class="v2rl">`+v2r('p:dxb','DXB · Dubai International',fmD(PI.dxb.d),`${fmB(PI.dxb.b)} · 10–18 min by car`)+
+    v2r('dxb2025','DXB passengers, 2025',v2mv('dxb2025'),'the busiest year in its history')+
+    v2r('runway','The runway line',v2mv('runway'),'approaches fly along it; 4503 sits to the side')+
+    (PI.dwc&&PI.dwc.d!=null?v2r('p:dwc','DWC · Al Maktoum',fmD(PI.dwc.d),'40–50 min by car'):'')+`</div>`);
+}
+// Living: schools, health, daily life, the community
+function v2Schools(){
+  const L=v2Near(0,4,3000),c=FLREADY?flCount():null,n=c?c[0]:V2AR0.sch3;
+  return v2c('Schools · 3 km',`<div class="v2atl ck" ${v2a('sisd','Schools near 4503')}><b>${n}</b><span>schools</span><small>within 3 km of 4503 · OpenStreetMap</small></div><div class="v2rl">`+
+    L.map(p=>v2r('v2sc_life',esc(p.n||'A school'),`${xmDrive(p.d)} min by car`,`${fmD(p.d)} · ${xmWalk(p.d)} min on foot`)).join('')+v2add('Ratings and fees','KHDA')+`</div>`);
+}
+function v2Health(){
+  const L=v2Near(1,3,3000),c=FLREADY?flCount():null,n=c?c[1]:L.length;
+  return v2c('Health · 3 km',`<div class="v2rl">`+v2r('mediM','Clinics and hospitals',String(n),'within 3 km · OpenStreetMap')+
+    L.map(p=>v2r('v2sc_life',esc(p.n||'A clinic'),`${xmDrive(p.d)} min by car`,fmD(p.d))).join('')+v2add('Ratings and specialities','DHA')+`</div>`);
+}
+function v2Daily(){
+  const c=FLREADY?flCount():null,K=[[2,'Parks','parks'],[3,'Shops','v2sc_life'],[4,'Mosques','v2sc_life'],[5,'Sport','v2sc_life']];
+  return v2c('Daily life · 1.5 km',`<p class="v2s">How many, and the nearest on foot: straight line × 1.3 at 80 m a minute</p><div class="v2rl">`+
+    K.map(([k,n,m])=>{const p=v2Near(k,1)[0],cn=c?c[k]:(V2AR0.n[k]||0);return v2r(m,`${n} · ${cn}`,p?`${xmWalk(p.d)} min on foot`:'none near',p?`${esc(p.n||'unnamed')} · ${fmD(p.d)}`:'')}).join('')+`</div>`);
+}
+function v2Community(){
+  return v2c('The community',`<div class="v2rl">${v2r('cw2Dev','Master plan','Dubai Creek Harbour','Emaar · The Lagoons')}${v2r('parks','Parks and open space',v2mv('parks'),'Creek Harbour')}${v2r('cw2Amen','In the tower',v2mv('cw2Amen'))}`+
+    v2add('Who lives here','DLD ownership (Cfile)')+v2add('Noise and safety','Dubai Municipality')+`</div>`);
+}
+// Light & air: the sun against the standard, the view, the air now
+function v2SunStd4503(){
+  const me=v2Units().find(u=>u.no==='03'),lv=me.h21>=4?'high':me.h21>=3?'medium':me.h21>=1.5?'meets the minimum':'below the minimum';
+  return v2c('Sun by the standard · 4503 <span class="v2calc">calculated</span>',`<div class="v2atl ck" ${v2a('v2u03','Sun on the glass: how it is worked out')}><b>${me.h21.toFixed(1)}</b><span>h of sun · 21 March</span><small>${lv} · the standard asks 1.5 h; 3 h medium, 4 h high (BRE 209, EN 17037)</small></div><div class="v2rl">`+
+    v2r('v2u03','Summer afternoon sun',`${me.E.toFixed(1)} kWh/m²`,`on a summer day · west glass gets ${me.W.toFixed(1)} · less is cooler`)+
+    v2r('v2u03','Sun, both ways',`${me.sun.toFixed(1)} / 10`,'enough sun, less the summer heat')+
+    v2r('h45Face','Glass faces','south-west · north-west','a corner home on level 45')+`</div>`);
+}
+function v2Air(){
+  const w=S.wx,se=S.sea;
+  return v2c('Air · now <span class="v2calc">live</span>',`<div class="v2rl">`+
+    (w?v2r('wx','Wind',`${Math.round(w.ws)} km/h ${card(w.wd)}`,`from ${Math.round(w.wd)}° · Open-Meteo`)+v2r('wx','Temperature',`${w.t.toFixed(0)}°C`,`feels ${w.f.toFixed(0)}°C · humidity ${Math.round(w.h)}%`):v2r('wx','Weather','loading','Open-Meteo, live'))+
+    (se&&se.sst!=null?v2r('wx','The Gulf',`${se.sst.toFixed(0)}°C`,se.wh!=null?`waves ${se.wh.toFixed(1)} m`:''):'')+
+    v2r('runway','Aircraft noise','beside the DXB approach',`the runway line is ${v2mv('runway')} away · estimate in X-ray`)+
+    v2add('Air quality','NCM, Dubai Municipality')+`</div>`);
+}
+// Growth: the price trend, the supply ahead, the timing
+function v2Trend(){
+  const P=[];for(let t=2022;t<=2029.01;t+=.25){const c=chAt(t);if(c.v!=null)P.push([t,c.v,!!c.fut,!!c.real])}
+  if(P.length<2)return '';
+  const x0=2022,x1=2029,lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1])),W=300,H=64,X=t=>((t-x0)/(x1-x0)*(W-16)+8).toFixed(1),Y=v=>(4+(1-(v-lo)/(hi-lo||1))*(H-8)).toFixed(1);
+  const a=P.filter(p=>!p[2]),b=[a[a.length-1],...P.filter(p=>p[2])],pl=q=>q.map(p=>`${X(p[0])},${Y(p[1])}`).join(' '),nx=X(clamp(S.t,x0,x1));
+  const svg=`<svg class="v2spk" viewBox="0 0 ${W} ${H+14}" aria-hidden="true"><polyline class="p" points="${pl(a)}"/><polyline class="f" points="${pl(b)}"/>`+
+    a.filter(p=>p[3]).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="2.6"/>`).join('')+`<line class="n" x1="${nx}" x2="${nx}" y1="0" y2="${H}"/>`+
+    [2022,2024,2026,2028].map(y=>`<text x="${X(y)}" y="${H+12}">${y}</text>`).join('')+`</svg>`;
+  return v2c('Price trend · Creek Harbour',`<p class="v2s">AED/ft², resale · dots published · line DEMO · dashed forecast · the blue line is the rail's date</p><div class="ck" ${v2a('dchChange','Creek Harbour prices over time')}>${svg}</div><div class="v2rl">`+
+    v2r('dchChange','Since spring',v2d(MKT.m_dch[1].toFixed(1)),`Downtown ${v2d(MKT.m_dt[1].toFixed(1))} · Business Bay ${v2d(MKT.m_bb[1].toFixed(1))}`)+
+    v2r('dchQ3','Resale deals · Q3 2026','294',`${v2d(-28.1)} on a year`)+v2r('dchH1','Average · H1 2026','AED 2,399/ft²')+`</div>`);
+}
+function v2Supply(){
+  const U=FLREADY?flSu():null,by={};if(U)for(const s of U)if(s.yr>=2026&&s.yr<=2029)by[s.yr]=(by[s.yr]||0)+s.u;
+  const d=[2026,2027,2028,2029].map(y=>[String(y),by[y]||0,y===2027]);
+  return v2c('Supply ahead · 4 km <span class="v2demo">DEMO</span>',`<p class="v2s">Homes handing over a year on the building sites round 4503 · sites from OpenStreetMap, years and units DEMO</p>${U?v2bars(d,'v2tim','Homes handing over a year'):'<p class="v2n">Loading the sites…</p>'}<div class="v2rl">`+
+    v2r('v2tim','Sites with 4503',String(FLREADY?flWin():0),'handing over within 6 months of Dec 2027')+
+    v2r('v2tim','Handovers against sales',`${supRatio(S.t).toFixed(1)}×`,'what the district sells in a year · 2.5× scores 0')+`</div>`);
+}
+// Home: your floor, your view, the distances from 4503
+function v2Dist(){
+  const ids=[['burj','Burj Khalifa'],['m_dt','Downtown'],['difc','DIFC'],['frame','Dubai Frame'],['dxb','DXB airport'],['rak','Ras Al Khor'],['creek','Dubai Creek'],['sea','The Gulf']];
+  return v2c('Distances from 4503',`<p class="v2s">As the crow flies from level 45, with the bearing</p><div class="v2rl">`+
+    ids.map(([id,n])=>{const q=PI[id];return q&&q.d!=null?`<div class="v2r ck" ${v2a('p:'+id)}><span>${esc(n)}</span><b>${fmD(q.d)}${q.ax?' ≈':''}</b><small>${fmB(q.b)}</small></div>`:''}).join('')+`</div>`);
+}
+// each lens's cards: [left column, right column] (the right one opens with what was tapped and home 4503)
+function v2LensCards(L,j){
+  const sc=()=>v2Scores(j);
+  if(L==='access')return [v2Getting()+v2BlueCard(),v2Metro()+v2Airports()];
+  if(L==='living')return [v2Schools()+v2Health()+v2Daily()+sc(),v2Around().h+v2Community()];
+  if(L==='light')return [v2SunStd4503()+v2Sun(j,'Sun and light today')+v2Floor(),v2View()+v2Air()];
+  if(L==='growth')return [v2Trend()+v2Timing()+sc(),v2Supply()+v2Constr()];
+  return [v2Where()+v2MatchCard()+v2Verdict()+sc(),v2Dist()+v2Cash()+v2Yield()+v2Layout()];
+}
+// each lens's four numbers
+function v2KpL(L){
+  const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`;
+  const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
+  if(L==='access'){const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
+    return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City · Blue Line','blue')+blue+
+      k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
+  if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=v2Atlas().sc.life.v;
+    return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
+      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',`${lf.toFixed(1)}<small> / 10</small>`,'calculated · for this buyer','v2sc_life','gold')}
+  if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
+    return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`a summer day · west glass ${me.W.toFixed(1)}`,'v2u03')+
+      k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in the view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
+  if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
+    return k('Creek Harbour · since spring',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'resale · AED/ft²','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
+      k('Handovers 2027–28',u!=null?cu(u):'—','homes within 4 km · DEMO','v2tim')+blue}
+  const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
+  return k('4503 · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at the asking price · demo','v2m_yield')+
+    (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+
+    k('Handover','Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`,'cw2Time');
+}
 // ---- the callouts: three numbered points that tell the stop's story (focus); every other tag steps back (context) ----
 function v2FestP(){if(MT.st===2){const s=MT.sts.find(s=>s.n==='Dubai Festival City');if(s)return [s.x,s.y,s.lvl>0?s.z+10:3]}return V2FEST}
 function v2CoList(j){
   const fo=flFocus(j);if(fo&&fo.length)return fo;
   if(j>=4)return [];
+  if(V2.lens!=='value'){const P=FLREADY&&flPlan();return P&&(j>=2||P.city)?(flFocusFree()||[]):[]}
   const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0],walk=f[3]?`${Math.max(1,Math.round(f[3]/80))} min walk`:fmD(f[4]),ab=BN.above&&BN.above.length;
   const floor={gold:1,at:()=>PI.unit.p,t:'Your floor · level 45',s:`${H45Y} m${ab?` · ${ab} towers above`:' up · west corner'}`,m:'h45Pos',skip:'bn:floor'};
   const blue={at:v2FestP,t:'Blue Line · Festival City',s:`${walk} · opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City'};
@@ -599,7 +756,7 @@ function v2Callouts(C,j){
     if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:c.m&&c.m.startsWith('p:')?Pp(c.m.slice(2)):Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
@@ -631,6 +788,7 @@ function v2Tv(){
 document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
+  if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}
   if(el=c('[data-v2sc]')){V2.scU=el.dataset.v2sc;v2Render(shownL,false);return}
   if(c('#v2pl')){v2Menu(V2.menu==='pl'?'':'pl');return}

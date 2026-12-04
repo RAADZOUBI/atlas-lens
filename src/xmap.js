@@ -410,7 +410,7 @@ function xmFrame(now){
   xfStep();
   if(XM.st!==2)return;
   const U=XR.U,a=clamp((performance.now()-XM.t0)/900,0,1);
-  for(const id in XM.obj){const o=XM.obj[id];o.visible=subOn(id)&&!(id==='xwind'&&!S.wx)&&!(id==='xlife'&&flOn());o.traverse(x=>{if(x.material&&x.material.uniforms&&x.material.uniforms.uDataA)x.material.uniforms.uDataA.value=a})}
+  for(const id in XM.obj){const o=XM.obj[id];o.visible=subOn(id)&&!(id==='xwind'&&!S.wx)&&!(id==='xlife'&&FLREADY&&flStop(base()));o.traverse(x=>{if(x.material&&x.material.uniforms&&x.material.uniforms.uDataA)x.material.uniforms.uDataA.value=a})}
   if(XR.city)XR.city.visible=subOn('xbld');
   // traffic by hour (DEMO): morning and evening peaks, quiet at night; the hour is the day bar's
   const h=sunT()/60,pk=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w));
