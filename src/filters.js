@@ -509,7 +509,7 @@ function flRing(o,c,label,cls='flr',tk,dr,B){
 function flRoute(o,C,H,f,ph,B){
   if(!f){flSet(o,'','','flro',0,0);o.c.setAttribute('d','');o.b.style.display='none';return}
   const D=[f.p.x,f.p.y],l=flLine(C,H,D),mn=f.dr?xmDrive(f.p.d):xmWalk(f.p.d),dx=D[0]-H[0],dy=D[1]-H[1],L=Math.hypot(dx,dy)||1;
-  flSet(o,l.d,'',f.dr?'flro d':'flro w',0,0);o.u.setAttribute('class','flu'+(f.dr?' d':''));
+  flSet(o,l.d,'',(f.dr?'flro d':'flro w')+(f.sel?' sel':''),0,0);o.u.setAttribute('class','flu'+(f.dr?' d':'')+(f.sel?' sel':''));
   const SC=[];for(let k=0;k<=24;k++){const q=prj(C,[H[0]+dx*k/24,H[1]+dy*k/24,0]);if(q.front&&Math.abs(q.X)<3e4)SC.push([q.X,q.Y])}
   let c='';
   if(!f.dr)for(const [x,y,a] of flAlong(SC,26,13).slice(1,-1)){const nx=-Math.sin(a)*3.6,ny=Math.cos(a)*3.6;c+=`M${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}L${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`}
@@ -519,10 +519,14 @@ function flRoute(o,C,H,f,ph,B){
   const key=mn+'|'+f.dr;if(o.b._k!==key){o.b._k=key;o.b.setAttribute('class','flrb'+(f.dr?' d':''));o.b._g.innerHTML=f.dr?FLGC:FLGW;o.b._n.textContent=mn;o.b._u.innerHTML=`<tspan class="m">MIN</tspan> ${f.dr?'BY CAR':'ON FOOT'}`;
     const w=30+String(mn).length*8+(f.dr?10:11)*6.1+10;o.b._w=w;o.b._r.setAttribute('width',w.toFixed(1));o.b._r.setAttribute('x',(-w/2).toFixed(1));
     o.b._g.setAttribute('transform',`translate(${(-w/2+8).toFixed(1)},-7.5) scale(.95)`);o.b._n.setAttribute('x',(-w/2+27).toFixed(1));o.b._u.setAttribute('x',(-w/2+30+String(mn).length*8).toFixed(1))}
-  const w=o.b._w,clash=b=>!flFree(b,B);
-  for(const t of [.5,.38,.62,.28,.72,.2,.8]){const q=prj(C,[H[0]+dx*t,H[1]+dy*t,0]);if(!q.front)continue;
-    const b={x:q.X-w/2,y:q.Y-13,w,h:26};if(b.x<LW.l+6||b.x+w>LW.r-6||b.y<LW.t+6||b.y+26>LW.b-6||clash(b))continue;
-    o.b.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);o.b.style.display='';B.push(b);return}
+  // the badge: the first free spot along the line, or a little to either side of it; a route the buyer asked for always shows its minutes
+  const w=o.b._w,clash=b=>!flFree(b,B);let fb=null;
+  for(const t of [.5,.38,.62,.28,.72,.2,.8,.12,.88]){const q=prj(C,[H[0]+dx*t,H[1]+dy*t,0]),q2=prj(C,[H[0]+dx*(t+.02),H[1]+dy*(t+.02),0]);if(!q.front||!q2.front)continue;
+    let nx=q.Y-q2.Y,ny=q2.X-q.X;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    for(const s of [0,22,-22]){const X=q.X+nx*s,Y=q.Y+ny*s,b={x:X-w/2,y:Y-13,w,h:26};if(b.x<LW.l+6||b.x+w>LW.r-6||b.y<LW.t+6||b.y+26>LW.b-6)continue;
+      if(!fb)fb=[X,Y,b];if(clash(b))continue;
+      o.b.setAttribute('transform',`translate(${X.toFixed(1)},${Y.toFixed(1)})`);o.b.style.display='';B.push(b);return}}
+  if(f.sel&&fb){o.b.setAttribute('transform',`translate(${fb[0].toFixed(1)},${fb[1].toFixed(1)})`);o.b.style.display='';B.push(fb[2]);return}
   o.b.style.display='none';
 }
 // home: gold rings on the ground under 4503, a crosshair round them
@@ -574,7 +578,7 @@ function flDraw(C,j){
   const rs=[...(P.walk?FLW.map((r,i)=>[r,i===2?'15 MIN ON FOOT':ph?'':(i?'10':'5')+' MIN','flr r'+i,[5,10,15][i]]):[]),...(P.drive?[[FLD,ph?'':'10 MIN BY CAR','flr dr',10]]:[])];
   FL.rg.forEach((o,i)=>{const r=rs[i];if(!r)return flRing(o,null);const c=flCircle(C,H,r[0],r[1]?(r[1].length*6.84+16)/2:0),dr=r[2].includes('dr');
     if(c.flat)return flRing(o,null);flRing(o,c,r[1],r[2],flTicks(C,H,r[0],r[3]),dr,B)});
-  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=FL.rtTo?[{p:FL.rtTo.p,dr:FL.rtTo.dr}]:[fw,fd].filter(Boolean);
+  const fw=P.walk&&F.focus.find(f=>f.p&&!f.dr),fd=P.drive&&F.focus.find(f=>f.p&&f.dr),rt=FL.rtTo?[{p:FL.rtTo.p,dr:FL.rtTo.dr,sel:1}]:[fw,fd].filter(Boolean);
   FL.ro.forEach((o,i)=>flRoute(o,C,H,rt[i],ph,B));
   // faint places last, only where there is room
   for(const v of vis)if(!v.f&&!v.s.on){const Z=SP.off,b=box(v.q,Z.H,Z.R+3);if(!flFree(b,B))continue;B.push(b);I.push({...v,st:'off',H:Z.H})}
