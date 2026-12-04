@@ -512,10 +512,21 @@ and gestures can help".
   pinch on the film in Real = fly a layer in / out (1.28 / .78). X-ray and Bones keep their own touch camera.
 - **iPad** (900–1279 px landscape): columns 280 / 300, no Roadmap button in the header, tile labels may wrap, the radar sits above
   the mood switch; touch screens get 42×40 tool buttons (two columns on desktop and iPad landscape, one on phones and portrait).
+- **Narrow iPad landscape** (900–1139 px): the lens tabs start after the search (left 252 px) and scroll sideways if the row is
+  still short; `v2TabShow` keeps the current tab in view in any scrolling tab row (also fixes `?lens=home` on a phone).
+- The film's top follows the four numbers (`LW.t` = max(178, under `#v2kp`); a ResizeObserver re-measures when they grow a line).
+- Gotcha: `CSS` is a page constant (app.js, `getComputedStyle`), so write `window.CSS.escape`.
 - Sandbox `tglass.js <tag> desk|ipadL|ipadS|ipadP|phone <file>`: folds six cards and reads their lines, taps a map point, folds a
-  column, CDP touch swipes and pinch, shots `a_value`, `b_folded`, `c_foldR`.
+  column, CDP touch swipes and pinch, shots `a_value`, `b_folded`, `c_foldR`. `ttab.js <tag> desk|phone <file>` (env `VW`, `VH`,
+  `Q`, `SHOT`): lens tabs vs the top-right buttons, the current tab in view. `trv.js`: fold the right column, tap a map point with
+  a card (the column comes back, the card flashes), tap marker labels (no errors).
 
 ## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, evening):** glass, folding cards and touch are built on `layers` (section above), tested in the sandbox on
+desktop 1440, iPad 1194 and 1080 landscape, iPad portrait and phone (fold, summaries, swipes, pinch, column fold widens the film,
+no page errors; cut-text audit: only the known phone header end); **not live** — waiting for Raed's go, together with the corner
+map and map tools.
 
 **Latest (4 Dec, 13:15):** the corner map and the map tools are built on `layers` (see the section above), tested on desktop and
 phone, screenshots sent to Raed; **not live** — waiting for his go (then fast-forward `main`, publish, check live).
