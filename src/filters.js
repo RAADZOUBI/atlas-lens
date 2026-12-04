@@ -310,8 +310,9 @@ function flDrawPx(C,P,B,fl,j){
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
     const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
     FL.vdbg=[];
+    const qt=v2Quiet()&&FL.loud!=='price'&&FL.loud!=='chg';   // quiet map: value tags as chips; the full tag on a tap, or when the layer is switched on
     for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<(x.dp?9000:1200)))continue;
-      let at=null;for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
+      let at=null;if(!qt||flTapIs(FL.tap,'dist',x))for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
         const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
       let cp=false;
       if(!at){const w=flVchipW(x,P.chg)*sc,h=34*sc;
@@ -351,7 +352,7 @@ function flGaugeSet(g,yv,demo,H,r,fl){
 }
 function flDrawYd(C,P,B,fl){
   const L=P.yld&&flPx();let m=0;
-  if(L){const ph=isPhone(),sc=ph?.8:1,mx=ph?2:4;
+  if(L){const ph=isPhone(),sc=ph?.8:1,qt=v2Quiet()&&FL.loud!=='yld',mx=qt?(ph?1:2):(ph?2:4);   // quiet map: Creek Harbour's gauge and the nearest one
     const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
     FL.ydbg=[];const story=P.order.includes('yl');
     for(const x of cand){if(m>=mx)break;const r=flGr(x.yv)*sc,e=r+9,dw=x.yd?28:0,V=x.P.length>8?[0,1,2,3,4,5,6,7].map(i=>x.P[Math.floor(i*x.P.length/8)]):x.P;
@@ -836,6 +837,7 @@ function flToggle(id){
   else if(['walk','drive','price','chg','yld','blue','sup','view'].includes(id))v[id]=!P[id];
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
+  const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full
   FL.key='';flSync();
   const b=[...document.querySelectorAll(`[data-flsw="${id}"]`)].find(e=>e.offsetParent);if(b)b.focus();
 }

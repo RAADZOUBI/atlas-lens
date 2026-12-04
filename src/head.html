@@ -1620,6 +1620,14 @@ body.lk2{--fl:352px;--fr:372px}
   #v2lens::-webkit-scrollbar{display:none}
   #v2lens button{flex:none;padding:0 7px}
 }
+/* smarter map tools: Real shows only what works there; focus folds both columns */
+#v2nav .nvx{display:none!important}
+#v2nav .nvf{grid-column:1/-1;width:auto;display:flex;align-items:center;justify-content:center;gap:7px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+#v2nav .nvf svg{width:16px;height:16px}
+@media (max-width:899px),(max-aspect-ratio:1/1){#v2nav .nvf{display:none}}
+/* quiet map: a place's dot can be tapped in Real to show its tag (a bigger, invisible hit area round the dot) */
+.lk2:not(.xr) .mk.on:not(.e) .rt{pointer-events:auto;cursor:pointer}
+.lk2:not(.xr) .mk.on:not(.e) .rt::before{content:"";position:absolute;inset:-12px}
 </style>
 </head>
 <body>

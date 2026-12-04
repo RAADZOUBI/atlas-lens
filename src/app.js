@@ -283,7 +283,9 @@ let BNBOX=null;   // Bones's own labels this frame (bones.js): the marks keep cl
 function updMarks(C,j,lv0){
   const lv=lv0||LV[j],placed=[],used=new Set(),dn=DENS[S.dens]||DENS.mid,calm=LIVE.act&&MAPSTD&&S.dens==='mid';   // the bright live map reads better with fewer tags
   // the new screen (?bones): fewer tags, so the numbered callouts carry the story
-  const maxLab=Math.min(v2On()?(isPhone()?3:4):99,isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0]),maxE=Math.min(v2On()?2:99,!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1]);
+  // quiet map (Raed, 4 Dec): two place tags and one edge pointer by default; zooming in close brings the rest; a tapped dot shows its tag
+  const qt=v2Quiet(),pk=v2On()&&V2.peek&&performance.now()-V2.peek.t<8000?V2.peek.id:null;
+  const maxLab=Math.min(v2On()?(qt?2:isPhone()?3:4):99,isPhone()?Math.min(calm?4:5,dn[0]):calm?Math.min(5,dn[0]):dn[0]),maxE=Math.min(v2On()?(qt?(isPhone()?0:1):2):99,!fxOn('edges')?0:isPhone()?Math.min(3,dn[1]):calm?Math.min(3,dn[1]):dn[1]);
   const foc=lv0?null:L[j].focus,showHolo=!v2On()&&!flying&&!scrubbing&&ready&&!isPhone();
   for(const k in SPOT)delete SPOT[k];
   const hb=!v2On()&&holo.classList.contains('on')&&holo._box?holo._box:null;if(hb)placed.push(hb);for(const b of v2Boxes())placed.push(b);
@@ -297,7 +299,7 @@ function updMarks(C,j,lv0){
   // pass 1: who is on screen, who points from the edge
   for(const [id,isM] of ids){
     if(used.has(id)||v2Skip(id))continue;const q=PI[id];if(!q)continue;
-    const core=id==='unit'||id===foc;
+    const core=id==='unit'||id===foc||id===pk;
     if(!core&&!poiOn(q))continue;
     used.add(id);
     const P=q.p,r=prj(C,P);
@@ -308,10 +310,11 @@ function updMarks(C,j,lv0){
     edges.push([id,r]);
   }
   marks.forEach(([id,r])=>placed.push({x:r.X-9,y:r.Y-9,w:18,h:18}));
+  if(pk){const i=marks.findIndex(m=>m[0]===pk);if(i>0)marks.unshift(marks.splice(i,1)[0])}
   // pass 2: labels, in priority order, clear of every reticle and of the holo tag
   for(const [id,r] of marks){
     const lab=!(showHolo&&id===foc&&j!==4);let v=null;
-    if(lab&&nl<maxLab){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);if(v)nl++}
+    if(lab&&(nl<maxLab||id===pk)){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);if(v)nl++}
     setMark(MK[id],'m',r.X,r.Y,v,lab&&!!v);SPOT[id]=[r.X,r.Y,'m'];
   }
   const ov=(p,q)=>p.x<q.x+q.w+3&&p.x+p.w+3>q.x&&p.y<q.y+q.h+3&&p.y+p.h+3>q.y;

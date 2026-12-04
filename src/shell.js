@@ -25,6 +25,8 @@ const V2AR0={n:[0,1,8,3,3,0],shop:['Spinneys',485],health:['Mediclinic',749],sch
 const V2MT0=[['Dubai Festival City',[2],1,1050,612,0],['Creek',[1,2],0,0,1134,0],['Emaar Properties',[2],1,3116,2386,1]];   // name, lines, planned, walk m (0: no route), straight m, landmark
 const V2FEST=[375.1,413.9,24];   // the Blue Line's Dubai Festival City station (scene metres, from the metro data), until the X-ray's metro has loaded
 function v2On(){return document.body.classList.contains('lk2')}   // a declaration, so the hooks work before this file runs
+// the quiet map: fewer tags unless the free camera is in close (under 900 m)
+function v2Quiet(){if(!v2On())return false;try{return !(XF.C&&XF.d<900)}catch(e){return true}}
 // the callouts' boxes for the other labels to keep clear of, and the labels they replace (marks, metro and Bones labels ask these)
 function v2Boxes(){return v2On()&&V2.box?V2.box.slice():[]}
 function v2Skip(k){return v2On()&&V2.skip.has(k)}
@@ -68,7 +70,10 @@ function v2Init(){
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
   v2NavInit();
   for(const sd of ['L','R']){const e=v2el('button','v2e'+sd,'v2edge',`<i aria-hidden="true"></i><span>${sd==='L'?'The area':'4503'}</span>`);e.type='button';e.setAttribute('aria-expanded','true');e.setAttribute('aria-controls','v2'+sd);e.title=`Fold ${sd==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title);app.append(e)}
-  try{const cs=String(localStorage.getItem('atlasLens.cols')||'');for(const sd of ['L','R'])if(cs.includes(sd))v2Col(sd,true)}catch(e){}
+  try{const cs=localStorage.getItem('atlasLens.cols');
+    if(cs==null){if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>=700)v2Col('R',true)}   // an iPad starts with the film wide: the 4503 column waits on its tab
+    else for(const sd of ['L','R'])if(String(cs).includes(sd))v2Col(sd,true)}catch(e){}
+  v2DblInit();
   v2Touch();
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
@@ -615,7 +620,7 @@ function v2TabShow(anim){
 }
 function v2Lens(k){
   if(!V2LQ[k])return;
-  if(k!==V2.lens){V2.lens=k;try{localStorage.setItem(V2LK,k)}catch(e){}V2.scU=null;v2LensApply();if(FLREADY){FL.key='';if(FL.tap)flClose()}}
+  if(k!==V2.lens){V2.lens=k;try{localStorage.setItem(V2LK,k)}catch(e){}V2.scU=null;v2LensApply();if(FLREADY){FL.key='';FL.loud=null;if(FL.tap)flClose()}}
   document.body.dataset.lens=k;
   for(const b of document.querySelectorAll('[data-v2lens]'))if(b.dataset.v2lens===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
   v2TabShow(true);
@@ -822,6 +827,7 @@ const NVI={in:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M5 12h14"/>',
   hand:'<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 11.5V6.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 12.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V14"/>',
   rot:'<path d="M12 7C7 7 3 8.8 3 11.5c0 2.2 3 4 7 4.4"/><path d="M14 13l-3 3 3 3"/><path d="M17 15.4c2.4-.7 4-2.1 4-3.9 0-1.6-1.3-3-3.5-3.8"/>',
   home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',back:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  focus:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   meas:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',spin:'<circle cx="12" cy="12" r="2"/><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>'};
 const NVHOME=Math.max(0,L.findIndex(l=>l.id==='home-4503'));
 const NVCAM=['north','tup','tdn','rl','rr','d2','d3','dim','hand','rot','back','spin'];   // the tools that need the free camera
@@ -832,7 +838,8 @@ function v2NavInit(){
     b('in','Zoom in')+b('out','Zoom out')+b('tup','Tilt toward the horizon','nvd')+b('tdn','Tilt down to the ground','nvd')+
     b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+b('dim','2D: look straight down','nvt nvp','2D')+
     b('hand','Hand: drag moves the map','nvd')+b('rot','Rotate: drag turns the camera','nvd')+b('home','Back to 4503')+b('back','Back to the stop','nvd')+
-    b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd'));
+    b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd')+
+    b('focus','Focus: fold both columns, the map takes the screen','nvf',`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI.focus}</svg><span>Focus</span>`));
   nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
   const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
   h.hidden=true;h.setAttribute('role','note');app.append(h);
@@ -846,6 +853,7 @@ function v2NavDo(k){
     if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}
     else{stopTour();go(base()+(k==='in'?1:-1))}
   }else if(k==='home'){stopTour();go(NVHOME)}
+  else if(k==='focus')v2Focus();
   else if(k==='meas')measToggle();
   else if(!free)v2NavHint(true);
   else if(k==='hand'||k==='rot')XF.tool=k;
@@ -869,11 +877,14 @@ function v2Nav(C){
   const hd=norm(C.hd);
   if(V2.nvhd==null||Math.abs(hd-V2.nvhd)>.25){V2.nvhd=hd;$('#v2nvn').setAttribute('transform',`rotate(${(-hd).toFixed(1)})`);$('#v2nvr').innerHTML=`<b>${Math.round(hd)%360}°</b><small>${card(hd)}</small>`}
   const m=v2NavMode(),free=m!=='real',lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
-  const key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  nv.dataset.mode=m;
   for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv,cam=NVCAM.includes(k);
-    const off=cam?(!free||!lv||(k==='back'&&!XF.C)):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
+    // Real shows only what works there: zoom, 4503, measure, focus; the compass stays as a reading (a tap says where the camera tools are)
+    bt.classList.toggle('nvx',!free&&cam&&k!=='north');
+    const off=cam?(free&&(!lv||(k==='back'&&!XF.C))):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
     bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
-    const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:null;
+    const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:k==='focus'?fo:null;
     if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false');
     if(k==='dim'){const t=free&&two?'3D':'2D';if(bt.textContent!==t){const l=t==='2D'?'2D: look straight down':'3D: look across';bt.textContent=t;bt.title=l;bt.setAttribute('aria-label',l)}}}
   const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
@@ -932,6 +943,22 @@ function v2Col(side,fold){
   try{measure()}catch(e){}dirty=true;
   clearTimeout(V2.colT);V2.colT=setTimeout(()=>{try{measure()}catch(e){}dirty=true},320);
 }
+// focus (Raed, 4 Dec: "most use is on iPad and desktop"): both columns fold, the map takes the screen; again brings them back
+const v2Focused=()=>{const B=document.body.classList;return B.contains('v2fL')&&B.contains('v2fR')};
+function v2Focus(on){if(!v2Desk())return;if(on==null)on=!v2Focused();v2Col('L',on);v2Col('R',on);V2.nvk=''}
+// a double tap (or double click) on the film in Real toggles focus; the free camera keeps its own double tap (the live map's zoom)
+function v2DblInit(){
+  const ok=e=>v2On()&&v2Desk()&&v2NavMode()==='real'&&!TW.on&&!(e.target&&e.target.closest&&e.target.closest('.mk .lb,.mk .rt,#v2co,button,a,input,[role="button"],#flcard,#radar,#v2nav,#v2nvh,#v2mr'));
+  const hit=e=>{const t=performance.now();if(t-(V2.dblT||0)<500)return;V2.dblT=t;v2Focus()};
+  stage.addEventListener('dblclick',e=>{if(ok(e)){e.preventDefault();hit(e)}});
+  let t0=0,x0=0,y0=0,st=0,sx=0,sy=0,multi=false;
+  stage.addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;return}multi=false;const t=e.touches[0];st=performance.now();sx=t.clientX;sy=t.clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(multi||e.touches.length)return;const t=e.changedTouches[0],now=performance.now();
+    if(now-st>300||Math.hypot(t.clientX-sx,t.clientY-sy)>14){t0=0;return}   // a hold or a drag, not a tap
+    if(t0&&now-t0<330&&Math.hypot(t.clientX-x0,t.clientY-y0)<44){t0=0;if(ok(e)){e.preventDefault();hit(e)}return}
+    t0=now;x0=t.clientX;y0=t.clientY},{passive:false});
+}
 function v2Touch(){
   // a swipe on the four numbers changes the lens
   const swipe=(el,fn)=>{let o=null;
@@ -955,6 +982,8 @@ document.addEventListener('click',e=>{
   if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}
+  // quiet map: a tap on a place's dot shows its tag for a while
+  if(v2On()&&(el=c('#marks .mk .rt'))){const lb=el.closest('.mk').querySelector('.lb');if(lb&&lb.dataset.id){V2.peek={id:lb.dataset.id,t:performance.now()};dirty=true;clearTimeout(V2.peekT);V2.peekT=setTimeout(()=>{dirty=true},8100)}return}
   if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el,m&&V2AKA[m])}catch(er){}}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
