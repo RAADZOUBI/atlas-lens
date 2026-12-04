@@ -336,7 +336,8 @@ const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences S
   'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};
 function flTwr(){
   if(FL.tw)return FL.tw;
-  FL.tw=CI.p.map(x=>{const [X,Y]=xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr:x[5],b:x[6],fs:x[7],st:x[8],cls:flVcl(x[5]),home:x[0]==='Creek Waters 2'}});
+  // Creek Waters 1 and 2 stand where the lens's own towers stand (the film and the 3D model); the register traced them off a render
+  FL.tw=CI.p.map(x=>{const tw=TWT.find(t=>t.name===x[0]),[X,Y]=tw?xrS(tw.e,tw.n):xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr:x[5],b:x[6],fs:x[7],st:x[8],cls:flVcl(x[5]),home:x[0]==='Creek Waters 2'}});
   return FL.tw;
 }
 function flTwEl(){
