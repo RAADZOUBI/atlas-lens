@@ -860,7 +860,7 @@ function v2Nav(C){
     bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
     const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:null;
     if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false');
-    if(k==='dim'){const t=free&&two?'3D':'2D';if(bt.textContent!==t){bt.textContent=t;bt.title=bt.ariaLabel=t==='2D'?'2D: look straight down':'3D: look across'}}}
+    if(k==='dim'){const t=free&&two?'3D':'2D';if(bt.textContent!==t){const l=t==='2D'?'2D: look straight down':'3D: look across';bt.textContent=t;bt.title=l;bt.setAttribute('aria-label',l)}}}
   const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
 }
 // what the corner map and the tool bar cover on the picture: the callouts, the tags and the buyer's marks keep clear of it
