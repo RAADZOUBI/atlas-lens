@@ -1575,7 +1575,7 @@ body.lk2{--fl:352px;--fr:372px}
   .lk2 #radar{left:var(--fl)}.v2fL #radar{left:16px}
   #v2nav{right:var(--fr)}
   #v2kp{left:calc(var(--fl) + (100vw - var(--fl) - var(--fr)) / 2);width:min(740px,calc(100vw - var(--fl) - var(--fr) - 12px))}
-  .lk2 .v2edge{position:absolute;z-index:10;top:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:22px;height:46px;padding:0;
+  .lk2 .v2edge{position:absolute;z-index:10;top:calc(50% - 23px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:22px;height:46px;padding:0;
     border:1px solid var(--gle);background:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);color:var(--v2c);cursor:pointer}
   .lk2 .v2edge i{width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
   .lk2 .v2edge span{display:none;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v2t)}
@@ -1598,9 +1598,21 @@ body.lk2{--fl:352px;--fr:372px}
 @media (min-width:1280px) and (max-width:1439px){.v2k p{letter-spacing:.04em}}
 /* touch screens: bigger targets */
 @media (pointer:coarse){
-  #v2nav button{width:42px;height:40px}#v2nav{grid-template-columns:repeat(2,42px)}
+  #v2nav button{width:42px;height:40px}
   #v2lens button,#v2tools button,.lk2 .v2mood button{min-height:38px}
   .v2fb{min-height:30px}
+}
+@media (pointer:coarse) and (min-width:900px) and (min-aspect-ratio:1001/1000){#v2nav{grid-template-columns:repeat(2,42px)}}
+@media (pointer:coarse) and (max-width:899px){#v2nav{grid-template-columns:42px}}
+@media (pointer:coarse) and (max-aspect-ratio:1/1){#v2nav{grid-template-columns:42px}}
+.lk2 #v2srch .srch input::placeholder{color:var(--v2l);opacity:1}
+/* iPad landscape: the header and the corner map make room; the four numbers may take two lines */
+@media (min-width:900px) and (max-width:1279px) and (min-aspect-ratio:1001/1000){
+  .lk2 #roadB{display:none!important}
+  .lk2 #crumbs{max-width:200px}
+  #v2t{width:clamp(300px,30vw,470px)}
+  .v2k p,.v2k>span{white-space:normal;line-height:1.2}
+  .lk2 #radar{bottom:84px}
 }
 </style>
 </head>
