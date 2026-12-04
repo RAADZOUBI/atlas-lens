@@ -1,7 +1,7 @@
 # Atlas Lens — handoff
 
 Read this first in a new chat. It says what is built, how to work on it, and where we stopped.
-Last updated: 1 Dec 2026.
+Last updated: 4 Dec 2026.
 
 ## Where things live
 
@@ -453,7 +453,14 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
 
-## Where we stopped (1 Dec 2026)
+## Where we stopped (4 Dec 2026)
+
+**Latest (4 Dec, morning):** the map-layer kit, all 5 steps (grammar and places, shared collision and groups, price dots and
+yield gauges, supply wave and Blue Line, tap cards), is live behind `?bones`: Raed's "yes allive" after the step 5 screenshots.
+`main` = `layers` at 7aea61f, published on Replit (deployment 7c40cea2). Checked live from the sandbox: without `?bones` the
+public lens is unchanged (no `lk2`, no new parts, classic panels, no page errors; `tv2live.js`); with `?bones` real clicks open the
+cards (`tcardlive.js` = tcard.js on the live URL: group, fan out, a fanned place, Esc keeps the free camera, a lit place and its
+route; investor value tag, gauge, station, site; family phone story card), no page errors. Next: Raed's call.
 
 **Latest (2 Dec, night):** Raed rejected the first live Bones (night scene, low detail, no layers). Bones is now hidden on the live site (`?bones` opens it) and rebuilt on `bones` (see the Bones section): always white, detail, layers. Raed saw the screenshots and said "yes" to putting it on the live site behind `?bones` (atlas-lens.replit.app/?bones) so he can try it; public once he approves. The tower-naming step is part of the Projects layer.
 
