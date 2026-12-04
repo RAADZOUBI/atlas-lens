@@ -474,6 +474,19 @@ Raed, 4 Dec: "build them all" (the five tabs after Value were disabled). The pla
 
 ## Where we stopped (4 Dec 2026)
 
+**Latest (4 Dec, afternoon):** speed and text from the audit (Raed: "yes"), on `layers` at f461d1d, **not live** — waiting for
+Raed's go (then fast-forward `main`, publish, check live). Speed: the reverse film `vout` loads `preload="metadata"` and is warmed
+by `warmOut()` 4 s after ready or on the first move (app.js); measured on the real CDN bytes (sandbox `tspeed.js <file> desk`,
+`NOROUTE=1`): the first seconds after ready fetch 24.5 MB instead of 39.9 MB on desktop (phones get the 7 MB films). Text: the
+new screen's 8–10.5 px text is now 10–12 px; text under 11 px went from 77% to 11% on desktop and 93% to 1% on a phone. A fit
+pass then fixed what the bigger text cut: tile labels `.07em` and tile lines untracked (1440 wide), DEMO moved into tile labels
+(`Handovers · DEMO`, `Gross yield · DEMO`), the header line drops "Layer" (`District · 2/7 · …`), metro, eight-homes and verdict
+lines wrap, `.v2calc`/`.v2demo` never shrink, the trend's 2022 shows, the top-right buttons size to fit. Sandbox `tovf.js <tag>
+desk|phone <file>` lists cut or spilling text per lens (`SHOT=1` also shoots); left on purpose: the phone header line's end, a
+2 px spill of "10.0" in the score parts, the sun bar's "Now". Still open: compression needs the Replit deployment moved from
+static to a small Node server (Replit Agent, uses Replit credit; page 0.98 MB → 0.37 MB gzip) — ask Raed; test scripts into the
+repo; lock the Mapbox key to the site's address.
+
 **Latest (4 Dec, 11:30):** the new screen is the site for everyone (Raed: "yes"): `LK2` and `BN_GATE` are now on unless the
 address has `?classic` (the old lens, kept as a fallback). Old `?bones` links still open the new screen. The six lenses are live with
 it. `main` = `layers` at 4d6a14e, published on Replit. `tools/check.js` dry-runs both screens. Sandbox test of the switch: `tflip.js
