@@ -315,7 +315,7 @@ function updMarks(C,j,lv0){
   for(const [id,r] of marks){
     const lab=!(showHolo&&id===foc&&j!==4);let v=null;
     if(lab&&(nl<maxLab+(pk?1:0)||id===pk)){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);
-      if(!v&&id===pk){const tmp=[];v=placeLabel(MK[id],r.X,r.Y,tmp,true);placed.push(...tmp)}   // a tapped dot always shows its tag, even over a crowded spot
+      if(!v&&id===pk){const tmp=[];v=placeLabel(MK[id],r.X,r.Y,tmp,true)||clampLabel(MK[id],r.X,r.Y);placed.push(...tmp)}   // a tapped dot always shows its tag, even over a crowded spot
       if(v)nl++}
     setMark(MK[id],'m',r.X,r.Y,v,lab&&!!v);SPOT[id]=[r.X,r.Y,'m'];
   }
@@ -356,6 +356,8 @@ function placeLabel(el,X,Y,placed,far){
   }
   return null;
 }
+// the last resort for a tapped dot near the film's edge: the tag pushed inside the window
+function clampLabel(el,X,Y){const [w,h]=lbSize(el),x=Math.max(LW.l+2,Math.min(LW.r-2-w,X+20)),y=Math.max(LW.t+2,Math.min(LW.b-2-h,Y-18-h/2));return {dx:x+w/2>=X?1:-1,dy:y+h/2>=Y?1:-1,s:1,x:x-X,y:y-Y}}
 function setMark(el,mode,X,Y,v,lab){
   el.classList.remove('e');el.classList.toggle('nl',!lab);
   el.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0)`;

@@ -361,7 +361,7 @@ function flDrawYd(C,P,B,fl){
       if(H==null)
       for(const A of [x.c,...V.map(v=>[x.c[0]+(v[0]-x.c[0])*.5,x.c[1]+(v[1]-x.c[1])*.5])]){const p=prj(C,[A[0],A[1],0]);if(!p.front||!inLW(p.X,p.Y,20))continue;seen=1;
         const Hf=flGaugeH(p.Y,r);
-        for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(p.Y-h-e<LW.t+4)continue;const b={x:p.X-e,y:p.Y-h-e,w:2*e+dw,h:2*e};if(flFree(b,B)){H=h;q=p;B.push(b,{x:p.X-8,y:p.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
+        for(const h of [...new Set([Hf,Math.min(Hf,r+8),Hf+34,Hf+68])]){if(p.Y-h-e<LW.t+4)continue;const b={x:p.X-e,y:p.Y-h-e,w:2*e+dw,h:2*e};if(b.x<LW.l+4||b.x+b.w>LW.r-4)continue;if(flFree(b,B)){H=h;q=p;B.push(b,{x:p.X-8,y:p.Y-h+e,w:16,h:Math.max(0,h-e)+4});break}}
         if(H!=null)break}
       FL.ydbg.push([x.n,seen,H==null?0:1]);if(H==null)continue;
       const g=FL.ygs[m]||flPool(FL.gy,FL.ygs,flGauge);m++;flGaugeSet(g,x.yv,x.yd,H,r,fl);
