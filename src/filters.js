@@ -706,12 +706,13 @@ document.addEventListener('click',e=>{
   const c=T.closest('[data-flcard]');if(c){const d=flStoryCard(+c.dataset.flcard);if(d){e.stopPropagation();flOpen(d)}return}
   const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg');if(m&&m._d)flOpen(m._d);
 },true);
+// (capture: Esc closes the card first, before it would also take the free camera back to the stop; the menus' Esc runs before this)
 addEventListener('keydown',e=>{
   if(!FLREADY)return;
-  if(e.key==='Escape'&&FL.tap&&!e.defaultPrevented){flClose();return}
+  if(e.key==='Escape'&&FL.tap&&!e.defaultPrevented&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&roadEl.hidden){e.preventDefault();e.stopImmediatePropagation();flClose();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,[data-flcard]');
     if(m){e.preventDefault();if(m.dataset&&m.dataset.flcard!=null){const d=flStoryCard(+m.dataset.flcard);if(d)flOpen(d)}else if(m._d)flOpen(m._d)}}
-});
+},true);
 // a mark's handle for the card and the keyboard
 function flTapAttr(el,d,label){el._d=d;if(!el._ta){el._ta=1;el.setAttribute('role','button');el.setAttribute('tabindex','0')}if(el._al!==label){el._al=label;el.setAttribute('aria-label',label)}}
 

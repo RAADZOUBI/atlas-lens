@@ -439,6 +439,11 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     buttons (`data-flact`: close, route, fan, mem:i). Route here (`FL.rtTo`) replaces the story's route; fan out (`FL.fan`)
     keeps that group's places apart; the tapped mark is lit (`.tap`). Esc, a new stop or the layer off close it.
     A place's card keeps "How it's worked out" (the old `data-m` card).
+    Fixes after the first test (1fbcbaa, 80c70a6): the open card pushes the right column down by its height (`#v2R` padding-top,
+    desktop only) instead of covering it, and is opaque; a district's Blue Line row only within 3 km; fan out lays the group's
+    heads on an arc round their spot (up, or down when the top cards are in the way), each on a leaning mast to its own anchor
+    (`flPinSet(..., ox)`), placed before the other lit heads, all lit while the group's card is open. A head with no room
+    steps out (`.so`: anchor only), so a crowded stop can show few heads; the X-ray wide view is the test for groups.
   - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
