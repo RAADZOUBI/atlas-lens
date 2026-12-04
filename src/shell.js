@@ -751,13 +751,17 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);let hd=null;
+    const P=c.at();let r=P&&prj(C,P),hd=null,edge=null;
     if(r&&r.front&&(c.dy||c.dx||c.dyf)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dyf?c.dyf(r.Y):c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.hb)hd={x:X2+c.hb[0]-c.hb[2],y:Y2+c.hb[1]-c.hb[2],w:2*c.hb[2],h:2*c.hb[2]}}}   // on its mark's shoulder, unless that leaves the window
-    if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
+    if(!r||!r.front||Math.abs(r.X)>3e4||Math.abs(r.Y)>3e4){el.hidden=true;continue}
+    if(!inLW(r.X,r.Y,14)){   // off the window: the number waits at the window's edge and points the way (the story keeps its three points)
+      const m=isPhone()?20:34,cx=(LW.l+LW.r)/2,cy=(LW.t+LW.b)/2,dx=r.X-cx,dy=r.Y-cy,s=Math.min(((LW.r-LW.l)/2-m)/Math.max(1e-6,Math.abs(dx)),((LW.b-LW.t)/2-m)/Math.max(1e-6,Math.abs(dy)));
+      r={X:cx+dx*s,Y:cy+dy*s,front:true};edge=Math.atan2(dy,dx);hd=null}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:c.m&&c.m.startsWith('p:')?Pp(c.m.slice(2)):Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}<i class="v2ea"></i></span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:c.m&&c.m.startsWith('p:')?Pp(c.m.slice(2)):Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
+    el.classList.toggle('edge',edge!=null);if(edge!=null)el.style.setProperty('--ea',edge.toFixed(2)+'rad');
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
     const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);

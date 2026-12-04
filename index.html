@@ -935,6 +935,9 @@ body.lk2{--lw:316px;--rw:336px;--v2c:#38e1ff;--v2g:#f5b83d;--v2g2:#ffd98a;--v2t:
 #gflt .flve{fill:#f5c96b;stroke:#071019;stroke-width:1.6px}
 body.bn2 #gflt .flvw{stroke:#9a6b12}body.bn2 #gflt .flve{fill:#c8901e}
 .fli .vr{fill:none;stroke:#f5c96b;stroke-width:1.3;stroke-dasharray:2 2.4}.fli .ve{fill:#f5c96b}
+.flch i.cv{width:12px;height:8px;background:linear-gradient(-28deg,transparent 45%,#f5c96b 46%,#f5c96b 54%,transparent 55%),radial-gradient(circle at 2px 6px,#f5c96b 1.8px,transparent 2.2px)}
+.v2ea{display:none;position:absolute;left:50%;top:50%;width:0;height:0;border-style:solid;border-width:4.5px 0 4.5px 7px;border-color:transparent transparent transparent var(--cc,#38e1ff);transform:rotate(var(--ea,0rad)) translate(14px,-50%);transform-origin:0 0}
+.v2cl.edge .v2ea{display:block}.v2cl.edge .v2cx{opacity:.92}
 #v2kp{position:absolute;z-index:9;top:100px;left:50%;transform:translateX(-50%);width:min(740px,calc(100vw - 708px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .v2k{position:relative;padding:8px 12px 9px;cursor:pointer;text-align:left}
 .v2k:hover,.v2k:focus-visible{border-color:rgba(110,210,255,.42)}
@@ -1085,7 +1088,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .lk2 .mk .lb span{font-size:10px;color:#a9bccb}
 /* label-and-value rows in the cards */
 .v2rl{display:grid;gap:1px;margin-top:10px}
-.v2r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
+.v2r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:0 10px;align-items:baseline;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2l)}
 .v2r b{font-weight:600;color:#f2fbff;text-align:right}
 .v2r small{grid-column:1/-1;margin-top:1px;font-size:9.5px;color:var(--v2n)}
 @media (max-width:899px),(max-aspect-ratio:1/1){
@@ -8930,13 +8933,17 @@ function v2Callouts(C,j){
   const list=flying||scrubbing?[]:v2CoList(j),els=root.children;
   for(let i=0;i<els.length;i++){
     const el=els[i],c=list[i];if(!c){el.hidden=true;continue}
-    const P=c.at(),r=P&&prj(C,P);let hd=null;
+    const P=c.at();let r=P&&prj(C,P),hd=null,edge=null;
     if(r&&r.front&&(c.dy||c.dx||c.dyf)){const X2=r.X+(c.dx||0),Y2=r.Y+(c.dyf?c.dyf(r.Y):c.dy||0);if(inLW(X2,Y2,14)){r.X=X2;r.Y=Y2;if(c.hb)hd={x:X2+c.hb[0]-c.hb[2],y:Y2+c.hb[1]-c.hb[2],w:2*c.hb[2],h:2*c.hb[2]}}}   // on its mark's shoulder, unless that leaves the window
-    if(!r||!r.front||!inLW(r.X,r.Y,14)){el.hidden=true;continue}
+    if(!r||!r.front||Math.abs(r.X)>3e4||Math.abs(r.Y)>3e4){el.hidden=true;continue}
+    if(!inLW(r.X,r.Y,14)){   // off the window: the number waits at the window's edge and points the way (the story keeps its three points)
+      const m=isPhone()?20:34,cx=(LW.l+LW.r)/2,cy=(LW.t+LW.b)/2,dx=r.X-cx,dy=r.Y-cy,s=Math.min(((LW.r-LW.l)/2-m)/Math.max(1e-6,Math.abs(dx)),((LW.b-LW.t)/2-m)/Math.max(1e-6,Math.abs(dy)));
+      r={X:cx+dx*s,Y:cy+dy*s,front:true};edge=Math.atan2(dy,dx);hd=null}
     const key=`${i}|${c.t}|${c.s}|${c.col||''}|${c.bar??''}`;
     if(el.dataset.k!==key){el.dataset.k=key;el.className='v2cl'+(c.gold?' gold':'')+(c.col?' cc':'')+(c.fl?' fl':'');el.style.setProperty('--cc',c.col||'');el._w=-1;
-      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}</span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:c.m&&c.m.startsWith('p:')?Pp(c.m.slice(2)):Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
+      el.innerHTML=`<span class="v2cb" aria-hidden="true">${i+1}<i class="v2ea"></i></span><button type="button" class="v2cx" ${c.fc!=null?`data-flcard="${c.fc}"`:c.m&&c.m.startsWith('p:')?Pp(c.m.slice(2)):Mm(c.m)}><b>${c.t}</b><span>${c.s}</span>${c.bar!=null?`<i class="v2mb" aria-hidden="true"><i style="width:${Math.min(15,c.bar)*6}px"></i></i>`:''}</button>`}
     const cb=el.firstChild,cx=el.lastChild;
+    el.classList.toggle('edge',edge!=null);if(edge!=null)el.style.setProperty('--ea',edge.toFixed(2)+'rad');
     if(el.hidden){el.hidden=false;el._w=-1}
     if(el._w<0){cx.hidden=false;el._w=cx.offsetWidth;el._h=cx.offsetHeight}   // 0 on a phone: there the number stands alone
     const w=el._w,h=el._h,hit=b=>V2.box.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+b.h+3>o.y);
@@ -9797,7 +9804,7 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>'};
+const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
   const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View'};
