@@ -153,7 +153,7 @@ function v2Kp(j){
   if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
     k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),tv('cw2State',TV.cw2State(S.t)),'cw2Time')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Prog');
   if(g==='floor')return k('Home 4503',`3<small> BR</small>`,'west corner · level 45','h45Home')+k('Size',`${cu(H45FT)}<small> ft²</small>`,`${Math.round(H45FT/10.764)} m² · 3D model`,'h45Home')+
-    k('Value · from sales',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft² · 5 sales`,'h45Price')+
+    k('Value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45PSF)}/ft² · 5 sales`,'h45Price')+
     (()=>{const U=v2Units(),me=U.find(u=>u.no==='03'),rk=[...U].sort((a,b)=>b.q-a.q).indexOf(me)+1;
       return k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,rk===1?'the best on the floor':`${rk}${rk===2?'nd':rk===3?'rd':'th'} of 8 on the floor`,'v2u03','gold')})();
   if(g==='home'){const sn=sunSel(),lit=glassLit(sn);
@@ -750,7 +750,7 @@ function v2KpL(L){
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
       k('Handovers · DEMO',u!=null?cu(u):'—','2027–28 · within 4 km','v2tim')+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
-  return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft² · from sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value · 2026 rents','v2m_yield')+
+  return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45PSF)}/ft² · 5 sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value','v2m_yield')+
     (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+
     k('Handover','Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`,'cw2Time');
 }

@@ -548,6 +548,24 @@ casings under the walk rings (`.flu`) and the Blue Line (`.flbg`) are dark inste
 heat-dot and district colours. Sandbox `tbn61.js <tag> desk|ipadL <file>` (env `Q`, default `?lens=growth`): Bones on, reads the
 plates' colours, one shot (Bones frames are slow in the sandbox: the shot has a 170 s timeout).
 
+## Real island data (branch `layers`, 4 Dec 2026) — not live
+Raed shared his Drive folder "Atlas — Creek Island, Dubai Creek Harbour" (owner r.zoubi@the-office.me; id
+1czztQhx3uhcEz8RIsG4Az_jkxqmaibrn): a sourced register of 2 Dec 2026 (Atlas-Creek-Island-Register.xlsx and CSVs: Projects,
+Sales-Medians-Jan-Oct-2026, Measured-Plans, Progress, Source-Index; creek_island_buildings.csv; island places; plus the 3D island model
+stages). His go ("oky") for two steps:
+- **4503's value from sales** (home.js `H45CMP`, `H45PS`): no asking price is public, so the demo AED 2,750/ft² is gone; the value is the
+  median AED/ft² of the tower's 5 registered 3-bed sales (Aug 2025–May 2026, two of them 1,598 ft² homes on levels 39–48) × 1,552 ft²
+  = AED 2,100/ft², AED 3.26M. Everything worked out from it (money, yield, mortgage, own-or-rent, Value for money, verdicts) is now
+  `calc`, not demo; the premium prints both ways (6% under Creek Harbour). Gross yield at this value: 7.4% (it was 5.6% at the demo).
+- **Island towers** (`src/island.js` `CI`: 22 projects, 792 sales, Jan–Oct 2026 medians by bedroom from each project's fact sheet,
+  Oct 2026; DXB Interact 12-month cross-check for Creek Waters 1 and 2; points and floors from the register's building file):
+  filters.js `flDrawTw` draws a dot per project at its towers in the Price layer (stop 2 and the free camera), coloured like the
+  districts against Creek Harbour (`flVcl`), sized by sales; chips for 4503's tower and the dearest and cheapest in view (all of
+  them close in or when Price was just switched on); a tap opens `flCardHTML` 'twr' (bedrooms, 12 months, status, the fact sheet
+  link). Creek Waters 1 and 2 stand at the lens's own tower positions (`TWT`): the register traced them off a render (CW2 ~210 m
+  off); the other projects use OpenStreetMap footprints.
+- Sandbox `tci.js <tag> desk|phone <file>`: tower dots and chips, a tap on 4503's tower, the Home lens's value and money.
+
 ## Where we stopped (4 Dec 2026)
 
 **Latest (4 Dec, 19:35):** Bones without white graphics is **live** (Raed: "oky better", then "Put it live"): `main` = `layers` at

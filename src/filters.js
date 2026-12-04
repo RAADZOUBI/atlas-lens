@@ -349,10 +349,12 @@ function flDrawTw(C,P,B,j){
   let m=0;
   if(P.price&&(j>=1||XF.C)){
     const T=flTwr(),ph=isPhone(),sc=ph?.85:1,qt=v2Quiet()&&FL.loud!=='price',V=[];
-    for(const t of T){const q=prj(C,[t.p[0],t.p[1],0]);if(q.front&&inLW(q.X,q.Y,10))V.push({t,q})}
+    const tt=FL.tap&&FL.tap.t==='twr'?FL.tap.x:null;
+    for(const t of T){if(ph&&qt&&!t.home&&t!==tt)continue;   // a phone's small film: only 4503's tower until Price is switched on or the camera is close
+      const q=prj(C,[t.p[0],t.p[1],0]);if(q.front&&inLW(q.X,q.Y,10))V.push({t,q})}
     const lab=new Set(),hv=V.find(v=>v.t.home),rest=V.filter(v=>!v.t.home).sort((a,b)=>b.t.pr-a.t.pr);if(hv)lab.add(hv);
     if(qt){if(!ph&&rest.length){lab.add(rest[0]);lab.add(rest[rest.length-1])}}else rest.forEach(v=>lab.add(v));
-    const tt=FL.tap&&FL.tap.t==='twr'?FL.tap.x:null,tv=tt&&V.find(v=>v.t===tt);if(tv)lab.add(tv);
+    const tv=tt&&V.find(v=>v.t===tt);if(tv)lab.add(tv);
     for(const v of [...V].sort((a,b)=>(lab.has(b)-lab.has(a))||(b.t.home-a.t.home))){
       const {t,q}=v,r=(3+Math.min(4,t.s/18))*sc,h=31*sc;let at=null,w=0;
       if(lab.has(v)){w=Math.round(Math.max(t.sn.length*6.4+18,fmI(t.pr).length*8.4+56)*sc);
