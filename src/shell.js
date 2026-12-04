@@ -73,6 +73,8 @@ function v2Init(){
   v2LensApply();v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();
   try{measure()}catch(e){}
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
+  // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
+  if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
     units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)]),

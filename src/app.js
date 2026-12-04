@@ -240,8 +240,8 @@ function measure(){
   else{
     const B=document.body.classList,lk=B.contains('lk2');
     if(lk){ // layout edges, not the sliding transform, so a column that is folding counts as folded at once
-      const cL=$('#v2L'),cR=$('#v2R');
-      LW={l:B.contains('v2fL')||!cL.offsetWidth?36:cL.offsetLeft+cL.offsetWidth+20,t:178,r:B.contains('v2fR')||!cR.offsetWidth?W-36:cR.offsetLeft-20,b:H-96};
+      const cL=$('#v2L'),cR=$('#v2R'),kp=$('#v2kp'); // the film starts under the four numbers (two-line labels on an iPad)
+      LW={l:B.contains('v2fL')||!cL.offsetWidth?36:cL.offsetLeft+cL.offsetWidth+20,t:Math.max(178,kp&&kp.offsetHeight?kp.offsetTop+kp.offsetHeight+10:0),r:B.contains('v2fR')||!cR.offsetWidth?W-36:cR.offsetLeft-20,b:H-96};
     }else{
       const a=layersEl.getBoundingClientRect(),b=intel.getBoundingClientRect(),pn=!B.contains('nopanel');
       LW={l:a.right+20,t:120,r:(pn?b.left:W-16)-20,b:H-158};
