@@ -9201,7 +9201,7 @@ function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},
 const FLX={
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100);return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · DEMO`,s:`+${pr}% over Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M`,m:'h45Price',
     h:'4503, asking (DEMO)',v:`AED ${fmI(H45PSF)}/ft²`,s2:`+${pr}% over the Creek Harbour median`}},
-  ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',
+  ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
     h:'DXB airport, by car',v:'10–18 min',s2:`${fmD(PI.dxb.d)} away · Emaar, Bayut, Engel & Völkers`}),
   dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
     h:'Downtown, by car',v:'15–20 min',s2:`Burj Khalifa ${fmD(PI.burj.d)} away · published drive times`}),
