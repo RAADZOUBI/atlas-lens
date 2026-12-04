@@ -85,7 +85,7 @@ function v2Path(j){
 }
 function v2Sub(j){
   const l=L[j],w=S.wx,el=$('#v2ts');if(!l||!el)return;
-  el.textContent=`${l.kind} · Layer ${j+1}/${L.length} · ${dateF.format(new Date())}${w?` · ${w.t.toFixed(0)}°C · wind ${Math.round(w.ws)} km/h ${card(w.wd)}`:''}`;
+  el.textContent=`${l.kind} · ${j+1}/${L.length} · ${dateF.format(new Date())}${w?` · ${w.t.toFixed(0)}°C · wind ${Math.round(w.ws)} km/h ${card(w.wd)}`:''}`;
 }
 function v2PlaceMenu(){
   const j=base(),pm=$('#v2pm');
@@ -147,7 +147,7 @@ function v2Kp(j){
   if(g==='view'){const D=day();
     const km=d=>d>=1000?`${(d/1000).toFixed(1)}<small> km</small>`:`${Math.round(d)}<small> m</small>`;   // as the list writes it (fmD)
     return k('Burj Khalifa',km(PI.burj.d),`${fmB(PI.burj.b)} · in the view`,'p:burj')+k('Eye height',`${H45Y}<small> m</small>`,'level 45','h45Pos')+
-      k('Sunset',fmT(D.set),`in the view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',km(PI.creek.d),fmB(PI.creek.b),'p:creek')}
+      k('Sunset',fmT(D.set),`in view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',km(PI.creek.d),fmB(PI.creek.b),'p:creek')}
   return k('Median · AED/ft²',cu(2238),`${v2d(-6.4)} · Jul–Oct 2026`,'areaMed')+k('Gross yield',`${cu(5.56,2)}<small> %</small>`,'Resale · Q3 2026','dchQ3')+
     k('Resale deals',cu(294),`${v2d(-28.1)} · Q3 2026`,'dchQ3')+blue;
 }
@@ -715,19 +715,19 @@ function v2KpL(L){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`;
   const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
   if(L==='access'){const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
-    return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City · Blue Line','blue')+blue+
+    return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City station','blue')+blue+
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
   if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=v2Atlas().sc.life.v;
     return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
-      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',`${lf.toFixed(1)}<small> / 10</small>`,'calculated · for this buyer','v2sc_life','gold')}
+      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',`${lf.toFixed(1)}<small> / 10</small>`,'calculated per buyer','v2sc_life','gold')}
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
-    return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`a summer day · west glass ${me.W.toFixed(1)}`,'v2u03')+
-      k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in the view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
+    return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
+      k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
-    return k('Creek Harbour · since spring',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'resale · AED/ft²','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
-      k('Handovers 2027–28',u!=null?cu(u):'—','homes within 4 km · DEMO','v2tim')+blue}
+    return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
+      k('Handovers · DEMO',u!=null?cu(u):'—','2027–28 · within 4 km','v2tim')+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
-  return k('4503 · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at the asking price · demo','v2m_yield')+
+  return k('4503 · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Gross yield · DEMO',`${M.gross.toFixed(1)}<small> %</small>`,'at the asking price','v2m_yield')+
     (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+
     k('Handover','Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`,'cw2Time');
 }
