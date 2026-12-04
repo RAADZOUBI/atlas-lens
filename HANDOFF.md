@@ -428,6 +428,17 @@ Raed's review of the first Bones (2 Dec, 19:44): no night scene or lights, the w
     interchange ring in the other line's colour, the nearest with a glow, a ring filling from 2025 to the opening and a "1,011
     DAYS"/"OPEN" pill), the nearest's 800 m walk zone filled and labelled. `flBl` switches to X-ray's own metro data once loaded
     (the stations then sit on its models).
+  - **Step 5 (built, dc11ea2):** tap cards. filters.js `flCardHTML(d)` builds a card for each kind of mark (`d.t`: place,
+    group, dist, yld, stn, site) in the kit's shell (`flShell`: the mark small, kind, name, ×; one big number; rows `flKv`;
+    actions and sources). Real data where the lens has it (minutes, counts in 3 km / 1.5 km, district price and change, Creek
+    Harbour's yield with rents and service charges from shell.js `v2Money`, the nearest Blue Line station, walking minutes along
+    OSM streets, site area); what it doesn't have reads "to add · KHDA/DHA/DLD/Ejari" rather than invented values; DEMO numbers
+    keep their DEMO pill. `#flcard` sits over the top of the right column (z 11), under the map on a phone (before #v2st).
+    Marks carry their data (`flTapAttr`: `_d`, role=button, tabindex, aria-label); one capture-phase click handler opens cards
+    from marks, from story callouts and story rows (`data-flcard`: the story point's index, `flStoryCard`) and runs the card's
+    buttons (`data-flact`: close, route, fan, mem:i). Route here (`FL.rtTo`) replaces the story's route; fan out (`FL.fan`)
+    keeps that group's places apart; the tapped mark is lit (`.tap`). Esc, a new stop or the layer off close it.
+    A place's card keeps "How it's worked out" (the old `data-m` card).
   - **Fixed (570a610):** step 1 broke the investor's layer on `layers` (a `const S` in flFocusList shadowed the lens's state `S`
     and threw for the metro point, so the layer never drew for investors). No local `S` left in filters.js. Test every step with
     both buyers: family (default ANS) and investor (`ANS='use:investor,hz:l'`, shots rd, rc, xr).
