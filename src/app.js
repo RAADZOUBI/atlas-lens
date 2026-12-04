@@ -314,7 +314,7 @@ function updMarks(C,j,lv0){
   // pass 2: labels, in priority order, clear of every reticle and of the holo tag
   for(const [id,r] of marks){
     const lab=!(showHolo&&id===foc&&j!==4);let v=null;
-    if(lab&&(nl<maxLab||id===pk)){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);
+    if(lab&&(nl<maxLab+(pk?1:0)||id===pk)){v=placeLabel(MK[id],r.X,r.Y,placed,!!TW3[id]);
       if(!v&&id===pk){const tmp=[];v=placeLabel(MK[id],r.X,r.Y,tmp,true);placed.push(...tmp)}   // a tapped dot always shows its tag, even over a crowded spot
       if(v)nl++}
     setMark(MK[id],'m',r.X,r.Y,v,lab&&!!v);SPOT[id]=[r.X,r.Y,'m'];
