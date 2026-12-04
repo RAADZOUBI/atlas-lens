@@ -1607,6 +1607,19 @@ body.lk2{--fl:352px;--fr:372px}
 /* quiet map: a place's dot can be tapped in Real to show its tag (a bigger, invisible hit area round the dot) */
 .lk2:not(.xr) .mk.on:not(.e) .rt{pointer-events:auto;cursor:pointer}
 .lk2:not(.xr) .mk.on:not(.e) .rt::before{content:"";position:absolute;inset:-12px}
+/* island towers (filters.js flDrawTw): a dot per project at its towers, coloured against Creek Harbour; chips on dark glass */
+#gflt .flci{--vc:#c7d6e2;pointer-events:auto;cursor:pointer}
+#gflt .flci .ht{fill:transparent}
+#gflt .flci .d{fill:var(--vc);stroke:#06101c;stroke-width:1.5px}
+#gflt .flci .hm{display:none;fill:none;stroke:#f5b83d;stroke-width:1.8px}#gflt .flci.home .hm{display:inline}
+#gflt .flci .st{stroke:var(--vc);stroke-opacity:.85;stroke-width:1px}
+#gflt .flci .pl{fill:rgba(6,16,28,.9);stroke:var(--vc);stroke-opacity:.7;stroke-width:1px}
+#gflt .flci.home .pl{stroke:#f5b83d;stroke-opacity:1}
+#gflt .flci .nm{fill:var(--vc);font:600 8px "IBM Plex Sans",sans-serif;letter-spacing:.12em}#gflt .flci.home .nm{fill:#f5b83d}
+#gflt .flci .pr{fill:#eef3fa;font:700 15px Rajdhani,"IBM Plex Sans",sans-serif}
+#gflt .flci .un{fill:#9fb8cb;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.06em}
+#gflt .flci.tap .pl,#gflt .flci.tap .d{stroke:#fff;stroke-width:2px}
+#flcard a.fbt{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -6198,7 +6211,7 @@ function xfHit(C,X,Y,h=0){const d=xfRay(C,X,Y);if(d[2]>-1e-4)return null;const t
 
 // input: in X-ray the stage is the map
 // (the buyer's map-layer marks are buttons too: a tap on one opens its card, it doesn't grab the map)
-const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg');
+const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci');
 stage.addEventListener('pointerdown',e=>{
   if(!xfOn(e)||e.button>2)return;
   e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -7946,9 +7959,12 @@ function mtCard(q){
 }
 
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
-// Layout and position come from the 3D model (twin.js). Prices are demo.
+// Layout and position come from the 3D model (twin.js). No asking price is public: its value is worked out from the tower's own
+// registered 3-bed sales (Raed, 4 Dec: real data over DEMO).
 const H45R=twLayout('03').rooms.map(r=>{const w=r[3]-r[2],d=r[5]-r[4];return {k:r[0],n:r[1],w,d,a:w*d}});
-const H45U=twUnit('03'),H45FT=H45U.ft,H45PSF=2750,H45V=H45PSF*H45FT;
+const H45CMP=[['1 May 2026',3881900,1848],['12 Dec 2025',3807888,1848],['8 Dec 2025',4524888,1857],['30 Sep 2025',3550000,1598],['6 Aug 2025',3250000,1598]];   // Creek Waters 2, 3-bed, DLD (Property Finder); the 1,598 ft² homes are on levels 39–48
+const H45PS=H45CMP.map(x=>x[1]/x[2]).sort((a,b)=>a-b);   // AED/ft², low to high
+const H45U=twUnit('03'),H45FT=H45U.ft,H45PSF=Math.round(H45PS[2]/10)*10,H45V=Math.round(H45PSF*H45FT/1e4)*1e4;   // the median AED/ft² × 1,552 ft²
 const H45Y=Math.round(twY(TWT[0],45));   // floor height above the ground, m
 Object.assign(MET,{
   h45Pos:{t:'Where home 4503 sits',v:`Level 45 of 54 · ≈${H45Y} m`,g:'model',
@@ -7961,9 +7977,12 @@ Object.assign(MET,{
   h45Layout:{t:'Layout of 4503',v:'3 bedrooms · 10 spaces',g:'model',r:()=>H45R.map(r=>[r.n,`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m · ${r.a.toFixed(1)} m²`]),
     n:'Room rectangles of the 3D model\'s plate; walls are drawn on the centre lines.',s:['geo']},
   h45Living:{t:'Living & dining',v:'45 m²',g:'model',r:[['Size','7.5 × 6.0 m'],['Glass','two sides, the corner'],['Ceiling','3.0 m']],s:['geo']},
-  h45Price:{t:'Price of 4503',v:fmM(H45V),g:'demo',p:'Demo',
-    r:[['Asking, demo',`AED ${fmI(H45PSF)}/ft²`],['Size',`${fmI(H45FT)} ft²`],['Price',fmM(H45V)],['2 BR asks in the tower','AED 2,432–2,802/ft²'],['Corner, height and view','priced at the top of that range']],
-    n:'A demo figure for the design pass, not engine output.',s:['demo','dub3']},
+  h45Price:{t:'Value of 4503',v:fmM(H45V),g:'calc',
+    r:()=>{const cw=ciBeds('Creek Waters',3),c2=ciBeds('Creek Waters 2',3);return [['Worked out',`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft²`],
+      ['AED/ft²','the median of 5 registered 3-bed sales in this tower, Aug 2025–May 2026'],['Those sales',`AED ${fmI(Math.round(H45PS[0]))}–${fmI(Math.round(H45PS[4]))}/ft² · two on levels 39–48`],
+      ...(c2?[['3-beds, Creek Waters 2, Jan–Oct 2026',`AED ${fmI(c2[3])}/ft² · ${c2[1]} sales`]]:[]),...(cw?[['3-beds, Creek Waters, Jan–Oct 2026',`AED ${fmI(cw[3])}/ft² · ${cw[1]} sales`]]:[]),
+      ['2 BR asks in the tower','AED 2,432–2,802/ft² · listings, not sales']]},
+    n:'No asking price is public for 4503. This is a value from registered sales, not an offer; the corner, the height and the view can move it.',s:['pfcw2','cifs','dub3']},
   h45Face:{t:'Which way 4503 faces',v:'West · Burj Khalifa at 259°',g:'calc',
     r:[['South-west glass','faces 234°'],['North-west glass','faces 324°'],['Burj Khalifa','259° W · 7.5 km'],['Dubai Creek','283° WNW · 0.9 km'],['Qibla','258° WSW, within 1° of the Burj']],s:['geo']}
 });
@@ -7984,9 +8003,9 @@ function intel45(j,K,X){
   }
   if(j===4){
     K.push(kp('land','3','BR','Home 4503','west corner · level 45',Mm('h45Home')),kp('land',cu(H45FT),'ft²','Size',`${Math.round(H45FT/10.764)} m² · 3D model`,Mm('h45Home')),
-      kp('mkt',fmM(H45V),'','Price',`demo · AED ${fmI(H45PSF)}/ft²`,Mm('h45Price')),kp('sun','259°','W','Faces','Burj Khalifa',Mm('h45Face')));
+      kp('mkt',fmM(H45V),'','Value',`from sales · AED ${fmI(H45PSF)}/ft²`,Mm('h45Price')),kp('sun','259°','W','Faces','Burj Khalifa',Mm('h45Face')));
     X.push(sec('F4-fl','land','Level 45','8 homes · 4503 the corner',rw('Homes on the floor','8','',Mm('h45Plate'))+rw('4503',`3 bedrooms · ${fmI(H45FT)} ft²`,'The west corner: glass on the south-west and north-west.',Mm('h45Home'))+rw('Next door','4502 one bedroom · 4504 two bedrooms','',Mm('h45Plate')),['geo']));
-    X.push(sec('F4-px','mkt','Price',`${fmM(H45V)} · demo`,rw('Asking',`AED ${fmI(H45PSF)}/ft² · ${fmM(H45V)}`,'Demo.',Mm('h45Price'))+rw('2 BR asks in the tower','AED 2,432–2,802/ft²','2026 listings.',Mm('cw2Ask'))+rw('Creek Harbour median','AED 2,238/ft²','',Mm('areaMed')),['demo','dub3']));
+    X.push(sec('F4-px','mkt','Value',`${fmM(H45V)} · from sales`,rw('Value',`AED ${fmI(H45PSF)}/ft² · ${fmM(H45V)}`,'The median of 5 three-bed sales in the tower.',Mm('h45Price'))+rw('2 BR asks in the tower','AED 2,432–2,802/ft²','2026 listings.',Mm('cw2Ask'))+rw('Creek Harbour median','AED 2,238/ft²','',Mm('areaMed')),['pfcw2','cifs','dub3']));
     X.push(sunSec(4,'sun','Sun and light'));
   }
   if(j===5){
@@ -8010,13 +8029,50 @@ function hero45(j,kk){
   const t=S.t,D=day(),s=sunSel();
   if(j===3)return kk('The tower')+`<h3>Creek Waters 2 · 54 floors</h3><div class="hb"><div class="tw45"><i style="height:${(45/54*100).toFixed(1)}%"></i></div><div><p class="big2">Level 45</p><p class="sub">home 4503 · ≈${H45Y} m up</p><p class="sub">${TV.cw2State(t)}</p></div></div>`+
     `<dl><dt>Handover</dt><dd>Dec 2027 · ${TV.hand(t)}</dd><dt>Corner</dt><dd>west · Burj Khalifa</dd></dl>`+htag(['model','pub']);
-  if(j===4)return kk('Home 4503')+`<h3>3 bedrooms · ${fmI(H45FT)} ft²</h3><div class="hb"><div><p class="big">${fmM(H45V)}</p><p class="sub">asking · AED ${fmI(H45PSF)}/ft²</p></div></div>`+
-    `<dl><dt>Corner</dt><dd>west · glass on two sides</dd><dt>Faces</dt><dd>Burj Khalifa 259°</dd></dl>`+htag(['demo','model']);
+  if(j===4)return kk('Home 4503')+`<h3>3 bedrooms · ${fmI(H45FT)} ft²</h3><div class="hb"><div><p class="big">${fmM(H45V)}</p><p class="sub">value from sales · AED ${fmI(H45PSF)}/ft²</p></div></div>`+
+    `<dl><dt>Corner</dt><dd>west · glass on two sides</dd><dt>Faces</dt><dd>Burj Khalifa 259°</dd></dl>`+htag(['calc','model']);
   if(j===5)return kk('Inside 4503')+`<h3>Living & dining · 45 m²</h3><dl><dt>Bedrooms</dt><dd>3 · walk-in</dd><dt>Glass</dt><dd>corner, two sides</dd><dt>Sun on it</dt><dd>${winTxt(D.glass)}</dd></dl>`+htag(['model']);
   return kk('View axis')+`<h3>Burj Khalifa · 259° W</h3><dl><dt>Distance</dt><dd>7.5 km</dd><dt>Sunset</dt><dd>${fmT(D.set)} · ${fmB(D.setAz)}</dd><dt>At ${fmT(s.t)}</dt><dd>${glassLit(s)?'sun on the glass':'no direct sun'}</dd></dl>`+htag(['calc']);
 }
 
 boot();   // start the lens now that home 4503's data exists
+
+// ---------- Creek Island, real sales (Raed's Drive: "Atlas — Creek Island, Dubai Creek Harbour", register of 2 Dec 2026) ----------
+// 22 residential projects on the island: January–October 2026 registered sales by bedroom (published DLD-based medians from the
+// projects' fact sheets, October 2026), each project's point and height from the register's building file (OpenStreetMap footprints).
+// p: name, lat, lon, floors (tallest), sales, ≈AED/ft² (the bedroom medians weighted by their sales), [[beds, sales, median AED,
+// median AED/ft², smallest ft², largest ft², small sample]], fact sheet (file name), status
+const CI={n:792,psf:2476,from:'Jan',to:'Oct 2026',fs:'https://www.dubaicreekbroker.com/assets/docs/factsheets/',
+  dxb:{'Creek Waters':[41,2600000,2330],'Creek Waters 2':[49,2550000,2360]},   // DXB Interact, trailing 12 months, looked up 1 Dec 2026
+  p:[
+    ["17 Icon Bay",25.203418,55.34548,43,20,2103,[[1,9,1650000,2078,742,1365,0],[2,9,2350000,2120,1077,1132,0],[3,2,3600000,2136,1686,1686,1]],"17-icon-bay-oct-2026.pdf","Completed"],
+    ["Address Harbour Point",25.209225,55.343552,66,44,3411,[[1,13,2650000,3555,729,872,0],[2,23,3880000,3240,548,1589,0],[3,7,5200000,3621,1423,2657,0],[4,1,12800000,4016,3187,3187,1]],"address-harbour-point-oct-2026.pdf","Completed"],
+    ["Creek Crescent",25.209911,55.346775,22,20,2614,[[1,8,1670000,2493,198,684,0],[2,8,2910000,2766,1053,1131,0],[3,4,4030000,2551,1578,2168,1]],"creek-crescent-oct-2026.pdf","Completed"],
+    ["Creek Edge",25.209943,55.345548,40,34,2403,[[1,15,1750000,2265,688,825,0],[2,17,2790000,2512,1041,1459,0],[3,2,3880000,2506,1549,1551,1]],"creek-edge-oct-2026.pdf","Completed"],
+    ["Creek Horizon",25.206829,55.344855,43,34,2216,[[1,12,1670000,2179,751,1106,0],[2,15,2650000,2224,1127,1214,0],[3,7,3700000,2264,1626,1775,0]],"creek-horizon-oct-2026.pdf","Completed"],
+    ["Creek Palace Residences",25.203099,55.346423,34,35,2848,[[1,13,1880000,2921,642,644,0],[2,10,3150000,2986,1052,1125,0],[3,12,4390000,2653,1655,1664,0]],"creek-palace-residences-oct-2026.pdf","Completed"],
+    ["Creek Rise",25.208675,55.346024,38,49,2165,[[1,11,1800000,2174,780,928,0],[2,27,2550000,2183,1107,1256,0],[3,8,3200000,2026,1447,1667,0],[4,3,8400000,2343,2988,4364,1]],"creek-rise-oct-2026.pdf","Completed"],
+    ["Creek Waters",25.208355,55.348449,52,34,2378,[[1,15,1760000,2327,753,781,0],[2,10,2910000,2495,1130,1492,0],[3,5,3500000,2111,1599,2936,0],[4,4,6660000,2607,2440,2804,1]],"creek-waters-oct-2026.pdf","Under construction"],
+    ["Creek Waters 2",25.207669,55.34827,52,39,2334,[[1,15,1820000,2394,755,918,0],[2,21,2780000,2312,1120,1255,0],[3,2,3740000,2020,1848,1857,1],[4,1,6180000,2540,2435,2435,1]],"creek-waters-2-oct-2026.pdf","Under construction"],
+    ["Creekside 18",25.204027,55.344552,37,29,2246,[[1,3,1530000,2260,673,677,1],[2,11,2650000,2311,560,1352,0],[3,15,3550000,2195,1613,1620,0]],"creekside-18-oct-2026.pdf","Completed"],
+    ["Dubai Creek Gate",25.205919,55.346879,36,21,2292,[[1,6,1670000,2313,720,720,0],[2,7,2550000,2422,1045,1115,0],[3,8,3200000,2162,1480,1480,0]],"dubai-creek-gate-oct-2026.pdf","Completed"],
+    ["Dubai Creek Residences North",25.206546,55.343317,44,30,2289,[[1,8,2070000,1846,981,1170,0],[2,13,3450000,2184,1363,2837,0],[3,8,6000000,2814,1931,5457,0],[4,1,10000000,2985,3350,3350,1]],"dubai-creek-residences-north-oct-2026.pdf","Ready per building directory"],
+    ["Dubai Creek Residences South",25.204347,55.343315,44,27,2339,[[1,5,2050000,2081,879,1167,0],[2,13,3500000,2241,1363,2838,0],[3,9,6300000,2624,1930,3346,0]],"dubai-creek-residences-south-oct-2026.pdf","Ready per building directory"],
+    ["Harbour Gate",25.207717,55.347129,37,33,2215,[[1,7,1590000,2221,680,847,0],[2,19,2550000,2221,1082,1381,0],[3,6,3550000,2167,1639,1640,0],[4,1,7300000,2346,3112,3112,1]],"harbour-gate-oct-2026.pdf","Completed"],
+    ["Harbour Views",25.205487,55.344952,51,33,2265,[[1,11,1730000,2398,709,828,0],[2,11,2600000,2206,1155,1218,0],[3,10,3830000,2233,1546,2356,0],[4,1,6200000,1769,3504,3504,1]],"harbour-views-oct-2026.pdf","Completed"],
+    ["Island Park I",25.208547,55.344786,10,18,2389,[[1,4,1820000,2485,728,735,1],[2,6,2580000,2285,1088,1237,0],[3,8,3790000,2419,1433,1648,0]],"island-park-1-oct-2026.pdf","Ready per building directory"],
+    ["Island Park II",25.207661,55.344284,10,17,2357,[[1,8,1800000,2461,727,785,0],[2,5,2600000,2218,1090,1237,0],[3,4,3750000,2323,1608,1621,1]],"island-park-2-oct-2026.pdf","Ready per building directory"],
+    ["Palace Residences",25.203929,55.347018,44,27,2899,[[1,14,2120000,3021,700,713,0],[2,10,3230000,2815,1095,1188,0],[3,3,4700000,2613,1779,1799,1]],"palace-residences-oct-2026.pdf","Completed"],
+    ["Palace Residences North",25.205756,55.347792,35,71,2660,[[1,28,1750000,2722,642,644,0],[2,34,2830000,2628,996,1123,0],[3,9,4500000,2586,1654,1942,0]],"palace-residences-north-oct-2026.pdf","Completed"],
+    ["The Cove",25.201533,55.345136,22,25,2308,[[1,4,1730000,2314,724,826,1],[2,15,3000000,2278,1206,1662,0],[3,5,4400000,2274,1746,2199,0],[4,1,12000000,2901,4136,4136,1]],"the-cove-oct-2026.pdf","Completed"],
+    ["The Cove II",25.201521,55.343195,23,83,2377,[[1,22,1670000,2156,734,807,0],[2,40,2900000,2318,1106,1784,0],[3,19,4650000,2753,1562,3315,0],[4,2,14000000,2413,4951,6927,1]],"the-cove-ii-oct-2026.pdf","100% construction, June 2026"],
+    ["The Grand at Dubai Creek Harbour",25.207364,55.342529,62,69,2663,[[1,18,2290000,2861,791,805,0],[2,42,3330000,2503,124,2996,0],[3,8,5550000,2994,1829,2278,0],[4,1,10000000,3164,3161,3161,1]],"the-grand-at-dubai-creek-harbour-oct-2026.pdf","Completed"],
+  ]};
+Object.assign(SRCS,{
+  cifs:['Creek Island register, 2 Dec 2026: January–October 2026 registered sales by bedroom, 22 island projects, from each project\'s fact sheet (October 2026, DLD-based medians)','https://www.dubaicreekbroker.com/assets/docs/factsheets/creek-waters-2-oct-2026.pdf'],
+  cidxb:['DXB Interact project profiles: Creek Waters and Creek Waters 2, trailing 12 months, looked up 1 Dec 2026','https://dxbinteract.com/']});
+const ciGet=n=>CI.p.find(x=>x[0]===n);
+const ciBeds=(n,b)=>{const x=ciGet(n);return x?x[6].find(r=>r[0]===b):null};   // [beds, sales, median AED, AED/ft², min ft², max ft², small sample]
 
 // ---------- the 3D model under the lens: the third world (Film · Live 3D · Model) ----------
 // One app. The 3D model of Creek Waters 1 + 2 is drawn in the lens's own stage, under the lens's own HUD and chrome:
@@ -8496,7 +8552,7 @@ function v2Kp(j){
   if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
     k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),tv('cw2State',TV.cw2State(S.t)),'cw2Time')+k('Handover','Dec 2027',tv('hand',TV.hand(S.t)),'cw2Prog');
   if(g==='floor')return k('Home 4503',`3<small> BR</small>`,'west corner · level 45','h45Home')+k('Size',`${cu(H45FT)}<small> ft²</small>`,`${Math.round(H45FT/10.764)} m² · 3D model`,'h45Home')+
-    k('Price · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price')+
+    k('Value · from sales',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft² · 5 sales`,'h45Price')+
     (()=>{const U=v2Units(),me=U.find(u=>u.no==='03'),rk=[...U].sort((a,b)=>b.q-a.q).indexOf(me)+1;
       return k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,rk===1?'the best on the floor':`${rk}${rk===2?'nd':rk===3?'rd':'th'} of 8 on the floor`,'v2u03','gold')})();
   if(g==='home'){const sn=sunSel(),lit=glassLit(sn);
@@ -8535,10 +8591,11 @@ function v2Project(){
     `${v2r('cw2Units','Homes','1–4 BR · townhouses · penthouses')}${v2r('cw2Bldg','Building','564 parking · 10 lifts')}${v2r('cw2Floors','Tower','54 floors · ≈196 m')}</div>`);
 }
 function v2Build(){
-  const pr=Math.round((H45PSF/2238-1)*100),M=v2Money();
-  return v2c('Price of 4503 <span class="v2demo">DEMO</span>',`<p class="v2s">AED/ft² · the home against its tower and its area</p>${v2bars([['Area median',2238],['Tower, from',2432],['Tower, to',2802],['3 BR sold',Math.round(M.med)],['Home 4503',H45PSF,1]],'h45Price','The price of 4503 against the tower and the area')}`+
-    `<div class="v2rl">${v2r('h45Price','Home 4503, asking',`AED ${(H45V/1e6).toFixed(2)}M`,`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft² · demo`)}${v2r('h45Price','Over the area median',`+${pr}%`,'The corner, level 45, the view to Burj Khalifa')}`+
-    `${v2r('v2m_comps','3-bed sold, tower',`${fmI(Math.round(M.lo))}–${fmI(Math.round(M.hi))}/ft²`,`5 sales, Aug 2025–May 2026 · the asking is ${Math.round((H45PSF/M.hi-1)*100)}% over the highest`)}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
+  const pr=Math.round((H45PSF/2238-1)*100),M=v2Money(),c2=ciGet('Creek Waters 2');
+  return v2c('Value of 4503 <span class="v2calc">from sales</span>',`<p class="v2s">AED/ft² · the home against its tower, the island and the area</p>${v2bars([['Area median',2238],['Island, sold',CI.psf],['2 BR asks, from',2432],['2 BR asks, to',2802],['Home 4503',H45PSF,1]],'h45Price','The value of 4503 against the tower, the island and the area')}`+
+    `<div class="v2rl">${v2r('h45Price','Home 4503, value',`AED ${(H45V/1e6).toFixed(2)}M`,`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft², the median of the tower's 3-bed sales`)}${v2r('h45Price','Against the area median',(v=>`${v>=0?'+':'−'}${Math.abs(v)}%`)(pr),'Creek Harbour, AED 2,238/ft²')}`+
+    `${v2r('v2m_comps','3-bed sold, tower',`${fmI(Math.round(M.lo))}–${fmI(Math.round(M.hi))}/ft²`,'5 sales, Aug 2025–May 2026 · two on levels 39–48')}`+
+    `${c2?v2r('ci_cw2','Creek Waters 2, Jan–Oct 2026',`${c2[4]} sales`,`about AED ${fmI(c2[5])}/ft² · all bedrooms`):''}${v2r('cw2Plan','Payment plan','10 / 80 / 10','Emaar')}</div>`);
 }
 function v2Tower(){
   return v2c('The tower',`<div class="v2rl">${v2r('cw2H','Height','≈196 m','To the crown')}${v2r('cw2Floors','Floors','54')}${v2r('h45Plate','Homes a floor','8')}${v2r('cw2Dev','Developer','Emaar')}${v2r('cw2Plan','Payment plan','10 / 80 / 10')}</div>`);
@@ -8656,7 +8713,7 @@ function v2Atlas(){
     pulse:[{n:'Price trend',v:v2lin(MKT.m_dch[1],-10,10),w:.4,d:`${MKT.m_dch[1]}% since spring · −10% = 0, +10% = 10`,g:'pub'},
       {n:'Sales',v:v2lin(-28.1,-40,40),w:.3,d:'294 resale deals in Q3, −28.1% on a year · −40% = 0, +40% = 10',g:'pub'},
       {n:'New supply',v:v2lin(ratio,2.5,.5),w:.3,d:`Homes handed over in a year: ${ratio.toFixed(1)}× what the district sells · 2.5× = 0`,g:'demo'}],
-    alpha:[{n:'Value for money',v:clamp(me.q-prem/5,0,10),w:.5,d:`Home score ${me.q.toFixed(1)} against a price ${prem}% over the area median (demo price) · 1 point a 5%`,g:'demo'},
+    alpha:[{n:'Value for money',v:clamp(me.q-prem/5,0,10),w:.5,d:`Home score ${me.q.toFixed(1)} against a value ${Math.abs(prem)}% ${prem>=0?'over':'under'} the area median (from the tower's sales) · 1 point a 5%`,g:'calc'},
       {n:'Blue Line ahead',v:blue?0:v2fw(fm),w:.5,d:blue?'Open: in the price now':`Dubai Festival City, ${fm} min on foot from 9 Sep 2029`,g:'calc'}]};
   const sc={};for(const k in S4){const a=S4[k];sc[k]={parts:a,v:a.reduce((t,p)=>t+p.v*p.w,0)/a.reduce((t,p)=>t+p.w,0),demo:a.some(p=>p.g==='demo')}}
   sc.atlas=Object.keys(V2AW).reduce((t,k)=>t+sc[k].v*V2AW[k],0);
@@ -8698,7 +8755,7 @@ function v2Floor(){
       `<i class="mb"><i class="l" style="width:${(x.sun*10).toFixed(0)}%"></i><i class="v" style="width:${(x.view*10).toFixed(0)}%"></i><i class="c" style="width:${(x.corner*10).toFixed(0)}%"></i></i><strong${x.q===best?' class="top"':''}>${x.q.toFixed(1)}</strong></div>`).join('')+`</div>`);
 }
 // ---------- money for 4503 and the verdict for each buyer (Raed, 3 Dec: "ok" to items 3 and 4) ----------
-// Published inputs, each with its source; the price of 4503 stays demo (H45PSF), so everything worked out from it is demo too.
+// Published inputs, each with its source; the value of 4503 (H45PSF) is worked out from the tower's registered 3-bed sales, so the money is calculated.
 Object.assign(SRCS,{
   pfcw2:['Property Finder: Creek Waters 2 sales (DLD records), 3-bed, Aug 2025 to May 2026','https://www.propertyfinder.ae/en/transactions/buy/dubai/dubai-creek-harbour-the-lagoons-creek-waters-2'],
   pfrent3:['Property Finder: Creek Crescent 3-bed rents (registered), Apr to Jun 2026','https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-dubai-creek-harbour-the-lagoons-creek-crescent-86612458.html'],
@@ -8712,7 +8769,7 @@ Object.assign(SRCS,{
 const V2R3=[['1 Jun 2026',245000],['26 May 2026',230000],['15 May 2026',250000],['1 Apr 2026',240000]];   // 3-bed rents, Creek Crescent: new Emaar tower, 1,578 ft²
 const V2R3B=[['20 Jun 2026',215000,1707],['15 May 2026',200000,1708],['15 May 2026',200000,1709],['25 Apr 2026',200000,1708]];   // Harbour Views 1: five years old (context)
 const V2SVC=[['Creek Gate',20.21],['Harbour Gate',19.55],['Creek Horizon',19.51]];   // AED/ft² a year, Emaar towers in Creek Harbour
-const V2CW3=[['1 May 2026',3881900,1848],['12 Dec 2025',3807888,1848],['8 Dec 2025',4524888,1857],['30 Sep 2025',3550000,1598],['6 Aug 2025',3250000,1598]];   // Creek Waters 2 3-bed sales, off-plan
+const V2CW3=H45CMP;   // Creek Waters 2 3-bed sales, off-plan (home.js: they set the value of 4503)
 const V2LOAN={rate:3.99,yrs:25,ltv:.8,off:.5};   // 3-year fixed with a salary transfer (FAB, CBD); expat first home up to AED 5M: 80%; off-plan: 50%
 const v2M=v=>v>=1e6?`AED ${(v/1e6).toFixed(2)}M`:v>=1e5?`AED ${Math.round(v/1e3)}k`:`AED ${(v/1e3).toFixed(1)}k`;
 function v2Money(){
@@ -8724,7 +8781,7 @@ function v2Money(){
 }
 function v2Cash(){
   const M=v2Money();
-  return v2c('Money · 4503 <span class="v2demo">DEMO price</span>',`<p class="v2s">At the asking price, ${v2M(M.P)} · Emaar plan 10 / 80 / 10</p><div class="v2rl">`+
+  return v2c('Money · 4503 <span class="v2calc">calculated</span>',`<p class="v2s">At its value from sales, ${v2M(M.P)} · Emaar plan 10 / 80 / 10</p><div class="v2rl">`+
     M.plan.map(([f,n,x])=>v2r('v2m_plan',`${n} · ${f*100}%`,v2M(M.P*f),x)).join('')+
     v2r('v2m_plan','DLD registration · 4%',v2M(M.oq),'Oqood, when the sale is registered')+
     v2r('v2m_loan','Mortgage, bought ready',`${v2M(M.mo)} a month`,`80% loan, ${V2LOAN.rate}% fixed for 3 years, ${V2LOAN.yrs} years · off-plan loans stop at 50%`)+`</div>`);
@@ -8733,33 +8790,33 @@ function v2Yield(){
   const M=v2Money();
   return v2c('Rent and yield · 4503',`<p class="v2s">3-bed rents in a new Creek Harbour tower · 2026</p><div class="v2rl">`+
     v2r('v2m_rent','Rent, 3-bed',`${v2M(M.rent)} a year`,'4 contracts, Creek Crescent, Apr–Jun 2026 · AED 230–250k')+
-    v2r('v2m_yield','Gross yield',`${M.gross.toFixed(1)}%`,'at the asking price (demo)')+
+    v2r('v2m_yield','Gross yield',`${M.gross.toFixed(1)}%`,'at its value from sales')+
     v2r('v2m_svc','Service charge',`${v2M(M.svc)} a year`,`AED ${M.sc.toFixed(1)}/ft² in similar Emaar towers`)+
     v2r('v2m_yield','Net yield',`${M.net.toFixed(1)}%`,'after the service charge')+
     v2r('v2m_own','To own or to rent',`${v2M(M.own)} · ${v2M(M.rentMo)}`,'a month: mortgage and service charge · the rent')+`</div>`);
 }
 Object.assign(MET,{
-  v2m_plan:{t:'Payment plan · 4503',g:'demo',v:()=>`${v2M(H45V)} · 10 / 80 / 10`,
+  v2m_plan:{t:'Payment plan · 4503',g:'calc',v:()=>`${v2M(H45V)} · 10 / 80 / 10`,
     r:()=>{const M=v2Money();return [...M.plan.map(([f,n,x])=>[`${n} · ${f*100}%`,v2M(M.P*f)+(x?' · '+x:'')]),['DLD registration (Oqood) · 4%',v2M(M.oq)],['DLD admin, off-plan','AED 40 · developer fees vary']]},
-    h:'Emaar\'s plan for Creek Waters 2: 10% on booking, 80% during construction, 10% on handover (December 2027). An off-plan sale is registered with the Dubai Land Department (Oqood) at 4% of the price, and there is no second 4% at handover. The price of 4503 is demo.',s:['baycw2','dldfees','demo']},
+    h:'Emaar\'s plan for Creek Waters 2: 10% on booking, 80% during construction, 10% on handover (December 2027). An off-plan sale is registered with the Dubai Land Department (Oqood) at 4% of the price, and there is no second 4% at handover. The value of 4503 comes from the tower\'s registered 3-bed sales.',s:['baycw2','dldfees','pfcw2']},
   v2m_rent:{t:'3-bed rents · Creek Harbour',g:'pub',v:()=>`${v2M(v2Money().rent)} a year`,
     r:()=>[...V2R3.map(r=>['Creek Crescent · '+r[0],`AED ${fmI(r[1])} · 1,578 ft²`]),...V2R3B.map(r=>['Harbour Views 1 · '+r[0],`AED ${fmI(r[1])} · ${fmI(r[2])} ft²`])],
     h:'Registered 3-bed rents. Creek Crescent is the closest match to 4503: a new Emaar tower in Creek Harbour, homes of 1,578 ft² against 1,552. The figure used is the mean of its four contracts. Harbour Views 1, five years old, is shown for context. 2-bed rents in the area were down 7% on the year in Q3 2026.',s:['pfrent3','pfrent3b','mpq3']},
   v2m_svc:{t:'Service charge',g:'pub',v:()=>`AED ${v2Money().sc.toFixed(1)}/ft² a year`,
     r:()=>[...V2SVC.map(r=>[r[0],`AED ${r[1].toFixed(2)}/ft²`]),['4503 at the mean',`${v2M(v2Money().svc)} a year`]],
     h:'Residential service charges in Emaar\'s Creek Harbour towers, from the RERA index. Creek Waters 2 gets its own charge from RERA after handover; branded towers run higher.',s:['famsc']},
-  v2m_yield:{t:'Yield · 4503',g:'demo',v:()=>{const M=v2Money();return `${M.gross.toFixed(1)}% gross · ${M.net.toFixed(1)}% net`},
-    r:()=>{const M=v2Money();return [['Rent a year',v2M(M.rent)],['Asking price (demo)',v2M(M.P)],['Gross yield',M.gross.toFixed(2)+'%'],['Service charge a year',v2M(M.svc)],['Net yield',M.net.toFixed(2)+'%'],['At the CW2 3-bed median',`${(M.rent/(M.med*H45FT)*100).toFixed(1)}% gross`]]},
-    h:'Gross yield: a year\'s rent divided by the price. Net: the rent less the service charge, divided by the price; before empty months, upkeep and fees. The price of 4503 is demo; the last row uses the median of recent 3-bed sales in the tower instead.',s:['pfrent3','famsc','pfcw2','demo']},
-  v2m_loan:{t:'Mortgage · 4503 bought ready',g:'demo',v:()=>`${v2M(v2Money().mo)} a month`,
-    r:()=>{const M=v2Money();return [['Price (demo)',v2M(M.P)],['Loan · 80%',v2M(M.L)+' · expat, first home, up to AED 5M'],['Down payment · 20%',v2M(M.P-M.L)],['Rate',`${V2LOAN.rate}% fixed for 3 years · with a salary transfer`],['Term',`${V2LOAN.yrs} years`],['A month',`AED ${fmI(Math.round(M.mo))}`],['Mortgage registration',`AED ${fmI(Math.round(M.reg))} · 0.25% + AED 290`],['Off-plan, before handover','loans stop at 50% of the value']]},
-    h:'A repayment mortgage on 4503 bought ready after handover. Central Bank limits: an expat\'s first home up to AED 5 million, 80% of the value; a second or investment home, 60%; off-plan, 50% whoever buys. Rates as of November–December 2026 (FAB, CBD); after the fixed years the rate follows EIBOR, and a US rate rise on 9 December may lift new offers.',s:['cbltv','ktoff','fabrate','cbdrate','dldfees','demo']},
-  v2m_own:{t:'To own or to rent · a month',g:'demo',v:()=>{const M=v2Money();return `${v2M(M.own)} · ${v2M(M.rentMo)}`},
+  v2m_yield:{t:'Yield · 4503',g:'calc',v:()=>{const M=v2Money();return `${M.gross.toFixed(1)}% gross · ${M.net.toFixed(1)}% net`},
+    r:()=>{const M=v2Money();return [['Rent a year',v2M(M.rent)],['Value from sales',v2M(M.P)],['Gross yield',M.gross.toFixed(2)+'%'],['Service charge a year',v2M(M.svc)],['Net yield',M.net.toFixed(2)+'%'],['At the dearest 3-bed sale',`${(M.rent/(M.hi*H45FT)*100).toFixed(1)}% gross`]]},
+    h:'Gross yield: a year\'s rent divided by the price. Net: the rent less the service charge, divided by the price; before empty months, upkeep and fees. The value of 4503 is the median of the tower\'s registered 3-bed sales; the last row prices it at the dearest of them instead.',s:['pfrent3','famsc','pfcw2']},
+  v2m_loan:{t:'Mortgage · 4503 bought ready',g:'calc',v:()=>`${v2M(v2Money().mo)} a month`,
+    r:()=>{const M=v2Money();return [['Value from sales',v2M(M.P)],['Loan · 80%',v2M(M.L)+' · expat, first home, up to AED 5M'],['Down payment · 20%',v2M(M.P-M.L)],['Rate',`${V2LOAN.rate}% fixed for 3 years · with a salary transfer`],['Term',`${V2LOAN.yrs} years`],['A month',`AED ${fmI(Math.round(M.mo))}`],['Mortgage registration',`AED ${fmI(Math.round(M.reg))} · 0.25% + AED 290`],['Off-plan, before handover','loans stop at 50% of the value']]},
+    h:'A repayment mortgage on 4503 bought ready after handover. Central Bank limits: an expat\'s first home up to AED 5 million, 80% of the value; a second or investment home, 60%; off-plan, 50% whoever buys. Rates as of November–December 2026 (FAB, CBD); after the fixed years the rate follows EIBOR, and a US rate rise on 9 December may lift new offers.',s:['cbltv','ktoff','fabrate','cbdrate','dldfees','pfcw2']},
+  v2m_own:{t:'To own or to rent · a month',g:'calc',v:()=>{const M=v2Money();return `${v2M(M.own)} · ${v2M(M.rentMo)}`},
     r:()=>{const M=v2Money();return [['Mortgage',`AED ${fmI(Math.round(M.mo))}`],['Service charge',`AED ${fmI(Math.round(M.svc/12))}`],['To own',`AED ${fmI(Math.round(M.own))}`],['To rent a 3-bed',`AED ${fmI(Math.round(M.rentMo))}`],['Cash to buy ready',`${v2M(M.P-M.L+M.oq+M.reg+580+4200)} · 20% down, DLD 4% and fees`]]},
-    h:'Owning: the mortgage plus the service charge. It leaves out the cash put in (the 20% down payment and the DLD fees) and what that cash could earn, and upkeep. Renting: the 3-bed rent a month. The price of 4503 is demo.',s:['pfrent3','famsc','cbltv','fabrate','dldfees','demo']},
+    h:'Owning: the mortgage plus the service charge. It leaves out the cash put in (the 20% down payment and the DLD fees) and what that cash could earn, and upkeep. Renting: the 3-bed rent a month. The value of 4503 comes from the tower\'s registered 3-bed sales.',s:['pfrent3','famsc','cbltv','fabrate','dldfees','pfcw2']},
   v2m_comps:{t:'3-bed sales · Creek Waters 2',g:'pub',v:()=>{const M=v2Money();return `AED ${fmI(Math.round(M.lo))}–${fmI(Math.round(M.hi))}/ft²`},
     r:()=>V2CW3.map(x=>[x[0],`AED ${(x[1]/1e6).toFixed(2)}M · ${fmI(x[2])} ft² · AED ${fmI(Math.round(x[1]/x[2]))}/ft²`]),
-    h:'Registered 3-bed sales in Creek Waters 2, all off-plan, from Dubai Land Department records. The asking price of 4503 (demo) is set against them.',s:['pfcw2']}
+    h:'Registered 3-bed sales in Creek Waters 2, all off-plan, from Dubai Land Department records. Their median AED/ft² times the size of 4503 is its value.',s:['pfcw2']}
 });
 // the verdict for each buyer: the Atlas scores' parts and the money, weighted for what that buyer wants (BUY: the four lenses of "For")
 function v2Verdicts(){
@@ -8768,13 +8825,13 @@ function v2Verdicts(){
   const X=(n,v,w,d,g)=>({n,v:clamp(v,0,10),w,d,g}),Y=(k,n,w,m)=>{const p=pt(k,n);return X(m||n,p.v,w,p.d,p.g)},prem=Math.round((H45PSF/MKT.m_dch[0]-1)*100);
   const D={
     investor:[Y('pulse','Price trend',.25),Y('pulse','Sales',.15),Y('pulse','New supply',.15),Y('alpha','Value for money',.2),Y('alpha','Blue Line ahead',.25)],
-    yield:[X('Net yield',v2lin(M.net,3,7),.4,`${M.net.toFixed(1)}% after the service charge, at the asking price · 3% = 0, 7% = 10`,'demo'),
+    yield:[X('Net yield',v2lin(M.net,3,7),.4,`${M.net.toFixed(1)}% after the service charge, at its value from sales · 3% = 0, 7% = 10`,'calc'),
       X('Rent trend',v2lin(-7,-10,10),.2,'2-bed rents −7% on the year, Q3 2026 · −10% = 0, +10% = 10','pub'),Y('pulse','New supply',.2),
       X('Tenant demand',life('yield'),.2,'daily life from 4503, weighted for tenants','calc')],
     enduser:[X('Daily life',life('enduser'),.35,'schools, clinic, park, shop, mosque and the metro, weighted for a family','calc'),
       X('Sun',me.sun,.15,'enough sun by the standard, less the summer heat','calc'),X('View',me.view,.15,'faces '+me.seen.slice(0,3).join(', '),'calc'),X('Corner',me.corner,.05,'glass on two sides','calc'),
       X('Move-in',prog/10,.1,S.t>=HANDOVER?'ready':`December 2027 · ${prog}% built`,'pub'),
-      X('Own or rent',v2lin(M.own/M.rentMo,1.5,.8),.2,`${v2M(M.own)} a month to own, ${v2M(M.rentMo)} to rent · 1.5× = 0, 0.8× = 10`,'demo')],
+      X('Own or rent',v2lin(M.own/M.rentMo,1.5,.8),.2,`${v2M(M.own)} a month to own, ${v2M(M.rentMo)} to rent · 1.5× = 0, 0.8× = 10`,'calc')],
     flipper:[Y('pulse','Sales',.3,'Resale volume'),Y('pulse','Price trend',.25),X('Time to sell',v2lin(mo,0,24),.2,mo>0?`${Math.round(mo)} months to handover · 24 = 10`:'handed over','pub'),Y('alpha','Value for money',.25)]};
   // the reasons shown: the part that lifts the verdict most and the one that pulls it down most (weight × distance from the verdict)
   return Object.keys(BUY).map(b=>{const p=D[b],s=p.reduce((a,x)=>a+x.v*x.w,0)/p.reduce((a,x)=>a+x.w,0),k=vBand(s),o=[...p].sort((a,c)=>c.w*(c.v-s)-a.w*(a.v-s));
@@ -8785,7 +8842,7 @@ function v2Verdict(){
   return v2c('Verdict · 4503 <span class="v2calc">calculated</span>',`<p class="v2s">For each buyer: the scores and the money, weighted for what they want</p><div class="v2vd">`+
     V.map(v=>`<div class="ck${v.b===S.buyer?' on':''}" ${v2a('v2vd_'+v.b,`${BUY[v.b].n}: ${v.lab}`)} style="--vc:${v.col}"><span>${BUY[v.b].n}<small>${esc(BUY[v.b].ask)}</small></span><b>${v.lab}</b><strong>${v.s.toFixed(1)}${v.demo?'*':''}</strong>`+
       `<em>▲ ${esc(v.up.n)} ${v.up.v.toFixed(1)} · ▼ ${esc(v.dn.n)} ${v.dn.v.toFixed(1)}</em></div>`).join('')+
-    `</div><p class="v2n">* part demo: the price of 4503 is demo. A model's reading of the numbers, not financial advice.</p>`);
+    `</div><p class="v2n">* part demo: some inputs are still demo. A model's reading of the numbers, not financial advice.</p>`);
 }
 for(const b of Object.keys(BUY))MET['v2vd_'+b]={t:()=>`${BUY[b].n} · 4503`,g:'ctx',v:()=>{const v=v2Verdicts().find(x=>x.b===b);return `<span style="color:${v.col}">${v.lab}</span> · ${v.s.toFixed(1)} / 10`},
   r:()=>v2Verdicts().find(x=>x.b===b).p.map(x=>[`${x.n} · ${Math.round(x.w*100)}%`,`${x.v.toFixed(1)} · ${x.d}${x.g==='demo'?' (demo)':''}`]),
@@ -9092,7 +9149,7 @@ function v2KpL(L){
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
       k('Handovers · DEMO',u!=null?cu(u):'—','2027–28 · within 4 km','v2tim')+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
-  return k('4503 · DEMO',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft²`,'h45Price','gold')+k('Gross yield · DEMO',`${M.gross.toFixed(1)}<small> %</small>`,'at the asking price','v2m_yield')+
+  return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`AED ${fmI(H45PSF)}/ft² · from sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value · 2026 rents','v2m_yield')+
     (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+
     k('Handover','Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`,'cw2Time');
 }
@@ -9548,8 +9605,8 @@ function flFocusList(){
 function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},c,{dyf:null,dx:0,dy:0,hb:null,fl:0})):null}
 // the lens's own story points (not places): where each sits and what it says
 const FLX={
-  hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100);return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · DEMO`,s:`+${pr}% over Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M`,m:'h45Price',
-    h:'4503, asking (DEMO)',v:`AED ${fmI(H45PSF)}/ft²`,s2:`+${pr}% over the Creek Harbour median`}},
+  hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
+    h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
   ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
     h:'DXB airport, by car',v:'10–18 min',s2:`${fmD(PI.dxb.d)} away · Emaar, Bayut, Engel & Völkers`}),
   dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
@@ -9675,6 +9732,51 @@ function flDrawPx(C,P,B,fl,j){
   }else FL.pxr.setAttribute('d','');
   flHide(FL.pxp,n);flHide(FL.pxc,m);
 }
+// island towers (Raed, 4 Dec: real data): every island project at its towers, coloured like the districts against Creek Harbour and
+// sized by its January–October 2026 sales; chips for 4503's tower and the dearest and the cheapest in view (all of them close in, or
+// when Price has just been switched on); a tap opens the project's sales by bedroom
+const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences South':'DCR South','The Grand at Dubai Creek Harbour':'The Grand',
+  'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};
+function flTwr(){
+  if(FL.tw)return FL.tw;
+  FL.tw=CI.p.map(x=>{const [X,Y]=xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr:x[5],b:x[6],fs:x[7],st:x[8],cls:flVcl(x[5]),home:x[0]==='Creek Waters 2'}});
+  return FL.tw;
+}
+function flTwEl(){
+  const g=flSv('g',{class:'flci'}),ht=flSv('circle',{class:'ht',r:12}),hm=flSv('circle',{class:'hm'}),st=flSv('line',{class:'st'}),d=flSv('circle',{class:'d'}),
+    c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:31}),nm=flSv('text',{class:'nm',x:8,y:11.5}),pr=flSv('text',{class:'pr',x:8,y:26.5}),un=flSv('text',{class:'un',y:26});
+  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_d:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});FL.gw.appendChild(g);FL.tws.push(g);return g;
+}
+function flDrawTw(C,P,B,j){
+  let m=0;
+  if(P.price&&(j>=1||XF.C)){
+    const T=flTwr(),ph=isPhone(),sc=ph?.85:1,qt=v2Quiet()&&FL.loud!=='price',V=[];
+    for(const t of T){const q=prj(C,[t.p[0],t.p[1],0]);if(q.front&&inLW(q.X,q.Y,10))V.push({t,q})}
+    const lab=new Set(),hv=V.find(v=>v.t.home),rest=V.filter(v=>!v.t.home).sort((a,b)=>b.t.pr-a.t.pr);if(hv)lab.add(hv);
+    if(qt){if(!ph&&rest.length){lab.add(rest[0]);lab.add(rest[rest.length-1])}}else rest.forEach(v=>lab.add(v));
+    const tt=FL.tap&&FL.tap.t==='twr'?FL.tap.x:null,tv=tt&&V.find(v=>v.t===tt);if(tv)lab.add(tv);
+    for(const v of [...V].sort((a,b)=>(lab.has(b)-lab.has(a))||(b.t.home-a.t.home))){
+      const {t,q}=v,r=(3+Math.min(4,t.s/18))*sc,h=31*sc;let at=null,w=0;
+      if(lab.has(v)){w=Math.round(Math.max(t.sn.length*6.4+18,fmI(t.pr).length*8.4+56)*sc);
+        for(const [dx,dy] of [[0,-1],[-.65,-1],[.65,-1],[0,1],[-1,0],[1,0]]){
+          const b={x:dy?q.X-w/2+dx*(w/2+10):dx<0?q.X-r-12-w:q.X+r+12,y:dy<0?q.Y-r-12-h:dy>0?q.Y+r+12:q.Y-h/2,w,h};
+          if(b.x<LW.l+4||b.x+w>LW.r-4||b.y<LW.t+4||b.y+h>LW.b-4||!flFree(b,B))continue;at=b;break}
+        if(at)B.push(at)}
+      const g=FL.tws[m]||flTwEl();m++;
+      const k=[t.n,r.toFixed(1),at?Math.round(at.x-q.X)+','+Math.round(at.y-q.Y):'',w].join('|');
+      if(g._k!==k){g._k=k;g.setAttribute('class','flci '+t.cls+(t.home?' home':''));g.style.setProperty('--vc',FLVC[t.cls][0]);
+        g._d.setAttribute('r',r.toFixed(1));g._hm.setAttribute('r',(r+4).toFixed(1));
+        if(at){const x=at.x-q.X,y=at.y-q.Y,W=w/sc;g._c.style.display='';g._c.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})${sc!==1?` scale(${sc})`:''}`);
+          g._pl.setAttribute('width',W);g._nm.textContent=t.sn.toUpperCase();g._pr.textContent=fmI(t.pr);g._un.setAttribute('x',(14+fmI(t.pr).length*8.4).toFixed(1));g._un.textContent='AED/FT²';
+          // the stem: from the dot to the chip's nearest edge
+          const ex=Math.max(at.x,Math.min(at.x+w,q.X))-q.X,ey=Math.max(at.y,Math.min(at.y+h,q.Y))-q.Y,L=Math.hypot(ex,ey)||1;
+          g._st.style.display='';g._st.setAttribute('x1',(ex/L*r).toFixed(1));g._st.setAttribute('y1',(ey/L*r).toFixed(1));g._st.setAttribute('x2',ex.toFixed(1));g._st.setAttribute('y2',ey.toFixed(1))}
+        else{g._c.style.display='none';g._st.style.display='none'}}
+      flTapAttr(g,{t:'twr',x:t},`${t.n}: about AED ${fmI(t.pr)} a square foot, ${t.s} sales from January to October 2026`);g.classList.toggle('tap',flTapIs(FL.tap,'twr',t));
+      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
+  for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
+}
+const flGlyphTower=c=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none" stroke="${c}"><path d="M14 42V9l8-4 6 4v33" stroke-width="1.6"/><path d="M18 14h6M18 19h6M18 24h6M18 29h6M18 34h6" stroke-width="1.2" stroke-opacity=".7"/><path d="M6 42h30" stroke-width="1.6"/></svg>`;
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
 // a gold tick at Creek Harbour's 5.56% on every one; cyan above Creek Harbour, orange below
 const flGr=yv=>Math.max(10,Math.min(30,11+(yv-4)*4.2));
@@ -9942,7 +10044,7 @@ function flDraw(C,j){
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
-  flDrawWave(P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
+  flDrawWave(P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
@@ -10041,6 +10143,14 @@ function flCardHTML(d){
     const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
+  if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];
+    const kind=x.home?'ISLAND TOWER · 4503’S TOWER':x.cls==='n'?'ISLAND TOWER · ABOUT THE SAME AS CREEK HARBOUR':`ISLAND TOWER · ${FLVC[x.cls][1].toUpperCase()} THAN CREEK HARBOUR`;
+    const bar=`<div class="fvb"><span>vs Creek H.</span><i><i style="${rel<0?'right':'left'}:50%;width:${Math.min(50,Math.abs(rel)).toFixed(0)}%;background:${c}"></i><i class="g"></i></i><b style="color:${c}">${rel>=0?'+':'−'}${Math.abs(rel).toFixed(0)}%</b></div>`;
+    const body=x.b.map(r=>flKv(`${r[0]} bed · ${r[1]} sale${r[1]>1?'s':''}${r[6]?' · few':''}`,`AED ${(r[2]/1e6).toFixed(2)}M · ${fmI(r[3])}/ft²`)).join('')+
+      (dx?flKv('Last 12 months · DXB Interact',`${dx[0]} sales · AED ${fmI(dx[2])}/ft²`):'')+flKv('Status',esc(x.st))+flKv('Tallest',`${x.f} floors`);
+    return flShell(c,kind,x.n,flGlyphTower(c),flBig(fmI(x.pr),'AED/FT² · ABOUT',`${x.s} sales · January–October 2026`,c)+bar,body,
+      flNote('Registered sales, January–October 2026: the medians in the project’s fact sheet (October 2026). “About” weighs each bedroom’s median by its sales.')+
+      `<div class="fbr"><a class="fbt" href="${CI.fs+x.fs}" target="_blank" rel="noopener">FACT SHEET</a></div>`)}
   if(d.t==='yld'){const x=d.x,c=x.yv>=FLYREF?'#38e1ff':'#fb923c',nm=FLNM[x.n]||x.n;
     if(x.isl){const M=v2Money();
       return flShell(c,'YIELD · CREEK HARBOUR','Creek Harbour, resale',flGlyphGauge(x.yv),flBig(FLYREF.toFixed(2),'% GROSS','Resale · Q3 2026 · 294 deals',c),
@@ -10096,13 +10206,13 @@ document.addEventListener('click',e=>{
     else if(v.startsWith('mem:')&&d){const u=d.mem.slice().sort((a,b)=>a.p.d-b.p.d)[+v.slice(4)];if(u)flOpen({t:'place',p:u.p,k:u.k,dr:u.dr})}
     return}
   const c=T.closest('[data-flcard]');if(c){const d=flStoryCard(+c.dataset.flcard);if(d){e.stopPropagation();flOpen(d)}return}
-  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg');if(m&&m._d)flOpen(m._d);
+  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci');if(m&&m._d)flOpen(m._d);
 },true);
 // (capture: Esc closes the card first, before it would also take the free camera back to the stop; the menus' Esc runs before this)
 addEventListener('keydown',e=>{
   if(!FLREADY)return;
   if(e.key==='Escape'&&FL.tap&&!e.defaultPrevented&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&roadEl.hidden){e.preventDefault();e.stopImmediatePropagation();flClose();return}
-  if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,[data-flcard]');
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,[data-flcard]');
     if(m){e.preventDefault();if(m.dataset&&m.dataset.flcard!=null){const d=flStoryCard(+m.dataset.flcard);if(d)flOpen(d)}else if(m._d)flOpen(m._d)}}
 },true);
 // a mark's handle for the card and the keyboard
@@ -10195,7 +10305,7 @@ function flInit(){
   pt.appendChild(flSv('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#6f8aa0','stroke-width':1.2,'stroke-opacity':.5}));df.appendChild(pt);
   FL.df=df;FL.pxr=flSv('path',{class:'flpxr'});FL.gy=flSv('g',{class:'flygs'});
   FL.gx=flSv('g',{class:'flpxs'});FL.gs=flSv('g',{class:'flsus'});FL.gb=flSv('g',{class:'flbls'});FL.blr=flSv('path',{class:'flbr'});FL.blrp=flSv('rect',{class:'flbrp',height:16});FL.blrt=flSv('text',{class:'flbrt'});FL.blrp.style.display='none';FL.gb.append(FL.blr,FL.blrp,FL.blrt);
-  const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gp=flSv('g',{class:'flps'});
+  const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gw=flSv('g',{class:'flcis'});FL.tws=[];FL.gp=flSv('g',{class:'flps'});
   const gh=flSv('g',{class:'flhms'});FL.hm=[0,1,2].map(i=>flSv('ellipse',{class:'flhm h'+i}));FL.hm.push(flSv('path',{class:'flhm t'}));gh.append(...FL.hm);FL.gb2=flSv('g',{class:'flrbs'});
   const slot=(par,cls)=>{const u=flSv('path',{class:'flu'}),t=flSv('path',{class:cls}),x=flSv('text',{class:'flrt'});par.append(u,t,x);return {u,t,x}};
   for(let i=0;i<4;i++){const o=slot(gr,'flr');o.k1=flSv('path',{class:'flk1'});o.k2=flSv('path',{class:'flk2'});o.pr=flSv('rect',{class:'flrp',height:17});o.pr.style.display='none';
@@ -10204,7 +10314,7 @@ function flInit(){
     const b=flSv('g',{class:'flrb'}),r=flSv('rect',{y:-13,height:26,rx:13}),g=flSv('g',{}),n=flSv('text',{class:'n',y:5.5}),u=flSv('text',{class:'u',y:4});
     b.append(r,g,n,u);b._r=r;b._g=g;b._n=n;b._u=u;b.style.display='none';FL.gb2.appendChild(b);o.b=b;FL.ro.push(o)}
   FL.gv=flSv('g',{class:'flvws'});FL.vwp=[];FL.vwe=flSv('circle',{class:'flve',r:4});FL.vwe.style.display='none';FL.gv.appendChild(FL.vwe);
-  g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
+  g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),

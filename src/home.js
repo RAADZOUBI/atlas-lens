@@ -1,7 +1,10 @@
 // ---------- home 4503: the story home, Creek Waters 2, level 45, west corner ----------
-// Layout and position come from the 3D model (twin.js). Prices are demo.
+// Layout and position come from the 3D model (twin.js). No asking price is public: its value is worked out from the tower's own
+// registered 3-bed sales (Raed, 4 Dec: real data over DEMO).
 const H45R=twLayout('03').rooms.map(r=>{const w=r[3]-r[2],d=r[5]-r[4];return {k:r[0],n:r[1],w,d,a:w*d}});
-const H45U=twUnit('03'),H45FT=H45U.ft,H45PSF=2750,H45V=H45PSF*H45FT;
+const H45CMP=[['1 May 2026',3881900,1848],['12 Dec 2025',3807888,1848],['8 Dec 2025',4524888,1857],['30 Sep 2025',3550000,1598],['6 Aug 2025',3250000,1598]];   // Creek Waters 2, 3-bed, DLD (Property Finder); the 1,598 ft² homes are on levels 39–48
+const H45PS=H45CMP.map(x=>x[1]/x[2]).sort((a,b)=>a-b);   // AED/ft², low to high
+const H45U=twUnit('03'),H45FT=H45U.ft,H45PSF=Math.round(H45PS[2]/10)*10,H45V=Math.round(H45PSF*H45FT/1e4)*1e4;   // the median AED/ft² × 1,552 ft²
 const H45Y=Math.round(twY(TWT[0],45));   // floor height above the ground, m
 Object.assign(MET,{
   h45Pos:{t:'Where home 4503 sits',v:`Level 45 of 54 · ≈${H45Y} m`,g:'model',
@@ -14,9 +17,12 @@ Object.assign(MET,{
   h45Layout:{t:'Layout of 4503',v:'3 bedrooms · 10 spaces',g:'model',r:()=>H45R.map(r=>[r.n,`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m · ${r.a.toFixed(1)} m²`]),
     n:'Room rectangles of the 3D model\'s plate; walls are drawn on the centre lines.',s:['geo']},
   h45Living:{t:'Living & dining',v:'45 m²',g:'model',r:[['Size','7.5 × 6.0 m'],['Glass','two sides, the corner'],['Ceiling','3.0 m']],s:['geo']},
-  h45Price:{t:'Price of 4503',v:fmM(H45V),g:'demo',p:'Demo',
-    r:[['Asking, demo',`AED ${fmI(H45PSF)}/ft²`],['Size',`${fmI(H45FT)} ft²`],['Price',fmM(H45V)],['2 BR asks in the tower','AED 2,432–2,802/ft²'],['Corner, height and view','priced at the top of that range']],
-    n:'A demo figure for the design pass, not engine output.',s:['demo','dub3']},
+  h45Price:{t:'Value of 4503',v:fmM(H45V),g:'calc',
+    r:()=>{const cw=ciBeds('Creek Waters',3),c2=ciBeds('Creek Waters 2',3);return [['Worked out',`${fmI(H45FT)} ft² × AED ${fmI(H45PSF)}/ft²`],
+      ['AED/ft²','the median of 5 registered 3-bed sales in this tower, Aug 2025–May 2026'],['Those sales',`AED ${fmI(Math.round(H45PS[0]))}–${fmI(Math.round(H45PS[4]))}/ft² · two on levels 39–48`],
+      ...(c2?[['3-beds, Creek Waters 2, Jan–Oct 2026',`AED ${fmI(c2[3])}/ft² · ${c2[1]} sales`]]:[]),...(cw?[['3-beds, Creek Waters, Jan–Oct 2026',`AED ${fmI(cw[3])}/ft² · ${cw[1]} sales`]]:[]),
+      ['2 BR asks in the tower','AED 2,432–2,802/ft² · listings, not sales']]},
+    n:'No asking price is public for 4503. This is a value from registered sales, not an offer; the corner, the height and the view can move it.',s:['pfcw2','cifs','dub3']},
   h45Face:{t:'Which way 4503 faces',v:'West · Burj Khalifa at 259°',g:'calc',
     r:[['South-west glass','faces 234°'],['North-west glass','faces 324°'],['Burj Khalifa','259° W · 7.5 km'],['Dubai Creek','283° WNW · 0.9 km'],['Qibla','258° WSW, within 1° of the Burj']],s:['geo']}
 });
@@ -37,9 +43,9 @@ function intel45(j,K,X){
   }
   if(j===4){
     K.push(kp('land','3','BR','Home 4503','west corner · level 45',Mm('h45Home')),kp('land',cu(H45FT),'ft²','Size',`${Math.round(H45FT/10.764)} m² · 3D model`,Mm('h45Home')),
-      kp('mkt',fmM(H45V),'','Price',`demo · AED ${fmI(H45PSF)}/ft²`,Mm('h45Price')),kp('sun','259°','W','Faces','Burj Khalifa',Mm('h45Face')));
+      kp('mkt',fmM(H45V),'','Value',`from sales · AED ${fmI(H45PSF)}/ft²`,Mm('h45Price')),kp('sun','259°','W','Faces','Burj Khalifa',Mm('h45Face')));
     X.push(sec('F4-fl','land','Level 45','8 homes · 4503 the corner',rw('Homes on the floor','8','',Mm('h45Plate'))+rw('4503',`3 bedrooms · ${fmI(H45FT)} ft²`,'The west corner: glass on the south-west and north-west.',Mm('h45Home'))+rw('Next door','4502 one bedroom · 4504 two bedrooms','',Mm('h45Plate')),['geo']));
-    X.push(sec('F4-px','mkt','Price',`${fmM(H45V)} · demo`,rw('Asking',`AED ${fmI(H45PSF)}/ft² · ${fmM(H45V)}`,'Demo.',Mm('h45Price'))+rw('2 BR asks in the tower','AED 2,432–2,802/ft²','2026 listings.',Mm('cw2Ask'))+rw('Creek Harbour median','AED 2,238/ft²','',Mm('areaMed')),['demo','dub3']));
+    X.push(sec('F4-px','mkt','Value',`${fmM(H45V)} · from sales`,rw('Value',`AED ${fmI(H45PSF)}/ft² · ${fmM(H45V)}`,'The median of 5 three-bed sales in the tower.',Mm('h45Price'))+rw('2 BR asks in the tower','AED 2,432–2,802/ft²','2026 listings.',Mm('cw2Ask'))+rw('Creek Harbour median','AED 2,238/ft²','',Mm('areaMed')),['pfcw2','cifs','dub3']));
     X.push(sunSec(4,'sun','Sun and light'));
   }
   if(j===5){
@@ -63,8 +69,8 @@ function hero45(j,kk){
   const t=S.t,D=day(),s=sunSel();
   if(j===3)return kk('The tower')+`<h3>Creek Waters 2 · 54 floors</h3><div class="hb"><div class="tw45"><i style="height:${(45/54*100).toFixed(1)}%"></i></div><div><p class="big2">Level 45</p><p class="sub">home 4503 · ≈${H45Y} m up</p><p class="sub">${TV.cw2State(t)}</p></div></div>`+
     `<dl><dt>Handover</dt><dd>Dec 2027 · ${TV.hand(t)}</dd><dt>Corner</dt><dd>west · Burj Khalifa</dd></dl>`+htag(['model','pub']);
-  if(j===4)return kk('Home 4503')+`<h3>3 bedrooms · ${fmI(H45FT)} ft²</h3><div class="hb"><div><p class="big">${fmM(H45V)}</p><p class="sub">asking · AED ${fmI(H45PSF)}/ft²</p></div></div>`+
-    `<dl><dt>Corner</dt><dd>west · glass on two sides</dd><dt>Faces</dt><dd>Burj Khalifa 259°</dd></dl>`+htag(['demo','model']);
+  if(j===4)return kk('Home 4503')+`<h3>3 bedrooms · ${fmI(H45FT)} ft²</h3><div class="hb"><div><p class="big">${fmM(H45V)}</p><p class="sub">value from sales · AED ${fmI(H45PSF)}/ft²</p></div></div>`+
+    `<dl><dt>Corner</dt><dd>west · glass on two sides</dd><dt>Faces</dt><dd>Burj Khalifa 259°</dd></dl>`+htag(['calc','model']);
   if(j===5)return kk('Inside 4503')+`<h3>Living & dining · 45 m²</h3><dl><dt>Bedrooms</dt><dd>3 · walk-in</dd><dt>Glass</dt><dd>corner, two sides</dd><dt>Sun on it</dt><dd>${winTxt(D.glass)}</dd></dl>`+htag(['model']);
   return kk('View axis')+`<h3>Burj Khalifa · 259° W</h3><dl><dt>Distance</dt><dd>7.5 km</dd><dt>Sunset</dt><dd>${fmT(D.set)} · ${fmB(D.setAz)}</dd><dt>At ${fmT(s.t)}</dt><dd>${glassLit(s)?'sun on the glass':'no direct sun'}</dd></dl>`+htag(['calc']);
 }

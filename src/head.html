@@ -1607,6 +1607,19 @@ body.lk2{--fl:352px;--fr:372px}
 /* quiet map: a place's dot can be tapped in Real to show its tag (a bigger, invisible hit area round the dot) */
 .lk2:not(.xr) .mk.on:not(.e) .rt{pointer-events:auto;cursor:pointer}
 .lk2:not(.xr) .mk.on:not(.e) .rt::before{content:"";position:absolute;inset:-12px}
+/* island towers (filters.js flDrawTw): a dot per project at its towers, coloured against Creek Harbour; chips on dark glass */
+#gflt .flci{--vc:#c7d6e2;pointer-events:auto;cursor:pointer}
+#gflt .flci .ht{fill:transparent}
+#gflt .flci .d{fill:var(--vc);stroke:#06101c;stroke-width:1.5px}
+#gflt .flci .hm{display:none;fill:none;stroke:#f5b83d;stroke-width:1.8px}#gflt .flci.home .hm{display:inline}
+#gflt .flci .st{stroke:var(--vc);stroke-opacity:.85;stroke-width:1px}
+#gflt .flci .pl{fill:rgba(6,16,28,.9);stroke:var(--vc);stroke-opacity:.7;stroke-width:1px}
+#gflt .flci.home .pl{stroke:#f5b83d;stroke-opacity:1}
+#gflt .flci .nm{fill:var(--vc);font:600 8px "IBM Plex Sans",sans-serif;letter-spacing:.12em}#gflt .flci.home .nm{fill:#f5b83d}
+#gflt .flci .pr{fill:#eef3fa;font:700 15px Rajdhani,"IBM Plex Sans",sans-serif}
+#gflt .flci .un{fill:#9fb8cb;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.06em}
+#gflt .flci.tap .pl,#gflt .flci.tap .d{stroke:#fff;stroke-width:2px}
+#flcard a.fbt{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
