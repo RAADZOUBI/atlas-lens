@@ -751,7 +751,7 @@ function v2Trend(){
 function v2Supply(){
   const U=FLREADY?flSu():null,by={};if(U)for(const s of U)if(s.yr>=2026&&s.yr<=2029)by[s.yr]=(by[s.yr]||0)+s.u;
   const d=[2026,2027,2028,2029].map(y=>[String(y),by[y]||0,y===2027]);
-  return v2c('Supply ahead · 4 km <span class="v2demo">DEMO</span>',`<p class="v2s">Homes handing over a year on the building sites round 4503 · sites from OpenStreetMap, years and units DEMO</p>${U?v2bars(d,'v2tim','Homes handing over a year').replace(/class="v2b/g,'class="v2b gr'):'<p class="v2n">Loading the sites…</p>'}<div class="v2rl">`+
+  return v2c('Supply ahead · 4 km <span class="v2demo">DEMO</span>',`<p class="v2s">Homes handing over a year on the building sites round 4503 · sites from OpenStreetMap, years and units DEMO</p>${U?v2bars(d,'v2tim','Homes handing over a year').replace(/class="v2b(?=[ "])/g,'class="v2b gr'):'<p class="v2n">Loading the sites…</p>'}<div class="v2rl">`+
     v2r('v2tim','Sites with 4503',String(FLREADY?flWin():0),'handing over within 6 months of Dec 2027')+
     v2r('v2tim','Handovers against sales',`${supRatio(S.t).toFixed(1)}×`,'what the district sells in a year · 2.5× scores 0')+`</div>`);
 }
