@@ -1243,7 +1243,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   /* the five questions as a sheet over the bottom of the phone screen, above the time bar; one question, so the map stays in view */
   .lk2 #v2aum{position:fixed;left:8px;right:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:60vh;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.55)}
   /* the time bar and the buyer button stay at the foot of the screen, in reach of the map (UX review, 5 Dec) */
-  .lk2 #depth{position:fixed;left:0;right:0;bottom:0;z-index:30;display:block;padding:5px 92px calc(5px + env(safe-area-inset-bottom)) 6px;
+  .lk2 #depth{position:fixed;left:0;right:0;bottom:0;z-index:30;display:block;padding:5px 98px calc(5px + env(safe-area-inset-bottom)) 6px;
     background:rgba(4,10,18,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(110,210,255,.2);pointer-events:auto}
   .lk2 #depth .trow,.lk2.xr #depth .trow:not(.xdrow){height:46px;padding:0 2px;gap:4px;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
   /* a narrow bar: the date alone, a small Now, three year marks */
@@ -1251,10 +1251,10 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   .lk2 #depth #tnowb{height:28px;padding:0 6px;font-size:8.5px}
   .lk2 #depth #tyrs span:nth-child(2n){display:none}
   .lk2 .v2au{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:31}
-  .lk2 #v2au{height:38px!important;width:78px;padding:0 6px 0 9px!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px}
+  .lk2 #v2au{height:38px!important;width:84px;padding:0 6px 0 9px!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px}
   .lk2 #v2aul{max-width:none;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;min-width:0}
   .lk2 #v2aul .k{font-size:7.5px;letter-spacing:.14em;color:var(--dim)}.lk2 #v2aul .k i{display:none}
-  .lk2 #v2aul .v{font-size:10px;max-width:7ch;overflow:hidden;text-overflow:ellipsis}
+  .lk2 #v2aul .v{font-size:10px;letter-spacing:.02em;max-width:60px;overflow:hidden;text-overflow:ellipsis}
   body.lk2 #app{padding-bottom:72px}
 }
 
