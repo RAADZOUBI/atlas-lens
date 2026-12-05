@@ -566,7 +566,43 @@ stages). His go ("oky") for two steps:
   off); the other projects use OpenStreetMap footprints.
 - Sandbox `tci.js <tag> desk|phone <file>`: tower dots and chips, a tap on 4503's tower, the Home lens's value and money.
 
+## The engine and Gravity (branch `layers`, 5 Dec 2026) — on the test branch, NOT live
+Raed (5 Dec): "the scoring models are very basic and not as we build them in atlas engine, there is not gravity tool or filter",
+then "for gravity we need a special graphic and design, no more blue lines and red dots … unique layers, no overlapping … more advanced
+visual communication". His choices: "Build Gravity first" (then restyle the other layers in the same visual language) and "Engine rule"
+(only real signals count; every score shows its confidence; under 40% says "insufficient data"). Agreed order: 1 scoring core,
+2 Gravity, 3 the real filter, 4 buyer × building match (Afile × Cfile).
+- **Engine** (`src/engine.js`, in the build after island.js): the engine reference's signal library with its weights (Asset 13, Pulse 10,
+  Alpha 7, Life 7 dimensions, Gravity 6), each signal 0–1. Real now: the island's 22 projects ranked against each other (peers) on sales
+  a month and sales value (`CI`, Jan–Oct 2026), the like-for-like price gap (each bedroom size against the island's median for that
+  size), the Creek Harbour price trend (−6.4%, Westgate/DLD), the walk to Dubai Festival City station (OSM; straight line × 1.72, the
+  factor measured for 4503), the handover. Confidence = coverage × .6 + freshness × .4; fresh = within the source's release cycle
+  (monthly 45 days, quarterly 123; with the engine's strict 7 days nothing published would count — told Raed). Display: ≥80 shown,
+  60–80 "~" (`engFmtH`: a small mono ~, it read as a minus in Rajdhani), 40–60 "low confidence", <40 "insufficient data".
+  Atlas = Asset 35 · Life 30 · Pulse 20 · Alpha 15 over scores ≥40%; its confidence is the weighted one. Meta-layers = 1 (no data).
+  Today for 4503 (CW2): Asset 5.2 (54%), Pulse 7.6 (46%), Alpha 6.5 (57%), Life insufficient without answers, **Atlas insufficient
+  (37%)** until the five questions are answered (then e.g. 7.3 at 59%). Gravity of CW2 5.6 (80%), 5 of 22. The island data must be
+  refreshed monthly (November fact sheets) or the sales signals go stale after 15 Dec and the confidences drop.
+- The old parts model is `v2Old()` (shell.js): still used by the verdicts and the match report (step 4 moves them onto the engine).
+  The sun, view and corner are the **Home score** (not market signals), shown under the rings.
+- Cards: the Atlas score card (`v2Scores`): confidence on every ring, the selected score's signals with data, "Not in yet" with
+  each missing signal, a Gravity row and the Home score; data cards `MET.v2sc_*` (and `MET.gv0…gv21` per project) list every signal
+  with its source or the data it needs (`v2SigX`, bars in the score's colour, `V2SCC`).
+- **Gravity layer** (filters.js `GV`, `gvFrame` from the main loop, canvas `#flgv` under the SVG labels): the Growth lens's own view.
+  The film is veiled (rgba 3,6,18,.4) inside the lens window; a ground grid sinks into a well at each project (depth 14 + 210·s²,
+  width 62 + 48·s m, s = Gravity/10), white to violet with depth; light streams down the slopes (230 desktop, 90 phone; none with
+  reduced motion); the coming Festival City station sends ripples, stronger as the opening nears (none once open). Chips for the
+  strongest wells (`flDrawGv`, tap = card 'gv'); story points `gv` (strongest), `gh` (4503's tower), `gf` (the new station, in
+  Gravity's colours — the Growth lens no longer draws the Blue Line in blue). Growth lens: Gravity card first, tile "Gravity · 4503's
+  tower" in place of the demo handovers. The wells change on the time rail (2029: CW2 6.5, 3 of 22).
+- Sandbox `tgv.js <tag> desk|phone|ipadL <file>` (`SC=1` scores card only, `AF=1` five answers): scores, the Growth lens at the stop
+  and from above, a well's card, the rail at 2029.
+
 ## Where we stopped (5 Dec 2026)
+
+**Latest (5 Dec, afternoon):** the engine core and Gravity are built on `layers` (not live), screenshots sent to Raed. Next, after
+his review: restyle the other layers in the same visual language (one look per layer, no colour meaning two things), then the real
+filter, then Afile × Cfile. Fix still open: none known.
 
 **Latest (5 Dec, 10:35):** the real island data is **live** (Raed: "put it"): `main` = `layers` at d4c1360, published on Replit
 (deployment 7c40cea2). Checked live with sandbox `tlive65.js`: desktop 22 island tower dots and the 4503 chip (2,334), the story point
