@@ -658,6 +658,25 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, night): the layer style, built on `layers` (not live).** Raed OK'd the page ("looks good, proceed"); built lens by lens,
+screenshots after each (sandbox `tval.js`, `tacc.js`, `tlens.js` with LENS/H/STEPS env; shots come back through `image_paths`, saved
+by the harness under /tmp/claude-tool-results/…/mcp-Higgsfield-blob-*.jpg, then copied to /home/claude/shots and sent).
+- Palette: tabs Value ember, Light lemon, Growth violet; root groups --mkt ember, --move blue, --sun lemon, --qibla green, --grav violet,
+  --neg coral, --vdn slate, --pls lavender (head.html :root).
+- Value (acb55f8…c3dad9d): FLVC slate · sand · ember against Creek Harbour (sand, not gold); value tags, yield rings (ember above 5.56%,
+  slate below, sand tick), the panel's area bars by class, DEMO pink; X-ray's grid follows the lens (Value asset, Living life, Growth
+  pulse) and the asset grid takes the slate · sand · ember ramp round Creek Harbour's own cells (uRef); density and people left cyan/coral.
+  Fixed a live bug: the island tower chips kept their dot in `_d`, which flTapAttr overwrote (now `_dot`).
+- Access (7b00ecc, 3796cb5): walks light blue dashed, drive reach a deep-blue outline, drives mid blue; the Blue Line on the palette's
+  blues; X-ray metro lines in three blues (MTC; MTB on Bones), RTA colours only as dots (MTH); flights and traffic blue (DEMO); the
+  picked road white; the Blue Line countdown card `acc` (blue), not gold.
+- Living (b863b30): FLK/FLKB/XPC one green (glyphs tell kinds apart); priorities breathe once when the lit kinds change (#gflt.br);
+  Around you one green; Qibla green; Bones trees pale green.
+- Light & air, Growth (01d9c66): sun lemon, pulsing (#sunm); wind silver; aircraft noise coral bands; Sunset / Sun on the glass cards
+  `sun`; handover towers all lavender with the year written (FLYC); DEMO on supply and yield pink.
+- Open: Bones water is the stills' blue (0x2f6fc4) — asked Raed whether it should go neutral now that blue means movement. The score
+  card (V2SC) keeps the Atlas brand colours (Asset blue, Pulse amber); X-ray's score bars follow the lens families.
+
 **Latest (5 Dec, 14:55):** live (Raed: "yes"): `main` = `layers` at 7500645 (code 90ecf34), published (deployment 7c40cea2). Live
 check in the sandbox (`tgvm_live.js`, URL=https://atlas-lens.replit.app/, desktop and phone): the Gravity mood enters, settles aligned
 (align [0,0], north up), card, Creek close in with the 22 wells, compass, back to Real; the phone's fit 0.0059 px/m (the bigger map); no
