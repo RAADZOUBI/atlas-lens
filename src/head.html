@@ -1229,11 +1229,28 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 #v2aum .v2q button[aria-pressed="true"]{border-color:var(--v2c);background:rgba(56,225,255,.2);color:#fff}
 .v2qf{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(110,210,255,.14)}
 #v2aum .v2qf button{width:auto;height:30px;padding:0 12px;border:1px solid rgba(110,210,255,.28);color:var(--v2t);letter-spacing:.1em}
-#v2aum .v2qf button[data-v2q="done"]{border-color:var(--v2c);background:rgba(56,225,255,.14);color:#fff}
+#v2aum .v2qf button.pri{border-color:var(--v2c);background:rgba(56,225,255,.14);color:#fff}
+/* one question at a time: five dots (answered filled, the current ringed), the question, Back / Skip / Done (UX review, 5 Dec) */
+.v2qd{display:flex;gap:7px;margin:-2px 0 2px}
+#v2aum .v2qd button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(110,210,255,.4);background:none}
+#v2aum .v2qd button.ok{background:rgba(56,225,255,.55);border-color:transparent}#v2aum .v2qd button.on{box-shadow:0 0 0 2px #04121c,0 0 0 3.5px #9ff0ff}
+#v2aum .v2q>span{font-size:13px;color:#eef6fb;margin-bottom:8px}
+#v2aum .v2q button{height:34px;padding:0 12px}
+/* the lens that fits the buyer lights once when the answers open it */
+#v2lens button.v2pick{animation:v2pk 1.6s ease-out 1}@keyframes v2pk{0%{box-shadow:0 0 0 0 var(--lc)}30%{box-shadow:0 0 0 4px var(--lc),0 0 18px var(--lc)}100%{box-shadow:0 0 0 0 transparent}}
 #v2aul{display:inline-block;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 @media (max-width:899px),(max-aspect-ratio:1/1){
-  /* the five questions as a sheet over the bottom of the phone screen */
-  .lk2 #v2aum{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:72vh;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+  /* the five questions as a sheet over the bottom of the phone screen, above the time bar; one question, so the map stays in view */
+  .lk2 #v2aum{position:fixed;left:8px;right:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:60vh;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+  /* the time bar and the buyer button stay at the foot of the screen, in reach of the map (UX review, 5 Dec) */
+  .lk2 #depth{position:fixed;left:0;right:0;bottom:0;z-index:30;display:block;padding:5px 112px calc(5px + env(safe-area-inset-bottom)) 6px;
+    background:rgba(4,10,18,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(110,210,255,.2);pointer-events:auto}
+  .lk2 #depth .trow,.lk2.xr #depth .trow:not(.xdrow){height:46px;padding:0 2px;gap:4px;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  .lk2 #depth #tread{min-width:58px;font-size:10px}.lk2 #depth #tread small{font-size:8px}.lk2 #depth #ttrack{margin:0 6px}.lk2 #depth #tlab{display:none}
+  .lk2 .v2au{position:fixed;right:8px;bottom:calc(11px + env(safe-area-inset-bottom));z-index:31}
+  .lk2 #v2au{height:36px!important;max-width:100px;padding:0 8px!important;font-size:10px!important}
+  .lk2 #v2aul{max-width:9ch}
+  body.lk2 #app{padding-bottom:72px}
 }
 
 /* the filters on the map (filters.js): the buyer's layer, the same in Real, X-ray and Bones */

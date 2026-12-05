@@ -107,11 +107,16 @@ function v2PlaceMenu(){
   const a=($('#crumbs').offsetParent?$('#crumbs'):$('#v2pl')).getBoundingClientRect(),b=$('#v2pl').getBoundingClientRect();
   if(!isPhone()){pm.style.left=Math.round(a.left)+'px';pm.style.top=Math.round(b.bottom+6)+'px'}else{pm.style.left='';pm.style.top=''}
 }
-function v2Menu(k){
-  V2.menu=k;const pm=$('#v2pm'),am=$('#v2aum');
+function v2Menu(k,from){
+  const was=V2.menu;V2.menu=k;const pm=$('#v2pm'),am=$('#v2aum');
   if(k==='pl')v2PlaceMenu();
-  if(k==='au')am.innerHTML=v2QForm();
+  if(k==='au'){if(was!=='au'){const A=V2.af||{},i=V2Q.findIndex(q=>!A[q[0]]);V2.qs=i<0?0:i;V2.qa=from||$('#v2au')}am.innerHTML=v2QForm()}
   pm.hidden=k!=='pl';am.hidden=k!=='au';
+  // on a large screen the five questions open beside the button that opened them (UX review, 5 Dec); a phone keeps its sheet
+  if(k==='au'){const a=V2.qa;if(!isPhone()&&a&&a.getClientRects().length){const r=a.getBoundingClientRect(),w=Math.min(372,innerWidth-24),h=am.offsetHeight;
+      am.style.position='fixed';am.style.right='auto';am.style.left=Math.round(clamp(r.left,12,innerWidth-w-12))+'px';
+      am.style.top=Math.round(r.bottom+6+h<=innerHeight-12?r.bottom+6:Math.max(12,r.top-6-h))+'px'}
+    else{am.style.position=am.style.left=am.style.top=am.style.right=''}}
   $('#v2pl').setAttribute('aria-expanded',k==='pl'?'true':'false');$('#v2au').setAttribute('aria-expanded',k==='au'?'true':'false');
 }
 function v2Drawer(k){
@@ -532,18 +537,36 @@ function v2AuLabel(){
   el.textContent=A.use?`For · ${U[A.use]}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
   el.title=A.use?V2Q.map(([k])=>v2QLab(k,A[k])).filter(Boolean).join(' · '):'';
 }
+// one question at a time (UX review, 5 Dec): the step and five dots (answered ones filled, any can be tapped), Back and Skip, Done at the end
 function v2QForm(){
-  const A=V2.af||{};
-  return `<p class="v2qh">Buyer match · five questions</p>`+V2Q.map(([k,q,o])=>`<div class="v2q" role="group" aria-label="${q}"><span>${q}</span><div>`+
-    o.map(([v,l])=>`<button type="button" data-v2q="${k}:${v}" aria-pressed="${A[k]===v}">${l}</button>`).join('')+`</div></div>`).join('')+
-    `<div class="v2qf"><button type="button" data-v2q="clear">Clear · all buyers</button><button type="button" data-v2q="done">Done</button></div>`;
+  const A=V2.af||{},i=clamp(V2.qs||0,0,V2Q.length-1),[k,q,o]=V2Q[i],last=i===V2Q.length-1;
+  return `<p class="v2qh">Buyer match · ${i+1} of ${V2Q.length}</p><div class="v2qd" role="group" aria-label="The five questions">`+
+    V2Q.map(([kk,qq],j)=>`<button type="button" data-v2q="go:${j}" class="${A[kk]?'ok':''}${j===i?' on':''}" aria-label="${esc(qq)}${A[kk]?': '+esc(v2QLab(kk,A[kk])):''}" aria-current="${j===i}"></button>`).join('')+`</div>`+
+    `<div class="v2q" role="group" aria-label="${q}"><span>${q}</span><div>`+o.map(([v,l])=>`<button type="button" data-v2q="${k}:${v}" aria-pressed="${A[k]===v}">${l}</button>`).join('')+`</div></div>`+
+    `<div class="v2qf"><button type="button" data-v2q="${i?'back':'clear'}">${i?'‹ Back':'Clear · all buyers'}</button>`+
+    `<button type="button" data-v2q="${last?'done':'skip'}"${last?' class="pri"':''}>${last?'Done':'Skip ›'}</button></div>`;
+}
+// the lens that fits the buyer: rent it out → Value (yield); grow the money or sell before handover → Growth; the view → Light & air;
+// living in it, or a place first → Living
+function v2LensFor(A){return A.use==='yield'?'value':A.use==='investor'||A.use==='flipper'?'growth':A.care==='view'?'light':A.use==='enduser'||A.care?'living':null}
+function v2QDone(){
+  v2Menu('');const k=v2LensFor(V2.af||{});
+  if(k&&k!==V2.lens){v2Lens(k);v2Render(shownL<0?cur:shownL,false);const t=document.querySelector(`[data-v2lens="${k}"]`);
+    if(t){t.classList.remove('v2pick');void t.offsetWidth;t.classList.add('v2pick');setTimeout(()=>t.classList.remove('v2pick'),1800)}}
+  if(isPhone())try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
+  const a=V2.qa&&V2.qa.getClientRects().length?V2.qa:$('#v2au');if(a)a.focus({preventScroll:true});
 }
 function v2Answer(q){
-  if(q==='done'){v2Menu('');$('#v2au').focus();return}
-  if(q==='clear'){V2.af={};v2AfSave();applyPreset('all');v2LensApply();v2Menu('au');v2AuLabel();return}
+  const fo=()=>{const b=$('#v2aum .v2q button[aria-pressed="true"]')||$('#v2aum .v2q button');if(b)b.focus({preventScroll:true})};
+  if(q==='done'){v2QDone();return}
+  if(q==='clear'){V2.af={};V2.qs=0;v2AfSave();applyPreset('all');v2LensApply();v2Menu('au');v2AuLabel();fo();return}
+  if(q==='back'||q==='skip'||q.startsWith('go:')){V2.qs=q==='back'?V2.qs-1:q==='skip'?V2.qs+1:+q.slice(3);v2Menu('au');fo();return}
   const [k,v]=q.split(':'),A=Object.assign({},V2.af);A[k]=A[k]===v?undefined:v;V2.af=A;v2AfSave();
   if(k==='use'){applyPreset(A.use||'all');v2LensApply()}else v2Render(shownL<0?cur:shownL,false);
-  v2Menu('au');v2AuLabel();const b=$(`[data-v2q="${q}"]`);if(b)b.focus();
+  v2AuLabel();
+  // an answer moves on to the next question; the last one finishes (the lens that fits the buyer opens)
+  if(A[k]&&V2.qs>=V2Q.length-1){v2Menu('au');setTimeout(v2QDone,260);return}
+  if(A[k])V2.qs++;v2Menu('au');fo();
 }
 // Life's weights for this buyer: metro, school, clinic, park, shop, mosque (the X-ray's lenses, then the answers)
 function v2LifeW(){
@@ -1050,8 +1073,8 @@ document.addEventListener('click',e=>{
   if(c('#v2ly')){v2Drawer('lay');return}
   if(c('#v2dat')){v2Drawer('dat');return}
   if(el=c('[data-v2q]')){v2Answer(el.dataset.v2q);return}
-  if(el=c('[data-v2act]')){const a=el.dataset.v2act;v2Menu(a==='match'?'au':'');if(a==='tour')tour();return}
+  if(el=c('[data-v2act]')){const a=el.dataset.v2act;v2Menu(a==='match'?'au':'',el);if(a==='tour')tour();return}
   if(V2.menu&&(!c('#v2pm,#v2aum')||c('[data-i],[data-pre]')))v2Menu('');
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');$(k==='pl'?'#v2pl':'#v2au').focus()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');const a=k==='au'&&V2.qa&&V2.qa.getClientRects().length?V2.qa:$(k==='pl'?'#v2pl':'#v2au');a.focus()}},true);
 v2Init();
