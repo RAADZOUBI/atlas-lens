@@ -374,7 +374,7 @@ function xmGrid(){
       float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0,xmVal(vV,vV2,uMet0)),xmCol(uMet,xmVal(vV,vV2,uMet)),uMix);
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
-      float pa=step(1.5,uMet)*step(uMet,2.5),vb=mix(v,max(v,.62),pa);   // the price grid: a floor on brightness so slate, sand and ember read
+      float pa=step(1.5,uMet)*step(uMet,2.5),vb=mix(v,.4+.22*(clamp((v-uRef)/uSpan,-1.,1.)+1.),pa);   // the price grid: slate dim, sand mid, ember bright
       vec3 col=c*(.05+.6*vb*vb)+c*ln*(.2+.5*vb)+(sel?vec3(1.)*(ln*1.6+.12):vec3(0.));
       float so=xrSh(vW.xy);col*=1.-.72*so;
       float a=((.1+.5*vb*vb)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
