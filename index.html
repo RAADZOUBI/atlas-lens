@@ -11387,7 +11387,9 @@ function flDrawFw(C,P,B,j){
       let shown=false;
       if(v.pr.n==='Creek Waters 2'||top.has(v.pr)){const tx=`${(CISN[v.pr.n]||v.pr.n).toUpperCase()} · ${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'} · ${eng2Pt(vs)}`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
         if(flFree(bx,B)){B.push(bx);shown=true;g._lt.textContent=tx;g._lr.setAttribute('x',(-w/2).toFixed(1));g._lr.setAttribute('width',w.toFixed(1));g._l.setAttribute('transform',`translate(0,${(-r-21).toFixed(1)})`)}}
-      g._l.style.display=shown?'':'none'}
+      g._l.style.display=shown?'':'none';if(v.pr.n==='Creek Waters 2')FL.fwh=g}
+    // placed first, drawn last: 4503's project stays on top
+    if(FL.fwh&&FL.fwh.parentNode&&FL.fwh!==FL.gf.lastChild)FL.gf.appendChild(FL.fwh);
   }
   if(FL.fwp)flHide(FL.fwp,n);
 }
