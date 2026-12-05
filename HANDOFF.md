@@ -658,6 +658,10 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**LIVE (5 Dec, 20:10): main = 0a71b23, published to https://atlas-lens.replit.app.** Raed: "put it alive". Live now: the UX
+review fixes 1–8, Gravity over the years, the engine weights (v2 spec), the layer style. Checked live on phone and desktop: the new
+code is served, the welcome shows once, the questions step through, the phone order holds, no page errors.
+
 **Latest (5 Dec, 20:00): UX review items 4–8, on `layers` (52a22be, da9e3c6), not live.** Raed: "yes". 4: the old G labels
 and flows (gravGeo, layer `gravity`) are in no lens now: Gravity is its own view, opened from Growth; the quiet first view
 (`v2Quiet`) shows real numbers only: DEMO district tags and DEMO yield gauges wait for a closer look, a tap or the layer switched
