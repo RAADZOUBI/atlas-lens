@@ -597,6 +597,12 @@ visual communication". His choices: "Build Gravity first" (then restyle the othe
   tower" in place of the demo handovers. The wells change on the time rail (2029: CW2 6.5, 3 of 22).
 - Sandbox `tgv.js <tag> desk|phone|ipadL <file>` (`SC=1` scores card only, `AF=1` five answers): scores, the Growth lens at the stop
   and from above, a well's card, the rail at 2029.
+- Recording: `__lens.gv(true, ms)` steps the field by hand (the main loop leaves it alone), `__lens.gv(false)` hands it back. Sandbox
+  `trec.js <file>` (ONLY=rec|xray|bones): 144 frames at 24 fps at the Creek Harbour stop, then X-ray and Bones from above (the free
+  camera works only there; Real follows the film). Launch Chromium with `--disable-accelerated-2d-canvas` in the sandbox: with the
+  canvas on SwiftShader one Gravity frame took ~11 s, on the CPU 50 ms. The 6 s clip is in Raed's Higgsfield media
+  (7dcfe1b6-b702-4fd2-84c6-9cc3ec4d86b3.mp4 on the CDN). Seen: in X-ray the field competes with X-ray's own cyan ground grid; in
+  Bones the project and height labels crowd it (both for the restyle step).
 
 ## Where we stopped (5 Dec 2026)
 
