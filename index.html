@@ -10209,7 +10209,7 @@ function flTwr(){
 function flTwEl(){
   const g=flSv('g',{class:'flci'}),ht=flSv('circle',{class:'ht',r:12}),hm=flSv('circle',{class:'hm'}),st=flSv('line',{class:'st'}),d=flSv('circle',{class:'d'}),
     c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:31}),nm=flSv('text',{class:'nm',x:8,y:11.5}),pr=flSv('text',{class:'pr',x:8,y:26.5}),un=flSv('text',{class:'un',y:26});
-  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_d:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});FL.gw.appendChild(g);FL.tws.push(g);return g;
+  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_dot:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});   // _dot, not _d: flTapAttr keeps the tap card's data in _dFL.gw.appendChild(g);FL.tws.push(g);return g;
 }
 function flDrawTw(C,P,B,j){
   let m=0;
@@ -10231,7 +10231,7 @@ function flDrawTw(C,P,B,j){
       const g=FL.tws[m]||flTwEl();m++;
       const k=[t.n,r.toFixed(1),at?Math.round(at.x-q.X)+','+Math.round(at.y-q.Y):'',w].join('|');
       if(g._k!==k){g._k=k;g.setAttribute('class','flci '+t.cls+(t.home?' home':''));g.style.setProperty('--vc',FLVC[t.cls][0]);
-        g._d.setAttribute('r',r.toFixed(1));g._hm.setAttribute('r',(r+4).toFixed(1));
+        g._dot.setAttribute('r',r.toFixed(1));g._hm.setAttribute('r',(r+4).toFixed(1));
         if(at){const x=at.x-q.X,y=at.y-q.Y,W=w/sc;g._c.style.display='';g._c.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})${sc!==1?` scale(${sc})`:''}`);
           g._pl.setAttribute('width',W);g._nm.textContent=t.sn.toUpperCase();g._pr.textContent=fmI(t.pr);g._un.setAttribute('x',(14+fmI(t.pr).length*8.4).toFixed(1));g._un.textContent='AED/FT²';
           // the stem: from the dot to the chip's nearest edge
