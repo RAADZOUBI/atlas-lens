@@ -759,13 +759,16 @@ function v2PjMark(C){
   let g=V2.pmg;const it=v2On()&&v2RP()==='proj'&&V2.pshot&&(V2.pshot[V2.phov]||V2.pshot[V2.psel]),s=it&&it.shot;
   if(!s||s.k==='plan'){if(g)g.style.display='none';return}
   if(!g){const host=$('#grings');if(!host)return;g=V2.pmg=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','v2pmk');
-    g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/>';host.parentNode.appendChild(g)}
-  const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3];
-  if(s.k==='area'){const r=flPoly(C,s.P);if(!r){g.style.display='none';return}ar.setAttribute('d',r.d);ar.style.display='';st.style.display=rg.style.display=dt.style.display='none'}
+    g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/><text class="tx"></text>';host.parentNode.appendChild(g)}
+  const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3],tx=g.children[4];
+  // its name and number beside it, so the mark reads on a busy view
+  const lb=`${it.n.toUpperCase()} · ${it.price?fmAED(it.price):it.v!=null?it.v.toFixed(1):it.v0!=null?'~'+it.v0.toFixed(1):''}${it.demo?' DEMO':''}`;if(tx.textContent!==lb)tx.textContent=lb;
+  if(s.k==='area'){const r=flPoly(C,s.P);if(!r){g.style.display='none';return}ar.setAttribute('d',r.d);ar.style.display='';st.style.display=rg.style.display=dt.style.display='none';
+    let mx=-1e9,my=0;for(const p of r.S)if(p[0]>mx){mx=p[0];my=p[1]}tx.setAttribute('x',mx+10);tx.setAttribute('y',my+4)}
   else{const a=prj(C,[s.P[0],s.P[1],0]),b=prj(C,[s.P[0],s.P[1],s.h]);if(!a.front||!b.front){g.style.display='none';return}
     ar.style.display='none';st.style.display=rg.style.display=dt.style.display='';
     st.setAttribute('x1',a.X);st.setAttribute('y1',a.Y);st.setAttribute('x2',b.X);st.setAttribute('y2',b.Y);
-    for(const c of [rg,dt]){c.setAttribute('cx',b.X);c.setAttribute('cy',b.Y)}}
+    for(const c of [rg,dt]){c.setAttribute('cx',b.X);c.setAttribute('cy',b.Y)}tx.setAttribute('x',b.X+20);tx.setAttribute('y',b.Y+4)}
   g.classList.toggle('home',!!it.home);g.style.display='';
 }
 function v2Set(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;return true}return false}
