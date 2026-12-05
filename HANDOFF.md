@@ -674,6 +674,11 @@ by the harness under /tmp/claude-tool-results/…/mcp-Higgsfield-blob-*.jpg, the
   Around you one green; Qibla green; Bones trees pale green.
 - Light & air, Growth (01d9c66): sun lemon, pulsing (#sunm); wind silver; aircraft noise coral bands; Sunset / Sun on the glass cards
   `sun`; handover towers all lavender with the year written (FLYC); DEMO on supply and yield pink.
+- Follow-ups (8a34c2e, 17fb8c1): the Life score card `life` (green); Living's X-ray shows the life grid (xgrid in V2LL.living); the
+  sun's story point lemon, wind's silver; the supply wave header and the supply card bars lavender (`.v2b.gr`, 4503's year gold).
+- Screenshots sent: Value, Access, Living (desktop, iPad, phone); Light & air and Growth (desktop, phone); Home (desktop). Starting a
+  test at `#level-45` times out on the loader: start at Creek Harbour and use `STEPS=real,stop:level-45`.
+- Next: Raed's review, then live only on his explicit go (`git push origin layers:main`, publish, live check).
 - Open: Bones water is the stills' blue (0x2f6fc4) — asked Raed whether it should go neutral now that blue means movement. The score
   card (V2SC) keeps the Atlas brand colours (Asset blue, Pulse amber); X-ray's score bars follow the lens families.
 
