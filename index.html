@@ -1044,6 +1044,7 @@ body.bn2 #gflt .flvw{stroke:#9a6b12}body.bn2 #gflt .flve{fill:#c8901e}
 /* phone: the map on top, the lens below it as a sheet */
 @media (max-width:899px),(max-aspect-ratio:1/1){
   body.lk2 #app{--sh:min(46svh,110vw)}
+  body.lk2.gvm #app{--sh:min(72svh,150vw)}   /* Gravity: the map takes most of the phone */
   .lk2 .brand,.lk2 #roadB,.lk2 #live{display:none!important}
   #v2pl{margin-left:0;height:36px;border-left:1px solid var(--edge);border-radius:6px}#v2pln{display:inline}
   .lk2 #v2moodp{display:flex!important;margin-left:auto}#v2moodp .v2ml{display:none}#v2moodp button{height:36px;padding:0 7px;font-size:10.5px;letter-spacing:.06em}
@@ -10959,7 +10960,8 @@ function gvEnd(){
     else if(XR.want)xrToggle(false);
   }else if(nx==='bones')bnMood(true);
 }
-function gvUI(){document.body.classList.toggle('gvm',!!GV.ph);if(typeof v2Mood==='function')v2Mood();if(typeof flSync==='function'&&FLREADY){FL.key='';flSync()}}
+function gvUI(){const was=document.body.classList.contains('gvm');document.body.classList.toggle('gvm',!!GV.ph);if(was!==!!GV.ph&&isPhone())try{measure()}catch(e){}   // the phone's map grows in Gravity (CSS)
+  if(typeof v2Mood==='function')v2Mood();if(typeof flSync==='function'&&FLREADY){FL.key='';flSync()}}
 // a flight on the film (a place, a stop) leaves Gravity for the photo first
 function gvGo(j,o){if(!GV||!GV.ph||o.gv)return false;GV.after=()=>go(j,Object.assign({},o,{gv:1}));if(GV.want)gvToggle(false,'real');else GV.next='real';return true}
 // keys: G switches Gravity; while it is on, Escape leaves it (a card first), + / - zoom, the arrows move the map, X and B go to those moods
@@ -11019,6 +11021,10 @@ function gvStep(){
     if(k>=1)gvEnd();
   }
 }
+// a community's fill: the land, mixed toward violet as money moves in, toward grey as it moves out (as strong as its well or ripples)
+const GDXL=[12,16,32];
+function gdxTint(d){if(d.tc)return d.tc;const L=GDXL,m=(C,t)=>L.map((v,i)=>Math.round(v+(C[i]-v)*t));
+  return d.tc=`rgb(${(d.k&&d.s>0?m([139,92,246],.1+.24*d.s):d.k&&d.s<0?m([150,165,190],.05+.13*-d.s):L).join(',')})`}
 // the pull at a point (metres a second, towards the wells; away from the rings of districts losing share)
 function gdxPull(e,n){let fx=0,fy=0;
   for(const d of GDX.Dk){const dx=d.c[0]-e,dy=d.c[1]-n,r=Math.hypot(dx,dy)||1,u=r/(d.R*2.4),f=(d.s>0?d.s*d.s:-.25*d.s*d.s)/(1+u*u);fx+=dx/r*f;fy+=dy/r*f}
@@ -11040,18 +11046,21 @@ function gdxFrame(ts,man){
   const dt=Math.min(.05,Math.max(0,(ts-(GDX.t||ts))/1000));GDX.t=ts;const T=ts/1000,ph=isPhone(),out=(X,Y,R)=>X<-R||X>w+R||Y<-R||Y>h+R;
   x.setTransform(dp,0,0,dp,0,0);x.save();x.fillStyle='#04060d';x.fillRect(0,0,w,h);
   if(GDX.st!==2){const [wx,wy]=gvWin();x.fillStyle='rgba(226,232,255,.6)';x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(GDX.st<0?'The map could not load':'Loading the map of Dubai…',wx,wy);x.restore();return}
-  const D=gdxData(),P=gdxPaths(),v=GDX.v,s=v.s;GDX.Dk=D.filter(d=>d.k);
+  const D=gdxData(),P=gdxPaths(),v=GDX.v,s=v.s,geo=()=>x.setTransform(dp*s,0,0,-dp*s,dp*(GDX.ax-v.e*s),dp*(GDX.ay+v.n*s));GDX.Dk=D.filter(d=>d.k);
+  GDX.top=new Set(GDX.Dk.filter(d=>d.s>0).sort((a,b)=>b.ex-a.ex).slice(0,3));   // the three strongest pulls
+  // the land: every community a shade lighter than the sea, tinted violet where money moves in, grey where it moves out
+  x.save();geo();for(const d of D){if(d.poly==null)continue;x.fillStyle=gdxTint(d);x.fill(P.poly[d.poly],'evenodd')}x.restore();
   // the ground: the grid, bent towards the wells (recomputed when the view moves)
   const gk=`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(7)}|${w}|${h}|${GDX.ax.toFixed(1)}|${GDX.ay.toFixed(1)}`;if(GDX.k!==gk){GDX.k=gk;GDX.grid=gdxGrid()}
   x.lineCap='round';x.lineJoin='round';
   for(let b=0;b<5;b++){x.strokeStyle=`rgba(${GDXC[b]},${(.075+.08*b).toFixed(3)})`;x.lineWidth=.6+.3*b;x.stroke(GDX.grid[b])}
   // the base map through the view's transform: coast, big roads, the metro (transport in thin neutral lines; the Blue Line dashed until it opens)
-  x.save();x.setTransform(dp*s,0,0,-dp*s,dp*(GDX.ax-v.e*s),dp*(GDX.ay+v.n*s));
+  x.save();geo();
   x.lineWidth=1.1/s;x.strokeStyle='rgba(120,150,190,.42)';x.stroke(P.coast);
   x.lineWidth=.9/s;x.strokeStyle='rgba(150,160,178,.16)';x.stroke(P.roads);
   x.lineWidth=1.4/s;x.strokeStyle='rgba(200,210,224,.34)';x.stroke(P.mt);
   x.setLineDash([5/s,4/s]);x.strokeStyle=`rgba(200,210,224,${S.t>=BLUE?.34:.26})`;x.stroke(P.mtc);x.setLineDash([]);
-  x.lineWidth=.8/s;for(const d of D){if(d.poly==null)continue;const on=GDX.sel===d||GDX.hov===d;x.strokeStyle=on?'rgba(221,214,254,.75)':'rgba(255,255,255,.045)';if(on)x.lineWidth=1.6/s;x.stroke(P.poly[d.poly]);if(on)x.lineWidth=.8/s}
+  x.lineWidth=.8/s;for(const d of D){if(d.poly==null)continue;const on=GDX.sel===d||GDX.hov===d;x.strokeStyle=on?'rgba(221,214,254,.75)':'rgba(255,255,255,.06)';if(on)x.lineWidth=1.6/s;x.stroke(P.poly[d.poly]);if(on)x.lineWidth=.8/s}
   x.restore();
   if(s>.004){x.fillStyle='rgba(200,210,224,.4)';for(const st of P.st){const X=gdxX(st[0]),Y=gdxY(st[1]);if(out(X,Y,0))continue;x.beginPath();x.arc(X,Y,s>.02?2.2:1.4,0,Math.PI*2);x.fill()}}
   // the rings: districts losing share send slow ripples out
@@ -11060,10 +11069,11 @@ function gdxFrame(ts,man){
     for(let k=0;k<2;k++){const u=GDX.rm?.4+k*.3:(((T/4.4)+k/2+d.c[0]*1e-4)%1+1)%1,r=R*(.25+.85*u),a=-d.s*.42*(1-u)*(1-u);if(a<.01)continue;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.strokeStyle=`rgba(190,200,215,${a.toFixed(3)})`;x.lineWidth=1;x.stroke()}}
   // the wells: closing rings and a light at the bottom
   for(const d of GDX.Dk){if(d.s<=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(out(X,Y,R))continue;
-    const pu=GDX.rm?1:.85+.15*Math.sin(T*1.2+d.c[0]*3e-4);
-    for(const [f,a] of [[.95,.1],[.62,.17],[.36,.26]]){x.beginPath();x.arc(X,Y,R*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<.5?4:f<.8?2:0]},${(a*(.4+.6*d.s)).toFixed(3)})`;x.lineWidth=f<.5?1.4:1;x.stroke()}
-    const g=x.createRadialGradient(X,Y,0,X,Y,R*.55);g.addColorStop(0,`rgba(255,255,255,${(.8*d.s*pu).toFixed(3)})`);g.addColorStop(.25,`rgba(221,214,254,${(.5*d.s*pu).toFixed(3)})`);g.addColorStop(.6,`rgba(139,92,246,${(.2*d.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
-    x.fillStyle=g;x.beginPath();x.arc(X,Y,R*.55,0,Math.PI*2);x.fill()}
+    const pu=GDX.rm?1:.85+.15*Math.sin(T*1.2+d.c[0]*3e-4),tp=GDX.top.has(d),ka=tp?1.45:.75,gr=R*(tp?.72:.5),sg=tp?Math.max(d.s,.55):d.s;
+    for(const [f,a] of [[.95,.1],[.62,.17],[.36,.26]]){x.beginPath();x.arc(X,Y,R*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<.5?4:f<.8?2:0]},${Math.min(.7,a*(.4+.6*d.s)*ka).toFixed(3)})`;x.lineWidth=f<.5?1.4:1;x.stroke()}
+    if(tp&&!GDX.rm){const u=(((T/2.6)+d.c[0]*1e-4)%1+1)%1;x.beginPath();x.arc(X,Y,R*(1.6-1.1*u),0,Math.PI*2);x.strokeStyle=`rgba(221,214,254,${(.34*Math.sin(Math.PI*u)).toFixed(3)})`;x.lineWidth=1.2;x.stroke()}   // the pull: a ring closing in
+    const g=x.createRadialGradient(X,Y,0,X,Y,gr);g.addColorStop(0,`rgba(255,255,255,${Math.min(1,.8*sg*pu*(tp?1.15:.85)).toFixed(3)})`);g.addColorStop(.25,`rgba(221,214,254,${(.5*sg*pu).toFixed(3)})`);g.addColorStop(.6,`rgba(139,92,246,${(.22*sg*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
+    x.fillStyle=g;x.beginPath();x.arc(X,Y,gr,0,Math.PI*2);x.fill()}
   // the light: it rises where Dubai is busy and runs towards the pull, faster as it nears a well
   if(!GDX.rm){const N=ph?110:260;while(GDX.pts.length<N)GDX.pts.push(gdxSpawn({}));
     for(const p of GDX.pts){if(!gdxStep(p,dt)){gdxSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
@@ -11100,7 +11110,8 @@ function gdxGrid(){
   return B;
 }
 // what the names must keep clear of: the key, the hint line, the map tools
-function gdxObst(ph){const B=[{x:LW.l+12,y:LW.b-12-(ph?30:84),w:ph?250:390,h:ph?30:84}];if(!ph&&!GDX.used)B.push({x:LW.l+8,y:LW.t+8,w:400,h:18});
+const GDXKH=100;   // the key's height on a large screen
+function gdxObst(ph){const B=[{x:LW.l+12,y:LW.b-12-(ph?30:GDXKH),w:ph?250:420,h:ph?30:GDXKH}];if(!ph&&!GDX.used)B.push({x:LW.l+8,y:LW.t+8,w:400,h:18});
   const nv=$('#v2nav');if(nv&&nv.getClientRects().length){const r=nv.getBoundingClientRect(),a=GDX.cv.getBoundingClientRect();B.push({x:r.left-a.left-6,y:r.top-a.top-6,w:r.width+12,h:r.height+12})}
   if(GDX.sbr)B.push(GDX.sbr);return B}
 // names: the strongest pulls in view, then the biggest losses, then the one tapped or under the pointer; chips never overlap
@@ -11110,16 +11121,17 @@ function gdxLabels(x,ph){
   const pick=[...(GDX.sel&&!GDX.sel.isl?[GDX.sel]:[]),...(GDX.hov&&!GDX.hov.isl?[GDX.hov]:[]),...up.slice(0,ph?3:7),...dn.slice(0,ph?1:3)];
   const seen=new Set();x.textBaseline='middle';
   for(const d of pick){if(seen.has(d))continue;seen.add(d);const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),gain=d.s>0,v=d.sg==null?'':`${d.sg>=0?'+':'−'}${Math.round(Math.abs(d.sg)*100)}%`;
-    const nm=d.nm.toUpperCase().replace(/ /g,'\u2002');x.font='600 9px "IBM Plex Sans",sans-serif';const w1=x.measureText(nm).width+nm.length*1.1;x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';const w2=x.measureText(v).width;
-    const W=Math.round(w1+w2+30),H=22,R=Math.max(10,d.R*GDX.v.s*.4);let at=null;
+    const tp=GDX.top&&GDX.top.has(d),fN=tp?'600 10px "IBM Plex Sans",sans-serif':'600 8.5px "IBM Plex Sans",sans-serif',fV=tp?'700 17px Rajdhani,"IBM Plex Sans",sans-serif':'700 13px Rajdhani,"IBM Plex Sans",sans-serif';
+    const nm=d.nm.toUpperCase().replace(/ /g,'\u2002');x.font=fN;const w1=x.measureText(nm).width+nm.length*(tp?1.3:1);x.font=fV;const w2=x.measureText(v).width;
+    const W=Math.round(w1+w2+(tp?34:28)),H=tp?27:20,R=Math.max(10,d.R*GDX.v.s*.4);let at=null;
     for(const [ox,oy] of [[0,-R-8-H],[0,R+8],[R+8,-H/2],[-R-8-W,-H/2]]){const b={x:X-(ox===0?W/2:0)+ox,y:Y+oy,w:W,h:H};
       if(b.x<LW.l+4||b.x+W>LW.r-4||b.y<LW.t+4||b.y+H>LW.b-4)continue;if(B.some(o=>b.x<o.x+o.w+4&&b.x+b.w+4>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y))continue;at=b;break}
     if(!at)continue;B.push(at);const sel=GDX.sel===d||GDX.hov===d;
-    x.fillStyle=gain?'rgba(12,8,30,.86)':'rgba(10,14,22,.82)';x.strokeStyle=sel?'#fff':gain?'rgba(196,181,253,.7)':'rgba(170,182,200,.45)';x.lineWidth=sel?1.6:1;
-    x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,11):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
-    x.font='600 9px "IBM Plex Sans",sans-serif';x.fillStyle=gain?'#ddd6fe':'#b8c4d4';x.textAlign='left';
-    if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+11,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
-    x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle=gain?'#fff':'#c9d3e0';x.textAlign='right';x.fillText(v,at.x+W-10,at.y+H/2+1)}
+    x.fillStyle=tp?'rgba(24,14,52,.93)':gain?'rgba(12,8,30,.8)':'rgba(10,14,22,.76)';x.strokeStyle=sel?'#fff':tp?'rgba(221,214,254,.92)':gain?'rgba(196,181,253,.5)':'rgba(170,182,200,.36)';x.lineWidth=sel||tp?1.5:1;
+    x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,H/2):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
+    x.font=fN;x.fillStyle=tp?'#f3efff':gain?'#cfc6fb':'#aab6c6';x.textAlign='left';
+    if(x.letterSpacing!==undefined)x.letterSpacing=tp?'1.3px':'1px';x.fillText(nm,at.x+(tp?13:10),at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+    x.font=fV;x.fillStyle=tp||gain?'#fff':'#c0cad8';x.textAlign='right';x.fillText(v,at.x+W-(tp?12:9),at.y+H/2+1)}
   for(const q of GDX.isl||[]){if(!(q.o.rk<=3||q.n==='Creek Waters 2'))continue;const nm=((CISN[q.n]||q.n)+(q.n==='Creek Waters 2'?' · 4503':'')).toUpperCase().replace(/ /g,'\u2002'),v=engFmt(q.o.g);
     x.font='600 9px "IBM Plex Sans",sans-serif';const W=Math.round(x.measureText(nm).width+nm.length*1.1+46),H=20,at={x:q.X-W/2,y:q.Y-28-H,w:W,h:H};
     if(B.some(o=>at.x<o.x+o.w+4&&at.x+at.w+4>o.x&&at.y<o.y+o.h+4&&at.y+at.h+4>o.y)||at.x<LW.l+4||at.x+W>LW.r-4||at.y<LW.t+4)continue;B.push(at);
@@ -11131,10 +11143,10 @@ function gdxLabels(x,ph){
 // the live key and the scale, bottom left; the title, top left
 function gdxKey(x,ph){
   const l=LW.l+12,b=LW.b-12,pad=10;x.textAlign='left';x.textBaseline='alphabetic';
-  const L=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025 · DLD`,'s'],['','k'],[`Predictions: low confidence until a newer DLD export`,'s']];
+  const L=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025 · DLD`,'s'],['','k'],['Areas tinted the same way · brightest: the 3 strongest pulls','s'],[`Predictions: low confidence until a newer DLD export`,'s']];
   const fT='600 10px "IBM Plex Mono",monospace',fS='500 10.5px "IBM Plex Mono",monospace';let W=0;
   for(const [t,k] of L){x.font=k==='t'?fT:fS;W=Math.max(W,k==='k'?318:x.measureText(t).width+(k==='t'?t.length*1.4:0))}
-  W=Math.ceil(W+2*pad);const H=ph?30:84,y0=b-H;x.fillStyle='rgba(6,8,18,.84)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
+  W=Math.ceil(W+2*pad);const H=ph?30:GDXKH,y0=b-H;x.fillStyle='rgba(6,8,18,.84)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
   GDX.boxes.push({x:l,y:y0,w:W,h:H});
   let y=y0+18;for(const [t,k] of L){
     if(k==='t'){x.font=fT;x.fillStyle='#ece6ff';if(x.letterSpacing!==undefined)x.letterSpacing='1.4px';x.fillText(t,l+pad,y);if(x.letterSpacing!==undefined)x.letterSpacing='0px';y+=17}
