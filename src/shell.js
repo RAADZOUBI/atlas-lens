@@ -650,6 +650,124 @@ function v2Sel(){
   if(bnOn())h=BN.sel?bnSelHTML():XM.sel?xmSelHTML():'';else if(XR.want&&XM.sel)h=xmSelHTML();
   return h?`<div class="v2c v2sel">${h}</div>`:'';
 }
+// ---------- Projects (Raed, 5 Dec): the right column switches from 4503's cards to a list that follows the map's level:
+// Dubai → its areas, Creek Harbour → the island's projects, Creek Waters → its two towers, the tower → its homes by bedrooms,
+// level 45 → its eight homes. Each card: a picture cut from the lens's own view (the film at this stop; a plan where the film
+// cannot show it), the name, and the Atlas score (Market Atlas, the lens's own, best first); at the homes, the price.
+// DEMO where the lens has no data yet. A tap goes one level down where the lens has that level, else marks the place on the map.
+const V2RPK='atlasLens.rp';
+function v2RP(){if(V2.rp==null){let r=null;try{r=localStorage.getItem(V2RPK)}catch(e){}V2.rp=r==='proj'?'proj':'home'}return V2.rp}
+function v2RSw(){const p=v2RP()==='proj';
+  return `<div class="v2rsw" role="group" aria-label="What the right column shows"><button type="button" data-v2rp="home" aria-pressed="${!p}">4503</button><button type="button" data-v2rp="proj" aria-pressed="${p}">Projects</button></div>`}
+// DEMO: a steady made-up score from the name, until the engine scores the area
+const v2Dm=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return 4.2+(h%320)/100};
+const V2PJL={city:'Areas · Dubai',district:'Projects · Creek Island',project:'Buildings · Creek Waters',tower:'Homes · Creek Waters 2'};
+function v2PjItems(j){
+  const g=v2G(j),A=[],P=engPeers(),tw=n=>{const p=P.find(q=>q.n===n),x=ciGet(n);return p&&x?{k:'v',P:p.p,h:x[3]*3.7}:null};
+  if(g==='city'){
+    const isl=CI.p.map(x=>engMarketOf(x[0])).filter(m=>m&&m.v0!=null),ch=isl.reduce((a,m)=>a+m.v0,0)/Math.max(1,isl.length),geo=FLREADY?flPx():null;
+    for(const n of ['Creek Harbour',...Object.keys(FLPX)]){
+      const e=n==='Creek Harbour'?[MKT.m_dch[0],MKT.m_dch[1],'']:FLPX[n];if(e[2]==='n')continue;
+      const c=typeof e[1]==='string'?MKT[e[1]][1]:e[1],gx=geo&&geo.find(x=>x.n===n),isl1=n==='Creek Harbour';
+      A.push({k:'a:'+n,n:n==='Downtown Dubai'?'Downtown':n,sub:`AED ${fmI(e[0])}/ft²${e[2]==='d'?' <em class="v2dm">DEMO</em>':''}${c!=null?` · ${c>0?'+':'−'}${Math.abs(c)}%${e[2]==='c'?' <em class="v2dm">DEMO</em>':''}`:''}`,
+        v:isl1?ch:v2Dm(n),demo:!isl1,note:isl1?'the average of its 22 island projects':'',more:isl1?'':'No projects in the lens here yet',
+        home:isl1,go:isl1?1:null,shot:gx?{k:'area',P:gx.P}:null,real:e[2]!=='d',d:gx?gx.d:9e9});
+    }
+    // Creek Harbour, the areas with market prices, then the nearest: twelve
+    const keep=[...A.filter(x=>x.real),...A.filter(x=>!x.real).sort((a,b)=>a.d-b.d)].slice(0,12);A.length=0;A.push(...keep);
+  }else if(g==='district'){
+    for(const x of CI.p){const m=engMarketOf(x[0]),home=x[0]==='Creek Waters 2';
+      A.push({k:'p:'+x[0],n:CISN[x[0]]||x[0],sub:`${x[8].replace(' per building directory','')} · AED ${fmI(x[5])}/ft²`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
+        more:x[6].map(r=>`${r[0]} bed ${fmAED(r[2])}`).join(' · ')+` · ${x[4]} sales Jan–Oct`,home,go:home?2:null,shot:tw(x[0])})}
+  }else if(g==='project'){
+    for(const t of TWT){const x=ciGet(t.name);if(!x)continue;const m=engMarketOf(t.name),home=t.id==='cw2';
+      A.push({k:'b:'+t.name,n:home?'Creek Waters 2':'Creek Waters (phase one)',sub:`${t.floors} floors · hands over ${t.hand} · ${t.built}% built`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
+        more:`${t.sold}% sold · AED ${fmI(x[5])}/ft²`,home,go:home?3:null,shot:tw(t.name)})}
+  }else if(g==='tower'){
+    const x=ciGet('Creek Waters 2');
+    for(const [b,n,med,psf,lo,hi,sm] of x[6]){const u=TWU.filter(z=>+z.type[0]===b).map(z=>z.no);
+      A.push({k:'t:'+b,n:`${b} bedroom${b>1?'s':''}`,sub:`AED ${fmI(psf)}/ft² · ${n} sale${n>1?'s':''}${sm?' · small sample':''}`,note:`${fmI(lo)}${hi>lo?'–'+fmI(hi):''} ft²`,
+        price:med,src:'median',home:b===3,go:4,shot:{k:'plan',u,t:u.length?'':'Upper floors'}})}
+  }else{
+    for(const u of TWU){const b=+u.type[0],me=u.no==='03',r=ciBeds('Creek Waters 2',b),psf=b===3?H45PSF:r?r[3]:null;
+      A.push({k:'u:'+u.no,n:`45${u.no}`,sub:`${u.type} · ${fmI(u.ft)} ft² · ${u.face.split(' · ')[0]}`,price:me?H45V:psf?psf*u.ft:null,src:me?'from sales':'estimate',
+        note:psf?`AED ${fmI(psf)}/ft²`:'',home:me,go:me?5:null,shot:{k:'plan',u:[u.no]}})}
+  }
+  return A;
+}
+function v2Proj(j){
+  const g=v2G(j),A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4);
+  if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));else A.sort((a,b)=>((b.v!=null?b.v:b.v0!=null?b.v0:-1)-(a.v!=null?a.v:a.v0!=null?a.v0:-1)));
+  const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
+  const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n])=>i===jj?`<span aria-current="location">${n}</span>`:`<button type="button" data-v2pgo="${i}">${n}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
+  V2.pshot={};
+  const li=A.map(x=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,
+      num=unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
+        `<b class="v2pv">${x.v!=null?x.v.toFixed(1):x.v0!=null?'~'+x.v0.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':x.conf!=null?`conf ${x.conf}%`:''}</small>`;
+    return `<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}>`+
+      `<canvas class="v2ps" data-sk="${esc(x.k)}" width="128" height="96" aria-hidden="true"></canvas>`+
+      `<span class="v2pn"><b>${esc(x.n)}</b><span>${x.sub}</span>${x.note?`<span class="nt">${x.note}</span>`:''}${sel&&x.more?`<span class="mo">${x.more}</span>`:''}</span>`+
+      `<span class="v2pr">${num}</span>${x.go!=null?'<i class="v2pa" aria-hidden="true">›</i>':''}</button></li>`}).join('');
+  const key=unit?'Price · lowest first':'Atlas score · Market Atlas, the lens\'s own · best first';
+  const foot={city:'Creek Harbour: the average Market Atlas of the island\'s 22 projects. Other areas: score DEMO until the engine scores them. Prices: market data for Downtown, Business Bay and Al Jaddaf, the rest DEMO.',
+    district:'Market Atlas: Asset 45 · Pulse 30 · Alpha 25, from January–October 2026 registered sales (the projects\' DLD-based fact sheets). Price: sales-weighted AED/ft².',
+    project:'Market Atlas from January–October 2026 registered sales. Floors, handover and progress: Emaar.',
+    tower:'Creek Waters 2, January–October 2026 registered sales by bedrooms (DLD-based medians).'}[g]||
+    '4503: the median of 5 three-bed sales in the tower. The others: their size × the tower\'s median AED/ft² for the same bedrooms, an estimate.';
+  return v2c(`Projects · ${V2PJL[g]||'Homes · level 45'}`,path+`<p class="v2pk">${key}</p><ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
+}
+// the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
+function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}
+function v2PjCrop(j,s){
+  if(LIVE.act||XF.C||!s)return null;const C=camAt(R[j]);let x0=1,x1=0,y0=1,y1=0,n=0;
+  const pts=s.k==='v'?[[s.P[0],s.P[1],0],[s.P[0],s.P[1],s.h]]:s.P.map(p=>[p[0],p[1],0]);
+  for(const p of pts){const uv=v2PjUV(C,p);if(!uv)continue;n++;x0=Math.min(x0,uv[0]);x1=Math.max(x1,uv[0]);y0=Math.min(y0,uv[1]);y1=Math.max(y1,uv[1])}
+  if(n<(s.k==='v'?2:3))return null;const cx=(x0+x1)/2,cy=(y0+y1)/2;if(cx<.03||cx>.97||cy<.03||cy>.97)return null;
+  let h=clamp(Math.max((y1-y0)*(s.k==='v'?1.5:1.25),(x1-x0)*1.25*9/16*3/4),s.k==='v'?.08:.12,.6),w=h*(4/3)*(9/16);
+  return [clamp(cx-w/2,0,1-w),clamp(cy-h/2,0,1-h),w,h];
+}
+function v2PjPlan(x,W,H,s){
+  const sc=Math.min(W/52,H/30),ox=W/2,oy=H/2;x.lineWidth=1;
+  x.fillStyle='rgba(56,225,255,.06)';x.fillRect(ox-24*sc,oy-13*sc,48*sc,26*sc);
+  for(const u of TWU){const [a,b,c,d]=u.r,on=s.u.includes(u.no),me=u.no==='03';
+    x.fillStyle=on?(me?'rgba(245,184,61,.85)':'rgba(56,225,255,.6)'):'rgba(160,190,210,.08)';x.strokeStyle=on?(me?'#f5b83d':'#9ff0ff'):'rgba(160,190,210,.35)';
+    x.fillRect(ox+a*sc,oy+c*sc,(b-a)*sc,(d-c)*sc);x.strokeRect(ox+a*sc+.5,oy+c*sc+.5,(b-a)*sc-1,(d-c)*sc-1)}
+  x.fillStyle='rgba(4,12,22,.9)';x.fillRect(ox-9*sc,oy-4*sc,18*sc,8*sc);
+  if(s.t){x.fillStyle='#c7d6e2';x.font='600 9px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(s.t.toUpperCase(),ox,oy+3)}
+}
+function v2PjShape(x,W,H,s){
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of s.P){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}
+  const sc=Math.min((W-14)/(b-a||1),(H-14)/(d-c||1)),ox=W/2-(a+b)/2*sc,oy=H/2+(c+d)/2*sc;
+  x.strokeStyle='rgba(110,210,255,.08)';for(let i=8;i<W;i+=12){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
+  x.beginPath();s.P.forEach((p,i)=>{const X=ox+p[0]*sc,Y=oy-p[1]*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
+  x.fillStyle='rgba(251,146,60,.22)';x.fill();x.strokeStyle='#fb923c';x.lineWidth=1.5;x.stroke();
+}
+function v2PjShots(tries){
+  const el=$('#v2R .v2pj');if(!el)return;const j=V2.j,v=V(active),still=!flying&&!scrubbing&&cur===j&&v.readyState>=2&&v.videoWidth>0;let wait=false;
+  for(const cv of el.querySelectorAll('canvas[data-sk]')){const it=V2.pshot&&V2.pshot[cv.dataset.sk];if(!it)continue;
+    const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=it.shot;x.setTransform(1,0,0,1,0,0);x.fillStyle='#07121d';x.fillRect(0,0,W,H);
+    if(s&&s.k==='plan'){x.setTransform(2,0,0,2,0,0);v2PjPlan(x,W/2,H/2,s);continue}
+    const cr=v2PjCrop(j,s);
+    if(cr&&still){const vw=v.videoWidth,vh=v.videoHeight;try{x.drawImage(v,cr[0]*vw,cr[1]*vh,cr[2]*vw,cr[3]*vh,0,0,W,H)}catch(e){}continue}
+    if(cr&&!still){wait=true;continue}
+    if(s&&s.k==='area'){x.setTransform(2,0,0,2,0,0);v2PjShape(x,W/2,H/2,s)}
+  }
+  tries=tries||0;if(tries<8)setTimeout(()=>v2PjShots(tries+1),wait?300:tries<2?500:1500);
+}
+// the place under the finger or the pointer, on the map: a ring and its stem for a tower, the outline for an area
+function v2PjMark(C){
+  let g=V2.pmg;const it=v2On()&&v2RP()==='proj'&&V2.pshot&&(V2.pshot[V2.phov]||V2.pshot[V2.psel]),s=it&&it.shot;
+  if(!s||s.k==='plan'){if(g)g.style.display='none';return}
+  if(!g){const host=$('#grings');if(!host)return;g=V2.pmg=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','v2pmk');
+    g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/>';host.parentNode.appendChild(g)}
+  const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3];
+  if(s.k==='area'){const r=flPoly(C,s.P);if(!r){g.style.display='none';return}ar.setAttribute('d',r.d);ar.style.display='';st.style.display=rg.style.display=dt.style.display='none'}
+  else{const a=prj(C,[s.P[0],s.P[1],0]),b=prj(C,[s.P[0],s.P[1],s.h]);if(!a.front||!b.front){g.style.display='none';return}
+    ar.style.display='none';st.style.display=rg.style.display=dt.style.display='';
+    st.setAttribute('x1',a.X);st.setAttribute('y1',a.Y);st.setAttribute('x2',b.X);st.setAttribute('y2',b.Y);
+    for(const c of [rg,dt]){c.setAttribute('cx',b.X);c.setAttribute('cy',b.Y)}}
+  g.classList.toggle('home',!!it.home);g.style.display='';
+}
 function v2Set(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;return true}return false}
 function v2Render(j,anim){
   if(!v2On())return;
@@ -660,8 +778,8 @@ function v2Render(j,anim){
   const C=V2.lens!=='value'?v2LensCards(V2.lens,j):g==='city'?[v2Market()+v2Prices()+sc()]:g==='district'?[v2Prices()+v2Resale()+v2Timing()+sc()]:g==='project'?[v2Pricing()+v2Project()+sc()]:
     g==='tower'?[v2Tower()+v2Constr()+sc(),v2Where()+v2Sun(j,'Sun on the tower')]:g==='floor'?[v2Floor()+sc(),v2Build()+v2Sun(j,'Sun and light')]:
     g==='home'?[v2MatchCard()+v2Verdict()+v2Timing()+sc(),v2Layout()+v2Cash()+v2Yield()+v2Sun(j,'Light today')+v2Pic()]:[v2View()+sc(),v2Sun(j,'Sun and sunset')+v2Next()];
-  const right=v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro());
-  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,(FLREADY?flPanel(j):'')+C[0]),c=v2Set(cR,right);if(b)v2SumFill(cL);if(c)v2SumFill(cR);
+  const right=v2RSw()+(v2RP()==='proj'?v2Proj(j):v2Sel()+v2Home()+(C[1]||v2Around().h+v2Metro()));
+  const a=v2Set(kp,v2Kp(j)),b=v2Set(cL,(FLREADY?flPanel(j):'')+C[0]),c=v2Set(cR,right);if(b)v2SumFill(cL);if(c)v2SumFill(cR);if(c&&v2RP()==='proj')v2PjShots();
   const st=$('#v2st'),fh=FLREADY?flPhone(j):'';v2Set(st,fh||v2Story(j));st.classList.toggle('fl',!!fh);   // phone: the buyer's layer, else the stop's points
   dirty=true;   // the callouts compare their words on the next frame
   v2Sub(base());v2AuLabel();
@@ -1075,11 +1193,20 @@ function v2Touch(){
 }
 
 // ---- clicks and keys of the new screen (the app's own handler still does [data-i], [data-pre], [data-m] and [data-xm]) ----
+// Projects: the card under the pointer is marked on the map
+addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('#v2R .v2pi'),k=b?b.dataset.v2pi:null;if(k!==V2.phov){V2.phov=k;dirty=true}});
 document.addEventListener('click',e=>{
   if(!v2On())return;
   const T=e.target,c=s=>T.closest(s);let el;
   if(V2.nvh&&!c('[data-nv]'))v2NavHint(false);
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
+  // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
+  if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
+  if(el=c('[data-v2pgo]')){V2.psel=null;stopTour();go(+el.dataset.v2pgo);return}
+  if(el=c('[data-v2pi]')){const k=el.dataset.v2pi;
+    if(el.dataset.go!=null){V2.psel=null;stopTour();go(+el.dataset.go)}
+    else{V2.psel=V2.psel===k?null:k;v2Render(shownL<0?cur:shownL,false);const b=[...document.querySelectorAll('#v2R [data-v2pi]')].find(x=>x.dataset.v2pi===k);if(b)b.focus({preventScroll:true})}
+    dirty=true;return}
   if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}
   // quiet map: a tap on a place's dot shows its tag for a while
   if(v2On()&&(el=c('#marks .mk .rt'))){const lb=el.closest('.mk').querySelector('.lb');if(lb&&lb.dataset.id){V2.peek={id:lb.dataset.id,t:performance.now()};dirty=true;clearTimeout(V2.peekT);V2.peekT=setTimeout(()=>{dirty=true},8100)}return}

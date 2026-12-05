@@ -132,6 +132,12 @@ function engAtlas(){
   const personal=L.v!=null?{kind:'personal',v:pc>=20?pv:null,v0:pv,conf:pc,n:market.n+L.n,N:market.N+L.N,miss:market.miss}:null;
   return {sc,market,personal,atlas:personal||market,gravity:pr.gravity,p:pr.p};
 }
+// any island project's Market Atlas (Asset 45 · Pulse 30 · Alpha 25), the same sum as 4503's, for the Projects list
+function engMarketOf(name){
+  const pr=engProject(name);if(!pr)return null;const ks=Object.keys(ENGM),sc={asset:pr.asset,pulse:pr.pulse,alpha:pr.alpha};
+  const ok=ks.filter(k=>sc[k].v!=null),tw=ok.reduce((a,k)=>a+ENGM[k],0),conf=Math.round(ks.reduce((a,k)=>a+ENGM[k]*sc[k].conf,0));
+  const v0=tw?ok.reduce((a,k)=>a+ENGM[k]*sc[k].v,0)/tw:null;return {v:conf>=20?v0:null,v0,conf};
+}
 // every island project's Gravity at the rail date, strongest first (the map's wells, the Growth lens's card)
 function engGravity(){
   const k=S.t.toFixed(3);if(engGravity.k===k)return engGravity.r;

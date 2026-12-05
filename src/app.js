@@ -655,7 +655,7 @@ function render(p){
   const C=LIVE.act?camLive(p):XF.C||camAt(p);S.cam=C;const x=lf(p),j=Math.round(x);
   const k=Math.min(TOP-1,Math.floor(x));S.rr=lg(L[k].rr,L[k+1].rr,ease(x-k));
   if(XF.C&&!LIVE.act){const [ce,cn]=camEN(C),O=j>=3?PI.unit.w:[0,0],dd=Math.hypot(ce-O[0],cn-O[1])*1.2;if(dd>S.rr)S.rr=Math.min(16000,Math.pow(1.15,Math.ceil(Math.log(dd)/Math.log(1.15))))}   // the free camera stays on the radar (steps of 15%: the map redraws only then)
-  conFill(C,j);placeHolo(C,j);v2Callouts(C,j);conYield();updMarks(C,j);updGeo(C,j);flDraw(C,j);drawCompass(C,j);updTele(C);
+  conFill(C,j);placeHolo(C,j);v2Callouts(C,j);conYield();updMarks(C,j);updGeo(C,j);flDraw(C,j);if(typeof v2PjMark==='function')v2PjMark(C);drawCompass(C,j);updTele(C);
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
