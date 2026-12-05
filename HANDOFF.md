@@ -658,6 +658,16 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (6 Dec, 00:15): Engine v2, step 2 (Growth and Value), on `layers` (48e5455 → dc031a3+), not live.** Raed: "Step 2 first".
+Growth: `flDrawFw` (filters.js) draws Forward vs its area at each island project's tallest building (violet above, slate below,
+pale near zero; size = cs_recent_sales_6m; dashed edge under 40% confidence; Timing chip where it has room, the phone shows 4503's
+only); its switch `fwd` ("Forward vs its area") is on by default in Growth; tapping a dot (`data-v2fw`) opens the project in the
+Projects column. Growth's four numbers: Forward, expected vs its area, Timing, its area's 12 months (4503's tower key). Value's four at
+the project and tower levels: value today AED/ft², paid vs fair, deals in profit, median ROI. A building's card is now a header +
+folding panels (`eng2Card`): Forward (range bar `eng2Range`), Look-alikes and stage (island look-alikes open in the list), Value and
+deals (A–E bar `eng2Deals`), Rating (parts, Gravity 10%, its test). Each lens opens its own panel first. Not done, waiting on Raed's
+price-source call: the Value map's price dots (fair price, paid-vs-fair tick, deals-in-profit ring). Test: sandbox `tst2.js`.
+
 **Latest (5 Dec, 23:10): Engine v2, step 1 (Creek Island), on `layers` (a99dbd4 → b529efb+), not live.** Raed shared the
 "Atlas Lens — Design Brief for Engine v2" doc (claude.ai artifact FVjw25LzpPrJNbif7x6Ce9) and said yes to step 1. The Lens reads
 `data/engine/creek-island-map.geojson` (the Atlas project's file, unchanged; 79 keys, 58 scored; engine 2.0.0-beta.2, data to 20 May

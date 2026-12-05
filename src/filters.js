@@ -870,13 +870,13 @@ function flDrawFw(C,P,B,j){
     for(const pr of ENG2.proj){const t=pr.tall,q=prj(C,[t.P[0],t.P[1],0]);if(q.front&&inLW(q.X,q.Y,8))V.push({pr,q})}
     const top=new Set([...V].sort((a,b)=>(b.pr.p.forward_score??-1)-(a.pr.p.forward_score??-1)).slice(0,qt||ph?1:3).map(v=>v.pr));
     for(const v of V.sort((a,b)=>((b.pr.n==='Creek Waters 2')-(a.pr.n==='Creek Waters 2'))||((b.pr.p.forward_score??-1)-(a.pr.p.forward_score??-1)))){
-      const p=v.pr.p,vs=p.forward_vs_area_pct,c=vs==null?'#64748b':vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',s=v.pr.tall.p.cs_recent_sales_6m||0,r=clamp(4+Math.sqrt(s)*1.3,4,12)*(ph?.85:1),lo=(p.forward_conf_pct||0)<40;
+      const p=v.pr.p,vs=p.forward_vs_area_pct,c=vs==null?'#64748b':vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',s=v.pr.tall.p.cs_recent_sales_6m||0,r=clamp(4+Math.sqrt(s)*1.3,4,12)*(ph?.55:1),lo=(p.forward_conf_pct||0)<40;
       const g=FL.fwp[n]||(FL.fwp[n]=flFwEl());n++;flShowEl(g);
       g.setAttribute('transform',`translate(${v.q.X.toFixed(1)},${v.q.Y.toFixed(1)})`);g.dataset.v2fw=v.pr.n;g.classList.toggle('home',v.pr.n==='Creek Waters 2');
       g._d.setAttribute('r',r.toFixed(1));g._d.style.fill=c;g._o.setAttribute('r',(r+3).toFixed(1));g._o.style.stroke=c;g._o.style.strokeDasharray=lo?'3 2.5':'';
       // the Timing chip beside the dot, where it has room (4503's project first); the dot's own box is taken
       let tm=p.timing&&p.timing!=='pending'?p.timing:'';const tt=tm?tm.toUpperCase()+(p.timing_basis==='rule'?' · R':''):'',tw=tt.length*6.1+8,tb={x:v.q.X+r+5,y:v.q.Y-6,w:tw,h:12};
-      if(tm&&!flFree(tb,B))tm='';if(tm)B.push(tb);B.push({x:v.q.X-r,y:v.q.Y-r,w:2*r,h:2*r});g._t.style.display=tm?'':'none';
+      if(tm&&(!flFree(tb,B)||(ph&&v.pr.n!=='Creek Waters 2')))tm='';   // a phone's small film: 4503's project's chip onlyif(tm)B.push(tb);B.push({x:v.q.X-r,y:v.q.Y-r,w:2*r,h:2*r});g._t.style.display=tm?'':'none';
       if(tm){g._t.setAttribute('class','tm '+tm.toLowerCase());g._tt.textContent=tt;g._tr.setAttribute('width',tw.toFixed(1));g._t.setAttribute('transform',`translate(${(r+5).toFixed(1)},-6)`)}
       let shown=false;
       if(v.pr.n==='Creek Waters 2'||top.has(v.pr)){const tx=`${(CISN[v.pr.n]||v.pr.n).toUpperCase()} · ${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'} · ${eng2Pt(vs)}`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
