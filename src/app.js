@@ -261,7 +261,7 @@ function sizeCanvas(c){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h
 const MK={};
 const ARR='<svg viewBox="0 0 22 22"><path d="M8 5l7 6-7 6"/></svg>';
 function line2(q){
-  if(MKT[q.id]){const m=MKT[q.id];return `AED ${fmI(m[0])}/ft²${m[1]!=null?` <em>${pct(m[1])}</em>`:''}`}
+  if(MKT[q.id]){const m=MKT[q.id];return `AED ${fmI(m[0])}/ft²${m[1]!=null?` <em class="${m[1]<0?'dn':'up'}">${pct(m[1])}</em>`:''}`}
   if(q.room)return `${q.dims} m · ${q.area.toFixed(1)} m²`;
   if(q.id==='unit')return 'Home · level 45';
   if(q.id==='harbour')return 'District · Emaar';
@@ -586,9 +586,9 @@ function drawRadar(ts){
     for(let i=0;i<MAP.runways.length;i++){const r=MAP.runways[i],ae=(r[0]+r[6])/2,an=(r[1]+r[7])/2,be=(r[2]+r[4])/2,bn=(r[3]+r[5])/2,ux=be-ae,uy=bn-an,ul=Math.hypot(ux,uy)||1,L2=range*2.2;
       const [x1,y1]=T(ae-ux/ul*L2,an-uy/ul*L2),[x2,y2]=T(be+ux/ul*L2,bn+uy/ul*L2);x.moveTo(x1,y1);x.lineTo(x2,y2)}x.stroke();x.setLineDash([])}
   if(fxOn('walk')&&range>500&&range<4000){x.strokeStyle='rgba(52,211,153,.6)';x.setLineDash([4,3]);[400,800].forEach(r=>{x.beginPath();x.arc(cx,cx,r*k,0,Math.PI*2);x.stroke()});x.setLineDash([])}
-  if(fxOn('riseset')){const D=day();ray(D.riseAz,R0,'rgba(245,165,36,.45)',1,[3,3]);ray(D.setAz,R0,'rgba(245,165,36,.45)',1,[3,3])}
+  if(fxOn('riseset')){const D=day();ray(D.riseAz,R0,'rgba(253,224,71,.45)',1,[3,3]);ray(D.setAz,R0,'rgba(253,224,71,.45)',1,[3,3])}
   if(fxOn('sunnow')){const s=sunSel();
-    if(s.el>-1){ray(s.az,R0,'rgba(245,165,36,.9)',1.4);const a=s.az*D2R;x.fillStyle=cv('--sun');x.beginPath();x.arc(cx+Math.sin(a)*(R0-7),cx-Math.cos(a)*(R0-7),4,0,Math.PI*2);x.fill()}}
+    if(s.el>-1){ray(s.az,R0,'rgba(253,224,71,.9)',1.4);const a=s.az*D2R;x.fillStyle=cv('--sun');x.beginPath();x.arc(cx+Math.sin(a)*(R0-7),cx-Math.cos(a)*(R0-7),4,0,Math.PI*2);x.fill()}}
   // facade normal at unit scale
   if(range<200){const a=(O[0]?259:FAC)*D2R,l=Math.min(R0*.8,R0);x.strokeStyle=cv('--lock');x.lineWidth=1.2;x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*l,cx-Math.cos(a)*l);x.stroke();
     x.fillStyle=cv('--lock');x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText(O[0]?'VIEW 259°':'FACADE 54°',cx+Math.sin(a)*l*.55+4,cx-Math.cos(a)*l*.55-4)}
@@ -605,7 +605,7 @@ function drawRadar(ts){
   }
   gravRadar(x,ts,T,cx,R0);
   // highlight from search
-  if(S.hl&&performance.now()-S.hl.t<4200){const q=PI[S.hl.id];if(q&&q.w){const [X,Y]=T(q.w[0],q.w[1]),ph=((ts/500)%1);x.strokeStyle=`rgba(245,165,36,${(1-ph).toFixed(2)})`;x.lineWidth=1.6;x.beginPath();x.arc(X,Y,4+ph*12,0,Math.PI*2);x.stroke()}}
+  if(S.hl&&performance.now()-S.hl.t<4200){const q=PI[S.hl.id];if(q&&q.w){const [X,Y]=T(q.w[0],q.w[1]),ph=((ts/500)%1);x.strokeStyle=`rgba(253,224,71,${(1-ph).toFixed(2)})`;x.lineWidth=1.6;x.beginPath();x.arc(X,Y,4+ph*12,0,Math.PI*2);x.stroke()}}
   // measuring line
   const M=S.meas;if(M.on&&M.a){const [ax,ay]=T(M.a.w[0],M.a.w[1]);x.fillStyle=cv('--sun');x.fillRect(ax-3,ay-3,6,6);
     if(M.b){const [bx,by]=T(M.b.w[0],M.b.w[1]);x.strokeStyle=cv('--sun');x.lineWidth=1.4;x.setLineDash([4,3]);x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();x.setLineDash([]);x.fillRect(bx-3,by-3,6,6)}}
@@ -695,7 +695,7 @@ function sunSec(j,id,title){
   if(j>=2)h+=rw('Sun on the home\'s glass',winTxt(D.glass),'Home 4503 is a west corner: the sun reaches it from early afternoon to sunset.',Mm('glass'));
   const pc=v=>(v/1440*100).toFixed(2)+'%',bar=(w,cl)=>w.map(r=>`<i class="${cl}" style="left:${pc(r[0])};width:${pc(r[1]-r[0])}"></i>`).join('');
   h+=`<div class="tl"><div class="bg"><i class="day" style="left:${pc(D.rise)};width:${pc(D.set-D.rise)}"></i>${j>=2?bar(D.glass,'gls'):''}</div><i class="nw" id="sunnw" style="left:${pc(t)}"></i><div class="ax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><input type="range" id="sunin" min="0" max="1439" step="1" value="${Math.round(t)}" aria-label="Time of day for the sun"></div>`;
-  if(j>=2)h+=`<div class="lg"><span><i style="background:rgba(245,165,36,.3)"></i>Daylight</span><span><i style="background:var(--sun)"></i>Sun on glass</span></div>`;
+  if(j>=2)h+=`<div class="lg"><span><i style="background:rgba(253,224,71,.3)"></i>Daylight</span><span><i style="background:var(--sun)"></i>Sun on glass</span></div>`;
   h+=`<div class="sunrd"><span id="sunrd" class="ck" ${Mm('sunNow')} role="button" tabindex="0">${sunTxt(s)}</span><button data-act="sunnow"${S.sunMin==null?' hidden':''}>Now</button></div>`;
   return sec(sid,'sun',title||'Sun today',`${fmT(D.rise)} / ${fmT(D.set)}`,h,['noaa','wsp','geo'],S.sunMin==null);
 }

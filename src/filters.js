@@ -38,7 +38,7 @@ function flArc(cx,cy,r,a0,a1){
 const FLW=[5,10,15].map(t=>t*80/1.3),FLD=10*450/1.4;   // metres: the minutes back to a straight line
 // price in five steps (AED/ft²) and the colours of the handover years (the mockup's)
 // value (design canvas, Map layers · 05): price against Creek Harbour in five classes, printed on the ground in dots; dot size is the price
-const FLVC={c2:['#4aa6d6','Much cheaper'],c1:['#8fd0f2','Cheaper'],n:['#c7d6e2','About the same'],w1:['#f5c96b','Dearer'],w2:['#f59e0b','Much dearer']},FLVK=['c2','c1','n','w1','w2'];
+const FLVC={c2:['#7A8BA3','Much cheaper'],c1:['#A2B0C2','Cheaper'],n:['#E9DCC6','About the same'],w1:['#FB923C','Dearer'],w2:['#EA580C','Much dearer']},FLVK=['c2','c1','n','w1','w2'];
 const flRef=()=>MKT.m_dch[0];
 const flVcl=p=>{const r=(p-flRef())/flRef()*100;return r<=-20?'c2':r<-5?'c1':r<=5?'n':r<20?'w1':'w2'};
 const flDotR=p=>Math.max(.8,Math.min(2.8,.8+(p-1100)/1500*2));
@@ -186,7 +186,7 @@ function flFocusList(){
       return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
-      return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#38e1ff',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
+      return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
         h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · gold tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
       const sh=P.blue?{dx:19,dy:-19,hb:[-19,19,26]}:{};
@@ -275,7 +275,7 @@ const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+
 // one dot pattern per district (its class colour, its price as the dot's size), flattened like the ground under the camera
 function flPxDefs(L,fl){
   if(!FL.pdf){FL.pdf=1;
-    for(const x of L){if(x.nh)continue;const col=x.isl?'#f5b83d':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:8,height:8,patternUnits:'userSpaceOnUse'});
+    for(const x of L){if(x.nh)continue;const col=x.isl?'#E9DCC6':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:8,height:8,patternUnits:'userSpaceOnUse'});
       p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}}
   const f=Math.max(.6,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
 }
@@ -290,7 +290,7 @@ function flVtag(){
 const flVchipW=(x,chg)=>{const nm=(FLNM[x.n]||x.n).toUpperCase(),de=x.dp?'DEMO':x.dc&&chg?'CHANGE DEMO':'',p=fmI(x.pr),cv=chg?x.ch():null;
   return Math.round(Math.max(20+nm.length*7.4+(de?de.length*6+16:0),16+p.length*8+44+(cv!=null?52:0))+8)};
 function flVtagSet(g,x,chg,cp){
-  const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#f5b83d':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls,!!cp].join('|');
+  const ref=!!x.isl,cls=ref?'ref':x.cls,col=ref?'#E9DCC6':FLVC[cls][0],cv=chg?x.ch():null,R=flRef(),rel=(x.pr-R)/R*100,k=[x.n,x.pr,cv,cls,!!cp].join('|');
   if(g._k===k)return;g._k=k;g.setAttribute('class','flvt '+cls+(cp?' cp':''));g.style.setProperty('--vc',col);
   const W=cp?flVchipW(x,chg):184,H=cp?34:62,p=fmI(x.pr);g._pl.setAttribute('width',W);g._pl.setAttribute('height',H);
   g._nm.textContent=(FLNM[x.n]||x.n).toUpperCase();g._de.textContent=x.dp?'DEMO':x.dc&&cv!=null?'CHANGE DEMO':'';g._de.setAttribute('x',W-9);
@@ -714,9 +714,9 @@ function flGlyphHead(k,mn,n,hosp){
     `<circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-width="1.5"></circle><g transform="translate(12.4,11.4) scale(1.08)" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${g}</g>`+
     (n?`<rect x="27" y="23" width="${10+String(n).length*7}" height="15" rx="7.5" fill="${c}" stroke="#0a1626" stroke-width="1.4"></rect><text x="${32+String(n).length*3.5}" y="34.2" text-anchor="middle" fill="#0a1626" style="font:700 11px Rajdhani,sans-serif">${n}</text>`:'')+`</svg>`;
 }
-function flGlyphField(cls){const c=cls==='ref'?'#f5b83d':FLVC[cls][0];let d='';for(let y=8;y<40;y+=6)for(let x=6;x<40;x+=6)d+=`<circle cx="${x}" cy="${y}" r="${cls==='c2'?1:cls==='c1'?1.3:cls==='n'?1.5:cls==='w1'?1.9:2.3}"></circle>`;
+function flGlyphField(cls){const c=cls==='ref'?'#E9DCC6':FLVC[cls][0];let d='';for(let y=8;y<40;y+=6)for(let x=6;x<40;x+=6)d+=`<circle cx="${x}" cy="${y}" r="${cls==='c2'?1:cls==='c1'?1.3:cls==='n'?1.5:cls==='w1'?1.9:2.3}"></circle>`;
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><clipPath id="fgc"><path d="M4 30 14 10 32 7 39 25 24 41z"></path></clipPath><path d="M4 30 14 10 32 7 39 25 24 41z" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="1.2"></path><g clip-path="url(#fgc)" fill="${c}">${d}</g></svg>`}
-function flGlyphGauge(yv){const c=yv>=FLYREF?'#38e1ff':'#fb923c',a=-135+270*FLYREF/10,p0=flPol(a,11),p1=flPol(a,18);
+function flGlyphGauge(yv){const c=yv>=FLYREF?'#FB923C':'#A2B0C2',a=-135+270*FLYREF/10,p0=flPol(a,11),p1=flPol(a,18);
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><line x1="21" y1="44" x2="21" y2="34" stroke="${c}" stroke-width="1.2"></line><circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".5"></circle>`+
     `<path d="${flArc(21,20,15,-135,135)}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2.6"></path><path d="${flArc(21,20,15,-135,-135+270*Math.min(yv/10,1))}" fill="none" stroke="${c}" stroke-width="2.6"></path>`+
     `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#f5b83d" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
@@ -744,7 +744,7 @@ function flCardHTML(d){
     const list=M.map((u,i)=>{const dr=u.dr,mn=dr?xmDrive(u.p.d):xmWalk(u.p.d);return `<button type="button" class="fgi" data-flact="mem:${i}"><span>${esc(u.p.n||'Unnamed '+FLK[k][0].toLowerCase())}</span><b>${mn} min${dr?' by car':''}</b></button>`}).join('');
     return flShell(c,`GROUP · ${M.length} ${FLN[k].toUpperCase()} TOGETHER`,`${FLN[k]} in one spot`,flGlyphHead(k,null,M.length),`<p class="fbs">Nearest first. Too close on screen to show apart; fan them out or zoom in.</p>`,list,
       `<div class="fbr">${flBtn(d.fan?'FANNED OUT':'FAN OUT ON MAP','fan',1)}</div>`+flNote('Names: OpenStreetMap. '+FLMIN))}
-  if(d.t==='dist'){const x=d.x,ref=!!x.isl,cls=ref?'ref':x.cls,c=ref?'#f5b83d':FLVC[cls][0],R=flRef(),rel=(x.pr-R)/R*100,cv=x.ch(),nm=FLNM[x.n]||x.n;
+  if(d.t==='dist'){const x=d.x,ref=!!x.isl,cls=ref?'ref':x.cls,c=ref?'#E9DCC6':FLVC[cls][0],R=flRef(),rel=(x.pr-R)/R*100,cv=x.ch(),nm=FLNM[x.n]||x.n;
     const kind=ref?'DISTRICT · THE REFERENCE':cls==='n'?'DISTRICT · ABOUT THE SAME AS CREEK HARBOUR':`DISTRICT · ${FLVC[cls][1].toUpperCase()} THAN CREEK HARBOUR`;
     const bar=ref?'':`<div class="fvb"><span>vs Creek H.</span><i><i style="${rel<0?'right':'left'}:50%;width:${Math.min(50,Math.abs(rel)).toFixed(0)}%;background:${c}"></i><i class="g"></i></i><b style="color:${c}">${rel>0?'+':'−'}${Math.abs(rel).toFixed(0)}%</b></div>`;
     const key=flBig(fmI(x.pr),'AED/FT² · MEDIAN',x.dp?'Price: DEMO':'Ready apartments · Jul–Oct 2026',c)+bar;
@@ -765,7 +765,7 @@ function flCardHTML(d){
     return flShell(c,kind,x.n,flGlyphTower(c),flBig(fmI(x.pr),'AED/FT² · ABOUT',`${x.s} sales · January–October 2026`,c)+bar,body,
       flNote('Registered sales, January–October 2026: the medians in the project’s fact sheet (October 2026). “About” weighs each bedroom’s median by its sales.')+
       `<div class="fbr"><a class="fbt" href="${CI.fs+x.fs}" target="_blank" rel="noopener">FACT SHEET</a></div>`)}
-  if(d.t==='yld'){const x=d.x,c=x.yv>=FLYREF?'#38e1ff':'#fb923c',nm=FLNM[x.n]||x.n;
+  if(d.t==='yld'){const x=d.x,c=x.yv>=FLYREF?'#FB923C':'#A2B0C2',nm=FLNM[x.n]||x.n;
     if(x.isl){const M=v2Money();
       return flShell(c,'YIELD · CREEK HARBOUR','Creek Harbour, resale',flGlyphGauge(x.yv),flBig(FLYREF.toFixed(2),'% GROSS','Resale · Q3 2026 · 294 deals',c),
         flKv('3-bed rent nearby',`AED ${fmI(M.rent)} a year`)+flKv('Service charge',`AED ${M.sc.toFixed(2)}/ft² a year`)+flKv('4503 at its price',`${M.gross.toFixed(1)}% gross · ${M.net.toFixed(1)}% net`),

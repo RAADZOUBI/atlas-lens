@@ -8,8 +8,8 @@ const V2={menu:'',j:-1,off:false,box:[],skip:new Set(),fold:new Set((()=>{try{co
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
 // the six lenses (Raed, 4 Dec: "build them all"; the plan: each lens sets the layers, the map's three points, the key and the cards;
 // the buyer's answers choose what comes first): the lens colour and its question
-const V2LQ={value:['#38e1ff','What is it worth?'],access:['#6f9cf0','How do I get around?'],living:['#22c58b','What is daily life like here?'],
-  light:['#facc15','How much sun, view and air?'],growth:['#fb923c','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
+const V2LQ={value:['#FB923C','What is it worth?'],access:['#6f9cf0','How do I get around?'],living:['#22c58b','What is daily life like here?'],
+  light:['#FDE047','How much sun, view and air?'],growth:['#8B5CF6','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
 // the layers each lens turns on, everything else off: the photo's marks, X-ray's and Bones' own (the Layers drawer still changes any of them)
 const V2LL={
   value:['icons','districts','prices','gravity','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],

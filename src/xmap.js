@@ -10,7 +10,7 @@ const XM={st:0,d:null,rd:[],cells:[],cm:[],po:[],sts:[],sel:null,metric:'life',p
 const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false,g:null,anim:null,tool:'hand',tw:null,spin:false,st:0};   // tool, tw, spin: the map tools (shell.js v2Nav)
 const XMET=['life','dens','asset','pulse','alpha','pop'];
 const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
-const XMC={life:[.133,.773,.545],dens:[.373,.878,1],asset:[.357,.549,1],pulse:[.961,.647,.141],alpha:[.655,.545,.98],pop:[1,.55,.45]};
+const XMC={life:[.133,.773,.545],dens:[.624,.714,.784],asset:[.984,.573,.235],pulse:[.769,.71,.992],alpha:[.545,.361,.965],pop:[.525,.937,.757]};   // the layer style's families (asset: the slate · sand · ember ramp in the shader)
 const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769,.549],[.655,.545,.98]];
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
@@ -359,13 +359,16 @@ function xmGrid(){
   const aC=new Float32Array(cells.length*4),aV=new Float32Array(cells.length*4),aV2=new Float32Array(cells.length*4);
   cells.forEach((c,i)=>{const [x,y]=xrS(c.e,c.n);aC.set([x,y,i,c.isl],i*4);aV.set([c.life/10,c.dens,c.asset/10,c.pulse/10],i*4);aV2.set([c.alpha/10,0,0,0],i*4)});
   for(const g of [tg]){g.setAttribute('aC',new T.InstancedBufferAttribute(aC,4));g.setAttribute('aV',new T.InstancedBufferAttribute(aV,4));g.setAttribute('aV2',new T.InstancedBufferAttribute(aV2,4));g.instanceCount=cells.length}
-  const pick=`float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
-    vec3 xmCol(float m){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.373,.878,1.):m<2.5?vec3(.357,.549,1.):m<3.5?vec3(.961,.647,.141):m<4.5?vec3(.655,.545,.98):vec3(1.,.55,.45);}`;
-  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0}};
+  // asset (the price grid): slate below Creek Harbour's own cells, sand about the same, ember above (Value, layer style)
+  const aIs=cells.filter(c=>c.isl),aRef=aIs.length?aIs.reduce((s,c)=>s+c.asset,0)/aIs.length/10:.5;
+  const pick=`uniform float uRef;float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
+    vec3 xmRamp(float v){float t=clamp((v-uRef)/.22,-1.,1.);return t<0.?mix(vec3(.914,.863,.776),vec3(.58,.64,.72),-t):mix(vec3(.914,.863,.776),vec3(.984,.573,.235),t);}
+    vec3 xmCol(float m,float v){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.624,.714,.784):m<2.5?xmRamp(v):m<3.5?vec3(.769,.71,.992):m<4.5?vec3(.545,.361,.965):vec3(.525,.937,.757);}`;
+  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0},uRef:{value:aRef}};
   const tm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-      float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0),xmCol(uMet),uMix);
+      float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0,xmVal(vV,vV2,uMet0)),xmCol(uMet,xmVal(vV,vV2,uMet)),uMix);
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
       vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
@@ -382,7 +385,7 @@ function xmGrid(){
   const cm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec4 vC;varying float vV,vZ;varying vec3 vW;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal||vV<.12)discard;
-      vec3 c=mix(xmCol(uMet0),xmCol(uMet),uMix);bool sel=abs(vC.z-uSelCell)<.5;
+      vec3 c=mix(xmCol(uMet0,vV),xmCol(uMet,vV),uMix);bool sel=abs(vC.z-uSelCell)<.5;
       float fc=1.-smoothstep(1200.,5200.,distance(vW,uCam));
       vec3 col=c*(.15+.9*vZ*vZ)*(.4+vV)*(.45+.55*fc)+(sel?vec3(1.,.9,.6)*1.2:vec3(0.));
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.6)*uDataA*(1.-smoothstep(4000.,6200.,d))*${LK2?'.6':'1.'},1.);   // the new look: columns quieter
@@ -493,7 +496,7 @@ function xmSelHTML(){
   const s=XM.sel;if(!s)return '';
   const H=xmHome(),dist=(x,y)=>Math.hypot(x-H.x,y-H.y),wk=d=>`${fmD(d)} · ${xmWalk(d)} min walk`,R2=(a,b)=>rw(a,b);
   const dm='<span class="xdm">DEMO</span>';
-  const bars=(o)=>`<div class="xsc">${[['Asset','mkt',o.asset,1],['Life','life',o.life,0],['Pulse','sun',o.pulse,1],['Alpha','move',o.alpha,1]].map(([n,c,v,d])=>
+  const bars=(o)=>`<div class="xsc">${[['Asset','mkt',o.asset,1],['Life','life',o.life,0],['Pulse','pls',o.pulse,1],['Alpha','grav',o.alpha,1]].map(([n,c,v,d])=>
     `<div style="--c:var(--${c})"><span>${n}${d?'':' <i>calculated</i>'}</span><i class="t"><b style="width:${(v*10).toFixed(0)}%"></b></i><b>${v.toFixed(1)}</b></div>`).join('')}</div>`;
   const cellAt=(x,y)=>{const [e,n]=xmW(x,y),c=XM.ckey&&XM.ckey[XM.ax(e,n).join(',')];return c};
   const lifeOf=c=>c?xmLife(c,S.buyer):null;
@@ -524,9 +527,9 @@ function xmSelHTML(){
 // the grid's colour scale with its numbers (the new look)
 function xmScale(){
   const k=XM.metric,c=XMC[k].map(v=>Math.round(v*255)).join(','),cap=XM.popCap,n=v=>Math.round(v).toLocaleString('en-US');
-  const R={life:['0','5','10'],dens:['0','1.25','2.5+'],asset:['1','5','10'],pulse:['1','5','10'],alpha:['1','5','10'],pop:cap?['0',n(cap/4),n(cap)+'+']:['','','']}[k];
-  const u={life:'Quality of life, 0 to 10 · calculated',dens:'Floor area ratio: floor area over land',asset:'Atlas score DEMO',pulse:'Atlas score DEMO',alpha:'Atlas score DEMO',pop:'People in a cell · WorldPop 2026'}[k];
-  return `<div class="xlg"><i style="background:linear-gradient(90deg,rgba(${c},.08),rgba(${c},.55) 55%,rgb(${c}))"></i><span>${R[0]}</span><span>${R[1]}</span><span>${R[2]}</span><b>${u}</b></div>`;
+  const R={life:['0','5','10'],dens:['0','1.25','2.5+'],asset:['Lower','Creek Harbour','Higher'],pulse:['1','5','10'],alpha:['1','5','10'],pop:cap?['0',n(cap/4),n(cap)+'+']:['','','']}[k];
+  const u={life:'Quality of life, 0 to 10 · calculated',dens:'Floor area ratio: floor area over land',asset:'Atlas score against Creek Harbour DEMO',pulse:'Atlas score DEMO',alpha:'Atlas score DEMO',pop:'People in a cell · WorldPop 2026'}[k];
+  return `<div class="xlg"><i style="background:${k==='asset'?'linear-gradient(90deg,#94a3b8,#e9dcc6 50%,#fb923c)':`linear-gradient(90deg,rgba(${c},.08),rgba(${c},.55) 55%,rgb(${c}))`}"></i><span>${R[0]}</span><span>${R[1]}</span><span>${R[2]}</span><b>${u}</b></div>`;
 }
 // the grid's metric, the way back to the stop, and what is loading
 function xmKeyHTML(){
