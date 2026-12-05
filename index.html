@@ -9634,6 +9634,13 @@ function v2Time(){
     rec:k===0?'Enter now':`${k===1?'Watch':'Wait'} for the turn${win?' · '+win:''}`};
 }
 function v2Timing(){
+  // Engine v2: the engine's learned Timing for Creek Waters 2 replaces the Lens's DEMO timing (DEMO comes off where the engine has the key)
+  if(ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;
+    if(!p)return v2c('Timing · when to buy',`<p class="v2nd">${ENG2.st===1?'Loading the engine\'s data.':'The engine\'s data could not load.'}</p>`);
+    const col={Buy:'#9ff0ff',Hold:'#94a3b8',Wait:'#ff8a7f'}[p.timing]||'#c7d6e2';
+    return v2c('Timing · when to buy <span class="v2calc e2">engine</span>',`<div class="v2tm ck" ${Mm(eng2Why(ENG2HOME,'timing'))} role="button" tabindex="0" aria-label="Timing: why" style="--vc:${col}"><b>${esc(p.timing||'pending')}</b><span>${esc(p.timing_basis||'')}</span>`+
+      `<em>Creek Waters 2 · the old rule says ${esc(p.timing_rule||'—')}<br>Forward ${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'} · ${eng2Pt(p.forward_vs_area_pct)} vs its area</em></div>`+
+      `<p class="v2n">Learned from past dates: in its test, Buy beat Wait by 10.3 pts over the next 12 months against the area (the old rule: 2.3 pts). Data to ${eng2Date()}.</p>`)}
   const T=v2Time();if(!T)return '';
   return v2c('Timing · when to buy <span class="v2demo">DEMO</span>',`<div class="v2tm ck" ${v2a('v2tim','Timing: how it is worked out')} style="--vc:${T.col}"><b>${T.lab}</b><span>${T.s.toFixed(1)}<small> / 10</small></span>`+
     `<em>Creek Harbour's prices: ${T.phase}<br>${T.rec}</em></div><div class="v2mic">`+
@@ -10128,7 +10135,7 @@ function v2KpL(L){
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','sun')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
-    return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
+    return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(ENG2.st!==0?(()=>{const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;return k('Timing',p?esc(p.timing||'pending'):'—',p?`${esc(p.timing_basis||'')} · Atlas Engine`:ENG2.st===1?'loading':'could not load',eng2Why(ENG2HOME,'timing'))})():T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
       (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmtH(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
   return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45PSF)}/ft² · 5 sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value','v2m_yield')+
