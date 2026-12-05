@@ -10976,7 +10976,7 @@ function gvStep(){
     GV.back={T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el};GV.fit=gvFit();GV.lk=gvLK();
     let d=(HROT-90)*D2R-XF.az;d=Math.atan2(Math.sin(d),Math.cos(d));GV.az=XF.az+d;   // north up, the short way round
     const P=GV.pend;GV.tw={t0:now,dur:GV_IN,a:Object.assign({},GV.back),b:P?gvKeep(gvAt(P.c[0],P.c[1],GV.fit.d/2.6)):{e:GV.fit.e,n:GV.fit.n,d:GV.fit.d}};
-    GV.ph='in';GDX.cv.hidden=false;GDX.el.hidden=false;
+    GV.ph='in';GDX.cv.hidden=false;GDX.el.hidden=false;if(typeof v2Mood==='function')v2Mood();
   }
   if(GV.ph==='in'){
     // first the camera turns north and looks straight down (the city flattens), then it rises; Gravity's map comes in on the way up
@@ -10984,7 +10984,7 @@ function gvStep(){
     XF.el=xl(A.el,GVEL,k1);XF.az=xl(A.az,GV.az,k1);XF.T=[xl(A.T[0],bx,k2),xl(A.T[1],by,k2),xl(A.T[2],0,k2)];XF.d=Math.exp(xl(Math.log(A.d),Math.log(B.d),k2));
     XF.C=xfMake();dirty=true;if(XR.city)XR.city.scale.z=Math.max(.002,1-k1);
     const m=clamp((k-.4)/.38,0,1);GV.M=m*m*(3-2*m);
-    if(k>=1){Object.assign(GV,{ph:'on',tw:null,e:B.e,n:B.n,d:B.d});gvApply();
+    if(k>=1){Object.assign(GV,{ph:'on',tw:null,e:B.e,n:B.n,d:B.d});gvApply();if(typeof v2Mood==='function')v2Mood();
       if(GV.pend){const d=GV.pend;GV.pend=null;GDX.sel=d;if(!(FL.tap&&FL.tap.x===d))flOpen({t:'gdx',x:d})}}
   }else if(GV.ph==='on'){
     const lk=gvLK();if(lk!==GV.lk){GV.lk=lk;GV.fit=gvFit();GV.tw=null;gvSet(GV)}   // the window changed: a column folded, the screen turned
