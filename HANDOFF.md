@@ -548,7 +548,7 @@ casings under the walk rings (`.flu`) and the Blue Line (`.flbg`) are dark inste
 heat-dot and district colours. Sandbox `tbn61.js <tag> desk|ipadL <file>` (env `Q`, default `?lens=growth`): Bones on, reads the
 plates' colours, one shot (Bones frames are slow in the sandbox: the shot has a 170 s timeout).
 
-## Real island data (branch `layers`, 4 Dec 2026) — not live
+## Real island data (branch `layers`, 4 Dec 2026) — live since 5 Dec (main d4c1360)
 Raed shared his Drive folder "Atlas — Creek Island, Dubai Creek Harbour" (owner r.zoubi@the-office.me; id
 1czztQhx3uhcEz8RIsG4Az_jkxqmaibrn): a sourced register of 2 Dec 2026 (Atlas-Creek-Island-Register.xlsx and CSVs: Projects,
 Sales-Medians-Jan-Oct-2026, Measured-Plans, Progress, Source-Index; creek_island_buildings.csv; island places; plus the 3D island model
@@ -566,7 +566,13 @@ stages). His go ("oky") for two steps:
   off); the other projects use OpenStreetMap footprints.
 - Sandbox `tci.js <tag> desk|phone <file>`: tower dots and chips, a tap on 4503's tower, the Home lens's value and money.
 
-## Where we stopped (4 Dec 2026)
+## Where we stopped (5 Dec 2026)
+
+**Latest (5 Dec, 10:35):** the real island data is **live** (Raed: "put it"): `main` = `layers` at d4c1360, published on Replit
+(deployment 7c40cea2). Checked live with sandbox `tlive65.js`: desktop 22 island tower dots and the 4503 chip (2,334), the story point
+"4503 · AED 2,100/ft² · value", the Home lens "4503 · value AED 3.26M" and "Gross yield 7.4%"; phone one dot (4503's tower); no page
+errors. Still DEMO: other districts' changes and yields, the supply wave and handovers, Timing. Next data ideas: rents by tower (yields),
+the island's measured plans (sizes by unit), places (76, 29 mapped) for the Living lens, real heights for Bones.
 
 **Latest (4 Dec, 19:35):** Bones without white graphics is **live** (Raed: "oky better", then "Put it live"): `main` = `layers` at
 b9c8799, published on Replit (deployment 7c40cea2). Checked live: the page serves the dark casings; sandbox `tlive62.js` (desktop,
