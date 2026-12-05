@@ -980,6 +980,8 @@ body.bn2 #gflt .flvw{stroke:#9a6b12}body.bn2 #gflt .flve{fill:#c8901e}
 /* price bars in Value's classes (slate · sand · ember); Creek Harbour, the reference, in sand: gold stays 4503's */
 .v2b.vc i{background:rgba(162,176,194,.08)}.v2b.vc i b{background:linear-gradient(90deg,rgba(162,176,194,.12),var(--bc));box-shadow:none}.v2b.vc em{color:var(--bc)}
 .v2b.vc.hi span,.v2b.vc.hi em{color:#e9dcc6}.v2b.vc.hi i{background:rgba(233,220,198,.12)}
+/* handover bars in Growth's lavender; 4503's year stays gold */
+.v2b.gr:not(.hi) i{background:rgba(196,181,253,.08)}.v2b.gr:not(.hi) i b{background:linear-gradient(90deg,rgba(196,181,253,.15),#c4b5fd);box-shadow:none}
 .v2tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
 .v2tile{padding:7px 10px 8px;background:rgba(56,225,255,.05);border:1px solid rgba(110,210,255,.14)}
 .v2tile p{margin:0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--v2l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1485,7 +1487,7 @@ body.xr2 #gflt .flsg .sh{fill:rgba(4,16,30,.78)}
 }
 #flwave{position:absolute;z-index:8;box-sizing:border-box;height:96px;background:rgba(6,16,28,.9);border:1px solid rgba(110,210,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
 #flwave[hidden]{display:none}
-#flwave .flwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 18px 0;white-space:nowrap;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#fb923c}
+#flwave .flwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 18px 0;white-space:nowrap;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
 #flwave .flwh>span{flex:none}
 #flwave .flwh em{margin-left:4px;padding:1px 4px;border:1px solid rgba(255,159,200,.5);font-style:normal;font-size:10px;color:#ff9fc8}
 #flwave .flwh b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;letter-spacing:.04em;text-transform:none;font-size:11.5px;color:#ffd98a}
@@ -9572,7 +9574,7 @@ function v2Trend(){
 function v2Supply(){
   const U=FLREADY?flSu():null,by={};if(U)for(const s of U)if(s.yr>=2026&&s.yr<=2029)by[s.yr]=(by[s.yr]||0)+s.u;
   const d=[2026,2027,2028,2029].map(y=>[String(y),by[y]||0,y===2027]);
-  return v2c('Supply ahead · 4 km <span class="v2demo">DEMO</span>',`<p class="v2s">Homes handing over a year on the building sites round 4503 · sites from OpenStreetMap, years and units DEMO</p>${U?v2bars(d,'v2tim','Homes handing over a year'):'<p class="v2n">Loading the sites…</p>'}<div class="v2rl">`+
+  return v2c('Supply ahead · 4 km <span class="v2demo">DEMO</span>',`<p class="v2s">Homes handing over a year on the building sites round 4503 · sites from OpenStreetMap, years and units DEMO</p>${U?v2bars(d,'v2tim','Homes handing over a year').replace(/class="v2b/g,'class="v2b gr'):'<p class="v2n">Loading the sites…</p>'}<div class="v2rl">`+
     v2r('v2tim','Sites with 4503',String(FLREADY?flWin():0),'handing over within 6 months of Dec 2027')+
     v2r('v2tim','Handovers against sales',`${supRatio(S.t).toFixed(1)}×`,'what the district sells in a year · 2.5× scores 0')+`</div>`);
 }
@@ -10062,7 +10064,7 @@ function flFocusList(){
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
       const fp=P.use==='flipper',n6=flWin();
-      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
+      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#C4B5FD',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
@@ -10089,12 +10091,12 @@ const FLX={
   dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
     h:'Downtown, by car',v:'15–20 min',s2:`Burj Khalifa ${fmD(PI.burj.d)} away · published drive times`}),
   sn:()=>{const me=v2Units().find(u=>u.no==='03'),lv=me.h21>=4?'high':me.h21>=3?'medium':'enough';
-    return {at:()=>PI.unit.p,col:'#facc15',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
+    return {at:()=>PI.unit.p,col:'#FDE047',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
       h:'Sun on the glass',v:`${me.h21.toFixed(1)} h`,s2:`21 March · a summer afternoon ${me.E.toFixed(1)} kWh/m²`}},
   vw:()=>({at:()=>PI.burj.p,col:'#f5c96b',t:'In the view · Burj Khalifa',s:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} · from level 45`,m:'p:burj',skip:'burj',
     h:'In the view',v:'Burj Khalifa',s2:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} from level 45`}),
   wd:()=>{const w=S.wx,b=w?w.wd:315,u=PI.unit,o=u.w||s2w(u.p[0],u.p[1]),q=w2s(o[0]+900*Math.sin(b*D2R),o[1]+900*Math.cos(b*D2R));
-    return {at:()=>[q[0],q[1],0],col:'#9fd8ff',t:w?`Wind · ${Math.round(w.ws)} km/h from the ${card(b)}`:'Wind · from the Gulf',s:w?`live · ${w.t.toFixed(0)}°C, feels ${w.f.toFixed(0)}°C`:'live weather is loading',m:'wx',
+    return {at:()=>[q[0],q[1],0],col:'#CBD5E1',t:w?`Wind · ${Math.round(w.ws)} km/h from the ${card(b)}`:'Wind · from the Gulf',s:w?`live · ${w.t.toFixed(0)}°C, feels ${w.f.toFixed(0)}°C`:'live weather is loading',m:'wx',
       h:'Wind now',v:w?`${Math.round(w.ws)} km/h ${card(b)}`:'—',s2:w?`live · ${w.t.toFixed(0)}°C`:'loading'}},
   fl:()=>{const ab=BN.above&&BN.above.length;return {at:()=>PI.unit.p,col:'#f5b83d',gold:1,t:'Your floor · level 45',s:`${H45Y} m up · west corner${ab?` · ${ab} towers above`:''}`,m:'h45Pos',skip:'bn:floor',
     h:'Your floor',v:'Level 45',s2:`${H45Y} m up · west corner`}}

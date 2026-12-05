@@ -185,7 +185,7 @@ function flFocusList(){
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
       const fp=P.use==='flipper',n6=flWin();
-      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#fb923c',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
+      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#C4B5FD',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
@@ -212,12 +212,12 @@ const FLX={
   dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
     h:'Downtown, by car',v:'15–20 min',s2:`Burj Khalifa ${fmD(PI.burj.d)} away · published drive times`}),
   sn:()=>{const me=v2Units().find(u=>u.no==='03'),lv=me.h21>=4?'high':me.h21>=3?'medium':'enough';
-    return {at:()=>PI.unit.p,col:'#facc15',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
+    return {at:()=>PI.unit.p,col:'#FDE047',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
       h:'Sun on the glass',v:`${me.h21.toFixed(1)} h`,s2:`21 March · a summer afternoon ${me.E.toFixed(1)} kWh/m²`}},
   vw:()=>({at:()=>PI.burj.p,col:'#f5c96b',t:'In the view · Burj Khalifa',s:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} · from level 45`,m:'p:burj',skip:'burj',
     h:'In the view',v:'Burj Khalifa',s2:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} from level 45`}),
   wd:()=>{const w=S.wx,b=w?w.wd:315,u=PI.unit,o=u.w||s2w(u.p[0],u.p[1]),q=w2s(o[0]+900*Math.sin(b*D2R),o[1]+900*Math.cos(b*D2R));
-    return {at:()=>[q[0],q[1],0],col:'#9fd8ff',t:w?`Wind · ${Math.round(w.ws)} km/h from the ${card(b)}`:'Wind · from the Gulf',s:w?`live · ${w.t.toFixed(0)}°C, feels ${w.f.toFixed(0)}°C`:'live weather is loading',m:'wx',
+    return {at:()=>[q[0],q[1],0],col:'#CBD5E1',t:w?`Wind · ${Math.round(w.ws)} km/h from the ${card(b)}`:'Wind · from the Gulf',s:w?`live · ${w.t.toFixed(0)}°C, feels ${w.f.toFixed(0)}°C`:'live weather is loading',m:'wx',
       h:'Wind now',v:w?`${Math.round(w.ws)} km/h ${card(b)}`:'—',s2:w?`live · ${w.t.toFixed(0)}°C`:'loading'}},
   fl:()=>{const ab=BN.above&&BN.above.length;return {at:()=>PI.unit.p,col:'#f5b83d',gold:1,t:'Your floor · level 45',s:`${H45Y} m up · west corner${ab?` · ${ab} towers above`:''}`,m:'h45Pos',skip:'bn:floor',
     h:'Your floor',v:'Level 45',s2:`${H45Y} m up · west corner`}}
