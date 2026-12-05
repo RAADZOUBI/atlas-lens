@@ -604,7 +604,7 @@ visual communication". His choices: "Build Gravity first" (then restyle the othe
   (7dcfe1b6-b702-4fd2-84c6-9cc3ec4d86b3.mp4 on the CDN). Seen: in X-ray the field competes with X-ray's own cyan ground grid; in
   Bones the project and height labels crowd it (both for the restyle step).
 
-## Gravity, all of Dubai from above (branch `layers`, 5 Dec 2026) — on the test branch, NOT live
+## Gravity, all of Dubai from above (branch `layers`, 5 Dec 2026) — replaced the same evening by the Gravity mood (below)
 Raed: "gravity should only be on 2D top view, because it should show full Dubai gravity", then shared his Atlas Drive root
 (1a41HDANygzaFrng45Ens9vyoPX1qmq11: the engine's seeds, the DLD exports of July 2026, area packs for JVC, Downtown, Business Bay, Creek Harbour).
 - His own architecture docs set the model: `12-ATLAS-GRAVITY-PREDICTION-CONTRACT.md` (Gravity = predictions: type, direction, probability,
@@ -626,7 +626,31 @@ Raed: "gravity should only be on 2D top view, because it should show full Dubai 
   find on the map), then the island. Story points gx1–gx3.
 - Sandbox `tgdx.js <tag> desk|phone|ipadL <file>`: city, a tap on the strongest well, Creek Harbour close in, a middle zoom.
 
+## Gravity, the fourth mood (branch `layers`, 5 Dec 2026, evening) — on the test branch, NOT live
+Raed on the map in the lens window: "no this is totally wrong!! this should be a mood like X-ray and Bones: when you click, the map becomes
+2D and changes colour, the camera moves and locks in 2D and the gravity results appear, no map over map".
+- A fourth mood button (Real · X-ray · Bones · Gravity, desktop footer and phone header; key G). `gvToggle` in `src/gdx.js`; `v2SetMood`,
+  `v2Mood`, `v2NavMode` (shell.js) know it; the Growth lens's Gravity switch is the mood's switch (`flToggle('grav')`); the story points and
+  the Gravity card's districts enter the mood and fly there (`gvFocus`, `gvPend` while the map of Dubai loads).
+- How it runs: on X-ray's free camera (XF). Phases in `GV.ph`: `wait` (X-ray covers the photo, `XR.kf` = 1/1.1 s instead of 2.1 s),
+  `in` (2.6 s: turn north up and tilt straight down over 38%, the X-ray city flattens, `XR.city.scale.z`; rise to all of Dubai from 20%;
+  Gravity's map fades in 40–78%), `on`, `out` (1.7 s: down first, the map fades out by 40%, then tilt back to where it was; then the mood
+  asked for: Real = `xrToggle(false)`, Bones = `bnMood(true)`). `xfLive()` is false while Gravity runs (X-ray's own input stays out).
+- One map: the canvas `#gdxc` covers the whole picture (under the glass columns too) and is drawn through the camera itself: world → screen
+  = principal point (G.ox+G.dw/2, G.oy+G.dh/2) + (e, −n) × focal/height (focal = KY·G.dh). Tested: `__lens.gdx().align` = [0,0] (canvas vs
+  `prj`), `north1km` = [0, −s·1000]. Once Gravity covers everything X-ray stops drawing (`XR.gh`, canvas hidden). body.gvm hides the
+  film's marks, callouts, radar, Bones' and the metro's labels, the window frame.
+- Locked 2D: drag pans, wheel / pinch / double-click / + − zoom (all Dubai ×0.7 to ×60), the compass = all of Dubai, the house = 4503's
+  island (0.16 px/m: the 22 project wells), 2D shown held; tilt, turn, 3D, hand, measure hidden (the hint points to X-ray and Bones).
+  Escape closes a card, then leaves; arrows pan. A flight on the film (`go`) leaves Gravity for Real first (`gvGo`).
+- Sandbox: `tgvm.js <tag> desk|phone|ipadL <file>` (enter, settle, card, Creek close in, compass, back to Real; prints `__lens.gdx()`),
+  `trgv.js <file>` (the transition recorded frame by frame: `__xrT` and `__lens.gv(true, ms)` pin both clocks).
+
 ## Where we stopped (5 Dec 2026)
+
+**Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
+on `layers` only, not live. Next: his review of the screenshots and the recording; then restyle the other layers; the real filter;
+Afile × Cfile.
 
 **Latest (5 Dec, afternoon, later):** Gravity is now a 2D map of all Dubai (Raed's ask), on `layers` only (0bbca77: the district
 card in two columns; the scale fits its space, top left on a phone); screenshots sent (desktop, Creek close-in, iPad card, phone). Next after
