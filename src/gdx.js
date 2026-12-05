@@ -57,7 +57,7 @@ function gdxEls(){
   try{GDX.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   const pos=e=>[e.clientX-el.getBoundingClientRect().left+LW.l,e.clientY-el.getBoundingClientRect().top+LW.t];
   for(const t of ['click','dblclick','pointerdown','pointermove','pointerup','wheel','touchstart','touchmove'])el.addEventListener(t,e=>e.stopPropagation());
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const [X,Y]=pos(e);GDX.ptr.set(e.pointerId,[X,Y]);
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const [X,Y]=pos(e);GDX.ptr.set(e.pointerId,[X,Y]);GDX.used=1;
     GDX.gest={x0:X,y0:Y,t0:performance.now(),moved:false,n:GDX.ptr.size};e.preventDefault()});
   el.addEventListener('pointermove',e=>{const [X,Y]=pos(e);
     if(!GDX.ptr.has(e.pointerId)){GDX.hov=gdxHit(X,Y);el.style.cursor=GDX.hov?'pointer':'grab';return}
@@ -113,7 +113,7 @@ function gdxFrame(ts,man){
   // the ground: the grid, bent towards the wells (recomputed when the view moves)
   if(GDX.k!==`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`){GDX.k=`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`;GDX.grid=gdxGrid()}
   x.lineCap='round';x.lineJoin='round';
-  for(let b=0;b<5;b++){x.strokeStyle=`rgba(${GDXC[b]},${(.05+.07*b).toFixed(3)})`;x.lineWidth=.6+.25*b;x.stroke(GDX.grid[b])}
+  for(let b=0;b<5;b++){x.strokeStyle=`rgba(${GDXC[b]},${(.075+.08*b).toFixed(3)})`;x.lineWidth=.6+.3*b;x.stroke(GDX.grid[b])}
   // the base map through the view's transform: coast, big roads, the metro (transport in thin neutral lines; the Blue Line dashed until it opens)
   x.save();x.setTransform(dp*s,0,0,-dp*s,dp*(LW.l+gdxW()/2-v.e*s),dp*(LW.t+gdxH()/2+v.n*s));
   x.lineWidth=1.1/s;x.strokeStyle='rgba(120,150,190,.42)';x.stroke(P.coast);
@@ -168,9 +168,12 @@ function gdxGrid(){
   for(let e=Math.floor(e0/st)*st;e<=e1;e+=st)line(e,n0,e,n1);for(let n=Math.floor(n0/st)*st;n<=n1;n+=st)line(e0,n,e1,n);
   return B;
 }
+// what the names must keep clear of: the key, the hint line, the map tools
+function gdxObst(ph){const B=[{x:LW.l+12,y:LW.b-12-(ph?30:84),w:ph?250:390,h:ph?30:84}];if(!ph&&!GDX.used)B.push({x:LW.l+8,y:LW.t+8,w:400,h:18});
+  const nv=$('#v2nav');if(nv&&nv.offsetParent){const r=nv.getBoundingClientRect(),a=$('#app').getBoundingClientRect();B.push({x:r.left-a.left-6,y:r.top-a.top-6,w:r.width+12,h:r.height+12})}return B}
 // names: the strongest pulls in view, then the biggest losses, then the one tapped or under the pointer; chips never overlap
 function gdxLabels(x,ph){
-  const B=[],L=[],inV=d=>{const X=gdxX(d.c[0]),Y=gdxY(d.c[1]);return X>LW.l+8&&X<LW.r-8&&Y>LW.t+8&&Y<LW.b-8};
+  const B=gdxObst(ph),L=[],inV=d=>{const X=gdxX(d.c[0]),Y=gdxY(d.c[1]);return X>LW.l+8&&X<LW.r-8&&Y>LW.t+8&&Y<LW.b-8};
   const up=GDX.Dk.filter(d=>d.s>0&&inV(d)).sort((a,b)=>b.ex-a.ex),dn=GDX.Dk.filter(d=>d.s<0&&inV(d)).sort((a,b)=>a.ex-b.ex);
   const pick=[...(GDX.sel&&!GDX.sel.isl?[GDX.sel]:[]),...(GDX.hov&&!GDX.hov.isl?[GDX.hov]:[]),...up.slice(0,ph?3:7),...dn.slice(0,ph?1:3)];
   const seen=new Set();x.textBaseline='middle';
@@ -191,25 +194,29 @@ function gdxLabels(x,ph){
     x.fillStyle='rgba(12,8,30,.86)';x.strokeStyle=q.n==='Creek Waters 2'?'#f5b83d':'rgba(196,181,253,.7)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,10):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
     x.fillStyle=q.n==='Creek Waters 2'?'#f5c96b':'#ddd6fe';x.textAlign='left';if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+10,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
     x.font='700 13px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle='#fff';x.textAlign='right';x.fillText(v,at.x+W-9,at.y+H/2+1)}
-  GDX.boxes=B;
+  GDX.boxes=B.filter(b=>b.h!==18);
 }
 // the live key and the scale, bottom left; the title, top left
 function gdxKey(x,ph){
   const l=LW.l+12,b=LW.b-12,pad=10;x.textAlign='left';x.textBaseline='alphabetic';
-  const lines=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan to ${DXB.asof} against 2025 · DLD`,'s'],['','k'],[`Predictions: low confidence until a newer DLD export (data to ${DXB.asof})`,'s']];
-  const W=ph?236:372,H=ph?30:84,y0=b-H;x.fillStyle='rgba(6,8,18,.82)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
-  let y=y0+18;for(const [t,k] of lines){
-    if(k==='t'){x.font='600 10px "IBM Plex Mono",monospace';x.fillStyle='#ece6ff';if(x.letterSpacing!==undefined)x.letterSpacing='1.4px';x.fillText(t,l+pad,y);if(x.letterSpacing!==undefined)x.letterSpacing='0px';y+=17}
-    else if(k==='s'){x.font='500 10.5px "IBM Plex Mono",monospace';x.fillStyle='#9aa8bc';x.fillText(t,l+pad,y);y+=16}
+  const L=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025 · DLD`,'s'],['','k'],[`Predictions: low confidence until a newer DLD export`,'s']];
+  const fT='600 10px "IBM Plex Mono",monospace',fS='500 10.5px "IBM Plex Mono",monospace';let W=0;
+  for(const [t,k] of L){x.font=k==='t'?fT:fS;W=Math.max(W,k==='k'?318:x.measureText(t).width+(k==='t'?t.length*1.4:0))}
+  W=Math.ceil(W+2*pad);const H=ph?30:84,y0=b-H;x.fillStyle='rgba(6,8,18,.84)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
+  GDX.boxes.push({x:l,y:y0,w:W,h:H});
+  let y=y0+18;for(const [t,k] of L){
+    if(k==='t'){x.font=fT;x.fillStyle='#ece6ff';if(x.letterSpacing!==undefined)x.letterSpacing='1.4px';x.fillText(t,l+pad,y);if(x.letterSpacing!==undefined)x.letterSpacing='0px';y+=17}
+    else if(k==='s'){x.font=fS;x.fillStyle='#9aa8bc';x.fillText(t,l+pad,y);y+=16}
     else{const cx=l+pad+9,cy=y-4;const g=x.createRadialGradient(cx,cy,0,cx,cy,9);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(196,181,253,.7)');g.addColorStop(1,'rgba(139,92,246,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,9,0,Math.PI*2);x.fill();
-      x.font='500 10.5px "IBM Plex Mono",monospace';x.fillStyle='#ddd6fe';x.fillText('gaining share',l+pad+24,y);
+      x.font=fS;x.fillStyle='#ddd6fe';x.fillText('gaining share',l+pad+24,y);
       const c2=l+pad+148;x.strokeStyle='rgba(190,200,215,.55)';x.beginPath();x.arc(c2,cy,7,0,Math.PI*2);x.stroke();x.beginPath();x.arc(c2,cy,3.5,0,Math.PI*2);x.stroke();
       x.fillStyle='#b8c4d4';x.fillText('losing share · size = deals',c2+14,y);y+=16}}
-  // scale bar
-  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=70)||20,Lp=km*1000*GDX.v.s,sx=LW.r-24-Lp,sy=LW.b-18;
+  // the scale, bottom right (left of the map tools when they sit there)
+  const nv=$('#v2nav'),nr=nv&&nv.offsetParent?nv.getBoundingClientRect():null,rx=nr&&nr.left<LW.r&&nr.bottom>LW.b-60?Math.min(LW.r,nr.left)-12:LW.r-24;
+  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=70)||20,Lp=km*1000*GDX.v.s,sx=Math.max(l+W+16,rx-Lp),sy=LW.b-18;
   x.strokeStyle='rgba(226,232,255,.6)';x.lineWidth=1;x.beginPath();x.moveTo(sx,sy-4);x.lineTo(sx,sy);x.lineTo(sx+Lp,sy);x.lineTo(sx+Lp,sy-4);x.stroke();
   x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(226,232,255,.75)';x.textAlign='center';x.fillText(`${km} KM`,sx+Lp/2,sy-6);
-  if(!ph){x.textAlign='left';x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(154,168,188,.8)';x.fillText('DRAG TO MOVE · SCROLL OR PINCH TO ZOOM · TAP AN AREA',LW.l+14,LW.t+20)}
+  if(!ph&&!GDX.used){x.textAlign='left';x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(154,168,188,.8)';x.fillText('DRAG TO MOVE · SCROLL OR PINCH TO ZOOM · TAP AN AREA',LW.l+14,LW.t+20)}
 }
 // the district's card: its money flow, then its Gravity prediction in the contract's fields
 function gdxCard(d){
@@ -239,3 +246,6 @@ function gdxStory(k){
     s:`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025`,h:k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow',v,s2:`${d.nm} · its share of Dubai's deals`}
 }
 function gdxFocus(d){if(!GDX.v)return;GDX.sel=d;GDX.v.e=d.c[0];GDX.v.n=d.c[1];GDX.v.s=Math.max(GDX.v.s,GDX.fit?GDX.fit.s*2.2:.02);GDX.k=''}
+// the Gravity card's districts: tap one to find it on the map (and open its card)
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-gdxd]');if(!r)return;const D=gdxData();if(!D)return;
+  const d=D.find(x=>x.en===r.dataset.gdxd);if(d&&GDX.on){gdxFocus(d);flOpen({t:'gdx',x:d})}});

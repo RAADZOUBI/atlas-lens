@@ -753,13 +753,16 @@ function v2Dist(){
   return v2c('Distances from 4503',`<p class="v2s">As the crow flies from level 45, with the bearing</p><div class="v2rl">`+
     ids.map(([id,n])=>{const q=PI[id];return q&&q.d!=null?`<div class="v2r ck" ${v2a('p:'+id)}><span>${esc(n)}</span><b>${fmD(q.d)}${q.ax?' ≈':''}</b><small>${fmB(q.b)}</small></div>`:''}).join('')+`</div>`);
 }
-// Gravity: the island's projects by where committed money is going (engine.js); 4503's tower always in the list
+// Gravity: where money is moving in Dubai (the districts, gdx.js), then the island's projects (engine.js); 4503's tower always in the list
 function v2Gravity(){
-  const R=engGravity(),hm=R.find(x=>x.n==='Creek Waters 2'),L=R.slice(0,5);if(!L.includes(hm))L.push(hm);
-  const no=hm.g.sig.filter(g=>g.v==null).map(g=>g.n.toLowerCase());
-  return v2c(`Gravity · where money is going <span class="v2calc">calculated</span>`,`<p class="v2s">Committed money arriving before the price moves: the island's 22 projects at the rail date. On the map the deeper wells pull harder.</p><div class="v2gl">`+
+  const R=engGravity(),hm=R.find(x=>x.n==='Creek Waters 2'),L=R.slice(0,3);if(!L.includes(hm))L.push(hm);
+  const Dd=DXB.d.filter(r=>r[6]),inn=Dd.slice().sort((a,b)=>b[4]-a[4]).slice(0,5),out=Dd.slice().sort((a,b)=>a[4]-b[4]).slice(0,3),pc=v=>v==null?'':`${v>=0?'+':'−'}${Math.round(Math.abs(v)*100)}%`;
+  const row=(r,up)=>`<div class="ck${up?'':' dn'}" data-gdxd="${esc(r[0])}" role="button" tabindex="0" aria-label="${esc(r[1])} on the Gravity map"><em>${up?'▲':'▼'}</em><span>${esc(r[1])}<small>${fmI(r[3])} deals to ${DXB.asof} · ${r[4]>=0?'+':'−'}${fmI(Math.abs(r[4]))} on its share</small></span><i><b style="width:${Math.round(Math.min(1,Math.sqrt(Math.abs(r[4])/Math.abs((up?inn:out)[0][4])))*100)}%"></b></i><strong>${pc(r[5])}</strong></div>`;
+  return v2c(`Gravity · where money is going <span class="v2calc">calculated</span>`,`<p class="v2s">Each district's share of Dubai's deals, 1 Jan–${DXB.asof} against 2025 (DLD). Tap one to find it on the map.</p>`+
+    `<p class="v2gh">Moving in</p><div class="v2gl">${inn.map(r=>row(r,1)).join('')}</div><p class="v2gh">Moving out</p><div class="v2gl">${out.map(r=>row(r,0)).join('')}</div>`+
+    `<p class="v2gh">Creek Island · the projects</p><div class="v2gl">`+
     L.map(x=>{const i=CI.p.findIndex(y=>y[0]===x.n),h=x.n==='Creek Waters 2';return `<div class="ck${h?' hi':''}" ${v2a('gv'+i,`Gravity of ${x.n}`)}><em>${x.rk}</em><span>${esc(CISN[x.n]||x.n)}${h?' · 4503':''}<small>${esc(gvWhy(x))}</small></span><i><b style="width:${Math.round((x.g.v0||0)*10)}%"></b></i><strong>${engFmt(x.g)}</strong></div>`}).join('')+
-    `</div><p class="v2n">Confidence ${hm.g.conf}%: ${hm.g.n} of ${hm.g.N} signals.${no.length?` Not in yet: ${no.join(', ')}.`:''}</p>`);
+    `</div><p class="v2n">Districts: the engine's DLD data to ${DXB.asof}, so their predictions carry low confidence. Projects: confidence ${hm.g.conf}%, ${hm.g.n} of ${hm.g.N} signals.</p>`);
 }
 // each lens's cards: [left column, right column] (the right one opens with what was tapped and home 4503)
 function v2LensCards(L,j){
