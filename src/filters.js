@@ -178,7 +178,7 @@ function flFocusList(){
   const P=flPlan(),F=P&&flSel(P);if(!F||!F.focus.length)return null;
   return F.focus.map(f=>{
     if(f.x){const c=FLX[f.x];if(!c)return null;const o=c();return o&&'gdx' in o?o:o&&Object.assign(o,{nc:1})}   // no tap card: they open their data card (the map's own points open on the map)
-    if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
+    if(f.px)return {at:()=>PI.m_dch.p,col:'#E9DCC6',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
       h:'Creek Harbour · AED/ft²',v:fmI(MKT.m_dch[0])};
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
@@ -187,7 +187,7 @@ function flFocusList(){
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
-        h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · gold tick on every gauge'}}
+        h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · sand tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
       const sh=P.blue?{dx:19,dy:-19,hb:[-19,19,26]}:{};
       return {at:v2FestP,...sh,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
@@ -279,7 +279,7 @@ function flPxDefs(L,fl){
       p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}}
   const f=Math.max(.6,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
 }
-// a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its gold tick
+// a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its sand tick
 function flVtag(){
   const g=flSv('g',{class:'flvt'}),ld=flSv('line',{class:'ld'}),dt=flSv('circle',{class:'dt',r:2.6}),pl=flSv('rect',{class:'pl',width:184,height:62}),
     dm=flSv('polygon',{class:'dm',points:'10,7 15,12 10,17 5,12'}),nm=flSv('text',{class:'nm',x:21,y:15.5}),de=flSv('text',{class:'de',x:175,y:15.5}),
@@ -387,7 +387,7 @@ function flDrawGv(){}   // Gravity draws itself as a mood (gdx.js)
 const flGlyphGrav=()=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none"><path d="M3 18c8 0 10 2 13 9s3 9 5 9 2-2 5-9 5-9 13-9" stroke="#c4b5fd" stroke-width="1.4"/><path d="M3 12c9 0 12 2 15 7m6 0c3-5 6-7 15-7" stroke="#e2e8ff" stroke-opacity=".5" stroke-width="1"/><circle cx="21" cy="34" r="3.2" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#a78bfa" fill-opacity=".3"/></svg>`;
 const FLGVI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="gw" d="M1 9c5 0 6 1 8 5s2 5 3 5 1-1 3-5 3-5 8-5"></path><circle class="gc" cx="12" cy="17" r="2.2"></circle></svg>';
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
-// a gold tick at Creek Harbour's 5.56% on every one; cyan above Creek Harbour, orange below
+// a sand tick at Creek Harbour's 5.56% on every one; ember above Creek Harbour, slate below (layer style)
 const flGr=yv=>Math.max(10,Math.min(30,11+(yv-4)*4.2));
 const flGaugeH=(Y,r)=>Math.round(Math.max(r+8,Math.min(34+r,Y-LW.t-r-14)));
 function flGauge(){
@@ -769,7 +769,7 @@ function flCardHTML(d){
     if(x.isl){const M=v2Money();
       return flShell(c,'YIELD · CREEK HARBOUR','Creek Harbour, resale',flGlyphGauge(x.yv),flBig(FLYREF.toFixed(2),'% GROSS','Resale · Q3 2026 · 294 deals',c),
         flKv('3-bed rent nearby',`AED ${fmI(M.rent)} a year`)+flKv('Service charge',`AED ${M.sc.toFixed(2)}/ft² a year`)+flKv('4503 at its price',`${M.gross.toFixed(1)}% gross · ${M.net.toFixed(1)}% net`),
-        flNote('Gross yield: resale data, Q3 2026. Rents: Creek Crescent, 3 beds. Service charges: fäm Properties (RERA index). Gold tick on every gauge: this 5.56%.'))}
+        flNote('Gross yield: resale data, Q3 2026. Rents: Creek Crescent, 3 beds. Service charges: fäm Properties (RERA index). Sand tick on every gauge: this 5.56%.'))}
     return flShell(c,`YIELD · ${nm.toUpperCase()}`,nm,flGlyphGauge(x.yv),flBig(x.yv.toFixed(1),'% GROSS','DEMO',c),
       flKv('vs Creek Harbour',`${x.yv>=FLYREF?'+':'−'}${Math.abs(x.yv-FLYREF).toFixed(1)} pts`,{demo:1})+flKv('Price',`AED ${fmI(x.pr)}/ft²`,{demo:x.dp})+flAdd('Rents','Ejari'),
       flNote('DEMO yields, to add from Ejari rents and DLD sales. Creek Harbour’s 5.56% is real.'))}
@@ -843,8 +843,8 @@ const flIc=(k,mn)=>`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" 
 const flSwatch=k=>{const r={c2:1,c1:1.45,n:1.55,w1:2,w2:2.6}[k],c=FLVC[k][0];let d='';for(let y=3.5;y<16;y+=7)for(let x=3.5;x<46;x+=7)d+=`<circle cx="${x}" cy="${y}" r="${r}"></circle>`;
   return `<span><svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><rect width="46" height="16" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".5"></rect><g fill="${c}">${d}</g></svg>${{c2:'−20%',c1:'−5',n:'±5',w1:'+5',w2:'+20%'}[k]}</span>`};
 const flLegend=()=>`<div class="flx"><div class="flht" role="img" aria-label="Dots: much cheaper, cheaper, about the same, dearer, much dearer than Creek Harbour">${FLVK.map(flSwatch).join('')}</div>`+
-  `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (gold). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
-const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Gold tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Cyan above it, orange below. Other districts DEMO</small></div>`;
+  `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (sand). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
+const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Sand tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Ember above it, slate below. Other districts DEMO</small></div>`;
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
