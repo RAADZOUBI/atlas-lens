@@ -37,6 +37,7 @@ const v2el=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id
 const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`:''}>${label}</button>`;
 
 function v2Init(){
+  eng2Load();
   if(!LK2)return;
   document.body.classList.add('lk2');document.body.dataset.lens=V2.lens;
   const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap';document.head.append(fl);
@@ -342,7 +343,7 @@ const V2SH={asset:'The engine\'s thirteen Asset signals (supply and capital), ea
 const V2SS={asset:['cifs','wg'],life:['osm','ktblue'],pulse:['cifs'],alpha:['cifs','ktblue','osm'],gravity:['cifs','ktblue','osm']};
 const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthly release is fresh for 45 days, a quarterly one for 123). As in Atlas Engine v2: 40% and over shown; 20–40%: low confidence; under 20%: pending.';
 const v2Cf=s=>`${s.v==null?'Pending':engFmtH(s)+' / 10'}`;
-const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
+const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''}${s.N?` · ${s.n} of ${s.N} signals`:s.eng?' · Atlas Engine':''}`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
 const V2SCC={asset:'#FB923C',life:'#22C58B',pulse:'#C4B5FD',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
 const v2SigX=(s,k)=>`<div class="v2sx"${k?` style="--sc:${V2SCC[k]}"`:''}>${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
@@ -357,10 +358,23 @@ MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=
     ['Market Atlas',`${f(A.market)} · confidence ${A.market.conf}%`],['Life · 30% of Personal',`${f(A.sc.life)} · confidence ${A.sc.life.conf}%`],['Personal Atlas · 70% Market + 30% Life',A.personal?`${f(A.personal)} · confidence ${A.personal.conf}%`:'needs the buyer: the five questions']]},
   h:'Atlas Engine v2 (agreed 5 Dec 2026): Market Atlas = Asset 45% + Pulse 30% + Alpha 25%, no buyer needed; Personal Atlas = 70% Market Atlas + 30% Life, for the buyer who answered. Each over the scores that are not pending (20% confidence and over); its confidence is the parts\' confidence, weighted the same way. Gravity counts only inside Alpha (10% until it passes a backtest). Fear & Greed, macro, geopolitical and seasonal multipliers have no data yet and count as 1.',
   n:V2CFN,s:['cifs','wg','osm','ktblue']};
+// Engine v2: once the engine's file is in, these cards show its numbers, its field meanings, its test results and its sources
+const v2E2=()=>ENG2.st===2;
+for(const k of ['asset','pulse','alpha','gravity']){const m=MET['v2sc_'+k],L={g:m.g,p:m.p,x:m.x,r:m.r,h:m.h,n:m.n,s:m.s},W=()=>MET[eng2Why(ENG2HOME,k)];
+  Object.defineProperties(m,{g:{get:()=>v2E2()?'eng':L.g},p:{get:()=>v2E2()?`Creek Waters 2 · data to ${eng2Date()}`:L.p},x:{get:()=>v2E2()?()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}</p>`:L.x},
+    r:{get:()=>v2E2()?W().r:L.r},h:{get:()=>v2E2()?W().h:L.h},n:{get:()=>v2E2()?W().n:L.n},s:{get:()=>v2E2()?W().s:L.s}})}
+{const m=MET.v2sc_atlas,L={g:m.g,r:m.r,h:m.h,n:m.n,s:m.s};
+  Object.defineProperties(m,{g:{get:()=>v2E2()?'eng':L.g},
+    r:{get:()=>v2E2()?()=>{const A=engAtlas(),f=s=>s.v==null?'pending':engFmt(s);return [...['asset','pulse','alpha'].map(k=>[`${ENGN[k]} · ${Math.round(ENGM[k]*100)}% of Market`,`${f(A.sc[k])} · confidence ${A.sc[k].conf}%`]),
+      ['Market Atlas · the engine',`${f(A.market)} · confidence ${A.market.conf}%`],['Gravity · 10% of Alpha, not yet passed its test',`${f(A.gravity)} · confidence ${A.gravity.conf}%`],
+      ['Life · 30% of Personal · the Lens\'s, from the buyer\'s answers',`${f(A.sc.life)} · confidence ${A.sc.life.conf}%`],['Personal Atlas · 70% Market + 30% Life',A.personal?`${f(A.personal)} · confidence ${A.personal.conf}%`:'needs the buyer: the five questions'],
+      ['Data',`to ${eng2Date()} · engine ${esc((ENG2.atlas||{}).engine_version||'')}`]]}:L.r},
+    h:{get:()=>v2E2()?esc(ENG2.fields.market_atlas||'')+' The Personal Atlas adds the Lens\'s Life score (30%) once the buyer has answered: the engine does not score Life yet.':L.h},
+    n:{get:()=>v2E2()?'The Lens shows the engine\'s numbers as they are. '+esc((ENG2.atlas||{}).disclaimer||''):L.n},s:{get:()=>v2E2()?['eng2','eng2h']:L.s}})}
 // each island project's Gravity (the Growth lens's list, the wells' chips and the story points open these)
-CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,g:'calc',p:'at the rail date',
+CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,get g(){return v2E2()?'eng':'calc'},get p(){return v2E2()?`data to ${eng2Date()}`:'at the rail date'},
   v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g,'gravity'),
-  r:()=>r().g.sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}`:`no data yet · needs ${esc(g.need)}`]),h:V2SH.gravity,n:V2CFN,s:V2SS.gravity}});
+  r:()=>r().g.sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}`:`no data yet · needs ${esc(g.need)}`]),get h(){return v2E2()?esc(ENG2.fields.gravity||''):V2SH.gravity},get n(){return v2E2()?'A project score from the Atlas Engine, the same on each of the project\'s buildings.':V2CFN},get s(){return v2E2()?['eng2','eng2h']:V2SS.gravity}}});
 for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
   r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],
     ['Sun on 21 March',`${x.h21.toFixed(1)} h · ${x.h21>=4?'high':x.h21>=3?'medium':x.h21>=1.5?'meets the minimum':'below the standard'} · ${x.need.toFixed(1)}`],
@@ -376,17 +390,19 @@ function v2Scores(j){
     (v==null?'':`<circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-opacity="${op(s)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/>`)+
     `</svg><b>${v==null?'—':engFmtH(s)}</b></span><span>${n}</span><small class="cf ${engShow(s.conf)}">${s.conf}%</small></button>`}).join('');
   const has=a.sig.filter(g=>g.v!=null),no=a.sig.filter(g=>g.v==null);
-  const mic=has.map(g=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${esc(g.n)}<em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}${g.fresh?'':' · not fresh'}</small></div>`).join('')+
+  // the engine's scores carry no signal list in the Lens yet (its score inputs are in the engine zip): the score, its confidence, Why
+  const mic=a.eng?`<p class="v2nd">${V2SN[k]} from the Atlas Engine: ${a.v==null?`pending${a.v0!=null?' ('+a.v0.toFixed(1)+')':''}`:engFmt(a)} · confidence ${a.conf}%${a.conf<40?' · '+eng2Lab(a.conf):''}. `+
+      (A.eng?`The signals behind it are in the engine's score inputs, not in the Lens yet. <button type="button" class="v2lnk" ${Mm(eng2Why(ENG2HOME,k))}>Why ▸</button>`:ENG2.st===1?'Loading the engine\'s data.':'The engine\'s data could not load.')+`</p>`:has.map(g=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${esc(g.n)}<em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}${g.fresh?'':' · not fresh'}</small></div>`).join('')+
     (k==='life'&&!has.length?`<p class="v2nd">Life is the buyer against the home: it needs the buyer's answers. <button type="button" class="v2lnk" data-v2act="match">Answer the five questions ▸</button></p>`:'')+
     (no.length?`<p class="v2nx ck" ${v2a('v2sc_'+k,'The signals still missing and the data each needs')}><b>Not in yet · ${no.length}</b> ${no.map(g=>esc(g.n.toLowerCase())).join(' · ')}</p>`:'');
   const G=A.gravity,gr=engGravity().find(x=>x.n==='Creek Waters 2'),me=v2Units().find(u=>u.no==='03'),at=A.atlas;
   const why=at.v==null?'Most signals are not in yet.':at.kind==='market'?'no buyer needed · answer the five questions for the Personal Atlas':'for this buyer';
-  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmtH(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'pending':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
-      `<small>${at.kind==='personal'?'Personal Atlas · 70% Market + 30% Life':'Market Atlas · Asset 45 · Pulse 30 · Alpha 25'} · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
+  return v2c(`Atlas score · 4503 ${A.eng?'<span class="v2calc e2">engine</span>':ENG2.st!==0?'<span class="v2calc">pending</span>':'<span class="v2calc">calculated</span>'}`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmtH(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'pending':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
+      `<small>${at.kind==='personal'?'Personal Atlas · 70% Market + 30% Life':'Market Atlas · Asset 45 · Pulse 30 · Alpha 25'} · ${at.N?`${at.n} of ${at.N} signals`:A.eng?`Atlas Engine · data to ${eng2Date()}`:ENG2.st===1?'loading the engine\'s data':'the engine\'s data could not load'}${why?' · '+why:''}</small></div>`+
     `<div class="v2rings">${rings}</div><div class="v2mic" style="--v2c:${V2SCC[k]}"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
     `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmtH(G)}</strong></div>`+
     `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+
-    `<p class="v2n">Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
+    `<p class="v2n">${A.eng?`Atlas Engine ${esc((ENG2.atlas||{}).engine_version||'')} · data to ${eng2Date()}. Life is the Lens's own, from the buyer's answers. Tap a ring for its detail.`:'Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.'}${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
 }
 // level 45: the eight homes, scored
 function v2Floor(){
@@ -665,24 +681,37 @@ const V2PJL={city:'Areas · Dubai',district:'Projects · Creek Island',project:'
 function v2PjItems(j){
   const g=v2G(j),A=[],P=engPeers(),tw=n=>{const p=P.find(q=>q.n===n),x=ciGet(n);return p&&x?{k:'v',P:p.p,h:x[3]*3.7}:null};
   if(g==='city'){
-    const isl=CI.p.map(x=>engMarketOf(x[0])).filter(m=>m&&m.v0!=null),ch=isl.reduce((a,m)=>a+m.v0,0)/Math.max(1,isl.length),geo=FLREADY?flPx():null;
+    const geo=FLREADY?flPx():null;
     for(const n of ['Creek Harbour',...Object.keys(FLPX)]){
       const e=n==='Creek Harbour'?[MKT.m_dch[0],MKT.m_dch[1],'']:FLPX[n];if(e[2]==='n')continue;
       const c=typeof e[1]==='string'?MKT[e[1]][1]:e[1],gx=geo&&geo.find(x=>x.n===n),isl1=n==='Creek Harbour';
+      // Engine v2: the Lens does not average its projects into an area score; the engine's area summary is still to come
       A.push({k:'a:'+n,n:n==='Downtown Dubai'?'Downtown':n,sub:`AED ${fmI(e[0])}/ft²${e[2]==='d'?' <em class="v2dm">DEMO</em>':''}${c!=null?` · ${c>0?'+':'−'}${Math.abs(c)}%${e[2]==='c'?' <em class="v2dm">DEMO</em>':''}`:''}`,
-        v:isl1?ch:v2Dm(n),demo:!isl1,note:isl1?'the average of its 22 island projects':'',more:isl1?'':'No projects in the lens here yet',
+        v:isl1?null:v2Dm(n),demo:!isl1,num:isl1?`<b class="v2pv">—</b><small>area score pending</small>`:null,
+        note:isl1?(eng2On()?`Creek Island: ${ENG2.proj.length} projects scored by the engine`:ENG2.st===1?'loading the engine\'s data':''):'',more:isl1?'':'No projects in the lens here yet',
         home:isl1,go:isl1?1:null,shot:gx?{k:'area',P:gx.P}:null,real:e[2]!=='d',d:gx?gx.d:9e9});
     }
     // Creek Harbour, the areas with market prices, then the nearest: twelve
     const keep=[...A.filter(x=>x.real),...A.filter(x=>!x.real).sort((a,b)=>a.d-b.d)].slice(0,12);A.length=0;A.push(...keep);
-  }else if(g==='district'){
-    for(const x of CI.p){const m=engMarketOf(x[0]),home=x[0]==='Creek Waters 2';
-      A.push({k:'p:'+x[0],n:CISN[x[0]]||x[0],sub:`${x[8].replace(' per building directory','')} · AED ${fmI(x[5])}/ft²`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
-        more:x[6].map(r=>`${r[0]} bed ${fmAED(r[2])}`).join(' · ')+` · ${x[4]} sales Jan–Oct`,home,go:home?2:null,shot:tw(x[0])})}
-  }else if(g==='project'){
-    for(const t of TWT){const x=ciGet(t.name);if(!x)continue;const m=engMarketOf(t.name),home=t.id==='cw2';
-      A.push({k:'b:'+t.name,n:home?'Creek Waters 2':'Creek Waters 1',sub:`${t.floors} floors · hands over ${t.hand} · ${t.built}% built`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
-        more:`${t.sold}% sold · AED ${fmI(x[5])}/ft²`,home,go:home?3:null,shot:tw(t.name)})}
+  }else if(g==='district'&&!V2.pjp){
+    // Creek Island's projects from the engine: Forward Score, Timing, the Rating of its buildings (best–worst, as written), risk
+    if(!eng2On())return A;
+    const F=V2.pjf||new Set();
+    for(const pr of ENG2.proj){const p=pr.p,home=pr.n==='Creek Waters 2';
+      if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(pr.best&&eng2Rk(pr.best)<=eng2Rk('BBB')))continue;
+      const rg=pr.best?(pr.best===pr.worst?pr.best:`${pr.best}–${pr.worst}`):'';
+      A.push({k:'p:'+pr.n,n:CISN[pr.n]||pr.n,sub:`${rg?`<span class="e2r">${rg}</span>`:''}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}`,
+        note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
+        num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
+        sv:{fwd:p.forward_score,rat:pr.best?-eng2Rk(pr.best):null,cs:pr.cs},
+        home,go:home?2:null,pjp:home?null:pr.n,shot:{k:'v',P:pr.tall.P,h:pr.tall.h}})}
+  }else if(g==='district'||g==='project'){
+    // a project's buildings, each with its own Rating and Market Atlas (Forward, Timing and Risk are the project's)
+    const pr=eng2On()&&ENG2.proj.find(x=>x.n===(V2.pjp||'Creek Waters 2'));if(!pr)return A;
+    for(const k of pr.K){const p=k.p;
+      A.push({k:'b:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}`,note:p.basis==='project'?'project scores: no flat sales under its own name':p.cs_deals!=null?`${fmI(p.cs_deals)} deals · ${Math.round(p.cs_successful_pct||0)}% in profit`:'',
+        num:`<b class="v2pv">${p.market_atlas!=null?(+p.market_atlas).toFixed(1):'—'}</b><small>market atlas</small>`,sv:{fwd:p.market_atlas},
+        home:k.key===ENG2HOME,eng:k,shot:{k:'v',P:k.P,h:k.h}})}
   }else if(g==='tower'){
     const x=ciGet('Creek Waters 2');
     for(const [b,n,med,psf,lo,hi,sm] of x[6]){const u=TWU.filter(z=>+z.type[0]===b).map(z=>z.no);
@@ -690,31 +719,62 @@ function v2PjItems(j){
         price:med,src:'median',home:b===3,go:4,shot:{k:'plan',u,t:u.length?'':'Upper floors'}})}
   }else{
     for(const u of TWU){const b=+u.type[0],me=u.no==='03',r=ciBeds('Creek Waters 2',b),psf=b===3?H45PSF:r?r[3]:null;
-      A.push({k:'u:'+u.no,n:`45${u.no}`,sub:`${u.type} · ${fmI(u.ft)} ft² · ${u.face.split(' · ')[0]}`,price:me?H45V:psf?psf*u.ft:null,src:me?'from sales':'estimate',
+      A.push({k:'u:'+u.no,n:`45${u.no}`,sub:`${u.type} · ${fmI(u.ft)} ft² · ${u.face.split(' · ')[0]}`,price:me?H45V:psf?psf*u.ft:null,src:me?'from sales':'the Lens\'s estimate',
         note:psf?`AED ${fmI(psf)}/ft²`:'',home:me,go:me?5:null,shot:{k:'plan',u:[u.no]}})}
   }
   return A;
 }
+// a building's card when its row is open: the header of the brief (Rating, Market Atlas, Timing, risk when it matters, the data date);
+// every number opens its Why
+function eng2Card(k){
+  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0);
+  return `<div class="e2cd">`+
+    `<div class="e2hd"><button type="button" class="e2b" ${W('rating')}>${eng2Badge(p)||'<span class="e2r nr">not rated</span>'}<small>${p.outlook?esc(p.outlook.toLowerCase())+' outlook':'rating'}</small></button>`+
+    `<button type="button" class="e2b" ${W('market_atlas')}><b>${n('market_atlas')}</b><small>Market Atlas · ${eng2Cf(cf('market_atlas'))}</small></button>`+
+    `<button type="button" class="e2b" ${W('timing')}>${eng2Tm(p)||'—'}<small>timing · ${esc(p.timing_basis||'')}</small></button></div>`+
+    (p.risk&&p.risk!=='Low'?`<button type="button" class="e2w" ${W('risk')}>Handover risk ${esc(p.risk)} · ${esc(p.risk_note||'')}</button>`:'')+
+    `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%</small></button>`).join('')}</div>`+
+    `<button type="button" class="e2f" ${W('forward_score')}><span>Forward <b>${n('forward_score')}</b></span><span>${eng2Pt(p.forward_vs_area_pct)} vs its area · likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
+    `<p class="e2d">Data to ${eng2Date()} · ${esc((ENG2.atlas||{}).disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
+}
 function v2Proj(j){
-  const g=v2G(j),A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4);
-  if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));else A.sort((a,b)=>(!!a.demo-!!b.demo)||((b.v!=null?b.v:b.v0!=null?b.v0:-1)-(a.v!=null?a.v:a.v0!=null?a.v0:-1)));   // real scores first, then the DEMO ones
-  const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
-  const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n])=>i===jj?`<span aria-current="location">${n}</span>`:`<button type="button" data-v2pgo="${i}">${n}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
+  const g=v2G(j);if(g!=='district')V2.pjp=null;
+  const A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
+  const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
+  if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
+  else if(projs||blds)A.sort((a,b)=>((sv(b)??-1e9)-(sv(a)??-1e9)));
+  else A.sort((a,b)=>(!!a.demo-!!b.demo)||((b.v!=null?b.v:-1)-(a.v!=null?a.v:-1)));   // real first, then the DEMO ones
+  const pr=blds&&eng2On()?ENG2.proj.find(x=>x.n===(V2.pjp||'Creek Waters 2')):null;
+  const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters 2'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
+  if(g==='district'&&V2.pjp)crumbs.push([9,CISN[V2.pjp]||V2.pjp]);
+  const cn=crumbs.length-1;
+  const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n],q)=>q===cn?`<span aria-current="location">${esc(n)}</span>`:`<button type="button" data-v2pgo="${i}">${esc(n)}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
   V2.pshot={};
   const li=A.map((x,i)=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,dv=x.demo&&!(A[i-1]||{}).demo&&i>0?'<li class="v2pd" aria-hidden="true">Scores DEMO until the engine scores them</li>':'',
-      num=unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
-        `<b class="v2pv">${x.v!=null?x.v.toFixed(1):x.v0!=null?'~'+x.v0.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':x.conf!=null?`conf ${x.conf}%`:''}</small>`;
-    return dv+`<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}>`+
+      num=x.num||(unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
+        `<b class="v2pv">${x.v!=null?x.v.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':''}</small>`),dr=x.go!=null||x.pjp;
+    return dv+`<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}${x.pjp?` data-pjp="${esc(x.pjp)}"`:''}${x.eng?' aria-expanded="'+sel+'"':''}>`+
       `<canvas class="v2ps" data-sk="${esc(x.k)}" width="128" height="96" aria-hidden="true"></canvas>`+
-      `<span class="v2pn"><b>${esc(x.n)}</b><span>${x.sub}</span>${x.note?`<span class="nt">${x.note}</span>`:''}${sel&&x.more?`<span class="mo">${x.more}</span>`:''}</span>`+
-      `<span class="v2pr">${num}</span>${x.go!=null?'<i class="v2pa" aria-hidden="true">›</i>':''}</button></li>`}).join('');
-  const key=unit?'Price · lowest first':'Atlas score · Market Atlas, the lens\'s own · best first';
-  const foot={city:'Creek Harbour: the average Market Atlas of the island\'s 22 projects. Other areas: score DEMO until the engine scores them. Prices: market data for Downtown, Business Bay and Al Jaddaf, the rest DEMO.',
-    district:'Market Atlas: Asset 45 · Pulse 30 · Alpha 25, from January–October 2026 registered sales (the projects\' DLD-based fact sheets). Price: sales-weighted AED/ft².',
-    project:'Market Atlas from January–October 2026 registered sales. Floors, handover and progress: Emaar.',
-    tower:'Creek Waters 2, January–October 2026 registered sales by bedrooms (DLD-based medians).'}[g]||
-    '4503: the median of 5 three-bed sales in the tower. The others: their size × the tower\'s median AED/ft² for the same bedrooms, an estimate.';
-  return v2c(V2PJL[g]||'Homes · level 45',path+`<p class="v2pk">${key}</p><ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
+      `<span class="v2pn"><b>${esc(x.n)}</b><span class="sb">${x.sub}</span>${x.note?`<span class="nt">${x.note}</span>`:''}${sel&&x.more?`<span class="mo">${x.more}</span>`:''}</span>`+
+      `<span class="v2pr">${num}</span>${dr?'<i class="v2pa" aria-hidden="true">›</i>':''}</button>${sel&&x.eng?eng2Card(x.eng):''}</li>`}).join('');
+  // sort and filter: the projects' list (brief: Forward, Rating, share of deals in profit; Timing = Buy, Rating BBB or better)
+  const ctl=projs&&eng2On()?`<div class="e2sf" role="group" aria-label="Sort and filter the projects"><span>Sort</span>`+
+    [['fwd','Forward'],['rat','Rating'],['cs','In profit']].map(([k,l])=>`<button type="button" data-v2ps="${k}" aria-pressed="${sk===k}">${l}</button>`).join('')+
+    `<span>Only</span>`+[['buy','Buy'],['bbb','BBB or better']].map(([k,l])=>`<button type="button" data-v2pf="${k}" aria-pressed="${!!(V2.pjf&&V2.pjf.has(k))}">${l}</button>`).join('')+`</div>`:'';
+  // a project's own line above its buildings: Forward, Timing and Risk are the project's
+  const ph=pr?`<div class="e2ph"><button type="button" class="e2f" ${Mm(eng2Why(pr.tall.key,'forward_score'))}><span>Forward <b>${pr.p.forward_score!=null?(+pr.p.forward_score).toFixed(1):'pending'}</b></span>`+
+    `<span>${eng2Pt(pr.p.forward_vs_area_pct)} vs its area · ${eng2Cf(pr.p.forward_conf_pct||0)}</span></button>${eng2Tm(pr.p)}<span class="e2k${pr.p.risk&&pr.p.risk!=='Low'?' hi':''}">risk ${esc(pr.p.risk||'—')}</span></div>`:'';
+  const key=unit?'Price · lowest first':projs?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating · its best building',cs:'Share of deals in profit'}[sk]} · best first`:
+    blds?'Market Atlas · each building, with its Rating and Timing · tap one for its card':'Atlas score · best first';
+  const e2f=`Atlas Engine ${esc((ENG2.atlas||{}).engine_version||'')} · data to ${eng2Date()}. ${esc((ENG2.atlas||{}).disclaimer||'')}`;
+  const wait=(projs||blds)&&!eng2On()?`<p class="v2pk">${ENG2.st===1?'Loading the engine\'s data…':`The engine's data could not load${ENG2.err?' ('+esc(ENG2.err)+')':''}.`}</p>`:'';
+  const none=(projs||blds)&&eng2On()&&!A.length?`<p class="v2pk">No project matches${V2.pjf&&V2.pjf.size?': '+[...V2.pjf].map(f=>f==='buy'?'Timing Buy':'BBB or better').join(' and '):''}.</p>`:'';
+  const foot={city:'Creek Harbour: its projects are scored by the Atlas Engine; the area\'s own score waits for the engine\'s area summary. Other areas: score DEMO until the engine scores them. Prices: market data for Downtown, Business Bay and Al Jaddaf, the rest DEMO.',
+    district:e2f+(projs?' In profit: the project\'s share of deals worth more today than they cost, where the engine gives it for the whole project.':''),project:e2f,
+    tower:'Creek Waters 2, January–October 2026 registered sales by bedrooms (DLD-based medians). The engine prices buildings, not single homes, yet.'}[g]||
+    '4503: the median of 5 three-bed sales in the tower. The others: the Lens\'s estimate, their size × the tower\'s median AED/ft² for the same bedrooms; the engine does not price single homes yet.';
+  const ttl=projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
+  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}
@@ -762,7 +822,7 @@ function v2PjMark(C){
     g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/><text class="tx"></text>';host.parentNode.appendChild(g)}
   const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3],tx=g.children[4];
   // its name and number beside it, so the mark reads on a busy view
-  const lb=`${it.n.toUpperCase()} · ${it.price?fmAED(it.price):it.v!=null?it.v.toFixed(1):it.v0!=null?'~'+it.v0.toFixed(1):''}${it.demo?' DEMO':''}`;if(tx.textContent!==lb)tx.textContent=lb;
+  const nm=it.price?fmAED(it.price):it.v!=null?it.v.toFixed(1):it.sv&&it.sv.fwd!=null?(+it.sv.fwd).toFixed(1):'',lb=`${it.n.toUpperCase()}${nm?' · '+nm:''}${it.demo?' DEMO':''}`;if(tx.textContent!==lb)tx.textContent=lb;
   if(s.k==='area'){const r=flPoly(C,s.P);if(!r){g.style.display='none';return}ar.setAttribute('d',r.d);ar.style.display='';st.style.display=rg.style.display=dt.style.display='none';
     let mx=-1e9,my=0;for(const p of r.S)if(p[0]>mx){mx=p[0];my=p[1]}tx.setAttribute('x',mx+10);tx.setAttribute('y',my+4)}
   else{const a=prj(C,[s.P[0],s.P[1],0]),b=prj(C,[s.P[0],s.P[1],s.h]);if(!a.front||!b.front){g.style.display='none';return}
@@ -1205,9 +1265,12 @@ document.addEventListener('click',e=>{
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
   if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
-  if(el=c('[data-v2pgo]')){V2.psel=null;stopTour();go(+el.dataset.v2pgo);return}
+  if(el=c('[data-v2pgo]')){const t=+el.dataset.v2pgo;V2.psel=null;V2.pjp=null;if(t===cur&&!flying)v2Render(shownL<0?cur:shownL,false);else{stopTour();go(t)}dirty=true;return}
+  if(el=c('[data-v2ps]')){V2.pjs=el.dataset.v2ps;v2Render(shownL<0?cur:shownL,false);return}
+  if(el=c('[data-v2pf]')){const f=el.dataset.v2pf,F=V2.pjf=V2.pjf||new Set();F.has(f)?F.delete(f):F.add(f);v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pi]')){const k=el.dataset.v2pi;
-    if(el.dataset.go!=null){V2.psel=null;stopTour();go(+el.dataset.go)}
+    if(el.dataset.pjp){V2.pjp=el.dataset.pjp;V2.psel=null;V2.phov=null;v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj .v2pp');if(h)h.scrollIntoView({block:'nearest'})}
+    else if(el.dataset.go!=null){V2.psel=null;V2.pjp=null;stopTour();go(+el.dataset.go)}
     else{V2.psel=V2.psel===k?null:k;v2Render(shownL<0?cur:shownL,false);const b=[...document.querySelectorAll('#v2R [data-v2pi]')].find(x=>x.dataset.v2pi===k);if(b)b.focus({preventScroll:true})}
     dirty=true;return}
   if(el=c('.v2edge')){v2Col(el.id.slice(-1));return}

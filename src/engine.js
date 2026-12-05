@@ -122,6 +122,10 @@ function engLife(){
 }
 // home 4503: the Atlas score and its four scores (its project is Creek Waters 2), and Gravity
 function engAtlas(){
+  // Engine v2 (design brief, 5 Dec): the engine's numbers once its file is in; pending while it loads or if it cannot load
+  if(ENG2.st===2){const E=eng2Atlas();if(E)return E}
+  if(ENG2.st!==0){const S=eng2S(null,0),sc={asset:S,pulse:S,alpha:S,life:engLife()},m=Object.assign(eng2S(null,0),{kind:'market',miss:['asset','pulse','alpha']});
+    return {sc,market:m,personal:null,atlas:m,gravity:S,eng:null,wait:ENG2.st===1}}
   const pr=engProject('Creek Waters 2'),sc={asset:pr.asset,life:engLife(),pulse:pr.pulse,alpha:pr.alpha},ks=Object.keys(ENGM);
   // Market Atlas: Asset 45 · Pulse 30 · Alpha 25 over the scores that are not pending; its confidence weighted the same way
   const ok=ks.filter(k=>sc[k].v!=null),tw=ok.reduce((a,k)=>a+ENGM[k],0);
@@ -140,6 +144,10 @@ function engMarketOf(name){
 }
 // every island project's Gravity at the rail date, strongest first (the map's wells, the Growth lens's card)
 function engGravity(){
+  // Engine v2: each island project's Gravity from the engine (a project score; failed its test, 10% of Alpha), in order
+  if(ENG2.st!==0){const kk='e2'+ENG2.st;if(engGravity.k===kk)return engGravity.r;const P=engPeers();
+    const r=CI.p.map(x=>{const pr=ENG2.st===2&&ENG2.proj.find(q=>q.n===x[0]);return {n:x[0],g:pr?eng2S(pr.p.gravity,pr.p.gravity_conf_pct):eng2S(null,0),p:P.find(q=>q.n===x[0])}}).sort((a,b)=>(b.g.v0??-1)-(a.g.v0??-1));
+    r.forEach((x,i)=>{x.rk=i+1});engGravity.k=kk;engGravity.r=r;return r}
   const k=S.t.toFixed(3);if(engGravity.k===k)return engGravity.r;
   const G=engGravAll(),P=engPeers(),r=CI.p.map(x=>({n:x[0],g:G.get(x[0]),p:P.find(q=>q.n===x[0])})).sort((a,b)=>(b.g.v0||0)-(a.g.v0||0));
   r.forEach((x,i)=>{x.rk=i+1});engGravity.k=k;engGravity.r=r;return r;
