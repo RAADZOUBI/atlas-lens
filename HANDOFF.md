@@ -648,8 +648,11 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
   On while Gravity runs (`XR.gvK`=1 at once from the photo); back to X-ray's colours from 45% of the way down into X-ray or Bones; back to
   the photo the twin fades out violet (`XR.gvHold` until P = 0). While on (`XR.gvL`): only the roads and the metro of X-ray's layers, no
   cars (uTraf 0), no home pulse; the towers and the Burj flatten as the camera looks down (`gvFlat`).
-  The other three ideas, not built: Gravity over the years (the time bar plays 2019 → 2026 from DLD yearly deals), a clearer map (land
-  lighter than sea, districts tinted in / out, the top 3 pulls stand out), a bigger map on the phone in Gravity.
+- A clearer map and more of the phone (Raed: "yes, that order", 5 Dec; 90ecf34): each community filled a shade lighter than the sea
+  (#0c1020 on #04060d), mixed toward violet as money moves in, grey as it moves out (`gdxTint`, as strong as the well or ripples); the
+  three strongest pulls (`GDX.top`, by deals above share) get brighter wells, a ring closing in and larger names, the rest are quieter;
+  the key has a line for the tint (`GDXKH` 100). Phone: `body.lk2.gvm #app{--sh:min(72svh,150vw)}`, `gvUI` re-measures.
+  Not built yet: Gravity over the years (the time bar plays 2019 → 2026 from DLD yearly deals).
 - Sandbox: `tgvm.js <tag> desk|phone|ipadL <file>` (enter, settle, card, Creek close in, compass, back to Real; prints `__lens.gdx()`),
   `trgv.js <file>` (the transition recorded frame by frame: `__xrT` and `__lens.gv(true, ms)` pin both clocks).
 
@@ -657,8 +660,8 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 **Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
 on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d, recording CDN f8417f30-ec94-4390-bcbb-96e95d987253.mp4). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
-(CDN 113ee766-43bf-40a8-966b-a702c2f97b45.mp4, 6.4 s, 1120×700, photo → X-ray → straight down → up to all of Dubai). Next: his review;
-then restyle the other layers; the real filter; Afile × Cfile.
+(CDN 113ee766-43bf-40a8-966b-a702c2f97b45.mp4, 6.4 s, 1120×700, photo → X-ray → straight down → up to all of Dubai). Then the clearer map and the bigger phone map
+(90ecf34), screenshots sent. Next: live on his go; then Gravity over the years; restyle the other layers; the real filter; Afile × Cfile.
 
 **Latest (5 Dec, afternoon, later):** Gravity is now a 2D map of all Dubai (Raed's ask), on `layers` only (0bbca77: the district
 card in two columns; the scale fits its space, top left on a phone); screenshots sent (desktop, Creek close-in, iPad card, phone). Next after
