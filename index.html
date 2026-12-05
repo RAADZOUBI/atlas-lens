@@ -9627,7 +9627,7 @@ function v2PjItems(j){
         more:x[6].map(r=>`${r[0]} bed ${fmAED(r[2])}`).join(' · ')+` · ${x[4]} sales Jan–Oct`,home,go:home?2:null,shot:tw(x[0])})}
   }else if(g==='project'){
     for(const t of TWT){const x=ciGet(t.name);if(!x)continue;const m=engMarketOf(t.name),home=t.id==='cw2';
-      A.push({k:'b:'+t.name,n:home?'Creek Waters 2':'Creek Waters (phase one)',sub:`${t.floors} floors · hands over ${t.hand} · ${t.built}% built`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
+      A.push({k:'b:'+t.name,n:home?'Creek Waters 2':'Creek Waters 1',sub:`${t.floors} floors · hands over ${t.hand} · ${t.built}% built`,v:m&&m.v,v0:m&&m.v0,conf:m&&m.conf,
         more:`${t.sold}% sold · AED ${fmI(x[5])}/ft²`,home,go:home?3:null,shot:tw(t.name)})}
   }else if(g==='tower'){
     const x=ciGet('Creek Waters 2');
@@ -9660,7 +9660,7 @@ function v2Proj(j){
     project:'Market Atlas from January–October 2026 registered sales. Floors, handover and progress: Emaar.',
     tower:'Creek Waters 2, January–October 2026 registered sales by bedrooms (DLD-based medians).'}[g]||
     '4503: the median of 5 three-bed sales in the tower. The others: their size × the tower\'s median AED/ft² for the same bedrooms, an estimate.';
-  return v2c(`Projects · ${V2PJL[g]||'Homes · level 45'}`,path+`<p class="v2pk">${key}</p><ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
+  return v2c(V2PJL[g]||'Homes · level 45',path+`<p class="v2pk">${key}</p><ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}
