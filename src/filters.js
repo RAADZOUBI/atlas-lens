@@ -339,10 +339,11 @@ function flTwr(){
   FL.tw=CI.p.map(x=>{const tw=TWT.find(t=>t.name===x[0]),[X,Y]=tw?xrS(tw.e,tw.n):xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr:x[5],b:x[6],fs:x[7],st:x[8],cls:flVcl(x[5]),home:x[0]==='Creek Waters 2'}});
   return FL.tw;
 }
+// the dot is _dot, not _d: flTapAttr keeps the tap card's data in _d
 function flTwEl(){
   const g=flSv('g',{class:'flci'}),ht=flSv('circle',{class:'ht',r:12}),hm=flSv('circle',{class:'hm'}),st=flSv('line',{class:'st'}),d=flSv('circle',{class:'d'}),
     c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:31}),nm=flSv('text',{class:'nm',x:8,y:11.5}),pr=flSv('text',{class:'pr',x:8,y:26.5}),un=flSv('text',{class:'un',y:26});
-  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_dot:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});   // _dot, not _d: flTapAttr keeps the tap card's data in _dFL.gw.appendChild(g);FL.tws.push(g);return g;
+  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_dot:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});FL.gw.appendChild(g);FL.tws.push(g);return g;
 }
 function flDrawTw(C,P,B,j){
   let m=0;
