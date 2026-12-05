@@ -250,7 +250,7 @@ function v2Next(){
 //   Asset = the home itself: sun (enough by the standard, less the summer heat), view, corner (3D model and sun), delivery (DLD), income (yield)
 //   Pulse = the market now: price trend and resale volume (published), new supply against sales (demo model)
 //   Alpha = what the price does not show yet: value for money (against the demo price), the Blue Line before it opens
-//   Atlas = Asset 35% + Pulse 25% + Alpha 20% + Life 20% (the engine's weights)
+//   Market Atlas = Asset 45 · Pulse 30 · Alpha 25; Personal Atlas = 70% Market + 30% Life (Atlas Engine v2, 5 Dec 2026)
 Object.assign(SRCS,{osm:['OpenStreetMap contributors: places, streets and metro stations (ODbL)','https://www.openstreetmap.org/copyright'],
   bre209:['BRE 209, 3rd edition (2022): a home should get at least 1.5 h of sun on 21 March','https://egi.co.uk/legal/right-of-light-revised-guidance-receives-green-light'],
   en17037:['EN 17037 Daylight in buildings: sun 1.5 h minimum, 3 h medium, 4 h high','https://genorma.com/en/project/show/cen:proj:74896'],
@@ -330,12 +330,12 @@ function v2Old(){
 const V2SN={asset:'Asset · what the market says',life:'Life · this buyer and 4503',pulse:'Pulse · momentum now',alpha:'Alpha · what the price does not show yet',gravity:'Gravity · where money is going'};
 const V2SH={asset:'The engine\'s thirteen Asset signals (supply and capital), each weighted as in the engine. A signal counts only with real data; each is ranked among the island\'s 22 projects (0 = the lowest, 10 = the highest) or read on the range shown. The sun, view and corner of 4503 are not market signals: they are its Home score.',
   life:'The engine\'s seven Life dimensions: the buyer\'s answers (the Afile) against what 4503 offers (its Cfile: so far the places round it from OpenStreetMap and its timeline). On foot 10 up to 8 minutes and 0 from 30; by car 10 up to 6 and 0 from 20. Community and language need the residents\' profile, work pattern a question we do not ask yet.',
-  pulse:'The engine\'s ten Pulse signals (momentum). Only the project\'s sales pace has data so far; searches, enquiries, days on market and sentiment need their feeds.',
-  alpha:'The engine\'s seven Alpha signals (what the price does not show yet). Price against the island: each bedroom size\'s AED/ft² against the island\'s median for that size, weighted by sales, ranked among the 22 projects (cheaper = more). Metro ahead: the walk to Dubai Festival City station until the Blue Line opens; then it is in the price.',
+  pulse:'Atlas Engine v2: sales activity 70%, price change 30% (its backtest set them: rank correlation 0.33 with next year\'s sales). The engine reads 90 days of sales against the project\'s own year; the lens has Jan–Oct 2026, so it ranks the sales pace among the island\'s 22 projects. Price change: Creek Harbour\'s resale price, Jul–Oct against Mar–Jun.',
+  alpha:'Atlas Engine v2: is it priced below what it should be? Fair-value gap 58%: each bedroom size\'s AED/ft² against the island\'s median for that size, weighted by sales, ranked among the 22 projects (cheaper = more). Gravity gap 10% (until Gravity passes a backtest; 30% at most): its Gravity\'s rank against its price\'s. Rent yield against peers 32%: needs Ejari rents by project.',
   gravity:'Atlas 3.1: the engine reads the present, Gravity reads where committed money is going before the price moves. Sales speed and money committed are ranked among the island\'s 22 projects; infrastructure arriving is the walk to the new Blue Line station, stronger as its opening comes closer (a quarter of its weight four years out, all of it at opening, half once open); residents arriving rises over the three years to handover.'};
 const V2SS={asset:['cifs','wg'],life:['osm','ktblue'],pulse:['cifs'],alpha:['cifs','ktblue','osm'],gravity:['cifs','ktblue','osm']};
-const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthly release is fresh for 45 days, a quarterly one for 123). 80% and over: shown; 60–80%: shown with ~; 40–60%: low confidence; under 40%: insufficient data.';
-const v2Cf=s=>`${s.v==null?'Insufficient data':engFmtH(s)+' / 10'}`;
+const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthly release is fresh for 45 days, a quarterly one for 123). As in Atlas Engine v2: 40% and over shown; 20–40%: low confidence; under 20%: pending.';
+const v2Cf=s=>`${s.v==null?'Pending':engFmtH(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
 const V2SCC={asset:'#FB923C',life:'#22C58B',pulse:'#C4B5FD',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
@@ -346,9 +346,10 @@ for(const k of ['asset','life','pulse','alpha','gravity'])MET['v2sc_'+k]={t:V2SN
   v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k),k),
   r:()=>v2Sc(k).sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}${g.fresh?'':' · not fresh'}`:`no data yet · needs ${esc(g.need)}`]),
   h:V2SH[k],n:V2CFN,s:V2SS[k]};
-MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=>v2Cf(engAtlas().atlas),x:()=>`<p class="v2cfl">${v2CfL(engAtlas().atlas)}</p>`,
-  r:()=>{const A=engAtlas();return Object.keys(ENGW).map(k=>[`${ENGN[k]} · ${Math.round(ENGW[k]*100)}%`,`${A.sc[k].v==null?'insufficient data':engFmt(A.sc[k])} · confidence ${A.sc[k].conf}% · ${A.sc[k].n} of ${A.sc[k].N} signals`])},
-  h:'The engine\'s weights: Asset 35%, Life 30%, Pulse 20%, Alpha 15%, over the scores with enough data (40% confidence and over). Its confidence is the four scores\' confidence, weighted the same way. Fear & Greed, macro, geopolitical and seasonal multipliers have no data yet and count as 1.',
+MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=>v2Cf(engAtlas().atlas),x:()=>`<p class="v2cfl">${engAtlas().atlas.kind==='personal'?'Personal Atlas':'Market Atlas'} · ${v2CfL(engAtlas().atlas)}</p>`,
+  r:()=>{const A=engAtlas(),f=s=>s.v==null?'pending':engFmt(s);return [...Object.keys(ENGM).map(k=>[`${ENGN[k]} · ${Math.round(ENGM[k]*100)}% of Market`,`${f(A.sc[k])} · confidence ${A.sc[k].conf}% · ${A.sc[k].n} of ${A.sc[k].N} signals`]),
+    ['Market Atlas',`${f(A.market)} · confidence ${A.market.conf}%`],['Life · 30% of Personal',`${f(A.sc.life)} · confidence ${A.sc.life.conf}%`],['Personal Atlas · 70% Market + 30% Life',A.personal?`${f(A.personal)} · confidence ${A.personal.conf}%`:'needs the buyer: the five questions']]},
+  h:'Atlas Engine v2 (agreed 5 Dec 2026): Market Atlas = Asset 45% + Pulse 30% + Alpha 25%, no buyer needed; Personal Atlas = 70% Market Atlas + 30% Life, for the buyer who answered. Each over the scores that are not pending (20% confidence and over); its confidence is the parts\' confidence, weighted the same way. Gravity counts only inside Alpha (10% until it passes a backtest). Fear & Greed, macro, geopolitical and seasonal multipliers have no data yet and count as 1.',
   n:V2CFN,s:['cifs','wg','osm','ktblue']};
 // each island project's Gravity (the Growth lens's list, the wells' chips and the story points open these)
 CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,g:'calc',p:'at the rail date',
@@ -364,7 +365,7 @@ const v2tg=g=>`<u class="v2g ${g}" title="${g==='calc'?'Computed here':g==='pub'
 function v2Scores(j){
   const A=engAtlas(),sc=A.sc,def=({access:'life',living:'life',light:'asset',growth:'alpha',home:'asset'})[V2.lens]||{city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
   const op=s=>({ok:1,approx:.85,low:.6,none:0})[engShow(s.conf)];
-  const rings=V2SC.map(([m,n,c,rgb])=>{const s=sc[m],v=s.v;return `<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: ${v==null?'insufficient data':engFmt(s)}, confidence ${s.conf}%">`+
+  const rings=V2SC.map(([m,n,c,rgb])=>{const s=sc[m],v=s.v;return `<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: ${v==null?'pending':engFmt(s)}, confidence ${s.conf}%">`+
     `<span class="rg${v==null?' nd':''}"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},${v==null?.35:.22})" stroke-width="${v==null?2:5}"${v==null?' stroke-dasharray="3 4"':''}/>`+
     (v==null?'':`<circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-opacity="${op(s)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/>`)+
     `</svg><b>${v==null?'—':engFmtH(s)}</b></span><span>${n}</span><small class="cf ${engShow(s.conf)}">${s.conf}%</small></button>`}).join('');
@@ -373,9 +374,9 @@ function v2Scores(j){
     (k==='life'&&!has.length?`<p class="v2nd">Life is the buyer against the home: it needs the buyer's answers. <button type="button" class="v2lnk" data-v2act="match">Answer the five questions ▸</button></p>`:'')+
     (no.length?`<p class="v2nx ck" ${v2a('v2sc_'+k,'The signals still missing and the data each needs')}><b>Not in yet · ${no.length}</b> ${no.map(g=>esc(g.n.toLowerCase())).join(' · ')}</p>`:'');
   const G=A.gravity,gr=engGravity().find(x=>x.n==='Creek Waters 2'),me=v2Units().find(u=>u.no==='03'),at=A.atlas;
-  const why=at.v==null?(sc.life.n?'Most signals are not in yet.':'Life needs the buyer: answer the five questions.'):'';
-  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmtH(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
-      `<small>Asset 35 · Life 30 · Pulse 20 · Alpha 15 · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
+  const why=at.v==null?'Most signals are not in yet.':at.kind==='market'?'no buyer needed · answer the five questions for the Personal Atlas':'for this buyer';
+  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmtH(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'pending':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
+      `<small>${at.kind==='personal'?'Personal Atlas · 70% Market + 30% Life':'Market Atlas · Asset 45 · Pulse 30 · Alpha 25'} · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
     `<div class="v2rings">${rings}</div><div class="v2mic" style="--v2c:${V2SCC[k]}"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
     `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmtH(G)}</strong></div>`+
     `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+

@@ -1,13 +1,17 @@
 // ---------- Atlas Engine in the lens (Raed, 5 Dec 2026: "the scoring models are very basic and not as we built them in Atlas Engine") ----------
 // Follows the engine reference (engine.md). Every score is a weighted sum of its signals, each normalised 0–1: per project, ranked
 // among the island's 22 projects (the peers, from real sales); district figures on a stated range. Only signals with real data count
-// (Raed, 5 Dec: the engine rule, no DEMO fill). Confidence = coverage × .6 + freshness × .4, and the display rule: 80 and over shown,
-// 60–80 with "~", 40–60 "low confidence", under 40 "insufficient data". Freshness: the engine's 7 days for live feeds; a monthly or
+// (Raed, 5 Dec: the engine rule, no DEMO fill). Confidence = coverage × .6 + freshness × .4, and the display rule of Atlas Engine v2:
+// 40 and over shown, 20–40 "low confidence", under 20 "pending". Freshness: the engine's 7 days for live feeds; a monthly or
 // quarterly release counts as fresh until its next one is due (with a strict 7-day rule nothing published would count).
-// Atlas = Asset 35 · Life 30 · Pulse 20 · Alpha 15 over the scores that clear 40%; its confidence is the weighted confidence of all
-// four. The meta-layers (Fear & Greed, macro, geopolitical, seasonal) have no data yet, so they multiply by 1.
+// The weights of Atlas Engine v2 (agreed 5 Dec 2026, its config engine.yaml; Raed: "align the engine weights"): Market Atlas =
+// Asset 45 · Pulse 30 · Alpha 25 (no buyer needed); Personal Atlas = 70% Market + 30% Life; Pulse = sales activity 70 · price change
+// 30; Alpha = Gravity gap 10 (until Gravity passes a backtest; 30 at most) · fair-value gap 58 · rent yield against peers 32. A
+// composite's confidence is its parts' confidence, weighted the same way. The meta-layers (Fear & Greed, macro, geopolitical,
+// seasonal) have no data yet, so they multiply by 1.
 // Gravity (Atlas 3.1: the engine reads the present, Gravity predicts): where committed money is going before the price moves.
-const ENGW={asset:.35,life:.30,pulse:.20,alpha:.15};
+const ENGM={asset:.45,pulse:.30,alpha:.25},ENGPA={market:.70,life:.30};   // Market Atlas; Personal Atlas
+const ENGGA=.10,ENGGAX=.30;   // Gravity's share of Alpha: 10% until it passes a backtest, 30% at most
 const ENGN={asset:'Asset',life:'Life',pulse:'Pulse',alpha:'Alpha',gravity:'Gravity'};
 const ENGFR={live:7,month:45,quarter:123,static:1e9};   // days a signal stays fresh, by how often its source is released
 const ENGAS={cifs:Date.UTC(2026,9,31),wg:Date.UTC(2026,9,31),ktblue:0,osm:0,afile:0};   // as of (0: does not age)
@@ -20,30 +24,26 @@ const ENGS={
     ['mtg',.07,'Mortgage approvals','Central Bank',null,'month'],['gv',.05,'Golden visas issued','ICP',null,'month'],
     ['lst',.08,'Listing prices trend','Bayut listings',null,'live'],['dem',.07,'Demand ratio','Property Finder',null,'live'],
     ['ylt',.07,'Rental yield trend','Ejari rents',null,'quarter']],
-  pulse:[['gtr',.14,'Searches, Google Trends','Google Trends',null,'live'],['pfs',.12,'Search volume','Property Finder',null,'live'],
-    ['inq',.11,'Listing enquiries','Bayut',null,'live'],['dom',.13,'Days on market trend','DLD and listings',null,'live'],
-    ['frq',.12,'Sales frequency','DLD transactions','cifs','month'],['soc',.10,'Social sentiment','social media',null,'live'],
-    ['news',.09,'News sentiment','news feeds',null,'live'],['frm',.08,'Forum activity','forums',null,'live'],
-    ['ven',.07,'New venues, 90 days','Google Places',null,'month'],['ftf',.04,'Footfall trend','satellite and phones',null,'live']],
-  alpha:[['gap',.20,'Price against the island','DLD transactions','cifs','month'],['yga',.18,'Yield against the area','Ejari rents',null,'quarter'],
-    ['domr',.15,'Days on market against the area','listings',null,'live'],['met',.14,'Metro ahead','RTA Blue Line','ktblue','static'],
-    ['dis',.12,'Developer distress','RERA and developers',null,'month'],['lau',.11,'Discount from launch','launch price lists',null,'month'],
-    ['nin',.10,'New nationality inflow','DLD buyers by nationality',null,'month']],
+  // Pulse (engine v2, set by its backtest): sales activity 70, price change 30
+  pulse:[['act',.70,'Sales activity','DLD transactions','cifs','month'],['pch',.30,'Price change','DLD transactions','wg','quarter']],
+  // Alpha (engine v2): the Gravity gap at 10% until Gravity passes a backtest; the other two keep their 45:25 ratio
+  alpha:[['ggap',ENGGA,'Gravity gap','Gravity against price, among the 22','cifs','month'],['gap',.58,'Fair-value gap','DLD transactions','cifs','month'],
+    ['yvp',.32,'Rent yield against peers','Ejari rents',null,'quarter']],
   gravity:[['spd',.25,'Sales speed','DLD transactions','cifs','month'],['cap',.20,'Money committed','DLD transactions','cifs','month'],
     ['inf',.20,'Infrastructure arriving','RTA Blue Line','ktblue','static'],['hnd',.10,'Residents arriving','the project register','cifs','month'],
     ['lch',.15,'Price since launch','launch price lists',null,'month'],['buy',.10,'Buyer inflow','DLD buyers by nationality',null,'month']]};
 // Life: the buyer's profile (Afile, from the five questions) against the building's (Cfile); the engine's dimensions and weights
 const ENGL=[['community',.22,'Community fit','residents and owners (Cfile)'],['lifestyle',.18,'Lifestyle match','"What matters most?"'],['work',.15,'Work pattern fit','the buyer\'s work pattern'],
   ['stage',.14,'Life stage fit','"Who will live there?"'],['language',.12,'Language community','residents by language (Cfile)'],['mobility',.10,'Mobility fit','"Getting around"'],['horizon',.09,'Time horizon fit','"How long will you keep it?"']];
-const engShow=c=>c>=80?'ok':c>=60?'approx':c>=40?'low':'none';
-const engLab=c=>({ok:'',approx:'approximate',low:'low confidence',none:'insufficient data'})[engShow(c)];
+const engShow=c=>c>=40?'ok':c>=20?'low':'none';   // Atlas Engine v2: under 40 low confidence, under 20 pending
+const engLab=c=>({ok:'',low:'low confidence',none:'pending'})[engShow(c)];
 const engFresh=(src,cad)=>!ENGAS[src]||(Date.now()-ENGAS[src])/864e5<=ENGFR[cad];
 // a score from its signals: {v 0–10 or null, v0 the number before the display rule, conf 0–100, n of N, sig:[{k,w,n,need,src,v,raw,fresh}]}
 function engScore(lib,vals){
   const sig=lib.map(([k,w,n,need,src,cad])=>{const o=vals[k];return {k,w,n,need,src:o?src:null,cad,v:o?o.v:null,raw:o?o.raw:'',fresh:o?engFresh(src,cad):false}});
   const av=sig.filter(s=>s.v!=null),cov=av.length/sig.length,fr=av.length?av.filter(s=>s.fresh).length/av.length:0,conf=Math.round((cov*.6+fr*.4)*100);
   const tw=av.reduce((a,s)=>a+s.w,0),v=tw?av.reduce((a,s)=>a+s.w*s.v,0)/tw*10:null;
-  return {v:conf>=40&&v!=null?v:null,v0:v,conf,n:av.length,N:sig.length,sig};
+  return {v:conf>=20&&v!=null?v:null,v0:v,conf,n:av.length,N:sig.length,sig};
 }
 // Dubai Festival City station, the island's nearest new Blue Line station (OpenStreetMap, world metres); a walk is the straight line
 // × 1.72, as measured for 4503 (1,050 m along the streets for 612 m as the crow flies)
@@ -73,20 +73,36 @@ function engHnd(p){
   if(/Ready/.test(p.stat))return {v:.5,raw:'Ready · residents moving in'};
   return {v:.2,raw:'Completed · residents settled'};
 }
-// Asset, Pulse, Alpha and Gravity of one project at the rail date
-function engProject(name){
-  const P=engPeers(),p=P.find(q=>q.n===name);if(!p)return null;const N=P.length,blue=S.t>=BLUE,trend=MKT.m_dch[1],yrs=BLUE-S.t;
+// a project's signals at the rail date
+function engSig(p){
+  const P=engPeers(),N=P.length,blue=S.t>=BLUE,trend=MKT.m_dch[1],yrs=BLUE-S.t;
   const sig={
     vol:{v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month, ${CI.from}–${CI.to} · ${p.oMo} of ${N} on the island`},
     val:{v:p.rVal,raw:`AED ${Math.round(p.val/1e6)}M sold, ${CI.from}–${CI.to} · ${p.oVal} of ${N}`},
     ptr:{v:clamp((trend+10)/20,0,1),raw:`${trend>0?'+':'−'}${Math.abs(trend)}% Creek Harbour, Jul–Oct against Mar–Jun 2026 · −10% = 0, +10% = 10`},
-    frq:{v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month · ${p.oMo} of ${N} on the island`},
+    act:{v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month, ${CI.from}–${CI.to} · ${p.oMo} of ${N} on the island (the engine: 90 days against its own year; the lens has Jan–Oct)`},
     gap:{v:p.rGap,raw:`${p.gap>=0?'+':'−'}${Math.abs(p.gap*100).toFixed(1)}% against the island, bedroom by bedroom · ${p.oGap} of ${N} for value`},
     met:{v:blue?0:engFw(p.min),raw:blue?'The Blue Line is open: in the price now':`Festival City station ${p.min} min on foot${p.home?' along the streets':''} · opens 9 Sep 2029`},
     inf:{v:engFw(p.min)*(blue?.5:clamp(1-yrs/4,.25,1)),raw:blue?`Blue Line open · ${p.min} min on foot`:`Blue Line ${p.min} min on foot · opens in ${yrs.toFixed(1)} years`},
     hnd:engHnd(p)};
-  sig.spd={v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month · ${p.oMo} of ${N}`};sig.cap={v:p.rVal,raw:sig.val.raw};
-  const o={p};for(const k of ['asset','pulse','alpha','gravity'])o[k]=engScore(ENGS[k],sig);
+  sig.spd={v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month · ${p.oMo} of ${N}`};sig.cap={v:p.rVal,raw:sig.val.raw};sig.pch=sig.ptr;
+  return sig;
+}
+// Gravity of every island project at the rail date, and its rank among the 22 (for the Gravity gap in Alpha)
+function engGravAll(){
+  const k=S.t.toFixed(3);if(engGravAll.k===k)return engGravAll.m;
+  const P=engPeers(),m=new Map();for(const p of P)m.set(p.n,engScore(ENGS.gravity,engSig(p)));
+  engGravAll.k=k;engGravAll.m=m;return m;
+}
+// Asset, Pulse, Alpha and Gravity of one project at the rail date
+function engProject(name){
+  const P=engPeers(),p=P.find(q=>q.n===name);if(!p)return null;const N=P.length,sig=engSig(p),G=engGravAll(),g=G.get(p.n);
+  // the Gravity gap (engine v2): its Gravity's rank among the 22 against its price's; more Gravity than its price shows = more Alpha
+  if(g&&g.v0!=null){const gs=P.map(q=>G.get(q.n).v0).filter(v=>v!=null),ps=P.map(q=>q.psf);
+    const rk=(a,v)=>{let lo=0,hi=0;for(const z of a){if(z<v)lo++;if(z<=v)hi++}return (lo+hi-1)/2/Math.max(1,a.length-1)};
+    const rg=rk(gs,g.v0),rp=rk(ps,p.psf),og=gs.filter(v=>v>g.v0).length+1,op=ps.filter(v=>v>p.psf).length+1;
+    sig.ggap={v:clamp((rg-rp+1)/2,0,1),raw:`Gravity ${og} of ${gs.length}, price ${op} of ${N} on the island · ${rg>rp?'more Gravity than its price shows':rg<rp?'priced ahead of its Gravity':'in line'}`}}
+  const o={p,gravity:g};for(const k of ['asset','pulse','alpha'])o[k]=engScore(ENGS[k],sig);
   return o;
 }
 // Life of 4503 for this buyer: the Afile (the five questions) against 4503's places and its timeline (the Cfile we have)
@@ -106,17 +122,22 @@ function engLife(){
 }
 // home 4503: the Atlas score and its four scores (its project is Creek Waters 2), and Gravity
 function engAtlas(){
-  const pr=engProject('Creek Waters 2'),sc={asset:pr.asset,life:engLife(),pulse:pr.pulse,alpha:pr.alpha},ks=Object.keys(ENGW);
-  const ok=ks.filter(k=>sc[k].v!=null),tw=ok.reduce((a,k)=>a+ENGW[k],0);
-  const conf=Math.round(ks.reduce((a,k)=>a+ENGW[k]*sc[k].conf,0)),v0=tw?ok.reduce((a,k)=>a+ENGW[k]*sc[k].v,0)/tw:null;
-  return {sc,atlas:{v:conf>=40?v0:null,v0,conf,n:ks.reduce((a,k)=>a+sc[k].n,0),N:ks.reduce((a,k)=>a+sc[k].N,0),miss:ks.filter(k=>sc[k].v==null)},gravity:pr.gravity,p:pr.p};
+  const pr=engProject('Creek Waters 2'),sc={asset:pr.asset,life:engLife(),pulse:pr.pulse,alpha:pr.alpha},ks=Object.keys(ENGM);
+  // Market Atlas: Asset 45 · Pulse 30 · Alpha 25 over the scores that are not pending; its confidence weighted the same way
+  const ok=ks.filter(k=>sc[k].v!=null),tw=ok.reduce((a,k)=>a+ENGM[k],0);
+  const conf=Math.round(ks.reduce((a,k)=>a+ENGM[k]*sc[k].conf,0)),v0=tw?ok.reduce((a,k)=>a+ENGM[k]*sc[k].v,0)/tw:null;
+  const market={kind:'market',v:conf>=20?v0:null,v0,conf,n:ks.reduce((a,k)=>a+sc[k].n,0),N:ks.reduce((a,k)=>a+sc[k].N,0),miss:ks.filter(k=>sc[k].v==null)};
+  // Personal Atlas: 70% Market + 30% Life, once the buyer has answered (Life not pending)
+  const L=sc.life,pc=Math.round(ENGPA.market*market.conf+ENGPA.life*L.conf),pv=market.v0!=null&&L.v!=null?ENGPA.market*market.v0+ENGPA.life*L.v:null;
+  const personal=L.v!=null?{kind:'personal',v:pc>=20?pv:null,v0:pv,conf:pc,n:market.n+L.n,N:market.N+L.N,miss:market.miss}:null;
+  return {sc,market,personal,atlas:personal||market,gravity:pr.gravity,p:pr.p};
 }
 // every island project's Gravity at the rail date, strongest first (the map's wells, the Growth lens's card)
 function engGravity(){
   const k=S.t.toFixed(3);if(engGravity.k===k)return engGravity.r;
-  const r=CI.p.map(x=>{const o=engProject(x[0]);return {n:x[0],g:o.gravity,p:o.p}}).sort((a,b)=>(b.g.v0||0)-(a.g.v0||0));
+  const G=engGravAll(),P=engPeers(),r=CI.p.map(x=>({n:x[0],g:G.get(x[0]),p:P.find(q=>q.n===x[0])})).sort((a,b)=>(b.g.v0||0)-(a.g.v0||0));
   r.forEach((x,i)=>{x.rk=i+1});engGravity.k=k;engGravity.r=r;return r;
 }
-const engFmt=s=>s.v==null?'—':`${engShow(s.conf)==='approx'?'~':''}${s.v.toFixed(1)}`;
+const engFmt=s=>s.v==null?'—':s.v.toFixed(1);
 // the same in a big number: the ~ in a small mono mark (in the numbers' font it reads like a minus)
-const engFmtH=s=>s.v==null?'—':`${engShow(s.conf)==='approx'?'<span class="apx" title="approximate: confidence 60–80%">~</span>':''}${s.v.toFixed(1)}`;
+const engFmtH=s=>s.v==null?'—':s.v.toFixed(1);   // low confidence is said in words beside it
