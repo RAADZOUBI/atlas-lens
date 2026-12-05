@@ -566,7 +566,7 @@ stages). His go ("oky") for two steps:
   off); the other projects use OpenStreetMap footprints.
 - Sandbox `tci.js <tag> desk|phone <file>`: tower dots and chips, a tap on 4503's tower, the Home lens's value and money.
 
-## The engine and Gravity (branch `layers`, 5 Dec 2026) — on the test branch, NOT live
+## The engine and Gravity (branch `layers`, 5 Dec 2026) — live since 5 Dec (main 7500645)
 Raed (5 Dec): "the scoring models are very basic and not as we build them in atlas engine, there is not gravity tool or filter",
 then "for gravity we need a special graphic and design, no more blue lines and red dots … unique layers, no overlapping … more advanced
 visual communication". His choices: "Build Gravity first" (then restyle the other layers in the same visual language) and "Engine rule"
@@ -626,7 +626,7 @@ Raed: "gravity should only be on 2D top view, because it should show full Dubai 
   find on the map), then the island. Story points gx1–gx3.
 - Sandbox `tgdx.js <tag> desk|phone|ipadL <file>`: city, a tap on the strongest well, Creek Harbour close in, a middle zoom.
 
-## Gravity, the fourth mood (branch `layers`, 5 Dec 2026, evening) — on the test branch, NOT live
+## Gravity, the fourth mood (branch `layers`, 5 Dec 2026, evening) — live since 5 Dec (main 7500645)
 Raed on the map in the lens window: "no this is totally wrong!! this should be a mood like X-ray and Bones: when you click, the map becomes
 2D and changes colour, the camera moves and locks in 2D and the gravity results appear, no map over map".
 - A fourth mood button (Real · X-ray · Bones · Gravity, desktop footer and phone header; key G). `gvToggle` in `src/gdx.js`; `v2SetMood`,
@@ -657,6 +657,12 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
   `trgv.js <file>` (the transition recorded frame by frame: `__xrT` and `__lens.gv(true, ms)` pin both clocks).
 
 ## Where we stopped (5 Dec 2026)
+
+**Latest (5 Dec, 14:55):** live (Raed: "yes"): `main` = `layers` at 7500645 (code 90ecf34), published (deployment 7c40cea2). Live
+check in the sandbox (`tgvm_live.js`, URL=https://atlas-lens.replit.app/, desktop and phone): the Gravity mood enters, settles aligned
+(align [0,0], north up), card, Creek close in with the 22 wells, compass, back to Real; the phone's fit 0.0059 px/m (the bigger map); no
+page errors. The engine (scores with their confidence) went live with it. Next: Gravity over the years; restyle the other layers;
+the real filter; Afile × Cfile.
 
 **Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
 on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d, recording CDN f8417f30-ec94-4390-bcbb-96e95d987253.mp4). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
