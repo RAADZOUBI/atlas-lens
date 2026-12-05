@@ -331,7 +331,7 @@ const V2SH={asset:'The engine\'s thirteen Asset signals (supply and capital), ea
   gravity:'Atlas 3.1: the engine reads the present, Gravity reads where committed money is going before the price moves. Sales speed and money committed are ranked among the island\'s 22 projects; infrastructure arriving is the walk to the new Blue Line station, stronger as its opening comes closer (a quarter of its weight four years out, all of it at opening, half once open); residents arriving rises over the three years to handover.'};
 const V2SS={asset:['cifs','wg'],life:['osm','ktblue'],pulse:['cifs'],alpha:['cifs','ktblue','osm'],gravity:['cifs','ktblue','osm']};
 const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthly release is fresh for 45 days, a quarterly one for 123). 80% and over: shown; 60–80%: shown with ~; 40–60%: low confidence; under 40%: insufficient data.';
-const v2Cf=s=>`${s.v==null?'Insufficient data':engFmt(s)+' / 10'}`;
+const v2Cf=s=>`${s.v==null?'Insufficient data':engFmtH(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
 const V2SCC={asset:'#1A56DB',life:'#0EA47A',pulse:'#F59E0B',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
@@ -363,17 +363,17 @@ function v2Scores(j){
   const rings=V2SC.map(([m,n,c,rgb])=>{const s=sc[m],v=s.v;return `<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: ${v==null?'insufficient data':engFmt(s)}, confidence ${s.conf}%">`+
     `<span class="rg${v==null?' nd':''}"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},${v==null?.35:.22})" stroke-width="${v==null?2:5}"${v==null?' stroke-dasharray="3 4"':''}/>`+
     (v==null?'':`<circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-opacity="${op(s)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/>`)+
-    `</svg><b>${v==null?'—':engFmt(s)}</b></span><span>${n}</span><small class="cf ${engShow(s.conf)}">${s.conf}%</small></button>`}).join('');
+    `</svg><b>${v==null?'—':engFmtH(s)}</b></span><span>${n}</span><small class="cf ${engShow(s.conf)}">${s.conf}%</small></button>`}).join('');
   const has=a.sig.filter(g=>g.v!=null),no=a.sig.filter(g=>g.v==null);
-  const mic=has.map(g=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${esc(g.n)}<em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><u class="v2g calc">${g.fresh?'data':'old'}</u><small>${esc(g.raw)}</small></div>`).join('')+
+  const mic=has.map(g=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${esc(g.n)}<em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}${g.fresh?'':' · not fresh'}</small></div>`).join('')+
     (k==='life'&&!has.length?`<p class="v2nd">Life is the buyer against the home: it needs the buyer's answers. <button type="button" class="v2lnk" data-v2act="match">Answer the five questions ▸</button></p>`:'')+
     (no.length?`<p class="v2nx ck" ${v2a('v2sc_'+k,'The signals still missing and the data each needs')}><b>Not in yet · ${no.length}</b> ${no.map(g=>esc(g.n.toLowerCase())).join(' · ')}</p>`:'');
   const G=A.gravity,gr=engGravity().find(x=>x.n==='Creek Waters 2'),me=v2Units().find(u=>u.no==='03'),at=A.atlas;
   const why=at.v==null?(sc.life.n?'Most signals are not in yet.':'Life needs the buyer: answer the five questions.'):'';
-  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmt(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
+  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmtH(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
       `<small>Asset 35 · Life 30 · Pulse 20 · Alpha 15 · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
     `<div class="v2rings">${rings}</div><div class="v2mic" style="--v2c:${V2SCC[k]}"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
-    `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmt(G)}</strong></div>`+
+    `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmtH(G)}</strong></div>`+
     `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+
     `<p class="v2n">Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
 }
@@ -779,13 +779,13 @@ function v2KpL(L){
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
   if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=engLife();
     return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
-      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmt(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','gold')}
+      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmtH(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','gold')}
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
-      (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmt(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
+      (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmtH(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
   return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45PSF)}/ft² · 5 sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value','v2m_yield')+
     (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+

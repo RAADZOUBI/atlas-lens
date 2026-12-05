@@ -118,3 +118,5 @@ function engGravity(){
   r.forEach((x,i)=>{x.rk=i+1});engGravity.k=k;engGravity.r=r;return r;
 }
 const engFmt=s=>s.v==null?'—':`${engShow(s.conf)==='approx'?'~':''}${s.v.toFixed(1)}`;
+// the same in a big number: the ~ in a small mono mark (in the numbers' font it reads like a minus)
+const engFmtH=s=>s.v==null?'—':`${engShow(s.conf)==='approx'?'<span class="apx" title="approximate: confidence 60–80%">~</span>':''}${s.v.toFixed(1)}`;
