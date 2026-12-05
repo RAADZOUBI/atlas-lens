@@ -664,6 +664,17 @@ check in the sandbox (`tgvm_live.js`, URL=https://atlas-lens.replit.app/, deskto
 page errors. The engine (scores with their confidence) went live with it. Next: Gravity over the years; restyle the other layers;
 the real filter; Afile × Cfile.
 
+**Then (5 Dec, 16:45):** Raed: "we need to develop the full visual communication layers as planned … for everything"; he chose
+"layer style page first". The page: https://claude.ai/artifact/9dHjiEMSY4sgDJvL4AKCUe (Design canvas "Atlas Lens · Layer style").
+It proposes: reserved meanings (gold 4503 · violet money in · slate below/leaving · coral decline/warning · pink DEMO tag · white halo
+selected · cyan the instrument); one colour family per lens (Value ember, Access blue, Living green, Light & air lemon + silver, Growth
+violet, Home gold) plus the instrument (cyan) and the ground (neutral); one job per shape and per movement; every layer (lens layers,
+X-ray's 9, Bones' 9, the drawer's 39) with its colour, shape, movement and moods; what changes from today (8 items). Waiting for his OK;
+then build Value → Access → Living → Light & air → Home, screenshots after each, live only on his go.
+Open: the engine chat agreed (5 Dec) Market Atlas = Asset 45 / Pulse 30 / Alpha 25 and Personal = 70% Market + 30% Life, Gravity =
+Mass 35 / Velocity 40 / Resistance 25 inside Alpha (capped 30%); the lens's engine.js still weighs Asset 35 · Life 30 · Pulse 20 ·
+Alpha 15 (ENGW). Align when the `atlas-engine` module is ready (or sooner on his say).
+
 **Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
 on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d, recording CDN f8417f30-ec94-4390-bcbb-96e95d987253.mp4). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
 (CDN 113ee766-43bf-40a8-966b-a702c2f97b45.mp4, 6.4 s, 1120×700, photo → X-ray → straight down → up to all of Dubai). Then the clearer map and the bigger phone map
