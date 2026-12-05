@@ -111,7 +111,7 @@ function eng2Why(key,f){
       if(f==='risk')R.push(['Why',esc(p.risk_note||'—')]);
       R.push(['Built from',k.p.basis==='project'?'the project (no flat sales under this building\'s name)':k.p.basis==='inherited'?'its developer or area (a new project, capped at 39%)':'its own building\'s sales']);
       if(p.notes)R.push(['Notes',esc(p.notes)]);
-      R.push(['Signals and sources','to add · the engine\'s score inputs (health/<area>/score_inputs.csv, in the engine zip)']);
+      R.push(['Signals and sources','to add · the engine\'s score inputs (health/creek-island/score_inputs.csv, in the engine zip)']);
       if(T)R.push(['In its test',`${T[1]} · ${T[2]}`],['The test',`${T[0]} · ${T[3]}`]);
       R.push(['Data',`to ${eng2Date()} · engine ${esc(p.engine_version||'')}`],['Key',`<code>${esc(key)}</code>`]);return R},
     h:esc((ENG2.fields[f]||'')+(f==='rating'||f==='market_atlas'?' '+(ENG2.atlas.disclaimer||''):'')),

@@ -658,6 +658,21 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 23:10): Engine v2, step 1 (Creek Island), on `layers` (a99dbd4 → b529efb+), not live.** Raed shared the
+"Atlas Lens — Design Brief for Engine v2" doc (claude.ai artifact FVjw25LzpPrJNbif7x6Ce9) and said yes to step 1. The Lens reads
+`data/engine/creek-island-map.geojson` (the Atlas project's file, unchanged; 79 keys, 58 scored; engine 2.0.0-beta.2, data to 20 May
+2026) through `src/eng2.js` (after engine.js in build.py): names, floors and heights from the key table v3 (`ENG2B`; the engine's
+names lag v3 for Address Harbour Point's towers and The Bay), projects grouped by the 3D map's project (22), test results from the
+health report (`ENG2T`), a Why card per number (`eng2Why` → MET `eng:<key>:<field>`, tag `eng`). Projects column at Creek Harbour:
+the 22 projects (Forward, vs area + confidence, Timing, Rating range best–worst, risk when not Low; sort Forward / Rating / In profit;
+only Buy / BBB or better); a project opens its buildings (CW2 flies the map), a building opens its card (Rating + outlook, Market
+Atlas + confidence, Timing learned/rule, risk, the four parts, Forward + likely range, data date, disclaimer). Dubai: Creek Harbour's
+area score pending (no averaging). `engAtlas()` and `engGravity()` return the engine's numbers once loaded (pending while loading or
+if it fails); Life and the Personal Atlas stay the Lens's. The DEMO Timing (Value card, Growth number) is replaced by the engine's.
+Still the Lens's: the buyer match's "How long" uses the DEMO timing; the homes levels (tower, level 45) are the Lens's estimates.
+Open: the engine zip's deals file and score_inputs.csv (for Why's signals); Raed's calls on the two price sources and the Rating.
+Test: sandbox `tpj3.js`, `tsm.js` (the route serves /data/ from a local copy).
+
 **LIVE (5 Dec, 22:20): main = 257ba1f, published.** Raed: "put it alive". Projects is live; checked on the live site,
 desktop and phone: every level, the path back up, the map mark, no page errors.
 
