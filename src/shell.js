@@ -534,7 +534,8 @@ const v2QLab=(k,v)=>{const q=V2Q.find(x=>x[0]===k),o=q&&q[2].find(x=>x[0]===v);r
 function v2AuLabel(){
   const A=V2.af||{},el=$('#v2aul');if(!el)return;
   const U={enduser:'Live in',yield:'Rent out',investor:'Growth',flipper:'Flip'};
-  el.textContent=A.use?`For · ${U[A.use]}`:`For · ${S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n}`;
+  // "For" over the answer on a phone (the bar is narrow), "For · …" on one line elsewhere
+  el.innerHTML=`<span class="k">For<i> · </i></span><span class="v">${esc(A.use?U[A.use]:S.preset==='custom'?'Custom':(PRESETS[S.preset]||PRESETS.all).n)}</span>`;
   el.title=A.use?V2Q.map(([k])=>v2QLab(k,A[k])).filter(Boolean).join(' · '):'';
 }
 // one question at a time (UX review, 5 Dec): the step and five dots (answered ones filled, any can be tapped), Back and Skip, Done at the end
