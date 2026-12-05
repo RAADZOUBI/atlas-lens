@@ -604,7 +604,33 @@ visual communication". His choices: "Build Gravity first" (then restyle the othe
   (7dcfe1b6-b702-4fd2-84c6-9cc3ec4d86b3.mp4 on the CDN). Seen: in X-ray the field competes with X-ray's own cyan ground grid; in
   Bones the project and height labels crowd it (both for the restyle step).
 
+## Gravity, all of Dubai from above (branch `layers`, 5 Dec 2026) — on the test branch, NOT live
+Raed: "gravity should only be on 2D top view, because it should show full Dubai gravity", then shared his Atlas Drive root
+(1a41HDANygzaFrng45Ens9vyoPX1qmq11: the engine's seeds, the DLD exports of July 2026, area packs for JVC, Downtown, Business Bay, Creek Harbour).
+- His own architecture docs set the model: `12-ATLAS-GRAVITY-PREDICTION-CONTRACT.md` (Gravity = predictions: type, direction, probability,
+  horizon 30d–24m, confidence, evidence, assumptions, drivers, model version, evaluated, expiry; missing inputs never become zero) and
+  `ADR-ATLAS-0002` (the legacy `district_gravity` tables are evidence, not prediction authority). The film's 3D wells are gone.
+- Data: `src/dxb.js` from `seed_district_gravity_v2` (207 DLD areas, yearly deals and AED/m² 2007 – 8 Jul 2026, Ejari renewals) and the DLD
+  project register (`projects_2026-07-06`, 3,039 projects; names from master projects, pipeline = active + not started). Money flow: deals
+  1 Jan–8 Jul 2026 against the district's 2025 share of Dubai (`ex`, `sg`). Prediction (`p`): "price per m² beats Dubai's in 12 months",
+  empirical: after a share gain >10% Dubai's districts beat Dubai the next year 57.4% of 296 cases (flat 51%, loss 50.1%), each district's
+  own cases weighted in with 12 years' weight. Confidence by the engine rule: 5 of 7 signals at best, nothing fresh (July data) → 43%,
+  "low confidence"; under 40% the probability says insufficient data. Model "lens-gravity 0.1, empirical, not back-tested".
+- Geometry (`GDX_URL`, CDN 54a7f7f5…json, 128 KB): OSM community boundaries (admin_level 10), coastline, motorways and trunk roads, built
+  in the sandbox (`/home/user/dxb/geo.py`: Arabic and English names, an alias table, Nominatim for the rest, 4 by hand: Dubai South at
+  24.92, 55.16; Al Khawaneej 1 and 2; Al Khairan 2). 204 of 207 placed (not Hatta, Saih Aldahal, Tawi Al Muraqqab). The metro from metro.json.
+- `src/gdx.js`: the map in the lens window (canvas `#gdxc`, input `#gdxin`; body.gdx hides the film's marks, callouts, radar, supply
+  wave). Wells (violet) where money moves in, grey ripples where it moves out, the grid bends to the wells, light streams in; names chips
+  clear of the key and the tools; drag, wheel, pinch, double-click; + / − / home work it (`gdxNav`). Close in on Creek Harbour (s > .09 px/m):
+  the island's 22 projects as wells (engine.js). Tap → card 'gdx' (`gdxCard`). The Gravity card lists the top 5 in, top 3 out (tap =
+  find on the map), then the island. Story points gx1–gx3.
+- Sandbox `tgdx.js <tag> desk|phone|ipadL <file>`: city, a tap on the strongest well, Creek Harbour close in, a middle zoom.
+
 ## Where we stopped (5 Dec 2026)
+
+**Latest (5 Dec, afternoon, later):** Gravity is now a 2D map of all Dubai (Raed's ask), on `layers` only; screenshots sent. Next after
+his review: restyle the other layers in the same language; the real filter; Afile × Cfile. A fresh DLD export (to November) would lift
+the district predictions' confidence: the Drive connector cannot download files over 10 MB (the 12 transaction parts are 40–47 MB).
 
 **Latest (5 Dec, afternoon):** the engine core and Gravity are built on `layers` (not live), screenshots sent to Raed. Next, after
 his review: restyle the other layers in the same visual language (one look per layer, no colour meaning two things), then the real
