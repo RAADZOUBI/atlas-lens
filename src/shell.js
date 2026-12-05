@@ -886,6 +886,7 @@ function v2NavInit(){
 const v2NavMode=()=>bnOn()?'bones':XR.want?'xray':'real';
 function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
 function v2NavDo(k){
+  if(typeof gdxNav==='function'&&gdxNav(k))return;   // the Gravity map takes + / - / home while it is open
   const m=v2NavMode(),free=m!=='real',D=15*D2R;
   if(k==='in'||k==='out'){
     if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}

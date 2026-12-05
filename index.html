@@ -1646,15 +1646,11 @@ body.lk2{--fl:352px;--fr:372px}
 #gflt .flci .pr{fill:#eef3fa;font:700 15px Rajdhani,"IBM Plex Sans",sans-serif}
 #gflt .flci .un{fill:#9fb8cb;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.06em}
 #gflt .flci.tap .pl,#gflt .flci.tap .d{stroke:#fff;stroke-width:2px}
-/* Gravity (5 Dec 2026): the only layer in violet and the only one that moves; its canvas sits under the labels */
-#flgv{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-#gflt .flgw{pointer-events:auto;cursor:pointer}#gflt .flgw .ht{fill:transparent}
-#gflt .flgw .st{stroke:#c4b5fd;stroke-opacity:.7;stroke-width:1px}
-#gflt .flgw .pl{fill:rgba(12,8,30,.82);stroke:#c4b5fd;stroke-opacity:.65;stroke-width:1px}
-#gflt .flgw .nm{fill:#ddd6fe;font:600 8.5px "IBM Plex Sans",sans-serif;letter-spacing:.12em}
-#gflt .flgw .v{fill:#fff;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;text-anchor:end}
-#gflt .flgw.tap .pl{stroke:#fff;stroke-opacity:1;stroke-width:1.6px}
-body.gvon #gflt .flps{opacity:.45}
+/* Gravity, Dubai from above (5 Dec 2026): the Growth lens's Gravity switch opens the map in the lens window; the film's own marks step away */
+#gdxc{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#gdxin{position:absolute;z-index:4;touch-action:none;cursor:grab;outline:none}
+#gdxc[hidden],#gdxin[hidden]{display:none}
+body.gdx #geo,body.gdx #marks,body.gdx #v2co,body.gdx #flwave,body.gdx #radar,body.gdx #xhint,body.gdx #xchip,body.gdx #xback,body.gdx #sunm{display:none!important}
 .fli .gw{fill:none;stroke:#c4b5fd;stroke-width:1.6}.fli .gc{fill:#fff;filter:drop-shadow(0 0 2px #a78bfa)}
 .flch i.cg{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#c4b5fd 34%,rgba(124,58,237,.35) 64%,transparent 74%)}
 .v2k.gvk{border-color:rgba(196,181,253,.4)}.v2k.gvk p{color:#d8ccff}.v2k.gvk>b{color:#f1edff;text-shadow:0 0 10px rgba(167,139,250,.6)}
@@ -5053,7 +5049,7 @@ function main(ts){
   const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
-  drawRadar(ts);twCTA();gvFrame(ts);
+  drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
 
@@ -8122,6 +8118,221 @@ const ciBeds=(n,b)=>{const x=ciGet(n);return x?x[6].find(r=>r[0]===b):null};   /
 const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences South':'DCR South','The Grand at Dubai Creek Harbour':'The Grand',
   'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};
 
+// ---------- Dubai's districts for Gravity (from the Atlas Engine's district data in Raed's Drive: seed_district_gravity_v2, DLD transactions 2007 to
+// 8 Jul 2026 and Ejari renewals; the DLD project register of 15 Jun 2026). One row per DLD area: [area, name, deals 2025, deals 2026 to 8 Jul,
+// deals above its 2025 share, share change, class (g gain >10% / f / l loss), P(price per m2 beats Dubai's in the next 12 months), its own cases,
+// AED/m2 2025, AED/m2 2026, price change, engine district gravity v2 (legacy evidence), commitment %, permanence, formation windows, renewal rate,
+// active and not-started projects, their units, their average % complete] ----------
+const DXB={asof:'8 Jul 2026',reg:'15 Jun 2026',T25:134047,T26:56922,P25:18219,P26:19002,base:{"g": 0.574, "f": 0.51, "l": 0.501},nb:{"g": 296, "f": 149, "l": 373},
+  d:[
+    ["Jumeirah Third", "Jumeirah Third", 23, 6, -4, null, null, null, 0, 10812.4, 12445.0, null, 64.8, 100.0, 0.683, 1, 0.624, 0, 0, null],
+    ["Muhaisanah Third", "Muhaisanah Third", 14, 6, 0, null, null, null, 0, 2156.9, 1937.5, null, 62.4, 100.0, 0.675, 1, 0.511, 0, 0, null],
+    ["Nad Al Shiba Third", "Nad Al Shiba Third", 98, 26, -16, -0.375, "l", 0.401, 3, 5156.6, 5212.7, 0.011, 62.1, 100.0, 0.69, 1, 0.529, 0, 0, null],
+    ["Muhaisanah First", "Muhaisanah First", 59, 34, 9, 0.357, "g", 0.53, 1, 11048.1, 11114.0, 0.006, 61.6, 100.0, 0.595, 3, 0.491, 0, 0, null],
+    ["Al Buteen", "Al Buteen", 4, 4, 2, null, null, null, 0, 52868.8, 83988.4, null, 60.8, 100.0, 0.656, 3, 0.601, 0, 0, null],
+    ["Al Raffa", "Al Raffa", 12, 8, 3, null, null, null, 0, 25055.4, 26501.6, null, 60.5, 100.0, 0.68, 4, 0.581, 0, 0, null],
+    ["Al Goze Industrial Second", "Al Goze Industrial Second", 2, 0, -1, null, null, null, 0, 4473.1, null, null, 60.2, 100.0, 0.667, 2, 0.545, 0, 0, null],
+    ["Al Mamzer", "Al Mamzer", 20, 13, 5, null, null, null, 0, 7570.9, 10344.3, null, 60.2, 100.0, 0.594, 4, 0.578, 0, 0, null],
+    ["Al Qusais Industrial Fourth", "Al Qusais Industrial Fourth", 12, 2, -3, null, null, null, 0, 7827.8, 8170.5, null, 60.1, 100.0, 0.618, 4, 0.573, 0, 0, null],
+    ["Wadi Al Amardi", "Wadi Al Amardi", 64, 17, -10, -0.374, "l", 0.501, 0, 1308.3, 1331.0, 0.017, 60.0, 100.0, 0.732, 3, 0.592, 0, 0, null],
+    ["Oud Metha", "Oud Metha", 9, 3, -1, null, null, null, 0, 24811.7, 19236.9, null, 60.0, 100.0, 0.72, 2, 0.606, 0, 0, null],
+    ["Al Warqa First", "Al Warqa First", 18, 3, -5, null, null, null, 0, 7832.1, 14857.1, null, 60.0, 100.0, 0.623, 2, 0.578, 0, 0, null],
+    ["Al Bada", "Al Bada", 41, 17, 0, -0.024, "f", 0.471, 1, 10464.9, 11112.1, 0.062, 59.6, 100.0, 0.607, 3, 0.607, 0, 0, null],
+    ["Al Twar Second", "Al Twar Second", 0, 8, 8, null, null, null, 0, null, 3127.0, null, 58.5, 100.0, 0.646, 2, 0.485, 0, 0, null],
+    ["Al Aweer Second", "Al Aweer Second", 19, 5, -3, null, null, null, 0, 737.9, 656.4, null, 58.4, 100.0, 0.714, 2, 0.542, 0, 0, null],
+    ["Mirdif", "Mirdif", 219, 90, -3, -0.032, "f", 0.654, 5, 9869.0, 10225.0, 0.036, 58.3, 94.8, 0.566, 6, 0.635, 1, 193, 0.0],
+    ["Al Dhagaya", "Al Dhagaya", 14, 3, -3, null, null, null, 0, 42160.4, 51419.7, null, 58.2, 100.0, 0.637, 3, 0.583, 0, 0, null],
+    ["Al Saffa Second", "Al Saffa Second", 14, 1, -5, null, null, null, 0, 9042.8, 12999.9, null, 58.1, 100.0, 0.68, 6, 0.632, 0, 0, null],
+    ["Um Suqaim Second", "Um Suqaim Second", 30, 10, -3, -0.215, "l", 0.501, 0, 11398.8, 6102.7, null, 58.1, 100.0, 0.645, 4, 0.606, 0, 0, null],
+    ["Rega Al Buteen", "Rega Al Buteen", 5, 1, -1, null, null, null, 0, 9785.5, 54316.1, null, 58.0, 100.0, 0.603, 2, 0.566, 0, 0, null],
+    ["Al Goze Industrial First", "Al Goze Industrial First", 1, 0, 0, null, null, null, 0, 9510.4, null, null, 57.9, 100.0, 0.733, 3, 0.458, 0, 0, null],
+    ["AL QUSAIS", "Al Qusais", 3, 1, 0, null, null, null, 0, 15935.9, 19635.6, null, 57.8, 100.0, 0.738, 2, 0.666, 0, 0, null],
+    ["Um Suqaim First", "Um Suqaim First", 46, 19, -1, -0.027, "f", 0.51, 0, 18367.0, 60900.4, 2.316, 57.7, 100.0, 0.649, 4, 0.619, 0, 0, null],
+    ["Eyal Nasser", "Eyal Nasser", 10, 3, -1, null, null, null, 0, 31844.8, 33960.3, null, 57.5, 100.0, 0.648, 5, 0.535, 0, 0, null],
+    ["Nad Al Hamar", "Nad Al Hamar", 89, 36, -2, -0.047, "f", 0.51, 0, 8593.1, 8251.2, -0.04, 57.3, 99.2, 0.646, 1, 0.576, 0, 0, null],
+    ["Al Twar First", "Al Twar First", 5, 5, 3, null, null, null, 0, 2471.3, 3077.4, null, 57.3, 100.0, 0.599, 4, 0.687, 0, 0, null],
+    ["Al Warsan Third", "Al Warsan Third", 84, 19, -17, -0.467, "l", 0.501, 0, 2800.0, 3014.7, 0.077, 57.2, 100.0, 0.519, 3, 0.479, 0, 0, null],
+    ["Al Aweer First", "Al Aweer First", 478, 193, -10, -0.049, "f", 0.471, 1, 1000.5, 1174.9, 0.174, 57.0, 100.0, 0.795, 2, 0.597, 0, 0, null],
+    ["Al Mizhar Second", "Al Mizhar Second", 31, 17, 4, 0.291, "g", 0.574, 0, 2421.9, 1571.0, -0.351, 56.9, 100.0, 0.696, 2, 0.484, 0, 0, null],
+    ["Al Goze Industrial Third", "Al Goze Industrial Third", 2, 0, -1, null, null, null, 0, 20511.6, null, null, 56.7, 100.0, 0.688, 3, 0.538, 0, 0, null],
+    ["Naif", "Naif", 19, 7, -1, null, null, null, 0, 35383.3, 33542.0, null, 56.6, 100.0, 0.645, 4, 0.522, 0, 0, null],
+    ["Al Barsha Second", "Al Barsha Second", 47, 17, -3, -0.148, "l", 0.472, 5, 4449.4, 4449.1, -0.0, 56.5, 100.0, 0.685, 2, 0.522, 0, 0, null],
+    ["Al Saffa First", "Al Saffa First", 8, 3, 0, null, null, null, 0, 8307.4, 5381.9, null, 56.4, 100.0, 0.703, 4, 0.693, 0, 0, null],
+    ["Hor Al Anz East", "Hor Al Anz East", 12, 2, -3, null, null, null, 0, 3748.6, 1711.8, null, 56.2, 100.0, 0.666, 3, 0.584, 0, 0, null],
+    ["Al Twar Fourth", "Al Twar Fourth", 20, 10, 2, null, null, null, 0, 2538.3, 2699.9, null, 56.2, 100.0, 0.622, 3, 0.535, 0, 0, null],
+    ["Al Suq Al Kabeer", "Al Suq Al Kabeer", 29, 12, 0, null, null, null, 0, 26214.1, 26663.9, null, 56.0, 100.0, 0.668, 3, 0.575, 0, 0, null],
+    ["Al Garhoud", "Al Garhoud", 4, 1, -1, null, null, null, 0, 5770.5, 1076.4, null, 55.8, 100.0, 0.715, 4, 0.431, 0, 0, null],
+    ["Al Jafliya", "Al Jafliya", 14, 6, 0, null, null, null, 0, 5483.4, 5793.0, null, 55.8, 100.0, 0.634, 3, 0.617, 0, 0, null],
+    ["Al Thanyah First", "Barsha Heights", 406, 125, -47, -0.275, "l", 0.551, 8, 16145.8, 17579.2, 0.089, 55.7, 86.9, 0.502, 3, 0.497, 3, 159, 11.4],
+    ["Al Thanayah Fourth", "The Springs", 781, 312, -20, -0.059, "f", 0.51, 0, 14137.0, 15615.3, 0.105, 55.6, 100.0, 0.635, 2, 0.478, 0, 0, null],
+    ["Al Barsha First", "Al Barsha First", 73, 34, 3, 0.097, "f", 0.548, 1, 18796.0, 19375.0, 0.031, 55.4, 93.3, 0.619, 5, 0.522, 2, 577, 47.1],
+    ["Ras Al Khor Industrial Second", "Ras Al Khor Industrial Second", 4, 1, -1, null, null, null, 0, 2561.1, 2691.0, null, 55.4, 100.0, 0.606, 6, 0.601, 0, 0, null],
+    ["AL TWAR FIFTH", "Al Twar Fifth", 8, 6, 3, null, null, null, 0, 2596.7, 5378.6, null, 55.2, 100.0, 0.694, 2, 0.585, 0, 0, null],
+    ["Al Hamriya", "Al Hamriya", 22, 3, -6, null, null, null, 0, 18370.7, 16797.2, null, 55.2, 100.0, 0.671, 3, 0.573, 0, 0, null],
+    ["Al Mararr", "Al Mararr", 9, 11, 7, null, null, null, 0, 26437.9, 37722.4, null, 55.0, 100.0, 0.642, 3, 0.383, 0, 0, null],
+    ["Al Hudaiba", "Al Hudaiba", 2, 0, -1, null, null, null, 0, 2951.1, null, null, 54.6, 100.0, 0.675, 1, 0.672, 0, 0, null],
+    ["Muragab", "Muragab", 0, 0, 0, null, null, null, 0, null, null, null, 54.5, 100.0, 0.7, 1, 0.685, 0, 0, null],
+    ["Al Karama", "Al Karama", 28, 9, -3, null, null, null, 0, 34678.4, 19375.0, null, 54.5, 100.0, 0.667, 4, 0.632, 0, 0, null],
+    ["Al Qusais Industrial Fifth", "Al Qusais Industrial Fifth", 41, 2, -15, -0.885, "l", 0.501, 0, 6457.6, 20430.3, null, 54.4, 100.0, 0.643, 3, 0.589, 0, 0, null],
+    ["Al Rashidiya", "Al Rashidiya", 43, 19, 1, 0.041, "f", 0.475, 3, 3229.2, 3565.7, 0.104, 54.1, 100.0, 0.577, 4, 0.643, 0, 0, null],
+    ["Ghadeer Al tair", "Ghadeer Al Tair", 111, 31, -16, -0.342, "l", 0.463, 1, 18569.9, 21376.3, 0.151, 54.0, 100.0, 0.645, 2, 0.441, 2, 0, 22.7],
+    ["Al Ras", "Al Ras", 5, 4, 2, null, null, null, 0, 42211.9, 20896.2, null, 53.9, 100.0, 0.644, 4, 0.605, 0, 0, null],
+    ["Al Murqabat", "Al Murqabat", 24, 7, -3, null, null, null, 0, 29669.5, 15707.7, null, 53.7, 100.0, 0.699, 2, 0.532, 0, 0, null],
+    ["Al Sabkha", "Al Sabkha", 0, 1, 1, null, null, null, 0, null, 75272.1, null, 53.7, 100.0, 0.619, 2, 0.648, 0, 0, null],
+    ["Muhaisanah Fourth", "Muhaisanah Fourth", 7, 3, 0, null, null, null, 0, 23995.7, 28462.3, null, 53.6, 100.0, 0.671, 3, 0.687, 0, 0, null],
+    ["Al Rega", "Al Rega", 0, 0, 0, null, null, null, 0, null, null, null, 53.6, 100.0, 0.687, 2, 0.562, 0, 0, null],
+    ["Al Barshaa South First", "Al Barshaa South First", 42, 16, -2, -0.103, "l", 0.564, 4, 563.8, 916.6, 0.626, 53.2, 100.0, 0.787, 2, 0.468, 0, 0, null],
+    ["Um Ramool", "Um Ramool", 2, 1, 0, null, null, null, 0, 3418.2, 4992.6, null, 53.0, 100.0, 0.694, 1, 0.632, 0, 0, null],
+    ["Al Nahda First", "Al Nahda First", 219, 1, -92, -0.989, "l", 0.501, 0, 2934.8, 51658.6, null, 52.9, 100.0, 0.777, 3, 0.594, 0, 0, null],
+    ["Wadi Al Safa 6", "Arabian Ranches", 435, 171, -14, -0.074, "f", 0.541, 3, 11698.8, 10635.1, -0.091, 52.8, 99.9, 0.648, 1, 0.458, 0, 0, null],
+    ["Um Hurair First", "Um Hurair First", 7, 0, -3, null, null, null, 0, 17671.7, null, null, 52.4, 100.0, 0.656, 2, 0.623, 0, 0, null],
+    ["Al Khawaneej Second", "Al Khawaneej Second", 134, 47, -10, -0.174, "l", 0.589, 5, 1226.8, 1409.3, 0.149, 52.1, 100.0, 0.789, 2, 0.485, 0, 0, null],
+    ["Al Manara", "Al Manara", 11, 6, 1, null, null, null, 0, 10710.1, 8896.7, null, 52.1, 100.0, 0.653, 3, 0.572, 0, 0, null],
+    ["Al Warqa Second", "Al Warqa Second", 30, 10, -3, -0.215, "l", 0.463, 1, 767.2, 462.5, null, 52.0, 100.0, 0.761, 1, 0.532, 0, 0, null],
+    ["Mankhool", "Mankhool", 23, 3, -7, null, null, null, 0, 22631.3, 27573.3, null, 51.9, 100.0, 0.695, 3, 0.599, 0, 0, null],
+    ["Al Nahda Second", "Al Nahda Second", 16, 3, -4, null, null, null, 0, 24705.8, 28933.3, null, 51.8, 100.0, 0.702, 3, 0.588, 0, 0, null],
+    ["Um Hurair Second", "Dubai Healthcare City", 15, 6, 0, null, null, null, 0, 17461.2, 30910.4, null, 51.8, 99.5, 0.603, 4, 0.47, 3, 215, 0.0],
+    ["Al Qusais Industrial First", "Al Qusais Industrial First", 2, 1, 0, null, null, null, 0, 7610.5, 4650.5, null, 51.7, 100.0, 0.691, 1, 0.612, 0, 0, null],
+    ["Saih Shuaib 4", "Saih Shuaib 4", 29, 30, 18, null, null, null, 0, 1412.3, 1301.7, -0.078, 51.5, 100.0, 0.569, 2, 0.279, 0, 0, null],
+    ["Al Twar Third", "Al Twar Third", 19, 7, -1, null, null, null, 0, 1289.1, 2566.1, null, 51.5, 100.0, 0.685, 3, 0.578, 0, 0, null],
+    ["Al Goze First", "Al Goze First", 34, 17, 3, 0.177, "g", 0.574, 0, 3121.5, 4746.9, 0.521, 51.4, 100.0, 0.679, 1, 0.36, 0, 0, null],
+    ["Al Khawaneej First", "Al Khawaneej First", 81, 36, 2, 0.047, "f", 0.508, 4, 999.2, 5227.0, 4.231, 51.3, 100.0, 0.725, 3, 0.468, 0, 0, null],
+    ["Al Ttay", "Al Ttay", 23, 8, -2, null, null, null, 0, 2852.7, 3062.7, null, 51.3, 100.0, 0.607, 3, 0.388, 0, 0, null],
+    ["Al Warsan First", "International City", 1467, 754, 131, 0.21, "g", 0.564, 2, 7014.9, 8953.2, 0.276, 51.2, 91.9, 0.491, 4, 0.489, 10, 3287, 13.3],
+    ["Trade Center Second", "Trade Center Second", 393, 66, -101, -0.605, "l", 0.501, 2, 50419.3, 51899.6, 0.029, 51.2, 63.3, 0.377, 3, 0.574, 1, 754, 0.0],
+    ["AL Athbah", "Al Athbah", 88, 33, -4, -0.117, "l", 0.43, 2, 896.8, 896.8, 0.0, 50.8, 100.0, 0.797, 1, 0.191, 0, 0, null],
+    ["Um Al Sheif", "Um Al Sheif", 32, 17, 3, 0.251, "g", 0.574, 0, 12596.8, 12952.5, 0.028, 50.5, 100.0, 0.612, 5, 0.543, 0, 0, null],
+    ["Al Kheeran", "Al Kheeran", 52, 20, -2, -0.094, "f", 0.541, 3, 14656.1, 11707.2, -0.201, 50.5, 100.0, 0.597, 4, 0.529, 0, 0, null],
+    ["Al Waheda", "Al Waheda", 42, 8, -10, -0.551, "l", 0.501, 0, 3591.0, 4222.2, null, 50.5, 100.0, 0.572, 2, 0.461, 0, 0, null],
+    ["Nad Al Shiba Second", "Nad Al Shiba Second", 24, 7, -3, null, null, null, 0, 1160.1, 1668.4, null, 50.4, 100.0, 0.76, 6, 0.48, 0, 0, null],
+    ["Dubai Investment Park First", "Dubai Investment Park 1", 382, 684, 522, 3.217, "g", 0.582, 5, 7974.5, 11706.2, 0.468, 50.4, 93.2, 0.531, 2, 0.315, 12, 4883, 29.8],
+    ["Al Baraha", "Al Baraha", 6, 6, 3, null, null, null, 0, 20849.8, 16814.7, null, 50.1, 100.0, 0.658, 2, 0.364, 0, 0, null],
+    ["Palm Jumeirah", "Palm Jumeirah", 1432, 548, -60, -0.099, "f", 0.541, 3, 26946.6, 29195.9, 0.083, 50.0, 78.4, 0.47, 3, 0.42, 23, 3004, 33.7],
+    ["Al Lusaily", "Al Lusaily", 2, 2, 1, null, null, null, 0, 1318.3, 856.6, null, 49.8, 100.0, 0.693, 0, 0.477, 0, 0, null],
+    ["Al Qusais Industrial Third", "Al Qusais Industrial Third", 1, 0, 0, null, null, null, 0, 37368.5, null, null, 49.7, 100.0, 0.682, 2, 0.571, 0, 0, null],
+    ["Saih Shuaib 3", "Saih Shuaib 3", 13, 18, 12, null, null, null, 0, 1033.6, 1324.4, null, 49.7, 100.0, 0.621, 1, 0.288, 0, 0, null],
+    ["Al Thanyah Third", "The Greens", 784, 288, -45, -0.135, "l", 0.501, 10, 17384.8, 18171.5, 0.045, 49.7, 93.3, 0.577, 3, 0.434, 1, 281, 70.2],
+    ["Al Mizhar First", "Al Mizhar First", 37, 20, 4, 0.273, "g", 0.635, 2, 2323.6, 717.6, -0.691, 49.6, 100.0, 0.706, 1, 0.443, 0, 0, null],
+    ["Al Warsan Second", "Al Warsan Second", 16, 3, -4, null, null, null, 0, 5686.7, 8014.0, null, 49.5, 100.0, 0.527, 3, 0.406, 0, 0, null],
+    ["Al Barsha Third", "Al Barsha Third", 31, 21, 8, 0.595, "g", 0.635, 2, 4305.6, 260.4, -0.94, 49.4, 100.0, 0.686, 3, 0.472, 0, 0, null],
+    ["Lehbab First", "Lehbab First", 3, 0, -1, null, null, null, 0, 344.6, null, null, 49.3, 100.0, 0.583, 1, 0.594, 0, 0, null],
+    ["Al Hebiah Sixth", "Mudon", 571, 283, 41, 0.167, "g", 0.607, 1, 13724.4, 14471.2, 0.054, 49.3, 67.8, 0.454, 2, 0.468, 5, 1034, 58.9],
+    ["Al Warqa Fourth", "Al Warqa Fourth", 53, 23, 0, 0.022, "f", 0.51, 0, 888.9, 924.0, 0.04, 48.9, 100.0, 0.789, 3, 0.408, 0, 0, null],
+    ["Jumeirah Second", "Dubai Water Canal", 115, 31, -18, -0.365, "l", 0.501, 0, 74845.9, 55315.1, -0.261, 48.8, 63.1, 0.412, 1, 0.636, 9, 402, 11.7],
+    ["Al Hebiah Fourth", "Dubai Sports City", 2985, 1264, -4, -0.003, "f", 0.508, 4, 13166.8, 14151.8, 0.075, 48.3, 66.7, 0.389, 5, 0.37, 34, 9060, 30.3],
+    ["Hor Al Anz", "Hor Al Anz", 69, 28, -1, -0.044, "f", 0.475, 3, 8920.2, 11500.7, 0.289, 48.0, 100.0, 0.575, 3, 0.356, 0, 0, null],
+    ["Al Hebiah Fifth", "DAMAC Lagoons, Remraam", 1842, 1371, 589, 0.753, "g", 0.618, 4, 15625.0, 17910.1, 0.146, 48.0, 81.5, 0.453, 3, 0.461, 32, 4553, 40.9],
+    ["Nadd Hessa", "Dubai Silicon Oasis", 2590, 654, -446, -0.405, "l", 0.39, 6, 12365.5, 10787.5, -0.128, 47.9, 82.5, 0.472, 4, 0.488, 13, 4096, 18.3],
+    ["Nad Al Shiba First", "Meydan", 924, 1090, 698, 1.778, "g", 0.605, 6, 20357.1, 36453.4, 0.791, 47.8, 68.1, 0.409, 5, 0.432, 27, 2848, 24.1],
+    ["Al Yelayiss 2", "Town Square", 2142, 942, 32, 0.036, "f", 0.471, 1, 13510.9, 13964.0, 0.034, 47.6, 49.7, 0.326, 4, 0.459, 24, 5004, 13.1],
+    ["Port Saeed", "Port Saeed", 18, 5, -3, null, null, null, 0, 16251.4, 16146.5, null, 47.4, 100.0, 0.645, 3, 0.345, 0, 0, null],
+    ["Al Goze Industrial Fourth", "Al Goze Industrial Fourth", 2, 1, 0, null, null, null, 0, 11944.7, 4305.6, null, 47.2, 100.0, 0.696, 1, 0.494, 0, 0, null],
+    ["Jabal Ali First", "Al Furjan", 5428, 2804, 499, 0.217, "g", 0.605, 6, 13988.1, 14945.7, 0.068, 47.2, 71.7, 0.43, 6, 0.566, 77, 15600, 16.7],
+    ["Al Muteena", "Al Muteena", 16, 6, -1, null, null, null, 0, 7835.5, 14522.2, null, 47.1, 100.0, 0.622, 3, 0.384, 0, 0, null],
+    ["Jabal Ali Industrial First", "Jabal Ali Industrial First", 37, 22, 6, 0.4, "g", 0.574, 0, 8461.4, 11381.0, 0.345, 46.8, 100.0, 0.623, 3, 0.292, 0, 0, null],
+    ["Al Warqa Third", "Al Warqa Third", 68, 32, 3, 0.108, "g", 0.635, 2, 875.1, 984.8, 0.125, 46.7, 100.0, 0.748, 5, 0.426, 0, 0, null],
+    ["Hessyan First", "Badra", 31, 7, -6, -0.468, "l", 0.501, 0, 7944.9, 8155.5, null, 46.2, 73.4, 0.462, 2, 0.552, 0, 0, null],
+    ["Nad Shamma", "Nad Shamma", 8, 3, 0, null, null, null, 0, 1829.9, 3811.7, null, 46.1, 100.0, 0.682, 2, 0.455, 0, 0, null],
+    ["Al Hebiah First", "Motor City", 3444, 975, -487, -0.333, "l", 0.632, 7, 20236.5, 17868.1, -0.117, 46.0, 66.6, 0.404, 3, 0.452, 12, 9667, 5.1],
+    ["Marsa Dubai", "Dubai Marina", 5304, 1714, -538, -0.239, "l", 0.527, 7, 25168.5, 19119.6, -0.24, 45.9, 74.8, 0.437, 5, 0.406, 31, 13503, 34.2],
+    ["Saih Shuaib 1", "Jebel Ali Hills", 260, 236, 126, 1.138, "g", 0.607, 1, 3245.6, 24774.7, 6.633, 45.9, 92.8, 0.485, 4, 0.406, 1, 0, 0.0],
+    ["Al Rowaiyah Third", "Al Rowaiyah Third", 0, 1, 1, null, null, null, 0, null, 1076.4, null, 45.9, 100.0, 0.64, 0, 0.623, 0, 0, null],
+    ["Wadi Al Safa 7", "Rukan", 1561, 352, -311, -0.469, "l", 0.53, 5, 12453.0, 12627.5, 0.014, 45.7, 69.3, 0.439, 4, 0.522, 7, 3607, 28.3],
+    ["Nad Al Shiba Fourth", "Nad Al Shiba Fourth", 35, 11, -4, -0.26, "l", 0.439, 4, 717.6, 825.3, null, 45.6, 100.0, 0.784, 2, 0.354, 0, 0, null],
+    ["Al Thanyah Fifth", "Jumeirah Lakes Towers", 3834, 1362, -266, -0.163, "l", 0.612, 6, 16389.0, 17859.4, 0.09, 45.5, 80.8, 0.477, 3, 0.418, 24, 13395, 31.7],
+    ["Abu Hail", "Abu Hail", 35, 16, 1, 0.077, "f", 0.51, 0, 6587.7, 6793.1, 0.031, 45.2, 100.0, 0.606, 4, 0.265, 0, 0, null],
+    ["Lehbab Second", "Lehbab Second", 1, 0, 0, null, null, null, 0, 2980.9, null, null, 45.2, 100.0, 0.533, 0, 0.506, 0, 0, null],
+    ["Al Rowaiyah Second", "Al Rowaiyah Second", 0, 0, 0, null, null, null, 0, null, null, null, 45.0, 100.0, 0.7, 0, 0.455, 0, 0, null],
+    ["Jumeirah First", "La Mer", 323, 122, -15, -0.111, "l", 0.501, 6, 30669.8, 33285.5, 0.085, 44.9, 58.5, 0.347, 6, 0.591, 6, 280, 13.7],
+    ["Madinat Hind 3", "Madinat Hind 3", 94, 32, -8, -0.198, "l", 0.43, 2, 896.8, 896.8, 0.0, 44.5, 100.0, 0.798, 1, 0.031, 0, 0, null],
+    ["Warsan Fourth", "International City 3", 1008, 530, 102, 0.238, "g", 0.523, 5, 10341.5, 11602.5, 0.122, 44.5, 71.4, 0.41, 4, 0.461, 30, 2343, 21.5],
+    ["Al Safouh Second", "Al Safouh Second", 279, 72, -46, -0.392, "l", 0.463, 1, 22848.4, 27507.7, 0.204, 44.5, 37.0, 0.213, 4, 0.586, 3, 1148, 29.9],
+    ["Jabal Ali", "Jabal Ali", 0, 0, 0, null, null, null, 0, null, null, null, 44.3, 99.9, 0.531, 2, 0.154, 0, 0, null],
+    ["Trade Center First", "Trade Center First", 224, 57, -38, -0.401, "l", 0.463, 1, 39145.9, 38567.9, -0.015, 44.1, 57.9, 0.372, 3, 0.487, 3, 2009, 0.2],
+    ["Al Goze Fourth", "Al Goze Fourth", 174, 47, -27, -0.364, "l", 0.445, 6, 7848.4, 9508.2, 0.211, 44.1, 56.6, 0.361, 3, 0.496, 0, 0, null],
+    ["Al Hebiah Second", "Dubai Studio City", 921, 475, 84, 0.215, "g", 0.618, 4, 15662.0, 16422.6, 0.049, 44.1, 33.8, 0.205, 4, 0.468, 11, 3420, 35.7],
+    ["AL MIZHAR FOURTH", "Al Mizhar Fourth", 23, 8, -2, null, null, null, 0, 419.6, 416.7, null, 43.9, 100.0, 0.797, 0, 0.576, 0, 0, null],
+    ["Al Yelayiss 1", "Al Yelayis 1", 3441, 1843, 382, 0.261, "g", 0.493, 4, 16180.6, 19611.1, 0.212, 43.7, 61.8, 0.362, 5, 0.525, 18, 0, 0.5],
+    ["Al Khabeesi", "Al Khabeesi", 6, 8, 5, null, null, null, 0, 8155.5, 10139.9, null, 43.6, 100.0, 0.683, 4, 0.189, 0, 0, null],
+    ["Wadi Al Safa 2", "Liwan", 1263, 502, -34, -0.064, "f", 0.509, 2, 13562.4, 12569.9, -0.073, 43.6, 66.4, 0.4, 4, 0.397, 17, 4374, 14.7],
+    ["Al Hebiah Third", "DAMAC Hills", 1533, 546, -105, -0.161, "l", 0.626, 4, 14335.4, 15038.8, 0.049, 43.4, 73.5, 0.432, 1, 0.354, 9, 2557, 25.4],
+    ["Me'Aisem First", "Dubai Production City", 3527, 1376, -122, -0.081, "f", 0.562, 6, 14318.4, 14405.2, 0.006, 43.3, 64.0, 0.385, 3, 0.402, 27, 7038, 8.9],
+    ["Al Qusais Industrial Second", "Al Qusais Industrial Second", 0, 0, 0, null, null, null, 0, null, null, null, 43.2, 100.0, 0.674, 0, 0.637, 0, 0, null],
+    ["Burj Khalifa", "Downtown Dubai", 2943, 939, -311, -0.249, "l", 0.422, 7, 27976.0, 27007.9, -0.035, 42.8, 68.3, 0.409, 4, 0.379, 21, 5558, 27.5],
+    ["Al Satwa", "Jumeirah Garden City", 761, 589, 266, 0.823, "g", 0.607, 1, 21804.0, 24306.3, 0.115, 42.7, 38.7, 0.224, 6, 0.542, 35, 2996, 12.7],
+    ["Mena Jabal Ali", "Mena Jabal Ali", 0, 0, 0, null, null, null, 0, null, null, null, 42.6, 100.0, 0.541, 0, 0.538, 0, 0, null],
+    ["Mushrif", "Mushrif", 24, 4, -6, null, null, null, 0, 887.5, 895.0, null, 42.5, 100.0, 0.8, 1, 0.362, 0, 0, null],
+    ["Nazwah", "Nazwah", 1, 0, 0, null, null, null, 0, 259.5, null, null, 42.5, 100.0, 0.767, 0, 0.667, 0, 0, null],
+    ["Madinat Hind 4", "DAMAC Hills 2", 2415, 756, -270, -0.263, "l", 0.501, 2, 10869.6, 9317.6, -0.143, 42.3, 84.3, 0.5, 1, 0.347, 15, 1937, 23.0],
+    ["Al Barshaa South Third", "Arjan", 2467, 1257, 209, 0.2, "g", 0.595, 8, 14591.7, 15814.4, 0.084, 42.1, 39.9, 0.234, 8, 0.433, 39, 12338, 36.1],
+    ["Hessyan Second", "Hessyan Second", 0, 1, 1, null, null, null, 0, null, 8732.1, null, 41.9, 88.9, 0.611, 1, 0.323, 0, 0, null],
+    ["Al Barsha South Fifth", "Jumeirah Village Triangle", 3022, 1106, -177, -0.138, "l", 0.53, 5, 16278.5, 17309.9, 0.063, 41.9, 47.9, 0.296, 6, 0.401, 43, 12264, 19.0],
+    ["Bukadra", "Bukadra", 2329, 699, -290, -0.293, "l", 0.501, 0, 26317.6, 27084.4, 0.029, 41.7, 3.3, 0.019, 2, 0.629, 22, 10572, 9.9],
+    ["Al Goze Third", "Al Goze Third", 1, 2, 2, null, null, null, 0, 16319.1, 29759.0, null, 41.6, 100.0, 0.662, 1, 0.304, 0, 0, null],
+    ["Al Jadaf", "Al Jaddaf", 1781, 714, -42, -0.056, "f", 0.471, 1, 19639.2, 21673.4, 0.104, 41.5, 45.1, 0.28, 4, 0.483, 22, 4610, 17.6],
+    ["Al Barsha South Fourth", "Jumeirah Village Circle", 11267, 3695, -1089, -0.228, "l", 0.601, 3, 15224.0, 14883.2, -0.022, 41.3, 50.4, 0.302, 7, 0.345, 167, 37352, 28.1],
+    ["Al Yufrah 3", "Al Yufrah 3", 0, 0, 0, null, null, null, 0, null, null, null, 41.1, 100.0, 0.512, 1, 0.0, 0, 0, null],
+    ["Al Safouh First", "Sufouh Gardens", 136, 301, 243, 4.212, "g", 0.53, 1, 17222.5, 43616.6, 1.533, 41.1, 51.8, 0.339, 3, 0.54, 1, 477, 76.3],
+    ["Wadi Al Safa 5", "Dubailand Residence Complex", 6867, 2803, -113, -0.039, "f", 0.408, 3, 14540.2, 15262.0, 0.05, 41.0, 51.4, 0.322, 6, 0.446, 92, 23503, 12.0],
+    ["Grayteesah", "Grayteesah", 0, 0, 0, null, null, null, 0, null, null, null, 41.0, 100.0, 0.629, 0, 0.568, 0, 0, null],
+    ["Business Bay", "Business Bay", 8323, 2695, -839, -0.237, "l", 0.601, 3, 24951.7, 24073.4, -0.035, 40.5, 56.9, 0.332, 5, 0.345, 53, 25361, 26.4],
+    ["Madinat Dubai Almelaheyah", "Dubai Maritime City", 2794, 873, -313, -0.264, "l", 0.501, 0, 32058.6, 32714.2, 0.02, 40.1, 5.6, 0.035, 4, 0.554, 43, 14321, 12.0],
+    ["Jabal Ali Industrial Second", "Downtown Jebel Ali", 484, 352, 146, 0.713, "g", 0.526, 3, 13984.6, 16923.7, 0.21, 39.9, 37.6, 0.22, 5, 0.309, 6, 2613, 18.8],
+    ["Wadi Al Safa 3", "Majan", 4124, 2388, 637, 0.364, "g", 0.541, 10, 15882.7, 15856.2, -0.002, 39.7, 47.2, 0.288, 5, 0.439, 84, 13906, 18.4],
+    ["Um Suqaim Third", "Um Suqaim Third", 258, 186, 76, 0.698, "g", 0.564, 2, 28516.3, 29174.3, 0.023, 39.3, 29.3, 0.18, 4, 0.524, 6, 1792, 35.2],
+    ["Al Wasl", "City Walk", 1270, 527, -12, -0.023, "f", 0.58, 2, 32693.6, 33333.1, 0.02, 39.2, 40.4, 0.254, 5, 0.543, 21, 4797, 23.8],
+    ["Al Yelayiss 3", "Al Yelayiss 3", 0, 0, 0, null, null, null, 0, null, null, null, 38.3, 100.0, 0.8, 0, 0.667, 0, 0, null],
+    ["Al Kifaf", "Wasl 1", 463, 104, -93, -0.471, "l", 0.43, 2, 22891.4, 21599.2, -0.056, 38.3, 57.7, 0.363, 2, 0.351, 3, 1762, 32.6],
+    ["Madinat Hind 2", "Madinat Hind 2", 0, 0, 0, null, null, null, 0, null, null, null, 38.3, 100.0, 0.5, 0, 0.667, 0, 0, null],
+    ["Saih Shuaib 2", "Saih Shuaib 2", 620, 199, -64, -0.244, "l", 0.472, 5, 15112.5, 15069.5, -0.003, 38.2, 57.8, 0.341, 3, 0.403, 10, 1510, 10.7],
+    ["Ras Al Khor Industrial Third", "Ras Al Khor Industrial Third", 1, 1, 1, null, null, null, 0, 18370.1, 13670.2, null, 38.2, 100.0, 0.62, 0, 0.628, 0, 0, null],
+    ["Island 2", "Jumeira Bay", 43, 14, -4, -0.233, "l", 0.501, 4, 75453.7, 83848.6, null, 37.5, 74.9, 0.439, 2, 0.256, 1, 31, 23.2],
+    ["Al Yufrah 1", "Al Yufrah 1", 1918, 389, -425, -0.522, "l", 0.54, 1, 14435.4, 13003.3, -0.099, 37.0, 26.0, 0.154, 5, 0.149, 20, 6737, 23.3],
+    ["Madinat Hind 1", "Madinat Hind 1", 0, 0, 0, null, null, null, 0, null, null, null, 37.0, 100.0, 0.633, 0, 0.618, 0, 0, null],
+    ["Margham", "Margham", 1, 0, 0, null, null, null, 0, 269.1, null, null, 36.7, 100.0, 0.7, 0, 0.609, 0, 0, null],
+    ["Al Mizhar Third", "Al Mizhar Third", 19, 9, 1, null, null, null, 0, 282.0, 784.1, null, 36.2, 100.0, 0.783, 0, 0.387, 0, 0, null],
+    ["Al Barshaa South Second", "Dubai Science Park", 2967, 525, -735, -0.583, "l", 0.445, 6, 17681.2, 18191.1, 0.029, 36.0, 33.9, 0.232, 4, 0.408, 12, 9843, 14.1],
+    ["Al Maha", "Al Maha", 0, 1, 1, null, null, null, 0, null, 341.4, null, 36.0, 100.0, 0.5, 0, 0.584, 0, 0, null],
+    ["Hadaeq Sheikh Mohammed Bin Rashid", "Dubai Hills Estate", 3195, 1127, -230, -0.169, "l", 0.573, 2, 24396.0, 24473.9, 0.003, 35.6, 46.7, 0.289, 3, 0.373, 36, 12553, 31.9],
+    ["Al Merkadh", "Meydan One", 2555, 1088, 3, 0.003, "f", 0.51, 0, 20906.6, 21013.0, 0.005, 35.1, 39.6, 0.239, 1, 0.222, 23, 6104, 45.4],
+    ["Wadi Al Safa 4", "City of Arabia", 1285, 754, 208, 0.382, "g", 0.607, 1, 20651.2, 18605.4, -0.099, 35.1, 5.3, 0.035, 2, 0.268, 20, 14902, 9.0],
+    ["Lehbab", "Lehbab", 0, 0, 0, null, null, null, 0, null, null, null, 34.4, 100.0, 0.586, 0, 0.427, 0, 0, null],
+    ["Jabal Ali Industrial Third", "Jabal Ali Industrial Third", 2, 0, -1, null, null, null, 0, 9581.7, null, null, 34.4, 100.0, 0.585, 0, 0.5, 0, 0, null],
+    ["Hatta", "Hatta", 0, 0, 0, null, null, null, 0, null, null, null, 34.3, 100.0, 0.65, 0, 0.521, 0, 0, null],
+    ["Zaabeel Second", "Zabeel 2", 369, 315, 158, 1.01, "g", 0.593, 3, 29316.0, 33685.5, 0.149, 34.2, 30.2, 0.179, 2, 0.414, 3, 1384, 4.5],
+    ["Al Eyas", "Al Eyas", 0, 0, 0, null, null, null, 0, null, null, null, 33.9, 100.0, 0.711, 0, 0.479, 0, 0, null],
+    ["Le Hemaira", "Le Hemaira", 0, 0, 0, null, null, null, 0, null, null, null, 33.8, 100.0, 0.8, 0, 0.5, 0, 0, null],
+    ["Ghadeer Barashy", "Ghadeer Barashy", 1, 0, 0, null, null, null, 0, 2074.1, null, null, 33.8, 100.0, 0.5, 0, 0.5, 0, 0, null],
+    ["Al Ruwayyah", "Al Ruwayyah", 0, 0, 0, null, null, null, 0, null, null, null, 33.2, 100.0, 0.514, 2, 0.023, 0, 0, null],
+    ["Al Khairan First", "Dubai Creek Harbour", 2579, 1397, 302, 0.276, "g", 0.618, 4, 25214.7, 26580.9, 0.054, 33.1, 34.7, 0.211, 4, 0.349, 17, 7375, 25.8],
+    ["Dubai International Airport", "Dubai International Airport", 1, 0, 0, null, null, null, 0, 7336.0, null, null, 33.0, 100.0, 0.633, 0, 0.352, 0, 0, null],
+    ["Al Rowaiyah First", "Al Rowaiyah First", 1, 9, 9, null, null, null, 0, 647.0, 4196.4, null, 32.9, 100.0, 0.675, 0, 0.414, 0, 0, null],
+    ["Al Marmoom", "Al Marmoom", 0, 0, 0, null, null, null, 0, null, null, null, 31.6, 100.0, 0.8, 0, 0.421, 0, 0, null],
+    ["Muhaisanah Second", "Muhaisanah Second", 1, 1, 1, null, null, null, 0, 11313.1, 5166.6, null, 31.5, 100.0, 0.656, 0, 0.362, 0, 0, null],
+    ["Madinat Al Mataar", "Dubai South", 5730, 4813, 2380, 0.978, "g", 0.661, 6, 15771.2, 17394.5, 0.103, 31.2, 28.9, 0.177, 7, 0.338, 105, 35280, 12.6],
+    ["Dubai Investment Park Second", "Dubai Investment Park 2", 3830, 588, -1038, -0.638, "l", 0.445, 6, 16212.0, 15784.7, -0.026, 31.0, 45.8, 0.252, 4, 0.315, 27, 8253, 0.4],
+    ["Ras Al Khor Industrial First", "Ras Al Khor Industrial 1", 452, 124, -68, -0.354, "l", 0.501, 0, 24757.0, 25091.6, 0.014, 30.2, 5.5, 0.035, 7, 0.598, 3, 4003, 14.2],
+    ["Al Layan1", "Al Layan1", 0, 0, 0, null, null, null, 0, null, null, null, 28.8, 100.0, 0.5, 0, 0.319, 0, 0, null],
+    ["Zaabeel First", "Zaabeel First", 104, 35, -9, -0.207, "l", 0.501, 0, 30798.2, 32028.0, 0.04, 26.4, 11.2, 0.071, 1, 0.414, 1, 1733, 4.8],
+    ["World Islands", "The World", 55, 18, -5, -0.229, "l", 0.573, 2, 49589.0, 38031.1, -0.233, 25.5, 26.3, 0.151, 2, 0.0, 9, 1716, 50.0],
+    ["Umm Addamin", "Umm Addamin", 0, 0, 0, null, null, null, 0, null, null, null, 24.9, 100.0, 0.8, 0, 0.179, 0, 0, null],
+    ["Nad Al Shiba", "Nad Al Shiba", 0, 0, 0, null, null, null, 0, null, null, null, 22.0, 100.0, 0.543, 0, 0.07, 0, 0, null],
+    ["Al Yufrah 4", "Al Yufrah 4", 0, 0, 0, null, null, null, 0, null, null, null, 20.0, 100.0, 0.5, 0, 0.0, 0, 0, null],
+    ["Saih Aldahal", "Saih Aldahal", 0, 1, 1, null, null, null, 0, null, 878.4, null, 20.0, 100.0, 0.624, 0, 0.0, 0, 0, null],
+    ["Palm Deira", "Palm Deira", 2251, 1633, 677, 0.708, "g", 0.607, 1, 25777.1, 31098.7, 0.206, 18.1, 12.6, 0.066, 3, 0.105, 103, 9198, 4.5],
+    ["Madinat Latifa", "Madinat Latifa", 7, 2, -1, null, null, null, 0, 982.1, 1914.8, null, null, 100.0, 0.792, 1, null, 0, 0, null],
+    ["Al Yelayiss 5", "Al Yelayis 5", 132, 544, 488, 8.705, "g", 0.574, 0, 1311.1, 15389.5, 10.7, null, 100.0, 0.611, 2, null, 0, 0, null],
+    ["Me'Aisem Second", "Me'Aisem Second", 522, 308, 86, 0.389, "g", 0.607, 1, 18062.3, 19018.1, 0.053, null, 100.0, 0.506, 3, null, 7, 0, 15.1],
+    ["Palm Jabal Ali", "Palm Jebel Ali", 399, 151, -18, -0.109, "l", 0.463, 1, 30878.1, 37052.1, 0.2, null, 89.4, 0.452, 1, null, 20, 0, 2.1],
+    ["Al Yufrah 2", "Al Yufrah 2", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.518, 2, null, 0, 0, null],
+    ["Al Yelayiss 4", "Al Yelayiss 4", 0, 0, 0, null, null, null, 0, null, null, null, null, 60.0, 0.42, 1, null, 1, 627, 8.8],
+    ["Shandagha West", "Shandagha West", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.7, 0, null, 0, 0, null],
+    ["Festival City First", "Festival City First", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.7, 0, null, 0, 0, null],
+    ["Tawi Al Muraqqab", "Tawi Al Muraqqab", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.633, 0, null, 0, 0, null],
+    ["Ras Al Khor", "Ras Al Khor", 18, 0, -8, null, null, null, 0, 42033.9, null, null, null, 100.0, 0.505, 0, null, 0, 0, null],
+    ["Al Khairan  Second", "Al Khairan Second", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.5, 0, null, 0, 0, null],
+    ["Jabal Ali Third", "Jabal Ali Third", 0, 0, 0, null, null, null, 0, null, null, null, null, 100.0, 0.5, 0, null, 0, 0, null]]};
+
 // ---------- Atlas Engine in the lens (Raed, 5 Dec 2026: "the scoring models are very basic and not as we built them in Atlas Engine") ----------
 // Follows the engine reference (engine.md). Every score is a weighted sum of its signals, each normalised 0–1: per project, ranked
 // among the island's 22 projects (the peers, from real sales); district figures on a stated range. Only signals with real data count
@@ -9456,6 +9667,7 @@ function v2NavInit(){
 const v2NavMode=()=>bnOn()?'bones':XR.want?'xray':'real';
 function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
 function v2NavDo(k){
+  if(typeof gdxNav==='function'&&gdxNav(k))return;   // the Gravity map takes + / - / home while it is open
   const m=v2NavMode(),free=m!=='real',D=15*D2R;
   if(k==='in'||k==='out'){
     if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}
@@ -9743,7 +9955,7 @@ function flPlan0(){
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:use==='flipper'?['sw','gv','gh']:['gv','gh','gf']});
+  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:['gx1','gx2','gx3']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -9752,7 +9964,7 @@ function flPlan(){
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
   const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
-  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='gv'||k==='gh'||k==='gf'?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
+  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:/^gx\d$/.test(k)?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
 // how many of each kind round home: schools and clinics to 3 km, the rest to 1.5 km
@@ -9788,7 +10000,7 @@ function flFocus(j){return FLREADY&&flShow(j)?flFocusList():null}
 function flFocusList(){
   const P=flPlan(),F=P&&flSel(P);if(!F||!F.focus.length)return null;
   return F.focus.map(f=>{
-    if(f.x){const c=FLX[f.x];return c?Object.assign(c(),{nc:1}):null}   // no tap card: they open their data card
+    if(f.x){const c=FLX[f.x];if(!c)return null;const o=c();return o&&o.gdx?o:o&&Object.assign(o,{nc:1})}   // no tap card: they open their data card (the map's own points open on the map)
     if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
       h:'Creek Harbour · AED/ft²',v:fmI(MKT.m_dch[0])};
     if(f.sw){const W=flWave();if(!W)return null;
@@ -9813,12 +10025,7 @@ function flFocusList(){
 function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},c,{dyf:null,dx:0,dy:0,hb:null,fl:0})):null}
 // the lens's own story points (not places): where each sits and what it says
 const FLX={
-  gv:()=>{const w=gvWells()[0];if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g),nm=CISN[w.n]||w.n;
-    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#c4b5fd',gvn:w.n,t:`Gravity · ${nm} · ${v}`,s:`Strongest pull on the island · ${gvWhy(w.o)}`,m:'gv'+i,h:'Strongest pull on the island',v:`${v} / 10`,s2:`${nm} · ${gvWhy(w.o)}`}},
-  gf:()=>{const op=S.t>=BLUE;return {at:v2FestP,col:'#e2e8ff',t:`New station · Festival City · ${op?'open':'Sep 2029'}`,s:op?'Open since 9 Sep 2029: its pull is in the price now':'The ripples: its pull on the island grows as the opening comes closer',m:'blue',skip:'st:Dubai Festival City',
-    h:'New Blue Line station',v:op?'open':'Sep 2029',s2:'Festival City · the ripples grow as the opening comes closer'}},
-  gh:()=>{const w=gvWells().find(w=>w.n==='Creek Waters 2');if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g);
-    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#e2dcff',gvn:w.n,t:`4503's tower · Gravity ${v} · ${w.rk} of 22`,s:gvWhy(w.o),m:'gv'+i,h:'Gravity of 4503\'s tower',v:`${v} · ${w.rk} of 22`,s2:`Creek Waters 2 · ${gvWhy(w.o)}`}},
+  gx1:()=>gdxStory('gx1'),gx2:()=>gdxStory('gx2'),gx3:()=>gdxStory('gx3'),
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
     h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
   ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
@@ -9992,107 +10199,14 @@ function flDrawTw(C,P,B,j){
   for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
 }
 const flGlyphTower=c=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none" stroke="${c}"><path d="M14 42V9l8-4 6 4v33" stroke-width="1.6"/><path d="M18 14h6M18 19h6M18 24h6M18 29h6M18 34h6" stroke-width="1.2" stroke-opacity=".7"/><path d="M6 42h30" stroke-width="1.6"/></svg>`;
-// ---------- Gravity on the map (Raed, 5 Dec 2026: "for gravity we need a special graphic and design, no more blue lines and red dots") ----------
-// Gravity alone moves. The ground is a fine grid that sinks into a well at each island project, deeper where more committed money
-// is arriving (engine.js: engGravity, real signals only); light streams in along the slopes and turns from white to violet at the
-// bottom; the coming Blue Line station sends out slow ripples, stronger as its opening comes closer. No other layer uses violet or motion.
-const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:1,bb:[0,0,1,1],pts:[],t:0,drawn:false,rm:false};
-const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
-function gvWells(){
-  const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
-  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:14+210*s*s,sg:62+48*s,rk:x.rk,o:x}});
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
-  GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
-}
-function gvZ(x,y){let z=0;for(const w of GV.wells){const d2=(x-w.x)**2+(y-w.y)**2,s2=w.sg*w.sg;if(d2<12*s2)z-=w.D*Math.exp(-d2/(2*s2))}return z}
+// ---------- Gravity (Raed, 5 Dec 2026): first drawn as wells in the film; then (same day) "it should only be on 2D top view, because it
+// should show full Dubai gravity": the Growth lens's Gravity switch now opens the map of Dubai from above (gdx.js). ----------
 // why a project pulls: its two strongest signals, in words
 function gvWhy(x){
   const p=x.p,t={spd:`${p.mo.toFixed(1)} sales a month`,cap:`AED ${Math.round(p.val/1e6)}M committed`,inf:`Blue Line ${p.min} min`,hnd:engHnd(p).raw.split(' · ')[0]};
   return x.g.sig.filter(g=>g.v!=null&&t[g.k]).sort((a,b)=>b.w*b.v-a.w*a.v).slice(0,2).map(g=>t[g.k]).join(' · ');
 }
-function gvInit(){
-  if(GV.cv)return;const cv=document.createElement('canvas');cv.id='flgv';cv.setAttribute('aria-hidden','true');$('#geo').before(cv);
-  GV.cv=cv;GV.x=cv.getContext('2d');try{GV.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-}
-// the grid, projected: short segments sorted into depth (5) × edge (3) bundles, one stroke each
-function gvGrid(C){
-  const [x0,y0,x1,y1]=GV.bb,st=isPhone()?34:24,sm=st/2,NB=5,NE=3,L=[...Array(NB*NE)].map(()=>new Path2D());
-  const edge=(x,y)=>clamp(Math.min(x-x0,x1-x,y-y0,y1-y)/260,0,1);
-  const line=(ax,ay,bx,by)=>{const n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/sm));let pv=null;
-    for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n,z=gvZ(x,y),q=prj(C,[x,y,z]),e=edge(x,y);
-      if(!q.front){pv=null;continue}
-      if(pv&&(e>.02||pv.e>.02)){const f=clamp(-(z+pv.z)/2/GV.Dm,0,1),b=Math.min(NB-1,Math.floor(f*NB*.999)),eb=Math.min(NE-1,Math.floor((e+pv.e)/2*NE*.999)),p=L[b*NE+eb];p.moveTo(pv.X,pv.Y);p.lineTo(q.X,q.Y)}
-      pv={X:q.X,Y:q.Y,z,e}}};
-  for(let x=x0;x<=x1;x+=st)line(x,y0,x,y1);for(let y=y0;y<=y1;y+=st)line(x0,y,x1,y);
-  // each well's light at its bottom, its size from the well's width on screen
-  const cores=GV.wells.map((w,i)=>{const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]),q2=prj(C,[w.x+w.sg*.55,w.y,z]);return q.front&&q2.front?{X:q.X,Y:q.Y,r:Math.max(6,Math.hypot(q2.X-q.X,q2.Y-q.Y)),s:w.s,i}:null}).filter(Boolean);
-  const fc=xrS(ENGFC[0],ENGFC[1]);
-  return {L,cores,fc};
-}
-// the light: spawned round a well (more round the strong ones), it runs down the slope towards the pull, faster as it gets deeper
-function gvSpawn(p){
-  const W=GV.wells;let tot=0;for(const w of W)tot+=w.s*w.s;let r=Math.random()*tot,w=W[0];for(const u of W){r-=u.s*u.s;if(r<=0){w=u;break}}
-  const a=Math.random()*Math.PI*2,R=w.sg*1.5+Math.random()*340;p.x=w.x+Math.cos(a)*R;p.y=w.y+Math.sin(a)*R;p.z=gvZ(p.x,p.y);p.a=-Math.random()*1.5;p.L=9+Math.random()*7;p.tr=[];return p;
-}
-function gvStep(p,dt){
-  let fx=0,fy=0;for(const w of GV.wells){const dx=w.x-p.x,dy=w.y-p.y,d=Math.hypot(dx,dy)||1;if(d<w.sg*.14)return false;const f=w.s*w.s/(1+(d/230)**2);fx+=dx/d*f;fy+=dy/d*f}
-  const m=Math.hypot(fx,fy)||1,v=34+150*clamp(-p.z/GV.Dm,0,1);
-  p.x+=fx/m*v*dt;p.y+=fy/m*v*dt;p.z=gvZ(p.x,p.y);p.a+=dt;const l=p.tr[p.tr.length-1];
-  if(!l||Math.hypot(p.x-l[0],p.y-l[1])>=6){p.tr.push([p.x,p.y,p.z]);if(p.tr.length>8)p.tr.shift()}return p.a<p.L;
-}
-function gvFrame(ts,man){
-  if(!GV.cv||(GV.man&&!man))return;const c=GV.cv,x=GV.x;
-  if(!GV.on||!S.cam||!GV.wells.length){if(GV.drawn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);GV.drawn=false;GV.pts.length=0}return}
-  const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
-  if(w!==GV.W||h!==GV.H||d!==GV.dpr){GV.W=w;GV.H=h;GV.dpr=d;c.width=Math.round(w*d);c.height=Math.round(h*d);GV.k=''}
-  const C=S.cam,M=C.M,key=[C.x,C.y,C.z,M[0],M[1],M[2],M[4],M[5],M[8],KX,KY,G.ox,G.oy,G.dw,G.dh,LW.l,LW.t,LW.r,LW.b,w,h].map(v=>v.toFixed(2)).join('|')+'|'+GV.wv;
-  if(key!==GV.k){GV.k=key;GV.g=gvGrid(C)}
-  const dt=Math.min(.05,Math.max(0,(ts-(GV.t||ts))/1000));GV.t=ts;const T=ts/1000;
-  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);x.clip();GV.drawn=true;
-  // the ground: the grid, brighter and more violet the deeper it runs
-  const {L,cores,fc}=GV.g;x.lineCap='round';x.fillStyle='rgba(3,6,18,.4)';x.fillRect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);
-  for(let b=0;b<5;b++)for(let e=0;e<3;e++){x.strokeStyle=`rgba(${GVC[b]},${((.1+.11*b)*(.3+.35*e)).toFixed(3)})`;x.lineWidth=.75+.3*b;x.stroke(L[b*3+e])}
-  x.globalCompositeOperation='lighter';
-  // the coming station: slow ripples, stronger as the opening comes closer (none once it is open: in the price)
-  if(S.t<BLUE){const A=clamp(1-(BLUE-S.t)/4,.25,1);
-    for(let k=0;k<2;k++){const u=GV.rm?.3+k*.35:((T/5.2)+k/2)%1,r=40+u*520,a=A*.5*(1-u)*(1-u);if(a<.01)continue;x.beginPath();let on=false;
-      for(let i=0;i<=72;i++){const t=i/72*Math.PI*2,q=prj(C,[fc[0]+r*Math.cos(t),fc[1]+r*Math.sin(t),0]);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
-      x.strokeStyle=`rgba(232,236,255,${a.toFixed(3)})`;x.lineWidth=1.1;x.stroke()}}
-  // each well's light
-  for(const o of cores){const pu=GV.rm?1:.86+.14*Math.sin(T*1.3+o.i*1.7),r=o.r*(1.1+.7*o.s),g=x.createRadialGradient(o.X,o.Y,0,o.X,o.Y,r);
-    g.addColorStop(0,`rgba(255,255,255,${(.85*o.s*pu).toFixed(3)})`);g.addColorStop(.22,`rgba(221,214,254,${(.55*o.s*pu).toFixed(3)})`);g.addColorStop(.55,`rgba(139,92,246,${(.22*o.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
-    x.fillStyle=g;x.beginPath();x.arc(o.X,o.Y,r,0,Math.PI*2);x.fill()}
-  // the light running in (still with reduced motion: then only the grid and the wells)
-  if(!GV.rm){const N=isPhone()?90:230;while(GV.pts.length<N)GV.pts.push(gvSpawn({}));
-    for(const p of GV.pts){if(!gvStep(p,dt)){gvSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
-      const f=clamp(-p.z/GV.Dm,0,1),fa=Math.min(1,p.a/.9)*Math.min(1,(p.L-p.a)/1.2),a=fa*(.45+.55*f);if(a<.02)continue;
-      x.beginPath();let on=false;for(const s of [...p.tr,[p.x,p.y,p.z]]){const q=prj(C,s);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
-      x.strokeStyle=`rgba(${GVC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1.2+1.2*f;x.stroke()}}
-  x.globalCompositeOperation='source-over';x.restore();
-}
-// the names of the strongest wells (the story's points name the first ones); a tap opens the project's Gravity
-function gvChipEl(){
-  const g=flSv('g',{class:'flgw'}),ht=flSv('circle',{class:'ht',r:12}),st=flSv('line',{class:'st'}),c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:22,rx:11}),nm=flSv('text',{class:'nm',x:11,y:14.5}),v=flSv('text',{class:'v',y:15.5});
-  c.append(pl,nm,v);g.append(ht,st,c);Object.assign(g,{_st:st,_c:c,_pl:pl,_nm:nm,_v:v});FL.gg.appendChild(g);FL.gvc.push(g);return g;
-}
-function flDrawGv(C,P,B){
-  const on=!!(P&&P.grav);if(on)gvInit();GV.on=on&&!!GV.cv;document.body.classList.toggle('gvon',GV.on);
-  let m=0;
-  if(GV.on){const W=gvWells(),ph=isPhone(),fo=new Set((flFocusList()||[]).map(c=>c.gvn).filter(Boolean)),tt=FL.tap&&FL.tap.t==='gv'?FL.tap.x:null;
-    const lab=W.filter(w=>!fo.has(w.n)).slice(0,ph?1:3);if(tt&&!lab.includes(tt)&&!fo.has(tt.n))lab.push(tt);
-    for(const w of lab){const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]);if(!q.front||!inLW(q.X,q.Y,12))continue;
-      const nm=(CISN[w.n]||w.n).toUpperCase(),v=engFmt(w.o.g),wd=Math.round(nm.length*6.1+v.length*8.6+34),h=22;let at=null;
-      for(const [dx,dy] of [[0,-1],[-.7,-1],[.7,-1],[0,1]]){const b={x:q.X-wd/2+dx*(wd/2+10),y:dy<0?q.Y-26-h:q.Y+18,w:wd,h};
-        if(b.x<LW.l+4||b.x+wd>LW.r-4||b.y<LW.t+4||b.y+h>LW.b-4||!flFree(b,B))continue;at=b;break}
-      if(!at)continue;B.push(at);const g=FL.gvc[m]||gvChipEl();m++;
-      const k=[w.n,v,Math.round(at.x-q.X),Math.round(at.y-q.Y),wd].join('|');
-      if(g._k!==k){g._k=k;const ox=at.x-q.X,oy=at.y-q.Y;g._c.setAttribute('transform',`translate(${ox.toFixed(1)},${oy.toFixed(1)})`);g._pl.setAttribute('width',wd);
-        g._nm.textContent=nm;g._v.textContent=v;g._v.setAttribute('x',(wd-11).toFixed(1));
-        const ex=Math.max(at.x,Math.min(at.x+wd,q.X))-q.X,ey=Math.max(at.y,Math.min(at.y+h,q.Y))-q.Y;g._st.setAttribute('x1',0);g._st.setAttribute('y1',0);g._st.setAttribute('x2',ex.toFixed(1));g._st.setAttribute('y2',ey.toFixed(1))}
-      flTapAttr(g,{t:'gv',x:w},`${w.n}: Gravity ${v} of 10, ${w.rk} of 22 on the island`);g.classList.toggle('tap',flTapIs(FL.tap,'gv',w));
-      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
-  for(let i=m;i<FL.gvc.length;i++)if(FL.gvc[i].style.display!=='none')FL.gvc[i].style.display='none';
-}
+function flDrawGv(C,P,B){gdxSet(!!(P&&P.grav))}
 const flGlyphGrav=()=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none"><path d="M3 18c8 0 10 2 13 9s3 9 5 9 2-2 5-9 5-9 13-9" stroke="#c4b5fd" stroke-width="1.4"/><path d="M3 12c9 0 12 2 15 7m6 0c3-5 6-7 15-7" stroke="#e2e8ff" stroke-opacity=".5" stroke-width="1"/><circle cx="21" cy="34" r="3.2" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#a78bfa" fill-opacity=".3"/></svg>`;
 const FLGVI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="gw" d="M1 9c5 0 6 1 8 5s2 5 3 5 1-1 3-5 3-5 8-5"></path><circle class="gc" cx="12" cy="17" r="2.2"></circle></svg>';
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
@@ -10461,6 +10575,7 @@ function flCardHTML(d){
     const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
+  if(d.t==='gdx')return gdxCard(d.x);
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
     const body=v2SigX(g,'gravity');
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
@@ -10513,6 +10628,7 @@ const flTapIs=(d,t,o)=>!!d&&d.t===t&&(d.p===o||d.x===o||d.s===o);
 function flStoryCard(i){
   const P=flPlan(),F=P&&flSel(P),f=F&&F.focus[i];if(!f)return null;const L=flPx()||[];
   if(f.p)return {t:'place',p:f.p,k:f.k,dr:f.dr,fi:i,m:'v2sc_life'};
+  if(f.x&&/^gx/.test(f.x)){const c=gdxStory(f.x);if(c&&c.gdx){gdxFocus(c.gdx);return {t:'gdx',x:c.gdx}}return null}
   if(f.px||f.yl){const x=L.find(x=>x.isl);return x?{t:f.px?'dist':'yld',x}:null}
   if(f.m){const B=flBl(),s=B&&(B.st.find(s=>s.n==='Dubai Festival City')||B.st[0]);return s?{t:'stn',s}:null}
   if(f.sw){const W=flWave();return W?{t:'site',s:W.s}:null}
@@ -10640,8 +10756,12 @@ function flInit(){
   g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gg,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
-// tests: step Gravity by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
-if(window.__lens)window.__lens.gv=(on,ms)=>{GV.man=!!on;if(on&&ms){GV.tt=(GV.tt||performance.now())+ms;gvFrame(GV.tt,true)}else if(!on)GV.tt=0;return {on:GV.on,pts:GV.pts.length,wells:GV.wells.length}};
+// tests: step the Gravity map by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
+if(window.__lens){window.__lens.gv=(on,ms)=>{GDX.man=!!on;if(on&&ms){GDX.tt=(GDX.tt||performance.now())+ms;gdxFrame(GDX.tt,true)}else if(!on)GDX.tt=0;return {on:GDX.on,st:GDX.st,pts:GDX.pts.length}};
+  window.__lens.gdx=()=>({on:GDX.on,st:GDX.st,v:GDX.v,fit:GDX.fit,n:GDX.D?GDX.D.length:0,top:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>b.ex-a.ex).slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),
+    low:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>a.ex-b.ex).slice(0,4).map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,
+    unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}),
+  window.__lens.gdxView=o=>{Object.assign(GDX.v,o);GDX.k=''}}
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   lens:V2.lens,focus:FL.focus.map(f=>f.x?f.x:f.m?'metro':f.px?'price':f.sw?'supply':f.yl?'yield':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),
@@ -10655,6 +10775,248 @@ if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shown
   yg:FL.ygs.filter(e=>e.style.display!=='none').map(e=>e._k),vd:FL.vdbg||null,yd:FL.ydbg||null,
   badges:FL.ro.map(o=>o.b.style.display==='none'?'':o.b._n.textContent)});
 if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}
+
+// ---------- Gravity, all of Dubai, from above (Raed, 5 Dec 2026: "gravity should only be on 2D top view, because it should show full Dubai gravity") ----------
+// The Growth lens's Gravity switch opens this map in the lens window: Dubai flat, north up, dark. Each DLD district with enough deals is a well
+// if money is moving toward it (its share of Dubai's deals, 1 Jan to 8 Jul 2026, above its 2025 share) or a ring of ripples if money is moving
+// away; the size is the deals above or below its share. The grid bends toward the wells and light streams in. A tap opens the district's
+// Gravity prediction in the shape of the Atlas Gravity prediction contract (Raed's Drive: 12-ATLAS-GRAVITY-PREDICTION-CONTRACT): type,
+// direction, probability, horizon, confidence, drivers, evidence, model, evaluated, data date. The engine's legacy district gravity is shown as
+// evidence only (ADR-ATLAS-0002). Close in on Creek Harbour and the island's 22 projects appear as wells of their own (engine.js).
+// Geometry: OpenStreetMap (community boundaries, coastline, motorways), Dec 2026, on the CDN like the metro.
+const GDX_URL=CDN+'54a7f7f5-0a37-4366-8489-80a0f6a1631c.json';   // tools: the sandbox's geo.py (OSM via Overpass, Nominatim for the rest)
+const GDX={on:false,st:0,geo:null,cv:null,x:null,el:null,W:0,H:0,dpr:1,v:null,fit:null,D:null,mx:1,mo:1,pts:[],t:0,k:'',paths:null,mt:null,
+  ptr:new Map(),gest:null,sel:null,hov:null,boxes:[],tip:''};
+const GDXC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // Gravity's white to violet, as on the island
+const gdxDec=a=>{const P=[];let x=0,y=0;for(let i=0;i+1<a.length;i+=2){x+=a[i];y+=a[i+1];P.push([x,y])}return P};
+// the districts: the engine's data joined to their place
+function gdxData(){
+  if(GDX.D||!GDX.geo)return GDX.D;
+  const G=GDX.geo.dist||{},D=[];
+  for(const r of DXB.d){const g=G[r[0]];if(!g||!g.c)continue;
+    D.push({en:r[0],nm:r[1],t25:r[2],t26:r[3],ex:r[4],sg:r[5],k:r[6],p:r[7],n:r[8],ps25:r[9],ps26:r[10],pg:r[11],g2:r[12],cm:r[13],pi:r[14],fw:r[15],rn:r[16],act:r[17],un:r[18],pc:r[19],
+      c:g.c,poly:g.p!=null?g.p:null,how:g.m})}
+  const act=D.filter(d=>d.k);GDX.mx=Math.max(1,...act.map(d=>d.ex));GDX.mo=Math.max(1,...act.map(d=>-d.ex));
+  for(const d of D){d.s=!d.k?0:d.ex>0?Math.sqrt(d.ex/GDX.mx):-Math.sqrt(-d.ex/GDX.mo);d.R=d.k?700+2600*Math.abs(d.s):500}
+  GDX.D=D;return D;
+}
+function gdxLoad(){
+  if(GDX.st)return;GDX.st=1;
+  fetch(GDX_URL).then(r=>r.ok?r.json():Promise.reject(new Error('http '+r.status))).then(J=>{GDX.geo=J;GDX.st=2;GDX.paths=null;GDX.D=null;GDX.k=''})
+    .catch(e=>{GDX.st=-1;(window.__lensErr=window.__lensErr||[]).push('gdx '+String(e).slice(0,140))});
+  if(!GDX.mt&&typeof XMT_URL!=='undefined')fetch(XMT_URL).then(r=>r.ok?r.json():null).then(M=>{if(M)GDX.mt=M;GDX.paths=null}).catch(()=>{});
+}
+// the view: world metres (east, north of the lens's origin) to the lens window, north up
+const gdxW=()=>Math.max(1,LW.r-LW.l),gdxH=()=>Math.max(1,LW.b-LW.t);
+function gdxFit(){const w=gdxW(),h=gdxH(),E0=-37000,E1=25000,N0=-40000,N1=13000,s=Math.min(w/(E1-E0),h/(N1-N0))*.98;return {e:(E0+E1)/2,n:(N0+N1)/2,s}}
+const gdxX=(e)=>LW.l+gdxW()/2+(e-GDX.v.e)*GDX.v.s,gdxY=(n)=>LW.t+gdxH()/2-(n-GDX.v.n)*GDX.v.s;
+const gdxE=(X)=>GDX.v.e+(X-LW.l-gdxW()/2)/GDX.v.s,gdxN=(Y)=>GDX.v.n-(Y-LW.t-gdxH()/2)/GDX.v.s;
+function gdxZoom(f,X,Y){const v=GDX.v,lo=GDX.fit.s*.7,hi=GDX.fit.s*60;if(X==null){X=LW.l+gdxW()/2;Y=LW.t+gdxH()/2}
+  const e=gdxE(X),n=gdxN(Y),s=clamp(v.s*f,lo,hi);v.s=s;v.e=e-(X-LW.l-gdxW()/2)/s;v.n=n+(Y-LW.t-gdxH()/2)/s;GDX.k=''}
+// the map tools (+, -, home, north) work the map while it is open
+function gdxNav(k){if(!GDX.on||k==='focus')return false;
+  if(k==='in'){gdxZoom(1.6);return true}if(k==='out'){gdxZoom(1/1.6);return true}
+  if(k==='home'||k==='north'||k==='back'){GDX.v=Object.assign({},GDX.fit);GDX.k='';return true}
+  return true}
+// the base map as paths in world metres (drawn through the view's transform): coast, big roads, the metro, the district outlines
+function gdxPaths(){
+  if(GDX.paths)return GDX.paths;const J=GDX.geo,P={coast:new Path2D(),roads:new Path2D(),poly:[],mt:new Path2D(),mtc:new Path2D(),st:[]};
+  const add=(path,a)=>{const Q=gdxDec(a);if(Q.length<2)return;path.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length;i++)path.lineTo(Q[i][0],Q[i][1])};
+  for(const a of J.coast||[])add(P.coast,a);for(const a of J.roads||[])add(P.roads,a);
+  for(const rs of J.polys||[]){const p=new Path2D();for(const a of rs){add(p,a);p.closePath()}P.poly.push(p)}
+  if(GDX.mt){const M=GDX.mt;for(const t of M.tr){const Q=mtDec(t,2,3);if(Q.length<2)continue;const p=t[1]?P.mtc:P.mt;p.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length;i++)p.lineTo(Q[i][0],Q[i][1])}
+    for(const s of M.st)P.st.push([s[0],s[1],s[4]])}
+  GDX.paths=P;return P;
+}
+function gdxEls(){
+  if(GDX.cv)return;const cv=document.createElement('canvas');cv.id='gdxc';cv.setAttribute('aria-hidden','true');
+  const el=document.createElement('div');el.id='gdxin';el.setAttribute('role','application');el.setAttribute('aria-label','Gravity map of Dubai: drag to move, scroll or pinch to zoom, tap an area for its prediction');
+  $('#geo').before(cv,el);GDX.cv=cv;GDX.x=cv.getContext('2d');GDX.el=el;
+  try{GDX.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  const pos=e=>[e.clientX-el.getBoundingClientRect().left+LW.l,e.clientY-el.getBoundingClientRect().top+LW.t];
+  for(const t of ['click','dblclick','pointerdown','pointermove','pointerup','wheel','touchstart','touchmove'])el.addEventListener(t,e=>e.stopPropagation());
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const [X,Y]=pos(e);GDX.ptr.set(e.pointerId,[X,Y]);
+    GDX.gest={x0:X,y0:Y,t0:performance.now(),moved:false,n:GDX.ptr.size};e.preventDefault()});
+  el.addEventListener('pointermove',e=>{const [X,Y]=pos(e);
+    if(!GDX.ptr.has(e.pointerId)){GDX.hov=gdxHit(X,Y);el.style.cursor=GDX.hov?'pointer':'grab';return}
+    const old=GDX.ptr.get(e.pointerId),g=GDX.gest;
+    if(GDX.ptr.size===1){const dx=X-old[0],dy=Y-old[1];GDX.v.e-=dx/GDX.v.s;GDX.v.n+=dy/GDX.v.s;GDX.k=''}
+    else if(GDX.ptr.size===2){const o=[...GDX.ptr.entries()].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(old[0]-o[0],old[1]-o[1]),d1=Math.hypot(X-o[0],Y-o[1]);
+      if(d0>4)gdxZoom(d1/d0,(X+o[0])/2,(Y+o[1])/2)}
+    GDX.ptr.set(e.pointerId,[X,Y]);if(g&&Math.hypot(X-g.x0,Y-g.y0)>6)g.moved=true;el.style.cursor='grabbing'});
+  const up=e=>{const g=GDX.gest,[X,Y]=pos(e);GDX.ptr.delete(e.pointerId);el.style.cursor='grab';
+    if(g&&!g.moved&&g.n===1&&performance.now()-g.t0<500){const h=gdxHit(X,Y);if(h){GDX.sel=h;flOpen(h.isl?{t:'gv',x:h.w}:{t:'gdx',x:h})}else if(FL.tap)flClose()}
+    if(!GDX.ptr.size)GDX.gest=null};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('pointerleave',()=>{if(!GDX.ptr.size)GDX.hov=null});
+  el.addEventListener('wheel',e=>{e.preventDefault();const [X,Y]=pos(e);gdxZoom(Math.exp(-e.deltaY*.0015),X,Y)},{passive:false});
+  el.addEventListener('dblclick',e=>{e.preventDefault();const [X,Y]=pos(e);gdxZoom(2,X,Y)});
+}
+// the nearest district (or island project when close in) under a point on the screen
+function gdxHit(X,Y){
+  let b=null,bd=34;
+  for(const w of GDX.isl||[]){const d=Math.hypot(gdxX(w.e)-X,gdxY(w.nn)-Y);if(d<bd){bd=d;b={isl:1,w}}}
+  if(b)return b;bd=Math.max(30,Math.min(60,900*GDX.v.s));
+  for(const d of GDX.D||[]){if(!d.k)continue;const q=Math.hypot(gdxX(d.c[0])-X,gdxY(d.c[1])-Y);if(q<bd){bd=q;b=d}}
+  return b;
+}
+function gdxSet(on){
+  if(on){gdxEls();gdxLoad()}
+  if(on===GDX.on)return;GDX.on=on;document.body.classList.toggle('gdx',on);
+  if(GDX.el)GDX.el.hidden=!on;if(GDX.cv)GDX.cv.hidden=!on;
+  if(!on){GDX.pts.length=0;GDX.hov=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose()}
+}
+// the pull at a point (metres a second, towards the wells; away from the rings of districts losing share)
+function gdxPull(e,n){let fx=0,fy=0;
+  for(const d of GDX.Dk){const dx=d.c[0]-e,dy=d.c[1]-n,r=Math.hypot(dx,dy)||1,u=r/(d.R*2.4),f=(d.s>0?d.s*d.s:-.25*d.s*d.s)/(1+u*u);fx+=dx/r*f;fy+=dy/r*f}
+  return [fx,fy];
+}
+function gdxSpawn(p){
+  const D=GDX.Dk;let tot=0;for(const d of D)tot+=Math.sqrt(d.t25);let r=Math.random()*tot,d=D[0];for(const q of D){r-=Math.sqrt(q.t25);if(r<=0){d=q;break}}
+  const a=Math.random()*Math.PI*2,R=600+Math.random()*2600;p.e=d.c[0]+Math.cos(a)*R;p.n=d.c[1]+Math.sin(a)*R;p.a=-Math.random()*1.2;p.L=5+Math.random()*5;p.tr=[];return p;
+}
+// the frame
+function gdxFrame(ts,man){
+  if(!GDX.cv||(GDX.man&&!man))return;const c=GDX.cv,x=GDX.x;
+  if(!GDX.on)return;
+  const w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
+  if(w!==GDX.W||h!==GDX.H||dp!==GDX.dpr){GDX.W=w;GDX.H=h;GDX.dpr=dp;c.width=Math.round(w*dp);c.height=Math.round(h*dp);GDX.k=''}
+  const el=GDX.el,lk=`${LW.l}|${LW.t}|${LW.r}|${LW.b}`;if(el._lk!==lk){el._lk=lk;Object.assign(el.style,{left:LW.l+'px',top:LW.t+'px',width:gdxW()+'px',height:gdxH()+'px'});GDX.fit=gdxFit();if(!GDX.v)GDX.v=Object.assign({},GDX.fit)}
+  if(!GDX.v){GDX.fit=gdxFit();GDX.v=Object.assign({},GDX.fit)}
+  const dt=Math.min(.05,Math.max(0,(ts-(GDX.t||ts))/1000));GDX.t=ts;const T=ts/1000,ph=isPhone();
+  x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,gdxW(),gdxH());x.clip();
+  x.fillStyle='#04060d';x.fillRect(LW.l,LW.t,gdxW(),gdxH());
+  if(GDX.st!==2){x.fillStyle='rgba(226,232,255,.6)';x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(GDX.st<0?'The map could not load':'Loading the map of Dubai…',LW.l+gdxW()/2,LW.t+gdxH()/2);x.restore();return}
+  const D=gdxData(),P=gdxPaths(),v=GDX.v,s=v.s;GDX.Dk=D.filter(d=>d.k);
+  // the ground: the grid, bent towards the wells (recomputed when the view moves)
+  if(GDX.k!==`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`){GDX.k=`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`;GDX.grid=gdxGrid()}
+  x.lineCap='round';x.lineJoin='round';
+  for(let b=0;b<5;b++){x.strokeStyle=`rgba(${GDXC[b]},${(.05+.07*b).toFixed(3)})`;x.lineWidth=.6+.25*b;x.stroke(GDX.grid[b])}
+  // the base map through the view's transform: coast, big roads, the metro (transport in thin neutral lines; the Blue Line dashed until it opens)
+  x.save();x.setTransform(dp*s,0,0,-dp*s,dp*(LW.l+gdxW()/2-v.e*s),dp*(LW.t+gdxH()/2+v.n*s));
+  x.lineWidth=1.1/s;x.strokeStyle='rgba(120,150,190,.42)';x.stroke(P.coast);
+  x.lineWidth=.9/s;x.strokeStyle='rgba(150,160,178,.16)';x.stroke(P.roads);
+  x.lineWidth=1.4/s;x.strokeStyle='rgba(200,210,224,.34)';x.stroke(P.mt);
+  x.setLineDash([5/s,4/s]);x.strokeStyle=`rgba(200,210,224,${S.t>=BLUE?.34:.26})`;x.stroke(P.mtc);x.setLineDash([]);
+  x.lineWidth=.8/s;for(const d of D){if(d.poly==null)continue;const on=GDX.sel===d||GDX.hov===d;x.strokeStyle=on?'rgba(221,214,254,.75)':'rgba(255,255,255,.045)';if(on)x.lineWidth=1.6/s;x.stroke(P.poly[d.poly]);if(on)x.lineWidth=.8/s}
+  x.restore();
+  if(s>.004){x.fillStyle='rgba(200,210,224,.4)';for(const st of P.st){const X=gdxX(st[0]),Y=gdxY(st[1]);if(X<LW.l||X>LW.r||Y<LW.t||Y>LW.b)continue;x.beginPath();x.arc(X,Y,s>.02?2.2:1.4,0,Math.PI*2);x.fill()}}
+  // the rings: districts losing share send slow ripples out
+  x.globalCompositeOperation='lighter';
+  for(const d of GDX.Dk){if(d.s>=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
+    for(let k=0;k<2;k++){const u=GDX.rm?.4+k*.3:((T/4.4)+k/2+d.c[0]*1e-4)%1,r=R*(.25+.85*u),a=-d.s*.42*(1-u)*(1-u);if(a<.01)continue;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.strokeStyle=`rgba(190,200,215,${a.toFixed(3)})`;x.lineWidth=1;x.stroke()}}
+  // the wells: closing rings and a light at the bottom
+  for(const d of GDX.Dk){if(d.s<=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
+    const pu=GDX.rm?1:.85+.15*Math.sin(T*1.2+d.c[0]*3e-4);
+    for(const [f,a] of [[.95,.1],[.62,.17],[.36,.26]]){x.beginPath();x.arc(X,Y,R*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<.5?4:f<.8?2:0]},${(a*(.4+.6*d.s)).toFixed(3)})`;x.lineWidth=f<.5?1.4:1;x.stroke()}
+    const g=x.createRadialGradient(X,Y,0,X,Y,R*.55);g.addColorStop(0,`rgba(255,255,255,${(.8*d.s*pu).toFixed(3)})`);g.addColorStop(.25,`rgba(221,214,254,${(.5*d.s*pu).toFixed(3)})`);g.addColorStop(.6,`rgba(139,92,246,${(.2*d.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
+    x.fillStyle=g;x.beginPath();x.arc(X,Y,R*.55,0,Math.PI*2);x.fill()}
+  // the light: it rises where Dubai is busy and runs towards the pull, faster as it nears a well
+  if(!GDX.rm){const N=ph?110:260;while(GDX.pts.length<N)GDX.pts.push(gdxSpawn({}));
+    for(const p of GDX.pts){if(!gdxStep(p,dt)){gdxSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
+      const f=clamp(p.f||0,0,1),a=Math.min(1,p.a/.8)*Math.min(1,(p.L-p.a)/1)*(.35+.6*f);if(a<.02)continue;
+      x.beginPath();x.moveTo(gdxX(p.tr[0][0]),gdxY(p.tr[0][1]));for(let i=1;i<p.tr.length;i++)x.lineTo(gdxX(p.tr[i][0]),gdxY(p.tr[i][1]));x.lineTo(gdxX(p.e),gdxY(p.n));
+      x.strokeStyle=`rgba(${GDXC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1+1.1*f;x.stroke()}}
+  // close in on Creek Harbour: the island's projects as wells of their own
+  GDX.isl=null;if(s>.09){const R=engGravity(),L=[];for(const r of R){const p=r.p,X=gdxX(p.e),Y=gdxY(p.nn);if(X<LW.l||X>LW.r||Y<LW.t||Y>LW.b)continue;L.push({n:r.n,e:p.e,n2:p.nn,o:r,X,Y})}
+    GDX.isl=L.map(q=>({n:q.n,e:q.e,nn:q.n2,o:q.o,X:q.X,Y:q.Y}));
+    for(const q of GDX.isl){const gv=(q.o.g.v||0)/10,r=Math.max(5,(30+60*gv)*s);
+      for(const f of [1,.55]){x.beginPath();x.arc(q.X,q.Y,r*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<1?4:1]},${(.25+.5*gv).toFixed(3)})`;x.lineWidth=1;x.stroke()}
+      const g=x.createRadialGradient(q.X,q.Y,0,q.X,q.Y,r*.6);g.addColorStop(0,`rgba(255,255,255,${(.7*gv).toFixed(3)})`);g.addColorStop(1,'rgba(139,92,246,0)');x.fillStyle=g;x.beginPath();x.arc(q.X,q.Y,r*.6,0,Math.PI*2);x.fill()}}
+  x.globalCompositeOperation='source-over';
+  gdxLabels(x,ph);gdxKey(x,ph);
+  x.restore();
+}
+function gdxStep(p,dt){
+  const v=GDX.v,[fx,fy]=gdxPull(p.e,p.n),m=Math.hypot(fx,fy)||1e-9;let near=0;
+  for(const d of GDX.Dk){if(d.s<=0)continue;const r=Math.hypot(d.c[0]-p.e,d.c[1]-p.n);if(r<d.R*.16)return false;near=Math.max(near,d.s*clamp(1-r/(d.R*1.4),0,1))}
+  p.f=near;const sp=(40+150*near)/v.s;   // screen pixels a second, the same at every zoom
+  p.e+=fx/m*sp*dt;p.n+=fy/m*sp*dt;p.a+=dt;const l=p.tr[p.tr.length-1];
+  if(!l||Math.hypot(p.e-l[0],p.n-l[1])*v.s>=5){p.tr.push([p.e,p.n]);if(p.tr.length>7)p.tr.shift()}
+  return p.a<p.L;
+}
+// the grid: about 46 px a cell on the screen, each crossing pulled towards the wells (in screen space, by depth bands)
+function gdxGrid(){
+  const v=GDX.v,s=v.s,B=[0,1,2,3,4].map(()=>new Path2D()),cell=46,st=cell/s,w=gdxW(),h=gdxH();
+  const e0=gdxE(LW.l)-st,e1=gdxE(LW.r)+st,n0=gdxN(LW.b)-st,n1=gdxN(LW.t)+st,W=GDX.Dk.filter(d=>d.s>0);
+  const disp=(e,n)=>{let dx=0,dy=0,dep=0;for(const d of W){const ax=d.c[0]-e,ay=d.c[1]-n,r=Math.hypot(ax,ay)||1,u=r/d.R;if(u>3)continue;const g=u*Math.exp(-u*u)*2.3,A=.42*d.R*Math.pow(d.s,.6);dx+=ax/r*A*g;dy+=ay/r*A*g;dep=Math.max(dep,d.s*Math.exp(-u*u))}return [e+dx,n+dy,dep]};
+  const line=(ax,ay,bx,by)=>{const L=Math.hypot(bx-ax,by-ay),k=Math.max(2,Math.ceil(L*s/12));let pv=null;
+    for(let i=0;i<=k;i++){const [e,n,dep]=disp(ax+(bx-ax)*i/k,ay+(by-ay)*i/k),X=gdxX(e),Y=gdxY(n);
+      if(pv){const b=Math.min(4,Math.floor((dep+pv.d)/2*5*.999)),p=B[b];p.moveTo(pv.X,pv.Y);p.lineTo(X,Y)}pv={X,Y,d:dep}}};
+  for(let e=Math.floor(e0/st)*st;e<=e1;e+=st)line(e,n0,e,n1);for(let n=Math.floor(n0/st)*st;n<=n1;n+=st)line(e0,n,e1,n);
+  return B;
+}
+// names: the strongest pulls in view, then the biggest losses, then the one tapped or under the pointer; chips never overlap
+function gdxLabels(x,ph){
+  const B=[],L=[],inV=d=>{const X=gdxX(d.c[0]),Y=gdxY(d.c[1]);return X>LW.l+8&&X<LW.r-8&&Y>LW.t+8&&Y<LW.b-8};
+  const up=GDX.Dk.filter(d=>d.s>0&&inV(d)).sort((a,b)=>b.ex-a.ex),dn=GDX.Dk.filter(d=>d.s<0&&inV(d)).sort((a,b)=>a.ex-b.ex);
+  const pick=[...(GDX.sel&&!GDX.sel.isl?[GDX.sel]:[]),...(GDX.hov&&!GDX.hov.isl?[GDX.hov]:[]),...up.slice(0,ph?3:7),...dn.slice(0,ph?1:3)];
+  const seen=new Set();x.textBaseline='middle';
+  for(const d of pick){if(seen.has(d))continue;seen.add(d);const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),gain=d.s>0,v=d.sg==null?'':`${d.sg>=0?'+':'−'}${Math.round(Math.abs(d.sg)*100)}%`;
+    const nm=d.nm.toUpperCase();x.font='600 9px "IBM Plex Sans",sans-serif';const w1=x.measureText(nm).width+nm.length*1.1;x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';const w2=x.measureText(v).width;
+    const W=Math.round(w1+w2+30),H=22,R=Math.max(10,d.R*GDX.v.s*.4);let at=null;
+    for(const [ox,oy] of [[0,-R-8-H],[0,R+8],[R+8,-H/2],[-R-8-W,-H/2]]){const b={x:X-(ox===0?W/2:0)+ox,y:Y+oy,w:W,h:H};
+      if(b.x<LW.l+4||b.x+W>LW.r-4||b.y<LW.t+4||b.y+H>LW.b-4)continue;if(B.some(o=>b.x<o.x+o.w+4&&b.x+b.w+4>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y))continue;at=b;break}
+    if(!at)continue;B.push(at);const sel=GDX.sel===d||GDX.hov===d;
+    x.fillStyle=gain?'rgba(12,8,30,.86)':'rgba(10,14,22,.82)';x.strokeStyle=sel?'#fff':gain?'rgba(196,181,253,.7)':'rgba(170,182,200,.45)';x.lineWidth=sel?1.6:1;
+    x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,11):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
+    x.font='600 9px "IBM Plex Sans",sans-serif';x.fillStyle=gain?'#ddd6fe':'#b8c4d4';x.textAlign='left';
+    if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+11,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+    x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle=gain?'#fff':'#c9d3e0';x.textAlign='right';x.fillText(v,at.x+W-10,at.y+H/2+1)}
+  for(const q of GDX.isl||[]){if(!(q.o.rk<=3||q.n==='Creek Waters 2'))continue;const nm=((CISN[q.n]||q.n)+(q.n==='Creek Waters 2'?' · 4503':'')).toUpperCase(),v=engFmt(q.o.g);
+    x.font='600 9px "IBM Plex Sans",sans-serif';const W=Math.round(x.measureText(nm).width+nm.length*1.1+46),H=20,at={x:q.X-W/2,y:q.Y-28-H,w:W,h:H};
+    if(B.some(o=>at.x<o.x+o.w+4&&at.x+at.w+4>o.x&&at.y<o.y+o.h+4&&at.y+at.h+4>o.y)||at.x<LW.l+4||at.x+W>LW.r-4||at.y<LW.t+4)continue;B.push(at);
+    x.fillStyle='rgba(12,8,30,.86)';x.strokeStyle=q.n==='Creek Waters 2'?'#f5b83d':'rgba(196,181,253,.7)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,10):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
+    x.fillStyle=q.n==='Creek Waters 2'?'#f5c96b':'#ddd6fe';x.textAlign='left';if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+10,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+    x.font='700 13px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle='#fff';x.textAlign='right';x.fillText(v,at.x+W-9,at.y+H/2+1)}
+  GDX.boxes=B;
+}
+// the live key and the scale, bottom left; the title, top left
+function gdxKey(x,ph){
+  const l=LW.l+12,b=LW.b-12,pad=10;x.textAlign='left';x.textBaseline='alphabetic';
+  const lines=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan to ${DXB.asof} against 2025 · DLD`,'s'],['','k'],[`Predictions: low confidence until a newer DLD export (data to ${DXB.asof})`,'s']];
+  const W=ph?236:372,H=ph?30:84,y0=b-H;x.fillStyle='rgba(6,8,18,.82)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
+  let y=y0+18;for(const [t,k] of lines){
+    if(k==='t'){x.font='600 10px "IBM Plex Mono",monospace';x.fillStyle='#ece6ff';if(x.letterSpacing!==undefined)x.letterSpacing='1.4px';x.fillText(t,l+pad,y);if(x.letterSpacing!==undefined)x.letterSpacing='0px';y+=17}
+    else if(k==='s'){x.font='500 10.5px "IBM Plex Mono",monospace';x.fillStyle='#9aa8bc';x.fillText(t,l+pad,y);y+=16}
+    else{const cx=l+pad+9,cy=y-4;const g=x.createRadialGradient(cx,cy,0,cx,cy,9);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(196,181,253,.7)');g.addColorStop(1,'rgba(139,92,246,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,9,0,Math.PI*2);x.fill();
+      x.font='500 10.5px "IBM Plex Mono",monospace';x.fillStyle='#ddd6fe';x.fillText('gaining share',l+pad+24,y);
+      const c2=l+pad+148;x.strokeStyle='rgba(190,200,215,.55)';x.beginPath();x.arc(c2,cy,7,0,Math.PI*2);x.stroke();x.beginPath();x.arc(c2,cy,3.5,0,Math.PI*2);x.stroke();
+      x.fillStyle='#b8c4d4';x.fillText('losing share · size = deals',c2+14,y);y+=16}}
+  // scale bar
+  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=70)||20,Lp=km*1000*GDX.v.s,sx=LW.r-24-Lp,sy=LW.b-18;
+  x.strokeStyle='rgba(226,232,255,.6)';x.lineWidth=1;x.beginPath();x.moveTo(sx,sy-4);x.lineTo(sx,sy);x.lineTo(sx+Lp,sy);x.lineTo(sx+Lp,sy-4);x.stroke();
+  x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(226,232,255,.75)';x.textAlign='center';x.fillText(`${km} KM`,sx+Lp/2,sy-6);
+  if(!ph){x.textAlign='left';x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(154,168,188,.8)';x.fillText('DRAG TO MOVE · SCROLL OR PINCH TO ZOOM · TAP AN AREA',LW.l+14,LW.t+20)}
+}
+// the district's card: its money flow, then its Gravity prediction in the contract's fields
+function gdxCard(d){
+  const sg=d.sg,c='#c4b5fd',pct=v=>`${v>=0?'+':'−'}${Math.abs(Math.round(v*100))}%`,fm=v=>v==null?'—':fmI(Math.round(v));
+  const has={share:d.sg!=null,price:d.pg!=null,own:d.n>=3,pipe:d.act!=null,renew:d.rn!=null,infra:false,buyers:false},N=7,n=Object.values(has).filter(Boolean).length;
+  const conf=Math.round(n/N*.6*100),dir=!d.k?'—':d.k==='g'?'Forming ↑ · gaining share':d.k==='l'?'Cooling ↓ · losing share':'Steady · holding its share';
+  const prob=conf>=40&&d.p!=null?`${Math.round(d.p*100)}%`:'insufficient data';
+  const big=flBig(sg==null?'—':pct(sg),"SHARE OF DUBAI'S DEALS",`${fmI(d.t26)} deals 1 Jan–${DXB.asof} · ${fmI(d.t25)} in 2025 · ${d.ex>=0?'+':'−'}${fmI(Math.abs(d.ex))} against its 2025 share`,c);
+  const body=flKv('Prediction','Price per m² beats Dubai\'s')+flKv('Horizon',`12 months from ${DXB.asof}`)+flKv('Direction',dir)+
+    flKv('Probability',`${prob}${conf>=40&&d.p!=null?` · its own ${d.n} past case${d.n===1?'':'s'} weighted with Dubai's ${Math.round(DXB.base[d.k||'f']*100)}% (${DXB.nb[d.k||'f']} cases)`:''}`)+
+    flKv('Confidence',`${conf}% · ${engLab(conf)||'shown'} · ${n} of ${N} signals · data ${DXB.asof}`)+
+    flKv('Price',d.ps26?`AED ${fm(d.ps26)}/m² in 2026${d.pg!=null?` · ${pct(d.pg)} on 2025`:''}`:'—')+
+    flKv('Off-plan pipeline',d.act?`${d.act} projects · ${fmI(d.un)} units · ${d.pc!=null?Math.round(d.pc)+'% built on average':''} (register ${DXB.reg})`:'none registered')+
+    (d.cm!=null?flKv('Committed owners',`${Math.round(d.cm)}% not flipped · renewals ${d.rn!=null?Math.round(d.rn*100)+'%':'—'}`):'')+
+    (d.g2!=null?flKv('Engine district gravity',`${d.g2} / 100 · legacy evidence, not a prediction`):'')+
+    flAdd('Infrastructure arriving','RTA and Etihad Rail dates by district')+flAdd('Buyer inflow','DLD buyers by nationality')+
+    flKv('Model','lens-gravity 0.1 · empirical, not back-tested')+flKv('Evaluated',`5 Dec 2026 · expires with the next DLD export`);
+  return flShell(c,`GRAVITY · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
+    flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025).`))
+}
+// the story's three points on the map: the strongest pull, 4503's district, the biggest outflow
+function gdxStory(k){
+  const D=(gdxData()||[]).filter(d=>d.k),fb=DXB.d.filter(r=>r[6]).map(r=>({en:r[0],nm:r[1],ex:r[4],sg:r[5],k:r[6]})),L=D.length?D:fb;if(!L.length)return null;
+  const d=k==='gx1'?L.reduce((a,b)=>b.ex>a.ex?b:a):k==='gx3'?L.reduce((a,b)=>b.ex<a.ex?b:a):L.find(d=>d.en==='Al Khairan First');if(!d)return null;
+  const v=d.sg==null?'':`${d.sg>=0?'+':'−'}${Math.round(Math.abs(d.sg)*100)}%`,home=d.en==='Al Khairan First';
+  return {gdx:D.length?d:null,at:()=>PI.unit.p,col:k==='gx3'?'#b8c4d4':home?'#f5c96b':'#c4b5fd',t:`${k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow'} · ${d.nm} · ${v}`,
+    s:`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025`,h:k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow',v,s2:`${d.nm} · its share of Dubai's deals`}
+}
+function gdxFocus(d){if(!GDX.v)return;GDX.sel=d;GDX.v.e=d.c[0];GDX.v.n=d.c[1];GDX.v.s=Math.max(GDX.v.s,GDX.fit?GDX.fit.s*2.2:.02);GDX.k=''}
 
 
 }

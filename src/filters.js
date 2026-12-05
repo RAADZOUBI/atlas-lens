@@ -132,7 +132,7 @@ function flPlan0(){
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:use==='flipper'?['sw','gv','gh']:['gv','gh','gf']});
+  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:['gx1','gx2','gx3']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -141,7 +141,7 @@ function flPlan(){
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
   const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
-  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='gv'||k==='gh'||k==='gf'?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
+  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:/^gx\d$/.test(k)?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
 // how many of each kind round home: schools and clinics to 3 km, the rest to 1.5 km
@@ -177,7 +177,7 @@ function flFocus(j){return FLREADY&&flShow(j)?flFocusList():null}
 function flFocusList(){
   const P=flPlan(),F=P&&flSel(P);if(!F||!F.focus.length)return null;
   return F.focus.map(f=>{
-    if(f.x){const c=FLX[f.x];return c?Object.assign(c(),{nc:1}):null}   // no tap card: they open their data card
+    if(f.x){const c=FLX[f.x];if(!c)return null;const o=c();return o&&o.gdx?o:o&&Object.assign(o,{nc:1})}   // no tap card: they open their data card (the map's own points open on the map)
     if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
       h:'Creek Harbour · AED/ft²',v:fmI(MKT.m_dch[0])};
     if(f.sw){const W=flWave();if(!W)return null;
@@ -202,12 +202,7 @@ function flFocusList(){
 function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},c,{dyf:null,dx:0,dy:0,hb:null,fl:0})):null}
 // the lens's own story points (not places): where each sits and what it says
 const FLX={
-  gv:()=>{const w=gvWells()[0];if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g),nm=CISN[w.n]||w.n;
-    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#c4b5fd',gvn:w.n,t:`Gravity · ${nm} · ${v}`,s:`Strongest pull on the island · ${gvWhy(w.o)}`,m:'gv'+i,h:'Strongest pull on the island',v:`${v} / 10`,s2:`${nm} · ${gvWhy(w.o)}`}},
-  gf:()=>{const op=S.t>=BLUE;return {at:v2FestP,col:'#e2e8ff',t:`New station · Festival City · ${op?'open':'Sep 2029'}`,s:op?'Open since 9 Sep 2029: its pull is in the price now':'The ripples: its pull on the island grows as the opening comes closer',m:'blue',skip:'st:Dubai Festival City',
-    h:'New Blue Line station',v:op?'open':'Sep 2029',s2:'Festival City · the ripples grow as the opening comes closer'}},
-  gh:()=>{const w=gvWells().find(w=>w.n==='Creek Waters 2');if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g);
-    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#e2dcff',gvn:w.n,t:`4503's tower · Gravity ${v} · ${w.rk} of 22`,s:gvWhy(w.o),m:'gv'+i,h:'Gravity of 4503\'s tower',v:`${v} · ${w.rk} of 22`,s2:`Creek Waters 2 · ${gvWhy(w.o)}`}},
+  gx1:()=>gdxStory('gx1'),gx2:()=>gdxStory('gx2'),gx3:()=>gdxStory('gx3'),
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
     h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
   ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
@@ -381,107 +376,14 @@ function flDrawTw(C,P,B,j){
   for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
 }
 const flGlyphTower=c=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none" stroke="${c}"><path d="M14 42V9l8-4 6 4v33" stroke-width="1.6"/><path d="M18 14h6M18 19h6M18 24h6M18 29h6M18 34h6" stroke-width="1.2" stroke-opacity=".7"/><path d="M6 42h30" stroke-width="1.6"/></svg>`;
-// ---------- Gravity on the map (Raed, 5 Dec 2026: "for gravity we need a special graphic and design, no more blue lines and red dots") ----------
-// Gravity alone moves. The ground is a fine grid that sinks into a well at each island project, deeper where more committed money
-// is arriving (engine.js: engGravity, real signals only); light streams in along the slopes and turns from white to violet at the
-// bottom; the coming Blue Line station sends out slow ripples, stronger as its opening comes closer. No other layer uses violet or motion.
-const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:1,bb:[0,0,1,1],pts:[],t:0,drawn:false,rm:false};
-const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
-function gvWells(){
-  const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
-  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:14+210*s*s,sg:62+48*s,rk:x.rk,o:x}});
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
-  GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
-}
-function gvZ(x,y){let z=0;for(const w of GV.wells){const d2=(x-w.x)**2+(y-w.y)**2,s2=w.sg*w.sg;if(d2<12*s2)z-=w.D*Math.exp(-d2/(2*s2))}return z}
+// ---------- Gravity (Raed, 5 Dec 2026): first drawn as wells in the film; then (same day) "it should only be on 2D top view, because it
+// should show full Dubai gravity": the Growth lens's Gravity switch now opens the map of Dubai from above (gdx.js). ----------
 // why a project pulls: its two strongest signals, in words
 function gvWhy(x){
   const p=x.p,t={spd:`${p.mo.toFixed(1)} sales a month`,cap:`AED ${Math.round(p.val/1e6)}M committed`,inf:`Blue Line ${p.min} min`,hnd:engHnd(p).raw.split(' · ')[0]};
   return x.g.sig.filter(g=>g.v!=null&&t[g.k]).sort((a,b)=>b.w*b.v-a.w*a.v).slice(0,2).map(g=>t[g.k]).join(' · ');
 }
-function gvInit(){
-  if(GV.cv)return;const cv=document.createElement('canvas');cv.id='flgv';cv.setAttribute('aria-hidden','true');$('#geo').before(cv);
-  GV.cv=cv;GV.x=cv.getContext('2d');try{GV.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-}
-// the grid, projected: short segments sorted into depth (5) × edge (3) bundles, one stroke each
-function gvGrid(C){
-  const [x0,y0,x1,y1]=GV.bb,st=isPhone()?34:24,sm=st/2,NB=5,NE=3,L=[...Array(NB*NE)].map(()=>new Path2D());
-  const edge=(x,y)=>clamp(Math.min(x-x0,x1-x,y-y0,y1-y)/260,0,1);
-  const line=(ax,ay,bx,by)=>{const n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/sm));let pv=null;
-    for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n,z=gvZ(x,y),q=prj(C,[x,y,z]),e=edge(x,y);
-      if(!q.front){pv=null;continue}
-      if(pv&&(e>.02||pv.e>.02)){const f=clamp(-(z+pv.z)/2/GV.Dm,0,1),b=Math.min(NB-1,Math.floor(f*NB*.999)),eb=Math.min(NE-1,Math.floor((e+pv.e)/2*NE*.999)),p=L[b*NE+eb];p.moveTo(pv.X,pv.Y);p.lineTo(q.X,q.Y)}
-      pv={X:q.X,Y:q.Y,z,e}}};
-  for(let x=x0;x<=x1;x+=st)line(x,y0,x,y1);for(let y=y0;y<=y1;y+=st)line(x0,y,x1,y);
-  // each well's light at its bottom, its size from the well's width on screen
-  const cores=GV.wells.map((w,i)=>{const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]),q2=prj(C,[w.x+w.sg*.55,w.y,z]);return q.front&&q2.front?{X:q.X,Y:q.Y,r:Math.max(6,Math.hypot(q2.X-q.X,q2.Y-q.Y)),s:w.s,i}:null}).filter(Boolean);
-  const fc=xrS(ENGFC[0],ENGFC[1]);
-  return {L,cores,fc};
-}
-// the light: spawned round a well (more round the strong ones), it runs down the slope towards the pull, faster as it gets deeper
-function gvSpawn(p){
-  const W=GV.wells;let tot=0;for(const w of W)tot+=w.s*w.s;let r=Math.random()*tot,w=W[0];for(const u of W){r-=u.s*u.s;if(r<=0){w=u;break}}
-  const a=Math.random()*Math.PI*2,R=w.sg*1.5+Math.random()*340;p.x=w.x+Math.cos(a)*R;p.y=w.y+Math.sin(a)*R;p.z=gvZ(p.x,p.y);p.a=-Math.random()*1.5;p.L=9+Math.random()*7;p.tr=[];return p;
-}
-function gvStep(p,dt){
-  let fx=0,fy=0;for(const w of GV.wells){const dx=w.x-p.x,dy=w.y-p.y,d=Math.hypot(dx,dy)||1;if(d<w.sg*.14)return false;const f=w.s*w.s/(1+(d/230)**2);fx+=dx/d*f;fy+=dy/d*f}
-  const m=Math.hypot(fx,fy)||1,v=34+150*clamp(-p.z/GV.Dm,0,1);
-  p.x+=fx/m*v*dt;p.y+=fy/m*v*dt;p.z=gvZ(p.x,p.y);p.a+=dt;const l=p.tr[p.tr.length-1];
-  if(!l||Math.hypot(p.x-l[0],p.y-l[1])>=6){p.tr.push([p.x,p.y,p.z]);if(p.tr.length>8)p.tr.shift()}return p.a<p.L;
-}
-function gvFrame(ts,man){
-  if(!GV.cv||(GV.man&&!man))return;const c=GV.cv,x=GV.x;
-  if(!GV.on||!S.cam||!GV.wells.length){if(GV.drawn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);GV.drawn=false;GV.pts.length=0}return}
-  const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
-  if(w!==GV.W||h!==GV.H||d!==GV.dpr){GV.W=w;GV.H=h;GV.dpr=d;c.width=Math.round(w*d);c.height=Math.round(h*d);GV.k=''}
-  const C=S.cam,M=C.M,key=[C.x,C.y,C.z,M[0],M[1],M[2],M[4],M[5],M[8],KX,KY,G.ox,G.oy,G.dw,G.dh,LW.l,LW.t,LW.r,LW.b,w,h].map(v=>v.toFixed(2)).join('|')+'|'+GV.wv;
-  if(key!==GV.k){GV.k=key;GV.g=gvGrid(C)}
-  const dt=Math.min(.05,Math.max(0,(ts-(GV.t||ts))/1000));GV.t=ts;const T=ts/1000;
-  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);x.clip();GV.drawn=true;
-  // the ground: the grid, brighter and more violet the deeper it runs
-  const {L,cores,fc}=GV.g;x.lineCap='round';x.fillStyle='rgba(3,6,18,.4)';x.fillRect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);
-  for(let b=0;b<5;b++)for(let e=0;e<3;e++){x.strokeStyle=`rgba(${GVC[b]},${((.1+.11*b)*(.3+.35*e)).toFixed(3)})`;x.lineWidth=.75+.3*b;x.stroke(L[b*3+e])}
-  x.globalCompositeOperation='lighter';
-  // the coming station: slow ripples, stronger as the opening comes closer (none once it is open: in the price)
-  if(S.t<BLUE){const A=clamp(1-(BLUE-S.t)/4,.25,1);
-    for(let k=0;k<2;k++){const u=GV.rm?.3+k*.35:((T/5.2)+k/2)%1,r=40+u*520,a=A*.5*(1-u)*(1-u);if(a<.01)continue;x.beginPath();let on=false;
-      for(let i=0;i<=72;i++){const t=i/72*Math.PI*2,q=prj(C,[fc[0]+r*Math.cos(t),fc[1]+r*Math.sin(t),0]);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
-      x.strokeStyle=`rgba(232,236,255,${a.toFixed(3)})`;x.lineWidth=1.1;x.stroke()}}
-  // each well's light
-  for(const o of cores){const pu=GV.rm?1:.86+.14*Math.sin(T*1.3+o.i*1.7),r=o.r*(1.1+.7*o.s),g=x.createRadialGradient(o.X,o.Y,0,o.X,o.Y,r);
-    g.addColorStop(0,`rgba(255,255,255,${(.85*o.s*pu).toFixed(3)})`);g.addColorStop(.22,`rgba(221,214,254,${(.55*o.s*pu).toFixed(3)})`);g.addColorStop(.55,`rgba(139,92,246,${(.22*o.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
-    x.fillStyle=g;x.beginPath();x.arc(o.X,o.Y,r,0,Math.PI*2);x.fill()}
-  // the light running in (still with reduced motion: then only the grid and the wells)
-  if(!GV.rm){const N=isPhone()?90:230;while(GV.pts.length<N)GV.pts.push(gvSpawn({}));
-    for(const p of GV.pts){if(!gvStep(p,dt)){gvSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
-      const f=clamp(-p.z/GV.Dm,0,1),fa=Math.min(1,p.a/.9)*Math.min(1,(p.L-p.a)/1.2),a=fa*(.45+.55*f);if(a<.02)continue;
-      x.beginPath();let on=false;for(const s of [...p.tr,[p.x,p.y,p.z]]){const q=prj(C,s);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
-      x.strokeStyle=`rgba(${GVC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1.2+1.2*f;x.stroke()}}
-  x.globalCompositeOperation='source-over';x.restore();
-}
-// the names of the strongest wells (the story's points name the first ones); a tap opens the project's Gravity
-function gvChipEl(){
-  const g=flSv('g',{class:'flgw'}),ht=flSv('circle',{class:'ht',r:12}),st=flSv('line',{class:'st'}),c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:22,rx:11}),nm=flSv('text',{class:'nm',x:11,y:14.5}),v=flSv('text',{class:'v',y:15.5});
-  c.append(pl,nm,v);g.append(ht,st,c);Object.assign(g,{_st:st,_c:c,_pl:pl,_nm:nm,_v:v});FL.gg.appendChild(g);FL.gvc.push(g);return g;
-}
-function flDrawGv(C,P,B){
-  const on=!!(P&&P.grav);if(on)gvInit();GV.on=on&&!!GV.cv;document.body.classList.toggle('gvon',GV.on);
-  let m=0;
-  if(GV.on){const W=gvWells(),ph=isPhone(),fo=new Set((flFocusList()||[]).map(c=>c.gvn).filter(Boolean)),tt=FL.tap&&FL.tap.t==='gv'?FL.tap.x:null;
-    const lab=W.filter(w=>!fo.has(w.n)).slice(0,ph?1:3);if(tt&&!lab.includes(tt)&&!fo.has(tt.n))lab.push(tt);
-    for(const w of lab){const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]);if(!q.front||!inLW(q.X,q.Y,12))continue;
-      const nm=(CISN[w.n]||w.n).toUpperCase(),v=engFmt(w.o.g),wd=Math.round(nm.length*6.1+v.length*8.6+34),h=22;let at=null;
-      for(const [dx,dy] of [[0,-1],[-.7,-1],[.7,-1],[0,1]]){const b={x:q.X-wd/2+dx*(wd/2+10),y:dy<0?q.Y-26-h:q.Y+18,w:wd,h};
-        if(b.x<LW.l+4||b.x+wd>LW.r-4||b.y<LW.t+4||b.y+h>LW.b-4||!flFree(b,B))continue;at=b;break}
-      if(!at)continue;B.push(at);const g=FL.gvc[m]||gvChipEl();m++;
-      const k=[w.n,v,Math.round(at.x-q.X),Math.round(at.y-q.Y),wd].join('|');
-      if(g._k!==k){g._k=k;const ox=at.x-q.X,oy=at.y-q.Y;g._c.setAttribute('transform',`translate(${ox.toFixed(1)},${oy.toFixed(1)})`);g._pl.setAttribute('width',wd);
-        g._nm.textContent=nm;g._v.textContent=v;g._v.setAttribute('x',(wd-11).toFixed(1));
-        const ex=Math.max(at.x,Math.min(at.x+wd,q.X))-q.X,ey=Math.max(at.y,Math.min(at.y+h,q.Y))-q.Y;g._st.setAttribute('x1',0);g._st.setAttribute('y1',0);g._st.setAttribute('x2',ex.toFixed(1));g._st.setAttribute('y2',ey.toFixed(1))}
-      flTapAttr(g,{t:'gv',x:w},`${w.n}: Gravity ${v} of 10, ${w.rk} of 22 on the island`);g.classList.toggle('tap',flTapIs(FL.tap,'gv',w));
-      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
-  for(let i=m;i<FL.gvc.length;i++)if(FL.gvc[i].style.display!=='none')FL.gvc[i].style.display='none';
-}
+function flDrawGv(C,P,B){gdxSet(!!(P&&P.grav))}
 const flGlyphGrav=()=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none"><path d="M3 18c8 0 10 2 13 9s3 9 5 9 2-2 5-9 5-9 13-9" stroke="#c4b5fd" stroke-width="1.4"/><path d="M3 12c9 0 12 2 15 7m6 0c3-5 6-7 15-7" stroke="#e2e8ff" stroke-opacity=".5" stroke-width="1"/><circle cx="21" cy="34" r="3.2" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#a78bfa" fill-opacity=".3"/></svg>`;
 const FLGVI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="gw" d="M1 9c5 0 6 1 8 5s2 5 3 5 1-1 3-5 3-5 8-5"></path><circle class="gc" cx="12" cy="17" r="2.2"></circle></svg>';
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
@@ -850,6 +752,7 @@ function flCardHTML(d){
     const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
+  if(d.t==='gdx')return gdxCard(d.x);
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
     const body=v2SigX(g,'gravity');
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
@@ -902,6 +805,7 @@ const flTapIs=(d,t,o)=>!!d&&d.t===t&&(d.p===o||d.x===o||d.s===o);
 function flStoryCard(i){
   const P=flPlan(),F=P&&flSel(P),f=F&&F.focus[i];if(!f)return null;const L=flPx()||[];
   if(f.p)return {t:'place',p:f.p,k:f.k,dr:f.dr,fi:i,m:'v2sc_life'};
+  if(f.x&&/^gx/.test(f.x)){const c=gdxStory(f.x);if(c&&c.gdx){gdxFocus(c.gdx);return {t:'gdx',x:c.gdx}}return null}
   if(f.px||f.yl){const x=L.find(x=>x.isl);return x?{t:f.px?'dist':'yld',x}:null}
   if(f.m){const B=flBl(),s=B&&(B.st.find(s=>s.n==='Dubai Festival City')||B.st[0]);return s?{t:'stn',s}:null}
   if(f.sw){const W=flWave();return W?{t:'site',s:W.s}:null}
@@ -1029,8 +933,12 @@ function flInit(){
   g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gg,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
-// tests: step Gravity by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
-if(window.__lens)window.__lens.gv=(on,ms)=>{GV.man=!!on;if(on&&ms){GV.tt=(GV.tt||performance.now())+ms;gvFrame(GV.tt,true)}else if(!on)GV.tt=0;return {on:GV.on,pts:GV.pts.length,wells:GV.wells.length}};
+// tests: step the Gravity map by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
+if(window.__lens){window.__lens.gv=(on,ms)=>{GDX.man=!!on;if(on&&ms){GDX.tt=(GDX.tt||performance.now())+ms;gdxFrame(GDX.tt,true)}else if(!on)GDX.tt=0;return {on:GDX.on,st:GDX.st,pts:GDX.pts.length}};
+  window.__lens.gdx=()=>({on:GDX.on,st:GDX.st,v:GDX.v,fit:GDX.fit,n:GDX.D?GDX.D.length:0,top:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>b.ex-a.ex).slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),
+    low:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>a.ex-b.ex).slice(0,4).map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,
+    unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}),
+  window.__lens.gdxView=o=>{Object.assign(GDX.v,o);GDX.k=''}}
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   lens:V2.lens,focus:FL.focus.map(f=>f.x?f.x:f.m?'metro':f.px?'price':f.sw?'supply':f.yl?'yield':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),

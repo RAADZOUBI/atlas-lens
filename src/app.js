@@ -667,7 +667,7 @@ function main(ts){
   const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
-  drawRadar(ts);twCTA();gvFrame(ts);
+  drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
 
