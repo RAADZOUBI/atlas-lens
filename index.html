@@ -81,7 +81,9 @@ background:linear-gradient(rgba(191,234,255,.7),rgba(191,234,255,.7)) center/1px
 .mk.mkt .lb span em{font-style:normal;color:var(--vdn)}.mk.mkt .lb span em.up{color:#fdba74}
 #sunm{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s}
 #sunm.on{opacity:1}
-#sunm i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sun);box-shadow:0 0 0 4px rgba(253,224,71,.12)}
+#sunm i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sun);box-shadow:0 0 0 4px rgba(253,224,71,.12);animation:sunp 2.8s ease-in-out infinite}
+@keyframes sunp{50%{box-shadow:0 0 0 8px rgba(253,224,71,.04)}}   /* the sun is live: it pulses (layer style) */
+@media (prefers-reduced-motion:reduce){#sunm i{animation:none}}
 #sunm i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--sun)}
 #sunm span{position:absolute;left:14px;top:-22px;white-space:nowrap;font:500 10.5px/1.3 "IBM Plex Mono",monospace;color:var(--sun);letter-spacing:.08em;paint-order:stroke;text-shadow:0 0 3px #000,0 0 6px rgba(0,0,0,.8)}
 
@@ -1117,7 +1119,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   .flch i.cp{width:14px;height:8px;background:radial-gradient(circle,#a2b0c2 1px,transparent 1.4px) 0 0/4px 4px,radial-gradient(circle,#fb923c 1.6px,transparent 2px) 8px 0/6px 6px no-repeat}
   .flch i.cy{width:10px;height:10px;border-radius:50%;border:2px solid #fb923c;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(245,184,61,.0)}
   .flch i.cc{font-size:11px;color:#a2b0c2}.flch i.cc b{font-weight:inherit}.flch i.cc b+b{color:#fdba74}
-  .flch i.cs{width:9px;height:9px;background:#f5b83d;box-shadow:4px 0 0 #a78bfa}
+  .flch i.cs{width:9px;height:9px;background:#c4b5fd;box-shadow:4px 0 0 #8b5cf6}
   .flch button[aria-pressed="false"] i{opacity:.55}
   .flpl{display:grid;gap:8px;margin-top:12px}
   .flpl>div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;background:color-mix(in srgb,var(--cc) 5%,transparent);border:1px solid color-mix(in srgb,var(--cc) 35%,transparent)}
@@ -1352,7 +1354,7 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flx small{display:block;margin-top:5px;font:400 11px/1.35 "IBM Plex Mono",monospace;color:#7d93a6}
 .flyr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 11px "IBM Plex Mono",monospace}
 .flyr span{padding:2px 6px;border:1px solid var(--yc);color:var(--yt)}
-.flyr em{margin-left:2px;padding:1px 4px;border:1px solid rgba(255,138,127,.5);font-style:normal;font-size:10.5px;letter-spacing:.08em;color:#ff8a7f}
+.flyr em{margin-left:2px;padding:1px 4px;border:1px solid rgba(255,159,200,.5);font-style:normal;font-size:10.5px;letter-spacing:.08em;color:#ff9fc8}
 .flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#a2b0c2}.flud b{font-weight:inherit}.flud b+b{color:#fdba74}   /* ▼ slate, ▲ ember */
 .fli .b{fill:none;stroke:#6f9cf0;stroke-width:2.2;stroke-dasharray:5 3}.fli .bs{fill:#040b14;stroke:#6f9cf0;stroke-width:2.2}
 /* on the map: price by district, the Blue Line, building sites by handover year */
@@ -1395,7 +1397,7 @@ body.xr2 #gflt .flvt .pl{fill:rgba(4,14,26,.86);stroke-opacity:.75}
 #gflt .flyg text{stroke-width:0;text-anchor:middle}
 #gflt .flyg .gn{fill:#eef3fa;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
 #gflt .flyg .gc{fill:#7d93a6;font-size:7.5px;letter-spacing:0}
-#gflt .flyg .gd{fill:#ff8a7f;font-size:7.5px;letter-spacing:.1em;text-anchor:start;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px}
+#gflt .flyg .gd{fill:#ff9fc8;font-size:7.5px;letter-spacing:.1em;text-anchor:start;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px}
 body.xr2 #gflt .flyg .gp{fill:rgba(4,16,30,.78)}
 /* transport (Map layers · 08): the Blue Line before and after it opens */
 #gflt .flbu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:6.5px;stroke-linecap:round;stroke-linejoin:round}body.v2real #gflt .flbu{display:inline}
@@ -1436,7 +1438,7 @@ body.bn2 #gflt .flsu{fill-opacity:.5;stroke-dasharray:none;stroke-width:1.8px}bo
 #gflt .flsg .sy{fill:var(--yt);font:700 17px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
 #gflt .flsg .sbs rect{fill:var(--yc);fill-opacity:.2}#gflt .flsg .sbs rect.on{fill-opacity:.95}
 #gflt .flsg .sn{fill:#7d93a6;font-size:7.5px;letter-spacing:.04em;text-anchor:end}
-#gflt .flsg .sd{fill:#ff8a7f;font-size:7px;letter-spacing:.1em;text-anchor:end}
+#gflt .flsg .sd{fill:#ff9fc8;font-size:7px;letter-spacing:.1em;text-anchor:end}
 #gflt .flsg.done{opacity:.6}#gflt .flsg.done .rp{display:none}
 body.xr2 #gflt .flsg .sh{fill:rgba(4,16,30,.78)}
 /* tap cards (Map layers · 09): over the top of the right column; on a phone, under the map */
@@ -1485,7 +1487,7 @@ body.xr2 #gflt .flsg .sh{fill:rgba(4,16,30,.78)}
 #flwave[hidden]{display:none}
 #flwave .flwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 18px 0;white-space:nowrap;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#fb923c}
 #flwave .flwh>span{flex:none}
-#flwave .flwh em{margin-left:4px;padding:1px 4px;border:1px solid rgba(255,138,127,.5);font-style:normal;font-size:10px;color:#ff8a7f}
+#flwave .flwh em{margin-left:4px;padding:1px 4px;border:1px solid rgba(255,159,200,.5);font-style:normal;font-size:10px;color:#ff9fc8}
 #flwave .flwh b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;letter-spacing:.04em;text-transform:none;font-size:11.5px;color:#ffd98a}
 #flwave svg{display:block}
 #flwave .win{fill:#f5b83d;fill-opacity:.08;stroke:#f5b83d;stroke-opacity:.35;stroke-dasharray:3 3}
@@ -1547,6 +1549,7 @@ body.lk2{--gl1:rgba(16,36,58,.46);--gl2:rgba(6,16,28,.38);--glf:blur(24px) satur
   border-color:var(--gle);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--glh);text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .lk2 .v2k.gold{border-color:rgba(245,184,61,.5)}
 /* the Blue Line's countdown in Access's blue (layer style: gold is 4503's alone) */
+.v2k.sun{--bc:#fde047;border-color:rgba(253,224,71,.38)}.v2k.sun p{color:#fef08a}.v2k.sun>b{color:#fef9c3;text-shadow:0 0 10px rgba(253,224,71,.4)}.lk2 .v2k.sun{border-color:rgba(253,224,71,.5)}
 .v2k.acc{--bc:#6f9cf0;border-color:rgba(111,156,240,.4)}.v2k.acc p{color:#a9c3ff}.v2k.acc>b{color:#d6e2ff;text-shadow:0 0 10px rgba(111,156,240,.45)}.lk2 .v2k.acc{border-color:rgba(111,156,240,.55)}
 .lk2 #v2t{background:linear-gradient(180deg,rgba(18,40,64,.5),rgba(6,16,28,.4));-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:rgba(56,225,255,.45)}
 .lk2 #v2lens button,.lk2 #v2tools button,.lk2 .v2mood button,.lk2 #v2srch .srch input,.lk2 #v2pl,#v2nav button{background-color:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:var(--gle)}
@@ -6194,10 +6197,10 @@ function xrKey(noSel){
   const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,dm='<span class="xdm">DEMO</span>';
   return (noSel?'':xmSelHTML())+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
-    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
+    r('#5fe0ff','Buildings','3,311 · real heights')+r('#fde047','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
     r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#a9c3ff','Traffic · live','Mapbox congestion · © Mapbox'):r('#a9c3ff',`Traffic ${dm}`,'light blue towards you, deep blue away'))+
     r('#6f9cf0','Metro',mtOn()?'on its viaducts, in its tunnels · trains DEMO · Blue Line 2029':'Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
-    r('#5b8cff','Communities','and land use · OSM')+r('#a9c3ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
+    r('#5b8cff','Communities','and land use · OSM')+r('#a9c3ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff8a7f','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#cbd5e1','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
     `</div></section>`;
 }
 
@@ -6619,7 +6622,7 @@ function xmWind(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));
   g.setAttribute('aB',new T.BufferAttribute(aB,4));g.setAttribute('aE',new T.BufferAttribute(aE,1));
   const U={uWind:{value:new T.Vector3(1,0,0)},uWC:{value:new T.Vector2()},uWA:{value:0}};
-  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
+  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.796,.835,.882)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
     `attribute vec4 aB;attribute float aE;uniform vec3 uWind;uniform vec2 uWC;varying float vE;varying vec3 vW;
     void main(){float L=9000.;vec2 p=aB.xy+uWind.xy*(uTime*uWind.z+aB.w*L);p=uWC+mod(p-uWC+L*.5,L)-L*.5;
       vec3 w=vec3(p+uWind.xy*aE*(60.+50.*fract(aB.w*7.3)),aB.z);vE=aE;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`);
@@ -6929,7 +6932,7 @@ function xaBuild(){
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float L=xaL(vec3(vW.xy,0.));if(L<53.)discard;
       float b=floor((L-55.)/5.),f=(L-55.)/5.-b,fw=fwidth((L-55.)/5.);
-      vec3 c=b>=3.?vec3(1.,.3,.25):b>=2.?vec3(1.,.55,.2):b>=1.?vec3(1.,.78,.3):vec3(1.,.93,.55);
+      vec3 c=b>=3.?vec3(.95,.4,.38):b>=2.?vec3(1.,.54,.5):b>=1.?vec3(1.,.66,.62):vec3(1.,.8,.76);   // coral, deeper with each 5 dB (Light & air: noise is a warning)
       float ln=(1.-smoothstep(0.,fw*1.6+1e-4,min(f,1.-f)))*(1.-step(72.5,L)),a=L<55.?smoothstep(53.,55.,L)*.1:.2+.09*min(b,3.);
       ${LK2?'a*=.45;ln*=step(.45,fract((vW.x+vW.y)/26.));':''}   // the new look: an estimate is dotted, its bands light
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,
@@ -8982,7 +8985,7 @@ function v2Kp(j){
   if(g==='view'){const D=day();
     const km=d=>d>=1000?`${(d/1000).toFixed(1)}<small> km</small>`:`${Math.round(d)}<small> m</small>`;   // as the list writes it (fmD)
     return k('Burj Khalifa',km(PI.burj.d),`${fmB(PI.burj.b)} · in the view`,'p:burj')+k('Eye height',`${H45Y}<small> m</small>`,'level 45','h45Pos')+
-      k('Sunset',fmT(D.set),`in view · ${fmB(D.setAz)}`,'sunT','gold')+k('Dubai Creek',km(PI.creek.d),fmB(PI.creek.b),'p:creek')}
+      k('Sunset',fmT(D.set),`in view · ${fmB(D.setAz)}`,'sunT','sun')+k('Dubai Creek',km(PI.creek.d),fmB(PI.creek.b),'p:creek')}
   return k('Median · AED/ft²',cu(2238),`${v2d(-6.4)} · Jul–Oct 2026`,'areaMed')+k('Gross yield',`${cu(5.56,2)}<small> %</small>`,'Resale · Q3 2026','dchQ3')+
     k('Resale deals',cu(294),`${v2d(-28.1)} · Q3 2026`,'dchQ3')+blue;
 }
@@ -9609,7 +9612,7 @@ function v2KpL(L){
     return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
       k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmtH(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','gold')}
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
-    return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
+    return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','sun')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
@@ -9927,8 +9930,9 @@ const FLPX={'Downtown Dubai':[2363,'m_dt',''],'Business Bay':[1715,'m_bb',''],'A
   'Umm Hurair 1':[1290,-2.8,'d'],'Bukadra':[1690,-4.2,'d'],'Zabeel':[2050,-5.1,'d'],'Oud Metha':[1420,-3.1,'d'],'Al Karama':[1180,-2.2,'d'],
   'Riggat Al Buteen':[1230,-2.4,'d'],'Al Twar':[1160,-1.6,'d'],'Nad Al Sheba':[1720,-3.9,'d'],'Nadd Al Sheba 2':[1650,-3.5,'d'],'Nadd Al Sheba 3':[1580,-3.2,'d'],
   'MBR- Al Merkad':[1980,-4.8,'d'],'Al Rashidiya':[1190,-1.9,'d'],'Mirdif':[1210,-1.5,'d'],'Al Khabisi':[1140,-2,'d'],'Dubai International Airport':[0,0,'n']};
-const FLYC={2026:'#38e1ff',2027:'#f5b83d',2028:'#fb923c',2029:'#a78bfa'},FLYT={2026:'#9ff0ff',2027:'#ffd98a',2028:'#ffc08f',2029:'#d4c6ff'},
-  FLYB={2026:'rgba(4,18,28,.92)',2027:'rgba(28,20,6,.92)',2028:'rgba(30,14,4,.92)',2029:'rgba(20,12,34,.92)'};
+// Growth (layer style, 5 Dec): every handover year lavender, the year itself written on the tag (gold stays 4503's)
+const FLYC={2026:'#c4b5fd',2027:'#c4b5fd',2028:'#c4b5fd',2029:'#c4b5fd'},FLYT={2026:'#ddd6fe',2027:'#ddd6fe',2028:'#ddd6fe',2029:'#ddd6fe'},
+  FLYB={2026:'rgba(20,12,34,.92)',2027:'rgba(20,12,34,.92)',2028:'rgba(20,12,34,.92)',2029:'rgba(20,12,34,.92)'};
 const FLSY=[2027,2028,2026,2028,2027,2029,2028,2027,2029,2026,2028,2027],FLSQ=[2,4,1,3,3,1,4,2,2,3,1,4];   // DEMO: quarters too   // DEMO: handover years for the sites, nearest first
 const FLOK='atlasLens.onmap';   // the switches of "On the map": changes from the buyer's own plan, kept for that set of answers
 FL.ov=(()=>{try{return JSON.parse(localStorage.getItem(FLOK))}catch(e){return null}})();

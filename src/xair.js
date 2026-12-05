@@ -40,7 +40,7 @@ function xaBuild(){
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float L=xaL(vec3(vW.xy,0.));if(L<53.)discard;
       float b=floor((L-55.)/5.),f=(L-55.)/5.-b,fw=fwidth((L-55.)/5.);
-      vec3 c=b>=3.?vec3(1.,.3,.25):b>=2.?vec3(1.,.55,.2):b>=1.?vec3(1.,.78,.3):vec3(1.,.93,.55);
+      vec3 c=b>=3.?vec3(.95,.4,.38):b>=2.?vec3(1.,.54,.5):b>=1.?vec3(1.,.66,.62):vec3(1.,.8,.76);   // coral, deeper with each 5 dB (Light & air: noise is a warning)
       float ln=(1.-smoothstep(0.,fw*1.6+1e-4,min(f,1.-f)))*(1.-step(72.5,L)),a=L<55.?smoothstep(53.,55.,L)*.1:.2+.09*min(b,3.);
       ${LK2?'a*=.45;ln*=step(.45,fract((vW.x+vW.y)/26.));':''}   // the new look: an estimate is dotted, its bands light
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,

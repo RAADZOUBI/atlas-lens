@@ -416,7 +416,7 @@ function xmWind(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));
   g.setAttribute('aB',new T.BufferAttribute(aB,4));g.setAttribute('aE',new T.BufferAttribute(aE,1));
   const U={uWind:{value:new T.Vector3(1,0,0)},uWC:{value:new T.Vector2()},uWA:{value:0}};
-  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.75,.95,1.)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
+  const m=xrMat(`uniform float uWA;varying float vE;varying vec3 vW;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;gl_FragColor=vec4(vec3(.796,.835,.882)*vE*vE*${LK2?'.32':'.55'}*uWA,1.);}`,{add:true,dt:true,u:U},
     `attribute vec4 aB;attribute float aE;uniform vec3 uWind;uniform vec2 uWC;varying float vE;varying vec3 vW;
     void main(){float L=9000.;vec2 p=aB.xy+uWind.xy*(uTime*uWind.z+aB.w*L);p=uWC+mod(p-uWC+L*.5,L)-L*.5;
       vec3 w=vec3(p+uWind.xy*aE*(60.+50.*fract(aB.w*7.3)),aB.z);vE=aE;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`);

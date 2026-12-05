@@ -337,9 +337,9 @@ function xrKey(noSel){
   const r=(c,t,s)=>`<div class="xk"><i style="--c:${c}"></i><span>${t}</span><b>${s}</b></div>`,dm='<span class="xdm">DEMO</span>';
   return (noSel?'':xmSelHTML())+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
-    r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
+    r('#5fe0ff','Buildings','3,311 · real heights')+r('#fde047','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
     r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#a9c3ff','Traffic · live','Mapbox congestion · © Mapbox'):r('#a9c3ff',`Traffic ${dm}`,'light blue towards you, deep blue away'))+
     r('#6f9cf0','Metro',mtOn()?'on its viaducts, in its tunnels · trains DEMO · Blue Line 2029':'Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
-    r('#5b8cff','Communities','and land use · OSM')+r('#a9c3ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
+    r('#5b8cff','Communities','and land use · OSM')+r('#a9c3ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff8a7f','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#cbd5e1','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
     `</div></section>`;
 }

@@ -54,8 +54,9 @@ const FLPX={'Downtown Dubai':[2363,'m_dt',''],'Business Bay':[1715,'m_bb',''],'A
   'Umm Hurair 1':[1290,-2.8,'d'],'Bukadra':[1690,-4.2,'d'],'Zabeel':[2050,-5.1,'d'],'Oud Metha':[1420,-3.1,'d'],'Al Karama':[1180,-2.2,'d'],
   'Riggat Al Buteen':[1230,-2.4,'d'],'Al Twar':[1160,-1.6,'d'],'Nad Al Sheba':[1720,-3.9,'d'],'Nadd Al Sheba 2':[1650,-3.5,'d'],'Nadd Al Sheba 3':[1580,-3.2,'d'],
   'MBR- Al Merkad':[1980,-4.8,'d'],'Al Rashidiya':[1190,-1.9,'d'],'Mirdif':[1210,-1.5,'d'],'Al Khabisi':[1140,-2,'d'],'Dubai International Airport':[0,0,'n']};
-const FLYC={2026:'#38e1ff',2027:'#f5b83d',2028:'#fb923c',2029:'#a78bfa'},FLYT={2026:'#9ff0ff',2027:'#ffd98a',2028:'#ffc08f',2029:'#d4c6ff'},
-  FLYB={2026:'rgba(4,18,28,.92)',2027:'rgba(28,20,6,.92)',2028:'rgba(30,14,4,.92)',2029:'rgba(20,12,34,.92)'};
+// Growth (layer style, 5 Dec): every handover year lavender, the year itself written on the tag (gold stays 4503's)
+const FLYC={2026:'#c4b5fd',2027:'#c4b5fd',2028:'#c4b5fd',2029:'#c4b5fd'},FLYT={2026:'#ddd6fe',2027:'#ddd6fe',2028:'#ddd6fe',2029:'#ddd6fe'},
+  FLYB={2026:'rgba(20,12,34,.92)',2027:'rgba(20,12,34,.92)',2028:'rgba(20,12,34,.92)',2029:'rgba(20,12,34,.92)'};
 const FLSY=[2027,2028,2026,2028,2027,2029,2028,2027,2029,2026,2028,2027],FLSQ=[2,4,1,3,3,1,4,2,2,3,1,4];   // DEMO: quarters too   // DEMO: handover years for the sites, nearest first
 const FLOK='atlasLens.onmap';   // the switches of "On the map": changes from the buyer's own plan, kept for that set of answers
 FL.ov=(()=>{try{return JSON.parse(localStorage.getItem(FLOK))}catch(e){return null}})();
