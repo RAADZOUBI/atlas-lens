@@ -34,3 +34,6 @@ Object.assign(SRCS,{
   cidxb:['DXB Interact project profiles: Creek Waters and Creek Waters 2, trailing 12 months, looked up 1 Dec 2026','https://dxbinteract.com/']});
 const ciGet=n=>CI.p.find(x=>x[0]===n);
 const ciBeds=(n,b)=>{const x=ciGet(n);return x?x[6].find(r=>r[0]===b):null};   // [beds, sales, median AED, AED/ft², min ft², max ft², small sample]
+// short names for the map's chips and the lists
+const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences South':'DCR South','The Grand at Dubai Creek Harbour':'The Grand',
+  'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};

@@ -8116,6 +8116,9 @@ Object.assign(SRCS,{
   cidxb:['DXB Interact project profiles: Creek Waters and Creek Waters 2, trailing 12 months, looked up 1 Dec 2026','https://dxbinteract.com/']});
 const ciGet=n=>CI.p.find(x=>x[0]===n);
 const ciBeds=(n,b)=>{const x=ciGet(n);return x?x[6].find(r=>r[0]===b):null};   // [beds, sales, median AED, AED/ft², min ft², max ft², small sample]
+// short names for the map's chips and the lists
+const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences South':'DCR South','The Grand at Dubai Creek Harbour':'The Grand',
+  'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};
 
 // ---------- Atlas Engine in the lens (Raed, 5 Dec 2026: "the scoring models are very basic and not as we built them in Atlas Engine") ----------
 // Follows the engine reference (engine.md). Every score is a weighted sum of its signals, each normalised 0–1: per project, ranked
@@ -9735,7 +9738,7 @@ function flPlan0(){
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:use==='flipper'?['sw','gv','gh']:['gv','gh','m']});
+  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:use==='flipper'?['sw','gv','gh']:['gv','gh','gf']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -9744,7 +9747,7 @@ function flPlan(){
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
   const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
-  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='gv'||k==='gh'?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
+  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='gv'||k==='gh'||k==='gf'?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
 // how many of each kind round home: schools and clinics to 3 km, the rest to 1.5 km
@@ -9807,6 +9810,8 @@ function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},
 const FLX={
   gv:()=>{const w=gvWells()[0];if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g),nm=CISN[w.n]||w.n;
     return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#c4b5fd',gvn:w.n,t:`Gravity · ${nm} · ${v}`,s:`Strongest pull on the island · ${gvWhy(w.o)}`,m:'gv'+i,h:'Strongest pull on the island',v:`${v} / 10`,s2:`${nm} · ${gvWhy(w.o)}`}},
+  gf:()=>{const op=S.t>=BLUE;return {at:v2FestP,col:'#e2e8ff',t:`New station · Festival City · ${op?'open':'Sep 2029'}`,s:op?'Open since 9 Sep 2029: its pull is in the price now':'The ripples: its pull on the island grows as the opening comes closer',m:'blue',skip:'st:Dubai Festival City',
+    h:'New Blue Line station',v:op?'open':'Sep 2029',s2:'Festival City · the ripples grow as the opening comes closer'}},
   gh:()=>{const w=gvWells().find(w=>w.n==='Creek Waters 2');if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g);
     return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#e2dcff',gvn:w.n,t:`4503's tower · Gravity ${v} · ${w.rk} of 22`,s:gvWhy(w.o),m:'gv'+i,h:'Gravity of 4503\'s tower',v:`${v} · ${w.rk} of 22`,s2:`Creek Waters 2 · ${gvWhy(w.o)}`}},
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
@@ -9939,8 +9944,6 @@ function flDrawPx(C,P,B,fl,j){
 // island towers (Raed, 4 Dec: real data): every island project at its towers, coloured like the districts against Creek Harbour and
 // sized by its January–October 2026 sales; chips for 4503's tower and the dearest and the cheapest in view (all of them close in, or
 // when Price has just been switched on); a tap opens the project's sales by bedroom
-const CISN={'Dubai Creek Residences North':'DCR North','Dubai Creek Residences South':'DCR South','The Grand at Dubai Creek Harbour':'The Grand',
-  'Palace Residences North':'Palace Res. North','Address Harbour Point':'Address H. Point','Creek Palace Residences':'Creek Palace','Dubai Creek Gate':'Creek Gate'};
 function flTwr(){
   if(FL.tw)return FL.tw;
   // Creek Waters 1 and 2 stand where the lens's own towers stand (the film and the 3D model); the register traced them off a render
@@ -9992,7 +9995,7 @@ const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:
 const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
 function gvWells(){
   const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
-  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:8+90*s*s,sg:80+60*s,rk:x.rk,o:x}});
+  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:16+250*s*s,sg:62+48*s,rk:x.rk,o:x}});
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
   GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
 }
@@ -10042,8 +10045,8 @@ function gvFrame(ts){
   const dt=Math.min(.05,Math.max(0,(ts-(GV.t||ts))/1000));GV.t=ts;const T=ts/1000;
   x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);x.clip();GV.drawn=true;
   // the ground: the grid, brighter and more violet the deeper it runs
-  const {L,cores,fc}=GV.g;x.lineCap='round';
-  for(let b=0;b<5;b++)for(let e=0;e<3;e++){x.strokeStyle=`rgba(${GVC[b]},${((.06+.085*b)*(.3+.35*e)).toFixed(3)})`;x.lineWidth=.7+.22*b;x.stroke(L[b*3+e])}
+  const {L,cores,fc}=GV.g;x.lineCap='round';x.fillStyle='rgba(3,6,18,.4)';x.fillRect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);
+  for(let b=0;b<5;b++)for(let e=0;e<3;e++){x.strokeStyle=`rgba(${GVC[b]},${((.1+.11*b)*(.3+.35*e)).toFixed(3)})`;x.lineWidth=.75+.3*b;x.stroke(L[b*3+e])}
   x.globalCompositeOperation='lighter';
   // the coming station: slow ripples, stronger as the opening comes closer (none once it is open: in the price)
   if(S.t<BLUE){const A=clamp(1-(BLUE-S.t)/4,.25,1);
@@ -10051,15 +10054,15 @@ function gvFrame(ts){
       for(let i=0;i<=72;i++){const t=i/72*Math.PI*2,q=prj(C,[fc[0]+r*Math.cos(t),fc[1]+r*Math.sin(t),0]);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
       x.strokeStyle=`rgba(232,236,255,${a.toFixed(3)})`;x.lineWidth=1.1;x.stroke()}}
   // each well's light
-  for(const o of cores){const pu=GV.rm?1:.86+.14*Math.sin(T*1.3+o.i*1.7),r=o.r*(.8+.4*o.s),g=x.createRadialGradient(o.X,o.Y,0,o.X,o.Y,r);
-    g.addColorStop(0,`rgba(255,255,255,${(.5*o.s*pu).toFixed(3)})`);g.addColorStop(.28,`rgba(214,204,255,${(.32*o.s*pu).toFixed(3)})`);g.addColorStop(.62,`rgba(139,92,246,${(.12*o.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
+  for(const o of cores){const pu=GV.rm?1:.86+.14*Math.sin(T*1.3+o.i*1.7),r=o.r*(1.1+.7*o.s),g=x.createRadialGradient(o.X,o.Y,0,o.X,o.Y,r);
+    g.addColorStop(0,`rgba(255,255,255,${(.85*o.s*pu).toFixed(3)})`);g.addColorStop(.22,`rgba(221,214,254,${(.55*o.s*pu).toFixed(3)})`);g.addColorStop(.55,`rgba(139,92,246,${(.22*o.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
     x.fillStyle=g;x.beginPath();x.arc(o.X,o.Y,r,0,Math.PI*2);x.fill()}
   // the light running in (still with reduced motion: then only the grid and the wells)
   if(!GV.rm){const N=isPhone()?90:230;while(GV.pts.length<N)GV.pts.push(gvSpawn({}));
     for(const p of GV.pts){if(!gvStep(p,dt)){gvSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
-      const f=clamp(-p.z/GV.Dm,0,1),fa=Math.min(1,p.a/.9)*Math.min(1,(p.L-p.a)/1.2),a=fa*(.3+.6*f);if(a<.02)continue;
+      const f=clamp(-p.z/GV.Dm,0,1),fa=Math.min(1,p.a/.9)*Math.min(1,(p.L-p.a)/1.2),a=fa*(.45+.55*f);if(a<.02)continue;
       x.beginPath();let on=false;for(const s of [...p.tr,[p.x,p.y,p.z]]){const q=prj(C,s);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
-      x.strokeStyle=`rgba(${GVC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1+.9*f;x.stroke()}}
+      x.strokeStyle=`rgba(${GVC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1.2+1.2*f;x.stroke()}}
   x.globalCompositeOperation='source-over';x.restore();
 }
 // the names of the strongest wells (the story's points name the first ones); a tap opens the project's Gravity
@@ -10454,7 +10457,7 @@ function flCardHTML(d){
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
-    const body=has.map(z=>flKv(`${z.n} · ${Math.round(z.w*100)}%`,`${(z.v*10).toFixed(1)} · ${esc(z.raw)}`)).join('')+no.map(z=>flAdd(z.n,z.need)).join('');
+    const body=v2SigX(g);
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
       flNote('Gravity reads where committed money is going before the price moves. Only real signals count: sales speed and money committed ranked among the island\'s 22 projects (January–October 2026 sales), the walk to the new Blue Line station, the handover. The well on the map is as deep as this score.'))}
   if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];
