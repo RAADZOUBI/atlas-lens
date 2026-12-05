@@ -658,6 +658,19 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 19:50): UX review fixes 1–3, on `layers` (8d0e762 → ef4a5ff), not live.** Raed (19:00): this chat designs the
+lens and its UX; the full 3D map and the engine are built in other chats and plugged in later. From the 8-item UX review he okayed
+1–3: (1) phone and iPad upright: the time bar is fixed at the foot of the screen with a compact For button (For over the answer);
+narrow bar = date alone, small Now, three year marks; page padding 72px. (2) The five questions one at a time: "Buyer match · n of
+5", five dots (answered filled, tap to jump: `data-v2q="step:n"`; `go:` is the Getting-around answer), Back / Skip, an answer moves
+on, the last finishes; it starts at the first unanswered one. Desktop: the panel opens fixed beside the button that opened it
+(`v2Menu('au',el)`, clamped); phone/iPad keep the sheet, now above the bar. (3) Done → `v2LensFor`: rent out → Value, grow/flip →
+Growth, the view → Light & air, live in or any place → Living; the tab lights once (`.v2pick`), the phone scrolls back to the map.
+Test: sandbox `tux2.js` (phone/desk/ipadP). Still to do from the review on his say: 4 cluttered first view and the old purple G
+chips, 5 radar minimap too big, 6 phone card order, 7 first-run guidance, 8 small bugs (collapse arrow through the popover, radar
+caption wraps). Correction: the review's "phone questions jump far down the page" came from the test scrolling; the phone already
+had a sheet.
+
 **Latest (5 Dec, 19:05): the lens's engine aligned with Atlas Engine v2's agreed weights, on `layers` (1bbd099), not live.** From
 the v2 spec (Claude Doc 2e23caaf…, engine.yaml): Market Atlas = Asset 45 · Pulse 30 · Alpha 25 (`ENGM`); Personal Atlas = 70% Market +
 30% Life (`ENGPA`), the headline shows Personal once the buyer has answered, else Market; Pulse = sales activity 70 · price change 30;
