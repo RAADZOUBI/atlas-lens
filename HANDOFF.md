@@ -643,13 +643,20 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 - Locked 2D: drag pans, wheel / pinch / double-click / + − zoom (all Dubai ×0.7 to ×60), the compass = all of Dubai, the house = 4503's
   island (0.16 px/m: the 22 project wells), 2D shown held; tilt, turn, 3D, hand, measure hidden (the hint points to X-ray and Bones).
   Escape closes a card, then leaves; arrows pan. A flight on the film (`go`) leaves Gravity for Real first (`gvGo`).
+- Gravity's colours from the start (Raed's pick of four ideas, 5 Dec): a ShaderPass after X-ray's ink pass (`XR.gvPass`, uK = `XR.gvK`)
+  maps X-ray's picture to Gravity's ramp (#04060d night → indigo → violet #6b4ddb → lavender → white, by brightness; 4503's gold kept).
+  On while Gravity runs (`XR.gvK`=1 at once from the photo); back to X-ray's colours from 45% of the way down into X-ray or Bones; back to
+  the photo the twin fades out violet (`XR.gvHold` until P = 0). While on (`XR.gvL`): only the roads and the metro of X-ray's layers, no
+  cars (uTraf 0), no home pulse; the towers and the Burj flatten as the camera looks down (`gvFlat`).
+  The other three ideas, not built: Gravity over the years (the time bar plays 2019 → 2026 from DLD yearly deals), a clearer map (land
+  lighter than sea, districts tinted in / out, the top 3 pulls stand out), a bigger map on the phone in Gravity.
 - Sandbox: `tgvm.js <tag> desk|phone|ipadL <file>` (enter, settle, card, Creek close in, compass, back to Real; prints `__lens.gdx()`),
   `trgv.js <file>` (the transition recorded frame by frame: `__xrT` and `__lens.gv(true, ms)` pin both clocks).
 
 ## Where we stopped (5 Dec 2026)
 
 **Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
-on `layers` only, not live (2982f85). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
+on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
 (CDN 113ee766-43bf-40a8-966b-a702c2f97b45.mp4, 6.4 s, 1120×700, photo → X-ray → straight down → up to all of Dubai). Next: his review;
 then restyle the other layers; the real filter; Afile × Cfile.
 
