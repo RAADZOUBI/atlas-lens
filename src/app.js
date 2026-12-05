@@ -9,7 +9,7 @@ const SW={
   xroad:SWS('<path d="M1 6h20" stroke="#7f95ab" stroke-width="3.2"/><path d="M3.5 6h4M12 6h3.5" stroke="#fff" stroke-width="1.1"/><path d="M17.5 6h2" stroke="#ff6a55" stroke-width="1.1"/>'),
   xmetro:SWS('<path d="M2 6h18" stroke="#9fb3c4" stroke-width="1"/><circle cx="5" cy="6" r="2.6" fill="#e8423f"/><circle cx="11" cy="6" r="2.6" fill="#2fb457"/><circle cx="17" cy="6" r="2.1" fill="none" stroke="#3b78e7" stroke-width="1.5"/>'),
   xgrid:SWS('<path d="M7 1.5h8l3.6 4.5-3.6 4.5H7L3.4 6z" fill="rgba(34,197,139,.38)" stroke="#22c58b"/>'),
-  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#f87171"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#f87171" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
+  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#22c58b"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#22c58b" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
   xzone:SWS('<rect x="3" y="1.5" width="16" height="9" fill="none" stroke="#5b8cff" stroke-width=".9"/><path d="M3 8.5l5.5-7M8 10.5l7.5-9M13 10.5l6-7.4" stroke="#5b8cff" stroke-width=".8"/>'),
   xair:SWS('<path d="M2 10.5a9 9 0 0 1 18 0" fill="none" stroke="#ff9a3c" stroke-width="1.3" stroke-dasharray="1.2 2"/><path d="M7.5 6l7-3.3-1.8 3.3 1.8 3.3z" fill="#e8f4ff"/>'),
   xwind:SWS('<path d="M2 3.5h11M6 7h13M3 10.5h8" stroke="#bfeaff" stroke-width="1.3" stroke-linecap="round"/>'),
@@ -581,7 +581,7 @@ function drawRadar(ts){
   for(let r=st;r<range*.99;r+=st){x.beginPath();x.arc(cx,cx,r*k,0,Math.PI*2);x.stroke();const a=-Math.PI/4;x.fillText(fmD(r),cx+Math.cos(a)*r*k+3,cx+Math.sin(a)*r*k-2)}
   // sun rays
   const ray=(az,len,style,w,dash)=>{const a=az*D2R;x.strokeStyle=style;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*len,cx-Math.cos(a)*len);x.stroke();x.setLineDash([])};
-  if(fxOn('qibla'))ray(QIBLA,R0,'rgba(216,196,140,.75)',1,[2,3]);
+  if(fxOn('qibla'))ray(QIBLA,R0,'rgba(134,239,193,.75)',1,[2,3]);
   if(subOn('air')&&range>1500){x.strokeStyle='rgba(167,139,250,.55)';x.lineWidth=1;x.setLineDash([6,4]);x.beginPath();
     for(let i=0;i<MAP.runways.length;i++){const r=MAP.runways[i],ae=(r[0]+r[6])/2,an=(r[1]+r[7])/2,be=(r[2]+r[4])/2,bn=(r[3]+r[5])/2,ux=be-ae,uy=bn-an,ul=Math.hypot(ux,uy)||1,L2=range*2.2;
       const [x1,y1]=T(ae-ux/ul*L2,an-uy/ul*L2),[x2,y2]=T(be+ux/ul*L2,bn+uy/ul*L2);x.moveTo(x1,y1);x.lineTo(x2,y2)}x.stroke();x.setLineDash([])}

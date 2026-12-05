@@ -1276,6 +1276,7 @@ body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:
 #gflt .fp .fk{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.6}
 #gflt .fp .fo{display:none;fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.16}
 #gflt .fp .fb{fill:#0a1626;stroke:var(--pc);stroke-width:1.6px}
+#gflt.br .fp.on .fb,#gflt.br .fp.fx .fb{animation:flbr 1.3s ease-out 1}@keyframes flbr{0%{stroke-width:1.6px}35%{stroke-width:4.5px;stroke-opacity:.55}100%{stroke-width:1.6px;stroke-opacity:1}}
 #gflt .fp .fr{display:none;fill:none;stroke:var(--pb);stroke-width:1.8px}
 #gflt .fp .fi{fill:none;stroke:var(--pc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
 #gflt .fp .fi .fw{stroke-width:2.3px}
@@ -1545,6 +1546,8 @@ body.lk2{--gl1:rgba(16,36,58,.46);--gl2:rgba(6,16,28,.38);--glf:blur(24px) satur
     linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),linear-gradient(180deg,var(--gl1),var(--gl2));
   border-color:var(--gle);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--glh);text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .lk2 .v2k.gold{border-color:rgba(245,184,61,.5)}
+/* the Blue Line's countdown in Access's blue (layer style: gold is 4503's alone) */
+.v2k.acc{--bc:#6f9cf0;border-color:rgba(111,156,240,.4)}.v2k.acc p{color:#a9c3ff}.v2k.acc>b{color:#d6e2ff;text-shadow:0 0 10px rgba(111,156,240,.45)}.lk2 .v2k.acc{border-color:rgba(111,156,240,.55)}
 .lk2 #v2t{background:linear-gradient(180deg,rgba(18,40,64,.5),rgba(6,16,28,.4));-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:rgba(56,225,255,.45)}
 .lk2 #v2lens button,.lk2 #v2tools button,.lk2 .v2mood button,.lk2 #v2srch .srch input,.lk2 #v2pl,#v2nav button{background-color:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:var(--gle)}
 .lk2 #v2lens button[aria-current]{background:linear-gradient(180deg,color-mix(in srgb,var(--lc,#38e1ff) 34%,transparent),color-mix(in srgb,var(--lc,#38e1ff) 10%,transparent)),var(--glbt)}

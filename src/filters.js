@@ -11,7 +11,8 @@
 var FLREADY=false;   // var: read by hooks in earlier files (render, updGeo, xmFrame, xmUI, v2CoList, v2Render) before this file has run
 const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,tap:null,tapJ:-1,rtTo:null,fan:null,cd:null,ygs:[],gy:null,df:null,pxr:null,pdf:0,pfl:0,
   D:null,px:null,su:null,bl:null,mld:0,gx:null,gs:null,gb:null,gc:null,gt:null,pxp:[],pxc:[],sup:[],sut:[],blp:[],bls:[],blr:null};
-const FLK=[['School','#e9eef7'],['Clinic','#f87070'],['Park','#22c58b'],['Shop','#6f97ff'],['Mosque','#d8c48c'],['Sport','#a78bfa']];
+// Living is green (layer style, 5 Dec): every kind one green, told apart by its glyph (the clinic a green cross, sport green)
+const FLK=[['School','#22c58b'],['Clinic','#22c58b'],['Park','#22c58b'],['Shop','#22c58b'],['Mosque','#22c58b'],['Sport','#22c58b']];
 const FLN=['Schools','Clinics','Parks','Shops','Mosques','Sport'];
 // the kit's glyphs (design canvas, Map layers · 03 places): one line drawing each, 16 px; health places named "hospital" get the H
 const FLG=['<path d="M1.5 6.2 8 3.2l6.5 3L8 9.2z"/><path d="M4.2 7.6v3.2c0 1.3 7.6 1.3 7.6 0V7.6"/><path d="M14.5 6.2v4.3"/>',
@@ -28,7 +29,7 @@ function flAlong(S,step,off){const o=[];let acc=-off;
   for(let k=1;k<S.length;k++){const [x0,y0]=S[k-1],[x1,y1]=S[k],L=Math.hypot(x1-x0,y1-y0);if(L<.01)continue;const a=Math.atan2(y1-y0,x1-x0);let d=-acc;
     while(d<=L){if(d>=0)o.push([x0+(x1-x0)*d/L,y0+(y1-y0)*d/L,a]);d+=step}acc=(acc+L)%step}
   return o}
-const FLKB=['#4b5b70','#d9485a','#119f6b','#3f6be0','#a8893c','#7c5ce0'];   // the same kinds on the white Bones model
+const FLKB=['#0f8f63','#0f8f63','#0f8f63','#0f8f63','#0f8f63','#0f8f63'];   // the same kinds on the white Bones model: Living's deep green
 const flGlyph=(k,n)=>k===1&&/hospital/i.test(n||'')?FLGH:FLG[k];
 const flPol=(a,r)=>{const t=(a-90)*Math.PI/180;return [r*Math.cos(t),r*Math.sin(t)]};
 function flArc(cx,cy,r,a0,a1){
@@ -643,6 +644,8 @@ function flDraw(C,j){
   if(FL.tap&&(!flOn()||(j!==FL.tapJ&&!XF.C)))flClose();
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);flDrawWave(null);flDrawGv(null,null,null);return}
   FL.g.style.display='';flBnSites(P);
+  // the buyer's priorities breathe once as they light (layer style): only when the set of lit kinds changes, not as pins move
+  {const lk=[...P.lit].sort().join(',');if(lk!==FL.litK){const was=FL.litK;FL.litK=lk;if(was!=null&&lk){FL.g.classList.remove('br');void FL.g.getBoundingClientRect();FL.g.classList.add('br');clearTimeout(FL.brT);FL.brT=setTimeout(()=>FL.g.classList.remove('br'),1400)}}}
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
   const B=[...(V2.taken||V2.box||[]),...(typeof MT!=='undefined'&&MT.box&&document.body.classList.contains('xr2')?MT.box:[]),...(CONBOX?[CONBOX]:[])],city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
   // the camera's flattening of the ground, for the anchors, home's rings and the price dots (a 12 m circle round home, projected)

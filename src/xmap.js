@@ -11,7 +11,7 @@ const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false
 const XMET=['life','dens','asset','pulse','alpha','pop'];
 const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
 const XMC={life:[.133,.773,.545],dens:[.624,.714,.784],asset:[.984,.573,.235],pulse:[.769,.71,.992],alpha:[.545,.361,.965],pop:[.525,.937,.757]};   // the layer style's families (asset: the slate · sand · ember ramp in the shader)
-const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769,.549],[.655,.545,.98]];
+const XPC=[[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545]];   // daily life: the six kinds as green dots, their icons tell them apart (Living)
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
@@ -280,7 +280,7 @@ function xmIcons(list,ro){
       vec3 c=uPC[int(vC+.5)];float gm=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
       float ring=smoothstep(.11,0.,abs(r-.88)),halo=exp(-r*r*2.2)*.1;
       vec3 col=c*(gm*1.5+ring*(.35+.2*vS)+halo);
-      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gm)*1.3;
+      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.)*(ring+gm)*1.3;   // picked: a white halo
       gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);}`,
     {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;

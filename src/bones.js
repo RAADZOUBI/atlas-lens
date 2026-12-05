@@ -339,10 +339,10 @@ function bnIsland(){
   const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;{const e=bnEdges(gb,.34,30);if(e)e.userData.bld=true}
   for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',h:'attr',hf:true,view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',h:'attr',hf:true,sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
     const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);(BN.bpart=BN.bpart||[]).push(m);const e=bnEdges(g,op,30);if(e)e.userData.bld=true}
-  // trees: white spheres on stalks, three sizes
+  // trees: pale green crowns on stalks, three sizes (Living, layer style)
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
     const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
-    const im=new T.InstancedMesh(g,bnStd(0xf2f2ee,{grow:'inst'},{roughness:.85}),n),M=new T.Matrix4(),s=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion();
+    const im=new T.InstancedMesh(g,bnStd(0xcfeedd,{grow:'inst'},{roughness:.85}),n),M=new T.Matrix4(),s=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion();
     for(let i=0;i<n;i++){const [x,y]=xrS(D.t[2*i],D.t[2*i+1]),k=[2.3,3,3.7][i%3];p.set(x,y,0);s.set(k,k,k);M.compose(p,q,s);im.setMatrixAt(i,M)}
     im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);BN.trees=im}
   bnCityMat(BN.city,true);BN.U.uDiscR.value=D.R;

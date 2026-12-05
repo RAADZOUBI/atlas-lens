@@ -1276,6 +1276,7 @@ body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:
 #gflt .fp .fk{fill:none;stroke:var(--pc);stroke-width:1px;stroke-opacity:.6}
 #gflt .fp .fo{display:none;fill:none;stroke:var(--pc);stroke-width:5px;stroke-opacity:.16}
 #gflt .fp .fb{fill:#0a1626;stroke:var(--pc);stroke-width:1.6px}
+#gflt.br .fp.on .fb,#gflt.br .fp.fx .fb{animation:flbr 1.3s ease-out 1}@keyframes flbr{0%{stroke-width:1.6px}35%{stroke-width:4.5px;stroke-opacity:.55}100%{stroke-width:1.6px;stroke-opacity:1}}
 #gflt .fp .fr{display:none;fill:none;stroke:var(--pb);stroke-width:1.8px}
 #gflt .fp .fi{fill:none;stroke:var(--pc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
 #gflt .fp .fi .fw{stroke-width:2.3px}
@@ -1545,6 +1546,8 @@ body.lk2{--gl1:rgba(16,36,58,.46);--gl2:rgba(6,16,28,.38);--glf:blur(24px) satur
     linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),linear-gradient(180deg,var(--gl1),var(--gl2));
   border-color:var(--gle);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--glh);text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .lk2 .v2k.gold{border-color:rgba(245,184,61,.5)}
+/* the Blue Line's countdown in Access's blue (layer style: gold is 4503's alone) */
+.v2k.acc{--bc:#6f9cf0;border-color:rgba(111,156,240,.4)}.v2k.acc p{color:#a9c3ff}.v2k.acc>b{color:#d6e2ff;text-shadow:0 0 10px rgba(111,156,240,.45)}.lk2 .v2k.acc{border-color:rgba(111,156,240,.55)}
 .lk2 #v2t{background:linear-gradient(180deg,rgba(18,40,64,.5),rgba(6,16,28,.4));-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:rgba(56,225,255,.45)}
 .lk2 #v2lens button,.lk2 #v2tools button,.lk2 .v2mood button,.lk2 #v2srch .srch input,.lk2 #v2pl,#v2nav button{background-color:var(--glbt);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-color:var(--gle)}
 .lk2 #v2lens button[aria-current]{background:linear-gradient(180deg,color-mix(in srgb,var(--lc,#38e1ff) 34%,transparent),color-mix(in srgb,var(--lc,#38e1ff) 10%,transparent)),var(--glbt)}
@@ -4401,7 +4404,7 @@ const SW={
   xroad:SWS('<path d="M1 6h20" stroke="#7f95ab" stroke-width="3.2"/><path d="M3.5 6h4M12 6h3.5" stroke="#fff" stroke-width="1.1"/><path d="M17.5 6h2" stroke="#ff6a55" stroke-width="1.1"/>'),
   xmetro:SWS('<path d="M2 6h18" stroke="#9fb3c4" stroke-width="1"/><circle cx="5" cy="6" r="2.6" fill="#e8423f"/><circle cx="11" cy="6" r="2.6" fill="#2fb457"/><circle cx="17" cy="6" r="2.1" fill="none" stroke="#3b78e7" stroke-width="1.5"/>'),
   xgrid:SWS('<path d="M7 1.5h8l3.6 4.5-3.6 4.5H7L3.4 6z" fill="rgba(34,197,139,.38)" stroke="#22c58b"/>'),
-  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#f87171"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#f87171" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
+  xlife:SWS('<circle cx="6" cy="6" r="4.2" fill="none" stroke="#22c58b"/><path d="M6 3.9v4.2M3.9 6h4.2" stroke="#22c58b" stroke-width="1.4"/><circle cx="16" cy="6" r="4.2" fill="none" stroke="#22c58b"/><circle cx="16" cy="5.3" r="1.9" fill="#22c58b"/>'),
   xzone:SWS('<rect x="3" y="1.5" width="16" height="9" fill="none" stroke="#5b8cff" stroke-width=".9"/><path d="M3 8.5l5.5-7M8 10.5l7.5-9M13 10.5l6-7.4" stroke="#5b8cff" stroke-width=".8"/>'),
   xair:SWS('<path d="M2 10.5a9 9 0 0 1 18 0" fill="none" stroke="#ff9a3c" stroke-width="1.3" stroke-dasharray="1.2 2"/><path d="M7.5 6l7-3.3-1.8 3.3 1.8 3.3z" fill="#e8f4ff"/>'),
   xwind:SWS('<path d="M2 3.5h11M6 7h13M3 10.5h8" stroke="#bfeaff" stroke-width="1.3" stroke-linecap="round"/>'),
@@ -4973,7 +4976,7 @@ function drawRadar(ts){
   for(let r=st;r<range*.99;r+=st){x.beginPath();x.arc(cx,cx,r*k,0,Math.PI*2);x.stroke();const a=-Math.PI/4;x.fillText(fmD(r),cx+Math.cos(a)*r*k+3,cx+Math.sin(a)*r*k-2)}
   // sun rays
   const ray=(az,len,style,w,dash)=>{const a=az*D2R;x.strokeStyle=style;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(cx,cx);x.lineTo(cx+Math.sin(a)*len,cx-Math.cos(a)*len);x.stroke();x.setLineDash([])};
-  if(fxOn('qibla'))ray(QIBLA,R0,'rgba(216,196,140,.75)',1,[2,3]);
+  if(fxOn('qibla'))ray(QIBLA,R0,'rgba(134,239,193,.75)',1,[2,3]);
   if(subOn('air')&&range>1500){x.strokeStyle='rgba(167,139,250,.55)';x.lineWidth=1;x.setLineDash([6,4]);x.beginPath();
     for(let i=0;i<MAP.runways.length;i++){const r=MAP.runways[i],ae=(r[0]+r[6])/2,an=(r[1]+r[7])/2,be=(r[2]+r[4])/2,bn=(r[3]+r[5])/2,ux=be-ae,uy=bn-an,ul=Math.hypot(ux,uy)||1,L2=range*2.2;
       const [x1,y1]=T(ae-ux/ul*L2,an-uy/ul*L2),[x2,y2]=T(be+ux/ul*L2,bn+uy/ul*L2);x.moveTo(x1,y1);x.lineTo(x2,y2)}x.stroke();x.setLineDash([])}
@@ -6211,7 +6214,7 @@ const XF={C:null,T:[0,0,0],d:1000,az:0,el:.3,ptr:new Map(),down:null,moved:false
 const XMET=['life','dens','asset','pulse','alpha','pop'];
 const XMN={life:'Quality of life',dens:'Built density',asset:'Asset',pulse:'Pulse',alpha:'Alpha',pop:'People'};
 const XMC={life:[.133,.773,.545],dens:[.624,.714,.784],asset:[.984,.573,.235],pulse:[.769,.71,.992],alpha:[.545,.361,.965],pop:[.525,.937,.757]};   // the layer style's families (asset: the slate · sand · ember ramp in the shader)
-const XPC=[[.91,.93,.97],[.97,.44,.44],[.133,.773,.545],[.357,.549,1],[.847,.769,.549],[.655,.545,.98]];
+const XPC=[[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545],[.133,.773,.545]];   // daily life: the six kinds as green dots, their icons tell them apart (Living)
 const XPN=['School','Health','Park','Shop','Mosque','Sport'];
 const XLC=[[1,.3,.3],[.3,.95,.5],[.35,.62,1]],XLN=['Red Line','Green Line','Blue Line'];
 const XRDN=['Motorway','Trunk road','Main road','Secondary road','Local road','Slip road','Street'];
@@ -6480,7 +6483,7 @@ function xmIcons(list,ro){
       vec3 c=uPC[int(vC+.5)];float gm=texture2D(uAt,vec2((vC+.5+vQ.x*.5)/6.,.5+vQ.y*.5)).a;
       float ring=smoothstep(.11,0.,abs(r-.88)),halo=exp(-r*r*2.2)*.1;
       vec3 col=c*(gm*1.5+ring*(.35+.2*vS)+halo);
-      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.,.85,.45)*(ring+gm)*1.3;
+      if(abs(vI-uSelDot)<.5&&abs(uSelSet-${ro}.)<.5)col+=vec3(1.)*(ring+gm)*1.3;   // picked: a white halo
       gl_FragColor=vec4(xrFog(col,vW,.4)*uDataA,1.);}`,
     {add:true,u:{uPC:{value:XPC.map(xv3)},uAt:{value:xmAtlas()},uDataA:{value:0},uSelDot:{value:-1},uSelSet:{value:-1},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;attribute float aS;uniform vec2 uVP;varying vec2 vQ;varying float vC,vI,vS;varying vec3 vW;
@@ -7422,10 +7425,10 @@ function bnIsland(){
   const mb=new T.Mesh(gb,bnStd(0xf0f0ec,bo,{roughness:.76,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));mb.castShadow=mb.receiveShadow=true;mb.frustumCulled=false;S.add(mb);BN.isl=mb;{const e=bnEdges(gb,.34,30);if(e)e.userData.bld=true}
   for(const [k,mt,op] of [['par',bnStd(0xf3f3f0,{grow:'attr',h:'attr',hf:true,view:true,sel:'attr'},{side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.26],['roof',bnStd(0xe7e7e3,{grow:'attr',h:'attr',hf:true,sel:'attr'},{polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),.3]]){
     const g=B.geo(k);if(!g)continue;const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m);(BN.bpart=BN.bpart||[]).push(m);const e=bnEdges(g,op,30);if(e)e.userData.bld=true}
-  // trees: white spheres on stalks, three sizes
+  // trees: pale green crowns on stalks, three sizes (Living, layer style)
   {const cr=new T.IcosahedronGeometry(1,1);cr.translate(0,0,1.95);const tr=new T.CylinderGeometry(.07,.09,1.3,6);tr.rotateX(Math.PI/2);tr.translate(0,0,.65);
     const g=TW.X.merge([cr.toNonIndexed(),tr.toNonIndexed()],false),n=D.t.length/2;
-    const im=new T.InstancedMesh(g,bnStd(0xf2f2ee,{grow:'inst'},{roughness:.85}),n),M=new T.Matrix4(),s=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion();
+    const im=new T.InstancedMesh(g,bnStd(0xcfeedd,{grow:'inst'},{roughness:.85}),n),M=new T.Matrix4(),s=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion();
     for(let i=0;i<n;i++){const [x,y]=xrS(D.t[2*i],D.t[2*i+1]),k=[2.3,3,3.7][i%3];p.set(x,y,0);s.set(k,k,k);M.compose(p,q,s);im.setMatrixAt(i,M)}
     im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);BN.trees=im}
   bnCityMat(BN.city,true);BN.U.uDiscR.value=D.R;
@@ -8961,7 +8964,7 @@ const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Mat
 function v2Kp(j){
   if(V2.lens!=='value')return v2KpL(V2.lens);
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
-  const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
+  const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','acc');
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
   if(g==='city')return k('Sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Median · AED/ft²',cu(1368),'Dubai, ready apts','medianCity')+
     k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
@@ -9410,11 +9413,12 @@ function v2Around(){
       if(p.n&&p.c===3&&(!shop||d<shop[1]))shop=[p.n,d];if(p.n&&p.c===1&&(!health||d<health[1]))health=[p.n,d]}
     v={n,shop:shop||V2AR0.shop,health:health||V2AR0.health,sch3};
   }
+  // Living is green: one green, five shapes
   const I=[[2,'Park','Parks','#22c58b','34,197,139','<circle cx="8" cy="6.5" r="4.5" fill="#22c58b"/><rect x="7.2" y="10" width="1.6" height="4.5" fill="#22c58b"/>'],
-    [3,'Shop','Shops','#6f97ff','91,140,255','<rect x="3" y="6" width="10" height="8" fill="#6f97ff"/><path d="M5.5 6a2.5 2.5 0 0 1 5 0" fill="none" stroke="#6f97ff" stroke-width="1.4"/>'],
-    [4,'Mosque','Mosques','#d8c48c','216,196,140','<path d="M10.5 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.5 2.6z" fill="#d8c48c"/>'],
-    [1,'Clinic','Clinics','#f87070','248,112,112','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z" fill="#f87070"/>'],
-    [0,'School','Schools','#c9d3e3','201,211,227','<path d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6" fill="none" stroke="#c9d3e3" stroke-width="1.3"/>']];
+    [3,'Shop','Shops','#22c58b','34,197,139','<rect x="3" y="6" width="10" height="8" fill="#22c58b"/><path d="M5.5 6a2.5 2.5 0 0 1 5 0" fill="none" stroke="#22c58b" stroke-width="1.4"/>'],
+    [4,'Mosque','Mosques','#22c58b','34,197,139','<path d="M10.5 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.5 2.6z" fill="#22c58b"/>'],
+    [1,'Clinic','Clinics','#22c58b','34,197,139','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z" fill="#22c58b"/>'],
+    [0,'School','Schools','#22c58b','34,197,139','<path d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6" fill="none" stroke="#22c58b" stroke-width="1.3"/>']];
   const h=v2c('Around you · 1.5 km',`<div class="v2ic">${I.map(([c,one,many,col,rgb,svg])=>`<div><i style="border-color:${col};box-shadow:0 0 10px rgba(${rgb},.32)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${svg}</svg></i><b>${v.n[c]}</b><span>${v.n[c]===1?one:many}</span></div>`).join('')}</div>`+
     `<p class="v2n">Nearest: ${esc(v.shop[0])} ${fmD(v.shop[1])}, ${esc(v.health[0])} ${fmD(v.health[1])}. Schools: ${v.sch3} within 3 km.</p>`,null,`${v.n[2]} parks · ${v.n[3]} shops · ${v.n[1]} clinic${v.n[1]===1?'':'s'}`);
   return {h,v};
@@ -9597,7 +9601,7 @@ function v2LensCards(L,j){
 // each lens's four numbers
 function v2KpL(L){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`;
-  const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
+  const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','acc');
   if(L==='access'){const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
     return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City station','blue')+blue+
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
@@ -9880,7 +9884,8 @@ v2Init();
 var FLREADY=false;   // var: read by hooks in earlier files (render, updGeo, xmFrame, xmUI, v2CoList, v2Render) before this file has run
 const FL={po:null,ld:0,key:'',sel:[],focus:[],g:null,gp:null,rg:[],ro:[],pins:[],ov:null,cn:null,nm:null,hm:[],gb2:null,tap:null,tapJ:-1,rtTo:null,fan:null,cd:null,ygs:[],gy:null,df:null,pxr:null,pdf:0,pfl:0,
   D:null,px:null,su:null,bl:null,mld:0,gx:null,gs:null,gb:null,gc:null,gt:null,pxp:[],pxc:[],sup:[],sut:[],blp:[],bls:[],blr:null};
-const FLK=[['School','#e9eef7'],['Clinic','#f87070'],['Park','#22c58b'],['Shop','#6f97ff'],['Mosque','#d8c48c'],['Sport','#a78bfa']];
+// Living is green (layer style, 5 Dec): every kind one green, told apart by its glyph (the clinic a green cross, sport green)
+const FLK=[['School','#22c58b'],['Clinic','#22c58b'],['Park','#22c58b'],['Shop','#22c58b'],['Mosque','#22c58b'],['Sport','#22c58b']];
 const FLN=['Schools','Clinics','Parks','Shops','Mosques','Sport'];
 // the kit's glyphs (design canvas, Map layers · 03 places): one line drawing each, 16 px; health places named "hospital" get the H
 const FLG=['<path d="M1.5 6.2 8 3.2l6.5 3L8 9.2z"/><path d="M4.2 7.6v3.2c0 1.3 7.6 1.3 7.6 0V7.6"/><path d="M14.5 6.2v4.3"/>',
@@ -9897,7 +9902,7 @@ function flAlong(S,step,off){const o=[];let acc=-off;
   for(let k=1;k<S.length;k++){const [x0,y0]=S[k-1],[x1,y1]=S[k],L=Math.hypot(x1-x0,y1-y0);if(L<.01)continue;const a=Math.atan2(y1-y0,x1-x0);let d=-acc;
     while(d<=L){if(d>=0)o.push([x0+(x1-x0)*d/L,y0+(y1-y0)*d/L,a]);d+=step}acc=(acc+L)%step}
   return o}
-const FLKB=['#4b5b70','#d9485a','#119f6b','#3f6be0','#a8893c','#7c5ce0'];   // the same kinds on the white Bones model
+const FLKB=['#0f8f63','#0f8f63','#0f8f63','#0f8f63','#0f8f63','#0f8f63'];   // the same kinds on the white Bones model: Living's deep green
 const flGlyph=(k,n)=>k===1&&/hospital/i.test(n||'')?FLGH:FLG[k];
 const flPol=(a,r)=>{const t=(a-90)*Math.PI/180;return [r*Math.cos(t),r*Math.sin(t)]};
 function flArc(cx,cy,r,a0,a1){
@@ -10512,6 +10517,8 @@ function flDraw(C,j){
   if(FL.tap&&(!flOn()||(j!==FL.tapJ&&!XF.C)))flClose();
   if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);flDrawWave(null);flDrawGv(null,null,null);return}
   FL.g.style.display='';flBnSites(P);
+  // the buyer's priorities breathe once as they light (layer style): only when the set of lit kinds changes, not as pins move
+  {const lk=[...P.lit].sort().join(',');if(lk!==FL.litK){const was=FL.litK;FL.litK=lk;if(was!=null&&lk){FL.g.classList.remove('br');void FL.g.getBoundingClientRect();FL.g.classList.add('br');clearTimeout(FL.brT);FL.brT=setTimeout(()=>FL.g.classList.remove('br'),1400)}}}
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
   const B=[...(V2.taken||V2.box||[]),...(typeof MT!=='undefined'&&MT.box&&document.body.classList.contains('xr2')?MT.box:[]),...(CONBOX?[CONBOX]:[])],city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
   // the camera's flattening of the ground, for the anchors, home's rings and the price dots (a 12 m circle round home, projected)

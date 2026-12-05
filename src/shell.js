@@ -147,7 +147,7 @@ const v2d=v=>`<span class="v2dn">▼ ${typeof v==='string'?v.replace('-',''):Mat
 function v2Kp(j){
   if(V2.lens!=='value')return v2KpL(V2.lens);
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`,bl=daysTo(2029,9,9);
-  const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
+  const blue=k('Blue Line opens in',`${cu(bl)}<small> days</small>`,'9 Sep 2029 · RTA','blue','acc');
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
   if(g==='city')return k('Sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Median · AED/ft²',cu(1368),'Dubai, ready apts','medianCity')+
     k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
@@ -596,11 +596,12 @@ function v2Around(){
       if(p.n&&p.c===3&&(!shop||d<shop[1]))shop=[p.n,d];if(p.n&&p.c===1&&(!health||d<health[1]))health=[p.n,d]}
     v={n,shop:shop||V2AR0.shop,health:health||V2AR0.health,sch3};
   }
+  // Living is green: one green, five shapes
   const I=[[2,'Park','Parks','#22c58b','34,197,139','<circle cx="8" cy="6.5" r="4.5" fill="#22c58b"/><rect x="7.2" y="10" width="1.6" height="4.5" fill="#22c58b"/>'],
-    [3,'Shop','Shops','#6f97ff','91,140,255','<rect x="3" y="6" width="10" height="8" fill="#6f97ff"/><path d="M5.5 6a2.5 2.5 0 0 1 5 0" fill="none" stroke="#6f97ff" stroke-width="1.4"/>'],
-    [4,'Mosque','Mosques','#d8c48c','216,196,140','<path d="M10.5 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.5 2.6z" fill="#d8c48c"/>'],
-    [1,'Clinic','Clinics','#f87070','248,112,112','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z" fill="#f87070"/>'],
-    [0,'School','Schools','#c9d3e3','201,211,227','<path d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6" fill="none" stroke="#c9d3e3" stroke-width="1.3"/>']];
+    [3,'Shop','Shops','#22c58b','34,197,139','<rect x="3" y="6" width="10" height="8" fill="#22c58b"/><path d="M5.5 6a2.5 2.5 0 0 1 5 0" fill="none" stroke="#22c58b" stroke-width="1.4"/>'],
+    [4,'Mosque','Mosques','#22c58b','34,197,139','<path d="M10.5 2.6A5.6 5.6 0 1 0 13.4 11 4.6 4.6 0 0 1 10.5 2.6z" fill="#22c58b"/>'],
+    [1,'Clinic','Clinics','#22c58b','34,197,139','<path d="M6.6 2.5h2.8v4.1h4.1v2.8H9.4v4.1H6.6V9.4H2.5V6.6h4.1z" fill="#22c58b"/>'],
+    [0,'School','Schools','#22c58b','34,197,139','<path d="M8 4.2C6.5 3.3 4.4 3.1 2.5 3.6v8.6c1.9-.5 4-.3 5.5.6 1.5-.9 3.6-1.1 5.5-.6V3.6c-1.9-.5-4-.3-5.5.6zM8 4.2v8.6" fill="none" stroke="#22c58b" stroke-width="1.3"/>']];
   const h=v2c('Around you · 1.5 km',`<div class="v2ic">${I.map(([c,one,many,col,rgb,svg])=>`<div><i style="border-color:${col};box-shadow:0 0 10px rgba(${rgb},.32)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${svg}</svg></i><b>${v.n[c]}</b><span>${v.n[c]===1?one:many}</span></div>`).join('')}</div>`+
     `<p class="v2n">Nearest: ${esc(v.shop[0])} ${fmD(v.shop[1])}, ${esc(v.health[0])} ${fmD(v.health[1])}. Schools: ${v.sch3} within 3 km.</p>`,null,`${v.n[2]} parks · ${v.n[3]} shops · ${v.n[1]} clinic${v.n[1]===1?'':'s'}`);
   return {h,v};
@@ -783,7 +784,7 @@ function v2LensCards(L,j){
 // each lens's four numbers
 function v2KpL(L){
   const k=(l,v,s,m,cls)=>`<div class="v2k ck${cls?' '+cls:''}" ${v2a(m)}><p>${l}</p><b>${v}</b><span>${s}</span>${RI}</div>`;
-  const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','gold');
+  const blue=k('Blue Line opens in',S.t>=BLUE?'Open':`${cu(daysTo(2029,9,9))}<small> days</small>`,'9 Sep 2029 · RTA','blue','acc');
   if(L==='access'){const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
     return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City station','blue')+blue+
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
