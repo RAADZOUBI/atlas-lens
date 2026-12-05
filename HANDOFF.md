@@ -678,6 +678,10 @@ by the harness under /tmp/claude-tool-results/…/mcp-Higgsfield-blob-*.jpg, the
   sun's story point lemon, wind's silver; the supply wave header and the supply card bars lavender (`.v2b.gr`, 4503's year gold).
 - Screenshots sent: Value, Access, Living (desktop, iPad, phone); Light & air and Growth (desktop, phone); Home (desktop). Starting a
   test at `#level-45` times out on the loader: start at Creek Harbour and use `STEPS=real,stop:level-45`.
+- Raed's OK (5 Dec, 18:07) to my four suggestions, built (ad3177b, 62925ed): Bones water a pale neutral (0xaebccb); the price grid's
+  span from the cells' spread within 3 km and brightness by class (slate dim, sand mid, ember bright); verdict words and fit dots
+  strong bright · good light · thin slate · weak coral (VCOL), Timing Buy bright · Hold slate · Wait coral; the score card V2SC/V2SCC
+  Asset ember, Life green, Pulse lavender, Alpha violet. Screenshots sent. tlens.js: Bones waits for `bn.built`; step `scores`.
 - Next: Raed's review, then live only on his explicit go (`git push origin layers:main`, publish, live check).
 - Open: Bones water is the stills' blue (0x2f6fc4) — asked Raed whether it should go neutral now that blue means movement. The score
   card (V2SC) keeps the Atlas brand colours (Asset blue, Pulse amber); X-ray's score bars follow the lens families.
