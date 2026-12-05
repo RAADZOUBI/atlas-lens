@@ -666,7 +666,8 @@ Alpha = Gravity gap 10 (`ENGGA`, cap `ENGGAX` 30; rank of Gravity against rank o
 Market Atlas 5.6 (74%): Asset 5.2 (54%), Pulse 5.9 (100%), Alpha 5.9 (80%). Not aligned: Gravity's Mass/Velocity/Resistance (the
 lens's Gravity signals do not map; Gravity failed the engine's backtest) and confidence's formula. The engine chat's own run
 (`claude/creek-island-scores.csv`, v2.0.0-draft v0.4, data to 20 May 2026) gives CW2's tower Market Atlas 5.9 at 22%, Pulse 7.9 —
-the spec says the Lens should only read the engine's scores: next step, on Raed's say.
+the spec says the Lens should only read the engine's scores. Raed (18:56): "the engine is not finished yet" → the lens keeps its own
+scores until the engine is done; read them then.
 
 **Latest (5 Dec, 18:40): Gravity over the years, on `layers` (c604138, 2ea0125), not live.** Raed chose it next. The time bar picks
 the year (`gvYear`: 2019–2026, 2026 = 1 Jan–8 Jul); `gdxFlow(r,yr)`: deals against the district's share of Dubai the year before
