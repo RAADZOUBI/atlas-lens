@@ -23,7 +23,7 @@ const xl=(a,b,t)=>a+(b-a)*t;
 const xv3=c=>new TW.T.Vector3(c[0],c[1],c[2]);
 
 // ---- the free camera: an orbit round a point on the ground, made into a lens camera so every tag follows it ----
-const xfLive=()=>XR.built&&XR.want&&XR.P>=1&&ready&&!flying&&!LIVE.act&&!TW.on;
+const xfLive=()=>XR.built&&XR.want&&XR.P>=1&&ready&&!flying&&!LIVE.act&&!TW.on&&!(GV&&GV.ph);   // Gravity (gdx.js) drives the camera itself
 function xfFrom(C){
   const f=[-C.M[2],-C.M[5],-C.M[8]],t=f[2]<-.03?clamp(-C.z/f[2],80,9000):900;
   XF.T=[C.x+f[0]*t,C.y+f[1]*t,Math.max(0,C.z+f[2]*t)];XF.d=t;

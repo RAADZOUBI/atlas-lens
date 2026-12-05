@@ -1,21 +1,31 @@
-// ---------- Gravity, all of Dubai, from above (Raed, 5 Dec 2026: "gravity should only be on 2D top view, because it should show full Dubai gravity") ----------
-// The Growth lens's Gravity switch opens this map in the lens window: Dubai flat, north up, dark. Each DLD district with enough deals is a well
-// if money is moving toward it (its share of Dubai's deals, 1 Jan to 8 Jul 2026, above its 2025 share) or a ring of ripples if money is moving
-// away; the size is the deals above or below its share. The grid bends toward the wells and light streams in. A tap opens the district's
-// Gravity prediction in the shape of the Atlas Gravity prediction contract (Raed's Drive: 12-ATLAS-GRAVITY-PREDICTION-CONTRACT): type,
-// direction, probability, horizon, confidence, drivers, evidence, model, evaluated, data date. The engine's legacy district gravity is shown as
-// evidence only (ADR-ATLAS-0002). Close in on Creek Harbour and the island's 22 projects appear as wells of their own (engine.js).
+// ---------- Gravity, the fourth mood (Raed, 5 Dec 2026: "this should be a mood like X-ray and Bones: when you click, the map becomes 2D and
+// changes colour, the camera moves and locks in 2D and the Gravity results appear, no map over map") ----------
+// It runs on X-ray's free camera (xmap.js). From the photo, X-ray's twin covers it first (quicker than X-ray's own switch); then the camera
+// turns north up and tilts straight down, and rises until all of Dubai fits the lens window. On the way up Gravity's own map takes the whole
+// picture, drawn through the same camera so the two line up: dark ground, the coast, the big roads, the metro and the community outlines,
+// with the results on it. The camera stays locked straight down and north up: drag moves it, scroll, pinch and + / - zoom it, a tap opens a
+// district. Another mood takes it back down the same way.
+// The results: each DLD district with enough deals is a well if money is moving toward it (its share of Dubai's deals, 1 Jan to 8 Jul 2026,
+// above its 2025 share) or a ring of ripples if money is moving away; the size is the deals above or below its share. The grid bends toward
+// the wells and light streams in. A tap opens the district's Gravity prediction in the shape of the Atlas Gravity prediction contract (Raed's
+// Drive: 12-ATLAS-GRAVITY-PREDICTION-CONTRACT): type, direction, probability, horizon, confidence, drivers, evidence, model, evaluated, data
+// date. The engine's legacy district gravity is shown as evidence only (ADR-ATLAS-0002). Close in on Creek Harbour and the island's 22
+// projects appear as wells of their own (engine.js).
 // Geometry: OpenStreetMap (community boundaries, coastline, motorways), Dec 2026, on the CDN like the metro.
 const GDX_URL=CDN+'54a7f7f5-0a37-4366-8489-80a0f6a1631c.json';   // tools: the sandbox's geo.py (OSM via Overpass, Nominatim for the rest)
-const GDX={on:false,st:0,geo:null,cv:null,x:null,el:null,W:0,H:0,dpr:1,v:null,fit:null,D:null,mx:1,mo:1,pts:[],t:0,k:'',paths:null,mt:null,
+const GDX={st:0,geo:null,cv:null,x:null,el:null,W:0,H:0,dpr:1,v:{e:0,n:0,s:1},ax:0,ay:0,D:null,Dk:[],mx:1,mo:1,pts:[],t:0,k:'',paths:null,mt:null,
   ptr:new Map(),gest:null,sel:null,hov:null,boxes:[],tip:''};
+// the mood. ph: '' off, 'wait' (X-ray covering the photo), 'in' (the camera going up), 'on', 'out' (going back down). M: how much of the
+// picture is Gravity's map. e, n, d: where the camera looks (world metres) and how high it is, while on. A var: other files ask it early.
+var GV={want:false,ph:'',M:0,from:'real',next:'',tw:null,back:null,az:0,e:0,n:0,d:1,fit:null,lk:'',pend:null,pendF:null,after:null,man:false,tt:0};
+const GVB={E0:-37000,E1:25000,N0:-40000,N1:13000},GV_IN=2.6,GV_OUT=1.7,GVEL=Math.PI/2;
 const GDXC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // Gravity's white to violet, as on the island
 const gdxDec=a=>{const P=[];let x=0,y=0;for(let i=0;i+1<a.length;i+=2){x+=a[i];y+=a[i+1];P.push([x,y])}return P};
 // the districts: the engine's data joined to their place
 function gdxData(){
   if(GDX.D||!GDX.geo)return GDX.D;
-  const G=GDX.geo.dist||{},D=[];
-  for(const r of DXB.d){const g=G[r[0]];if(!g||!g.c)continue;
+  const G2=GDX.geo.dist||{},D=[];
+  for(const r of DXB.d){const g=G2[r[0]];if(!g||!g.c)continue;
     D.push({en:r[0],nm:r[1],t25:r[2],t26:r[3],ex:r[4],sg:r[5],k:r[6],p:r[7],n:r[8],ps25:r[9],ps26:r[10],pg:r[11],g2:r[12],cm:r[13],pi:r[14],fw:r[15],rn:r[16],act:r[17],un:r[18],pc:r[19],
       c:g.c,poly:g.p!=null?g.p:null,how:g.m})}
   const act=D.filter(d=>d.k);GDX.mx=Math.max(1,...act.map(d=>d.ex));GDX.mo=Math.max(1,...act.map(d=>-d.ex));
@@ -28,18 +38,46 @@ function gdxLoad(){
     .catch(e=>{GDX.st=-1;(window.__lensErr=window.__lensErr||[]).push('gdx '+String(e).slice(0,140))});
   if(!GDX.mt&&typeof XMT_URL!=='undefined')fetch(XMT_URL).then(r=>r.ok?r.json():null).then(M=>{if(M)GDX.mt=M;GDX.paths=null}).catch(()=>{});
 }
-// the view: world metres (east, north of the lens's origin) to the lens window, north up
-const gdxW=()=>Math.max(1,LW.r-LW.l),gdxH=()=>Math.max(1,LW.b-LW.t);
-function gdxFit(){const w=gdxW(),h=gdxH(),E0=-37000,E1=25000,N0=-40000,N1=13000,s=Math.min(w/(E1-E0),h/(N1-N0))*.98;return {e:(E0+E1)/2,n:(N0+N1)/2,s}}
-const gdxX=(e)=>LW.l+gdxW()/2+(e-GDX.v.e)*GDX.v.s,gdxY=(n)=>LW.t+gdxH()/2-(n-GDX.v.n)*GDX.v.s;
-const gdxE=(X)=>GDX.v.e+(X-LW.l-gdxW()/2)/GDX.v.s,gdxN=(Y)=>GDX.v.n-(Y-LW.t-gdxH()/2)/GDX.v.s;
-function gdxZoom(f,X,Y){const v=GDX.v,lo=GDX.fit.s*.7,hi=GDX.fit.s*60;if(X==null){X=LW.l+gdxW()/2;Y=LW.t+gdxH()/2}
-  const e=gdxE(X),n=gdxN(Y),s=clamp(v.s*f,lo,hi);v.s=s;v.e=e-(X-LW.l-gdxW()/2)/s;v.n=n+(Y-LW.t-gdxH()/2)/s;GDX.k=''}
-// the map tools (+, -, home, north) work the map while it is open
-function gdxNav(k){if(!GDX.on||k==='focus')return false;
-  if(k==='in'){gdxZoom(1.6);return true}if(k==='out'){gdxZoom(1/1.6);return true}
-  if(k==='home'||k==='north'||k==='back'){GDX.v=Object.assign({},GDX.fit);GDX.k='';return true}
-  return true}
+
+// ---- the view: X-ray's free camera, straight down and north up; world metres (east, north of the lens's origin) on the picture ----
+const gvNow=()=>GV.man?GV.tt:performance.now()/1000;
+const gvFoc=()=>KY*G.dh;                         // the camera's focal length on the screen, px
+const gvWin=()=>[(LW.l+LW.r)/2,(LW.t+LW.b)/2];   // the middle of the lens window, between the columns
+function gdxView(){const [e,n]=s2w(XF.T[0],XF.T[1]);GDX.v={e,n,s:gvFoc()/(XF.d*SCL)};GDX.ax=G.ox+G.dw/2;GDX.ay=G.oy+G.dh/2}
+const gdxX=e=>GDX.ax+(e-GDX.v.e)*GDX.v.s,gdxY=n=>GDX.ay-(n-GDX.v.n)*GDX.v.s;
+const gdxE=X=>GDX.v.e+(X-GDX.ax)/GDX.v.s,gdxN=Y=>GDX.v.n-(Y-GDX.ay)/GDX.v.s;
+const gvLK=()=>[LW.l,LW.t,LW.r,LW.b,G.dw,G.dh,G.ox,G.oy,KY*100].map(v=>Math.round(v)).join('|');
+// all of Dubai in the lens window: the point under the camera and its height
+function gvFit(){
+  const ww=Math.max(1,LW.r-LW.l),wh=Math.max(1,LW.b-LW.t),s=Math.min(ww/(GVB.E1-GVB.E0),wh/(GVB.N1-GVB.N0))*.98,[wx,wy]=gvWin(),ax=G.ox+G.dw/2,ay=G.oy+G.dh/2;
+  return {e:(GVB.E0+GVB.E1)/2-(wx-ax)/s,n:(GVB.N0+GVB.N1)/2+(wy-ay)/s,d:gvFoc()/(s*SCL),s};
+}
+// a view kept to Dubai: from all of it (a little smaller) to 60 times closer, the window's middle never off the city
+function gvKeep(o){
+  const F=GV.fit||gvFit(),d=clamp(o.d,F.d/60,F.d/.7),s=gvFoc()/(d*SCL),[wx,wy]=gvWin(),ax=G.ox+G.dw/2,ay=G.oy+G.dh/2;
+  const ce=clamp(o.e+(wx-ax)/s,GVB.E0,GVB.E1),cn=clamp(o.n-(wy-ay)/s,GVB.N0,GVB.N1);
+  return {e:ce-(wx-ax)/s,n:cn+(wy-ay)/s,d};
+}
+// a view with world point (e, n) in the middle of the window, from height d
+function gvAt(e,n,d){const s=gvFoc()/(d*SCL),[wx,wy]=gvWin(),ax=G.ox+G.dw/2,ay=G.oy+G.dh/2;return {e:e-(wx-ax)/s,n:n+(wy-ay)/s,d}}
+// the camera from the view
+function gvApply(){const [x,y]=w2s(GV.e,GV.n);XF.T=[x,y,0];XF.d=GV.d;XF.el=GVEL;XF.az=GV.az;XF.C=xfMake();dirty=true;gdxView()}
+function gvSet(o){Object.assign(GV,gvKeep(o));gvApply()}
+// zoom by f round a point on the screen (the window's middle if none): the point under it stays put
+function gvZoom(f,X,Y){if(X==null)[X,Y]=gvWin();const e=gdxE(X),n=gdxN(Y),F=GV.fit,d=clamp(GV.d/f,F.d/60,F.d/.7),s=gvFoc()/(d*SCL);
+  GV.tw=null;gvSet({e:e-(X-GDX.ax)/s,n:n+(Y-GDX.ay)/s,d})}
+// a glide to a view: the tools, the keys, a district from the story or the cards
+function gvTo(o,dur=.45){GV.tw={t0:gvNow(),dur,a:{e:GV.e,n:GV.n,d:GV.d},b:gvKeep(o)}}
+// the map tools while Gravity is on: + and - zoom, the compass shows all of Dubai, the house flies to 4503's island; turning and tilting
+// stay with X-ray and Bones (the tool bar hides them, the hint says where they are)
+function gdxNav(k){
+  if(!GV.ph||k==='focus')return false;if(GV.ph!=='on')return true;
+  const F=GV.fit;
+  if(k==='in'||k==='out'){const [wx,wy]=gvWin();gvTo(gvAt(gdxE(wx),gdxN(wy),clamp(GV.d/(k==='in'?1.8:1/1.8),F.d/60,F.d/.7)));return true}
+  if(k==='north'){gvTo({e:F.e,n:F.n,d:F.d},.8);return true}
+  if(k==='home'){const u=PI.unit.w;gvTo(gvAt(u[0],u[1],gvFoc()/(.16*SCL)),.9);return true}
+  if(typeof v2NavHint==='function')v2NavHint(true);return true;
+}
 // the base map as paths in world metres (drawn through the view's transform): coast, big roads, the metro, the district outlines
 function gdxPaths(){
   if(GDX.paths)return GDX.paths;const J=GDX.geo,P={coast:new Path2D(),roads:new Path2D(),poly:[],mt:new Path2D(),mtc:new Path2D(),st:[]};
@@ -50,29 +88,30 @@ function gdxPaths(){
     for(const s of M.st)P.st.push([s[0],s[1],s[4]])}
   GDX.paths=P;return P;
 }
+// the picture's own input while Gravity is on (X-ray's stays out: xfLive)
 function gdxEls(){
-  if(GDX.cv)return;const cv=document.createElement('canvas');cv.id='gdxc';cv.setAttribute('aria-hidden','true');
-  const el=document.createElement('div');el.id='gdxin';el.setAttribute('role','application');el.setAttribute('aria-label','Gravity map of Dubai: drag to move, scroll or pinch to zoom, tap an area for its prediction');
+  if(GDX.cv)return;const cv=document.createElement('canvas');cv.id='gdxc';cv.setAttribute('aria-hidden','true');cv.hidden=true;
+  const el=document.createElement('div');el.id='gdxin';el.hidden=true;el.setAttribute('role','application');el.setAttribute('aria-label','Gravity map of Dubai: drag to move, scroll or pinch to zoom, tap an area for its prediction');
   $('#geo').before(cv,el);GDX.cv=cv;GDX.x=cv.getContext('2d');GDX.el=el;
   try{GDX.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-  const pos=e=>[e.clientX-el.getBoundingClientRect().left+LW.l,e.clientY-el.getBoundingClientRect().top+LW.t];
+  const pos=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]},live=()=>GV.ph==='on';
   for(const t of ['click','dblclick','pointerdown','pointermove','pointerup','wheel','touchstart','touchmove'])el.addEventListener(t,e=>e.stopPropagation());
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const [X,Y]=pos(e);GDX.ptr.set(e.pointerId,[X,Y]);GDX.used=1;
+  el.addEventListener('pointerdown',e=>{if(!live())return;el.setPointerCapture(e.pointerId);const [X,Y]=pos(e);GDX.ptr.set(e.pointerId,[X,Y]);GDX.used=1;GV.tw=null;
     GDX.gest={x0:X,y0:Y,t0:performance.now(),moved:false,n:GDX.ptr.size};e.preventDefault()});
-  el.addEventListener('pointermove',e=>{const [X,Y]=pos(e);
+  el.addEventListener('pointermove',e=>{if(!live())return;const [X,Y]=pos(e);
     if(!GDX.ptr.has(e.pointerId)){GDX.hov=gdxHit(X,Y);el.style.cursor=GDX.hov?'pointer':'grab';return}
     const old=GDX.ptr.get(e.pointerId),g=GDX.gest;
-    if(GDX.ptr.size===1){const dx=X-old[0],dy=Y-old[1];GDX.v.e-=dx/GDX.v.s;GDX.v.n+=dy/GDX.v.s;GDX.k=''}
+    if(GDX.ptr.size===1){const s=GDX.v.s;gvSet({e:GV.e-(X-old[0])/s,n:GV.n+(Y-old[1])/s,d:GV.d})}
     else if(GDX.ptr.size===2){const o=[...GDX.ptr.entries()].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(old[0]-o[0],old[1]-o[1]),d1=Math.hypot(X-o[0],Y-o[1]);
-      if(d0>4)gdxZoom(d1/d0,(X+o[0])/2,(Y+o[1])/2)}
+      if(d0>4)gvZoom(d1/d0,(X+o[0])/2,(Y+o[1])/2)}
     GDX.ptr.set(e.pointerId,[X,Y]);if(g&&Math.hypot(X-g.x0,Y-g.y0)>6)g.moved=true;el.style.cursor='grabbing'});
   const up=e=>{const g=GDX.gest,[X,Y]=pos(e);GDX.ptr.delete(e.pointerId);el.style.cursor='grab';
-    if(g&&!g.moved&&g.n===1&&performance.now()-g.t0<500){const h=gdxHit(X,Y);if(h){GDX.sel=h;flOpen(h.isl?{t:'gv',x:h.w}:{t:'gdx',x:h})}else if(FL.tap)flClose()}
+    if(live()&&g&&!g.moved&&g.n===1&&performance.now()-g.t0<500){const h=gdxHit(X,Y);if(h){GDX.sel=h;flOpen(h.isl?{t:'gv',x:h.w}:{t:'gdx',x:h})}else if(FL.tap)flClose()}
     if(!GDX.ptr.size)GDX.gest=null};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('pointerleave',()=>{if(!GDX.ptr.size)GDX.hov=null});
-  el.addEventListener('wheel',e=>{e.preventDefault();const [X,Y]=pos(e);gdxZoom(Math.exp(-e.deltaY*.0015),X,Y)},{passive:false});
-  el.addEventListener('dblclick',e=>{e.preventDefault();const [X,Y]=pos(e);gdxZoom(2,X,Y)});
+  el.addEventListener('wheel',e=>{e.preventDefault();if(!live())return;const [X,Y]=pos(e);gvZoom(Math.exp(-e.deltaY*.0015),X,Y)},{passive:false});
+  el.addEventListener('dblclick',e=>{e.preventDefault();if(!live())return;const [X,Y]=pos(e);gvZoom(2,X,Y)});
 }
 // the nearest district (or island project when close in) under a point on the screen
 function gdxHit(X,Y){
@@ -82,11 +121,95 @@ function gdxHit(X,Y){
   for(const d of GDX.D||[]){if(!d.k)continue;const q=Math.hypot(gdxX(d.c[0])-X,gdxY(d.c[1])-Y);if(q<bd){bd=q;b=d}}
   return b;
 }
-function gdxSet(on){
-  if(on){gdxEls();gdxLoad()}
-  if(on===GDX.on)return;GDX.on=on;document.body.classList.toggle('gdx',on);
-  if(GDX.el)GDX.el.hidden=!on;if(GDX.cv)GDX.cv.hidden=!on;
-  if(!on){GDX.pts.length=0;GDX.hov=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose()}
+
+// ---- the switch: Gravity on from any mood; another mood takes it back down ----
+async function gvToggle(on,next){
+  if(on===undefined)on=!GV.want;
+  if(on){
+    if(GV.want||GV.ph==='out')return;if(!ready||LIVE.act||TW.on)return;
+    gdxEls();gdxLoad();GV.from=bnOn()?'bones':XR.want?'xray':'real';Object.assign(GV,{want:true,ph:'wait',M:0,tw:null,next:'',after:null});
+    if(BN.want){BN.want=false;bnUI()}
+    gvUI();
+    if(!XR.want){XR.kf=1/1.1;await xrToggle(true);if(!XR.want&&GV.ph==='wait'){Object.assign(GV,{want:false,ph:''});XR.kf=0;gvUI();return}}
+    say('Gravity: where money is moving across Dubai, from above. Press G or Escape to go back.');
+    return;
+  }
+  if(!GV.want)return;GV.want=false;GV.next=next||GV.from;
+  if(GV.ph==='wait'||!XF.C){gvEnd();return}
+  GV.ph='out';GV.tw={t0:gvNow(),dur:GV_OUT,a:{T:XF.T.slice(),d:XF.d,el:XF.el,az:XF.az}};gvUI();
+}
+// back on the ground: hand over to the mood asked for (the photo: X-ray flies the camera home and fades)
+function gvEnd(){
+  const nx=GV.next||'real',af=GV.after;
+  Object.assign(GV,{ph:'',want:false,M:0,tw:null,pend:null,pendF:null,after:null});XR.kf=0;
+  if(XR.city)XR.city.scale.z=1;
+  if(GDX.cv){GDX.cv.hidden=true;GDX.el.hidden=true;GDX.cv.style.opacity=''}
+  GDX.pts.length=0;GDX.hov=null;GDX.ptr.clear();GDX.gest=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose();
+  gvUI();dirty=true;
+  if(nx==='real'){
+    if(af){if(XF.C)xfBack(cur,()=>{xrToggle(false);af()});else{xrToggle(false);af()}}
+    else if(XR.want)xrToggle(false);
+  }else if(nx==='bones')bnMood(true);
+}
+function gvUI(){document.body.classList.toggle('gvm',!!GV.ph);if(typeof v2Mood==='function')v2Mood();if(typeof flSync==='function'&&FLREADY){FL.key='';flSync()}}
+// a flight on the film (a place, a stop) leaves Gravity for the photo first
+function gvGo(j,o){if(!GV||!GV.ph||o.gv)return false;GV.after=()=>go(j,Object.assign({},o,{gv:1}));if(GV.want)gvToggle(false,'real');else GV.next='real';return true}
+// keys: G switches Gravity; while it is on, Escape leaves it (a card first), + / - zoom, the arrows move the map, X and B go to those moods
+function gvKey(e){
+  if(!GV)return false;const k=e.key;
+  if(k==='g'||k==='G'){if(GV.want)gvToggle(false);else gvToggle(true);return true}
+  if(!GV.ph)return false;
+  if(k==='Escape'){if(FL.tap)flClose();else if(GV.want)gvToggle(false);return true}
+  if(k==='x'||k==='X'){if(GV.want)gvToggle(false,'xray');return true}
+  if(k==='b'||k==='B'){if(GV.want)gvToggle(false,'bones');return true}
+  if(k==='+'||k==='='){gdxNav('in');return true}if(k==='-'){gdxNav('out');return true}
+  const P={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];
+  if(P){if(GV.ph==='on'){const st=120/GDX.v.s;gvTo({e:GV.e+P[0]*st,n:GV.n+P[1]*st,d:GV.d},.3)}return true}
+  return k==='Home'||k==='End'||k==='PageUp'||k==='PageDown'||/^[0-9]$/.test(k);
+}
+// a district from the story or the cards: into Gravity if it is off, then there
+function gvFocus(d){if(!d)return;GDX.sel=d;
+  if(!GV.want){GV.pend=d;gvToggle(true);return}
+  if(GV.ph!=='on'){GV.pend=d;return}
+  gvTo(gvAt(d.c[0],d.c[1],Math.min(GV.d,GV.fit.d/2.6)),.9);
+}
+// the same before the map of Dubai has loaded: f finds the district once it has
+function gvPend(f){gdxLoad();GV.pendF=f;if(!GV.want)gvToggle(true)}
+
+// ---- every frame: the camera's way up and down, and the view while on ----
+function gvStep(){
+  const now=gvNow();
+  if(GV.ph==='wait'){
+    if(!XR.want){if(!XR.busy){Object.assign(GV,{want:false,ph:''});XR.kf=0;gvUI()}return}
+    if(XR.P<1||XF.anim||!S.cam)return;
+    XR.kf=0;XF.tw=null;XF.spin=false;xfStart();if(!XF.C)return;
+    GV.back={T:XF.T.slice(),d:XF.d,az:XF.az,el:XF.el};GV.fit=gvFit();GV.lk=gvLK();
+    let d=(HROT-90)*D2R-XF.az;d=Math.atan2(Math.sin(d),Math.cos(d));GV.az=XF.az+d;   // north up, the short way round
+    const P=GV.pend;GV.tw={t0:now,dur:GV_IN,a:Object.assign({},GV.back),b:P?gvKeep(gvAt(P.c[0],P.c[1],GV.fit.d/2.6)):{e:GV.fit.e,n:GV.fit.n,d:GV.fit.d}};
+    GV.ph='in';GDX.cv.hidden=false;GDX.el.hidden=false;
+  }
+  if(GV.ph==='in'){
+    // first the camera turns north and looks straight down (the city flattens), then it rises; Gravity's map comes in on the way up
+    const W=GV.tw,k=clamp((now-W.t0)/W.dur,0,1),k1=ease(clamp(k/.38,0,1)),k2=ease(clamp((k-.2)/.8,0,1)),A=W.a,B=W.b,[bx,by]=w2s(B.e,B.n);
+    XF.el=xl(A.el,GVEL,k1);XF.az=xl(A.az,GV.az,k1);XF.T=[xl(A.T[0],bx,k2),xl(A.T[1],by,k2),xl(A.T[2],0,k2)];XF.d=Math.exp(xl(Math.log(A.d),Math.log(B.d),k2));
+    XF.C=xfMake();dirty=true;if(XR.city)XR.city.scale.z=Math.max(.002,1-k1);
+    const m=clamp((k-.4)/.38,0,1);GV.M=m*m*(3-2*m);
+    if(k>=1){Object.assign(GV,{ph:'on',tw:null,e:B.e,n:B.n,d:B.d});gvApply();
+      if(GV.pend){const d=GV.pend;GV.pend=null;GDX.sel=d;if(!(FL.tap&&FL.tap.x===d))flOpen({t:'gdx',x:d})}}
+  }else if(GV.ph==='on'){
+    const lk=gvLK();if(lk!==GV.lk){GV.lk=lk;GV.fit=gvFit();GV.tw=null;gvSet(GV)}   // the window changed: a column folded, the screen turned
+    if(GV.pendF&&gdxData()){const d=GV.pendF();GV.pendF=null;if(d){GDX.sel=d;gvTo(gvAt(d.c[0],d.c[1],Math.min(GV.d,GV.fit.d/2.6)),.9);flOpen({t:'gdx',x:d})}}
+    if(GV.tw){const W=GV.tw,k=ease(clamp((now-W.t0)/W.dur,0,1));GV.e=xl(W.a.e,W.b.e,k);GV.n=xl(W.a.n,W.b.n,k);GV.d=Math.exp(xl(Math.log(W.a.d),Math.log(W.b.d),k));gvApply();if(k>=1)GV.tw=null}
+    else if(!XF.C||XF.d!==GV.d||XF.el!==GVEL)gvApply();   // something else moved the camera: put it back
+    GV.M=1;
+  }else if(GV.ph==='out'){
+    // back down the same way: the map gives way to the city as the camera comes down, then it tilts back to where it was
+    const W=GV.tw,B=GV.back,A=W.a,k=clamp((now-W.t0)/W.dur,0,1),k2=ease(clamp(k/.75,0,1)),k1=ease(clamp((k-.5)/.5,0,1));
+    XF.T=[xl(A.T[0],B.T[0],k2),xl(A.T[1],B.T[1],k2),xl(A.T[2],B.T[2],k2)];XF.d=Math.exp(xl(Math.log(A.d),Math.log(B.d),k2));
+    XF.el=xl(A.el,B.el,k1);XF.az=xl(A.az,B.az,k1);XF.C=xfMake();dirty=true;if(XR.city)XR.city.scale.z=Math.max(.002,Math.min(XR.city.scale.z,1)+(1-XR.city.scale.z)*k1);
+    const m=1-clamp(k/.4,0,1);GV.M=m*m*(3-2*m);
+    if(k>=1)gvEnd();
+  }
 }
 // the pull at a point (metres a second, towards the wells; away from the rings of districts losing share)
 function gdxPull(e,n){let fx=0,fy=0;
@@ -97,38 +220,38 @@ function gdxSpawn(p){
   const D=GDX.Dk;let tot=0;for(const d of D)tot+=Math.sqrt(d.t25);let r=Math.random()*tot,d=D[0];for(const q of D){r-=Math.sqrt(q.t25);if(r<=0){d=q;break}}
   const a=Math.random()*Math.PI*2,R=600+Math.random()*2600;p.e=d.c[0]+Math.cos(a)*R;p.n=d.c[1]+Math.sin(a)*R;p.a=-Math.random()*1.2;p.L=5+Math.random()*5;p.tr=[];return p;
 }
-// the frame
+// the frame: the whole picture (under the glass columns too), through the camera
 function gdxFrame(ts,man){
-  if(!GDX.cv||(GDX.man&&!man))return;const c=GDX.cv,x=GDX.x;
-  if(!GDX.on)return;
-  const w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
+  if(!GDX.cv||(GV.man&&!man)||!GV.ph)return;
+  gvStep();if(!GV.ph)return;
+  const c=GDX.cv,x=GDX.x,w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,window.devicePixelRatio||1);
+  const op=GV.M>=1?'':GV.M.toFixed(3);if(c.style.opacity!==op)c.style.opacity=op;
+  if(GV.M<=0||!w||!h||!XF.C)return;
   if(w!==GDX.W||h!==GDX.H||dp!==GDX.dpr){GDX.W=w;GDX.H=h;GDX.dpr=dp;c.width=Math.round(w*dp);c.height=Math.round(h*dp);GDX.k=''}
-  const el=GDX.el,lk=`${LW.l}|${LW.t}|${LW.r}|${LW.b}`;if(el._lk!==lk){el._lk=lk;Object.assign(el.style,{left:LW.l+'px',top:LW.t+'px',width:gdxW()+'px',height:gdxH()+'px'});GDX.fit=gdxFit();if(!GDX.v)GDX.v=Object.assign({},GDX.fit)}
-  if(!GDX.v){GDX.fit=gdxFit();GDX.v=Object.assign({},GDX.fit)}
-  const dt=Math.min(.05,Math.max(0,(ts-(GDX.t||ts))/1000));GDX.t=ts;const T=ts/1000,ph=isPhone();
-  x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,gdxW(),gdxH());x.clip();
-  x.fillStyle='#04060d';x.fillRect(LW.l,LW.t,gdxW(),gdxH());
-  if(GDX.st!==2){x.fillStyle='rgba(226,232,255,.6)';x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(GDX.st<0?'The map could not load':'Loading the map of Dubai…',LW.l+gdxW()/2,LW.t+gdxH()/2);x.restore();return}
+  gdxView();
+  const dt=Math.min(.05,Math.max(0,(ts-(GDX.t||ts))/1000));GDX.t=ts;const T=ts/1000,ph=isPhone(),out=(X,Y,R)=>X<-R||X>w+R||Y<-R||Y>h+R;
+  x.setTransform(dp,0,0,dp,0,0);x.save();x.fillStyle='#04060d';x.fillRect(0,0,w,h);
+  if(GDX.st!==2){const [wx,wy]=gvWin();x.fillStyle='rgba(226,232,255,.6)';x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(GDX.st<0?'The map could not load':'Loading the map of Dubai…',wx,wy);x.restore();return}
   const D=gdxData(),P=gdxPaths(),v=GDX.v,s=v.s;GDX.Dk=D.filter(d=>d.k);
   // the ground: the grid, bent towards the wells (recomputed when the view moves)
-  if(GDX.k!==`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`){GDX.k=`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(6)}|${w}|${h}`;GDX.grid=gdxGrid()}
+  const gk=`${v.e.toFixed(1)}|${v.n.toFixed(1)}|${s.toFixed(7)}|${w}|${h}|${GDX.ax.toFixed(1)}|${GDX.ay.toFixed(1)}`;if(GDX.k!==gk){GDX.k=gk;GDX.grid=gdxGrid()}
   x.lineCap='round';x.lineJoin='round';
   for(let b=0;b<5;b++){x.strokeStyle=`rgba(${GDXC[b]},${(.075+.08*b).toFixed(3)})`;x.lineWidth=.6+.3*b;x.stroke(GDX.grid[b])}
   // the base map through the view's transform: coast, big roads, the metro (transport in thin neutral lines; the Blue Line dashed until it opens)
-  x.save();x.setTransform(dp*s,0,0,-dp*s,dp*(LW.l+gdxW()/2-v.e*s),dp*(LW.t+gdxH()/2+v.n*s));
+  x.save();x.setTransform(dp*s,0,0,-dp*s,dp*(GDX.ax-v.e*s),dp*(GDX.ay+v.n*s));
   x.lineWidth=1.1/s;x.strokeStyle='rgba(120,150,190,.42)';x.stroke(P.coast);
   x.lineWidth=.9/s;x.strokeStyle='rgba(150,160,178,.16)';x.stroke(P.roads);
   x.lineWidth=1.4/s;x.strokeStyle='rgba(200,210,224,.34)';x.stroke(P.mt);
   x.setLineDash([5/s,4/s]);x.strokeStyle=`rgba(200,210,224,${S.t>=BLUE?.34:.26})`;x.stroke(P.mtc);x.setLineDash([]);
   x.lineWidth=.8/s;for(const d of D){if(d.poly==null)continue;const on=GDX.sel===d||GDX.hov===d;x.strokeStyle=on?'rgba(221,214,254,.75)':'rgba(255,255,255,.045)';if(on)x.lineWidth=1.6/s;x.stroke(P.poly[d.poly]);if(on)x.lineWidth=.8/s}
   x.restore();
-  if(s>.004){x.fillStyle='rgba(200,210,224,.4)';for(const st of P.st){const X=gdxX(st[0]),Y=gdxY(st[1]);if(X<LW.l||X>LW.r||Y<LW.t||Y>LW.b)continue;x.beginPath();x.arc(X,Y,s>.02?2.2:1.4,0,Math.PI*2);x.fill()}}
+  if(s>.004){x.fillStyle='rgba(200,210,224,.4)';for(const st of P.st){const X=gdxX(st[0]),Y=gdxY(st[1]);if(out(X,Y,0))continue;x.beginPath();x.arc(X,Y,s>.02?2.2:1.4,0,Math.PI*2);x.fill()}}
   // the rings: districts losing share send slow ripples out
   x.globalCompositeOperation='lighter';
-  for(const d of GDX.Dk){if(d.s>=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
+  for(const d of GDX.Dk){if(d.s>=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(out(X,Y,R))continue;
     for(let k=0;k<2;k++){const u=GDX.rm?.4+k*.3:(((T/4.4)+k/2+d.c[0]*1e-4)%1+1)%1,r=R*(.25+.85*u),a=-d.s*.42*(1-u)*(1-u);if(a<.01)continue;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.strokeStyle=`rgba(190,200,215,${a.toFixed(3)})`;x.lineWidth=1;x.stroke()}}
   // the wells: closing rings and a light at the bottom
-  for(const d of GDX.Dk){if(d.s<=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
+  for(const d of GDX.Dk){if(d.s<=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(out(X,Y,R))continue;
     const pu=GDX.rm?1:.85+.15*Math.sin(T*1.2+d.c[0]*3e-4);
     for(const [f,a] of [[.95,.1],[.62,.17],[.36,.26]]){x.beginPath();x.arc(X,Y,R*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<.5?4:f<.8?2:0]},${(a*(.4+.6*d.s)).toFixed(3)})`;x.lineWidth=f<.5?1.4:1;x.stroke()}
     const g=x.createRadialGradient(X,Y,0,X,Y,R*.55);g.addColorStop(0,`rgba(255,255,255,${(.8*d.s*pu).toFixed(3)})`);g.addColorStop(.25,`rgba(221,214,254,${(.5*d.s*pu).toFixed(3)})`);g.addColorStop(.6,`rgba(139,92,246,${(.2*d.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
@@ -140,7 +263,7 @@ function gdxFrame(ts,man){
       x.beginPath();x.moveTo(gdxX(p.tr[0][0]),gdxY(p.tr[0][1]));for(let i=1;i<p.tr.length;i++)x.lineTo(gdxX(p.tr[i][0]),gdxY(p.tr[i][1]));x.lineTo(gdxX(p.e),gdxY(p.n));
       x.strokeStyle=`rgba(${GDXC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1+1.1*f;x.stroke()}}
   // close in on Creek Harbour: the island's projects as wells of their own
-  GDX.isl=null;if(s>.09){const R=engGravity(),L=[];for(const r of R){const p=r.p,X=gdxX(p.e),Y=gdxY(p.nn);if(X<LW.l||X>LW.r||Y<LW.t||Y>LW.b)continue;L.push({n:r.n,e:p.e,n2:p.nn,o:r,X,Y})}
+  GDX.isl=null;if(s>.09){const R=engGravity(),L=[];for(const r of R){const p=r.p,X=gdxX(p.e),Y=gdxY(p.nn);if(out(X,Y,0))continue;L.push({n:r.n,e:p.e,n2:p.nn,o:r,X,Y})}
     GDX.isl=L.map(q=>({n:q.n,e:q.e,nn:q.n2,o:q.o,X:q.X,Y:q.Y}));
     for(const q of GDX.isl){const gv=(q.o.g.v||0)/10,r=Math.max(5,(30+60*gv)*s);
       for(const f of [1,.55]){x.beginPath();x.arc(q.X,q.Y,r*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<1?4:1]},${(.25+.5*gv).toFixed(3)})`;x.lineWidth=1;x.stroke()}
@@ -159,8 +282,8 @@ function gdxStep(p,dt){
 }
 // the grid: about 46 px a cell on the screen, each crossing pulled towards the wells (in screen space, by depth bands)
 function gdxGrid(){
-  const v=GDX.v,s=v.s,B=[0,1,2,3,4].map(()=>new Path2D()),cell=46,st=cell/s,w=gdxW(),h=gdxH();
-  const e0=gdxE(LW.l)-st,e1=gdxE(LW.r)+st,n0=gdxN(LW.b)-st,n1=gdxN(LW.t)+st,W=GDX.Dk.filter(d=>d.s>0);
+  const v=GDX.v,s=v.s,B=[0,1,2,3,4].map(()=>new Path2D()),cell=46,st=cell/s;
+  const e0=gdxE(0)-st,e1=gdxE(GDX.W)+st,n0=gdxN(GDX.H)-st,n1=gdxN(0)+st,W=GDX.Dk.filter(d=>d.s>0);
   const disp=(e,n)=>{let dx=0,dy=0,dep=0;for(const d of W){const ax=d.c[0]-e,ay=d.c[1]-n,r=Math.hypot(ax,ay)||1,u=r/d.R;if(u>3)continue;const g=u*Math.exp(-u*u)*2.3,A=.42*d.R*Math.pow(d.s,.6);dx+=ax/r*A*g;dy+=ay/r*A*g;dep=Math.max(dep,d.s*Math.exp(-u*u))}return [e+dx,n+dy,dep]};
   const line=(ax,ay,bx,by)=>{const L=Math.hypot(bx-ax,by-ay),k=Math.max(2,Math.ceil(L*s/12));let pv=null;
     for(let i=0;i<=k;i++){const [e,n,dep]=disp(ax+(bx-ax)*i/k,ay+(by-ay)*i/k),X=gdxX(e),Y=gdxY(n);
@@ -251,7 +374,19 @@ function gdxStory(k){
   return {gdx:D.length?d:null,at:()=>PI.unit.p,col:k==='gx3'?'#b8c4d4':home?'#f5c96b':'#c4b5fd',t:`${k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow'} · ${d.nm} · ${v}`,
     s:`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025`,h:k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow',v,s2:`${d.nm} · its share of Dubai's deals`}
 }
-function gdxFocus(d){if(!GDX.v)return;GDX.sel=d;GDX.v.e=d.c[0];GDX.v.n=d.c[1];GDX.v.s=Math.max(GDX.v.s,GDX.fit?GDX.fit.s*2.2:.02);GDX.k=''}
-// the Gravity card's districts: tap one to find it on the map (and open its card)
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-gdxd]');if(!r)return;const D=gdxData();if(!D)return;
-  const d=D.find(x=>x.en===r.dataset.gdxd);if(d&&GDX.on){gdxFocus(d);flOpen({t:'gdx',x:d})}});
+// the Gravity card's districts: tap one to go there in Gravity (it opens if it is off) and open its card
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-gdxd]');if(!r)return;const en=r.dataset.gdxd,D=gdxData(),d=D&&D.find(x=>x.en===en);
+  if(d){gvFocus(d);flOpen({t:'gdx',x:d})}else gvPend(()=>(GDX.D||[]).find(x=>x.en===en))});
+// tests: step Gravity by hand (a recording on a slow machine still plays at an even frame rate), read its state, set the view
+if(window.__lens){
+  window.__lens.gv=(on,ms)=>{GV.man=!!on;if(on&&ms){GV.tt=(GV.tt||performance.now()/1000)+ms/1000;gdxFrame(GV.tt*1000,true)}else if(!on)GV.tt=0;return {ph:GV.ph,M:GV.M,st:GDX.st,pts:GDX.pts.length}};
+  window.__lens.gdx=()=>{const top=(GDX.D||[]).filter(d=>d.k).sort((a,b)=>b.ex-a.ex),C=XF.C,pc=(e,n)=>{if(!C)return null;const p=prj(C,[...w2s(e,n),0]);return p.front?[p.X,p.Y]:null};
+    const al=top[0]&&C&&GV.ph==='on'?(()=>{const p=pc(top[0].c[0],top[0].c[1]);return p?[+(gdxX(top[0].c[0])-p[0]).toFixed(2),+(gdxY(top[0].c[1])-p[1]).toFixed(2)]:null})():null;
+    const nu=C&&GV.ph==='on'?(()=>{const a=pc(GV.e,GV.n),b=pc(GV.e,GV.n+1000);return a&&b?[+(b[0]-a[0]).toFixed(2),+(b[1]-a[1]).toFixed(2)]:null})():null;
+    return {on:!!GV.ph,ph:GV.ph,want:GV.want,M:+GV.M.toFixed(3),st:GDX.st,v:GDX.v,fit:GV.fit,d:GV.d,cam:C?{z:+C.z.toFixed(0),el:+XF.el.toFixed(4),az:+XF.az.toFixed(4)}:null,align:al,north1km:nu,
+      n:GDX.D?GDX.D.length:0,top:top.slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),low:top.slice(-4).reverse().map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,
+      sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,xr:{P:+XR.P.toFixed(3),want:XR.want,hid:XR.cv?XR.cv.style.visibility:null},mood:typeof v2NavMode==='function'?v2NavMode():null,cls:document.body.classList.contains('gvm'),
+      unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}};
+  window.__lens.gdxView=o=>{if(GV.ph!=='on')return false;GV.tw=null;gvSet(o.s?gvAt(o.e,o.n,gvFoc()/(o.s*SCL)):Object.assign({e:GV.e,n:GV.n,d:GV.d},o));return true};
+  window.__lens.gdxXY=(e,n)=>[gdxX(e),gdxY(n)];
+}

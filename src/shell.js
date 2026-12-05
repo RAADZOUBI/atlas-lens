@@ -46,7 +46,7 @@ function v2Init(){
   const pm=v2el('div','v2pm','gl br');pm.hidden=true;pm.setAttribute('role','menu');pm.setAttribute('aria-label','Places');app.append(pm);
   app.append(v2el('div','v2t','','<p id="v2tn"></p><p id="v2ts"></p>'));
   const co=v2el('div','v2co','',[1,2,3].map(()=>'<div class="v2cl" hidden></div>').join(''));co.setAttribute('aria-label','The story on the map');app.append(co);
-  const moods=`<span class="v2ml">Mood</span>${v2btn('data-v2mood="real" aria-pressed="true" title="The photo: the film or the live map"','Real')}${v2btn('data-v2mood="xray" aria-pressed="false" title="X-ray: the city as data (X)"','X-ray')}${v2btn('data-v2mood="bones" aria-pressed="false" title="Bones: the city as a white model (B)"','Bones')}`;
+  const moods=`<span class="v2ml">Mood</span>${v2btn('data-v2mood="real" aria-pressed="true" title="The photo: the film or the live map"','Real')}${v2btn('data-v2mood="xray" aria-pressed="false" title="X-ray: the city as data (X)"','X-ray')}${v2btn('data-v2mood="bones" aria-pressed="false" title="Bones: the city as a white model (B)"','Bones')}${v2btn('data-v2mood="gravity" aria-pressed="false" title="Gravity: where money is moving across Dubai, from above (G)"','Gravity')}`;
   const mp=v2el('div','v2moodp','v2mood',moods);mp.setAttribute('role','group');mp.setAttribute('aria-label','Mood');top.append(mp);   // phone: in the header
   // the lens row: search, the six lenses and the number tiles, the layer and data drawers
   const sr=v2el('div','v2srch');sr.append($('#layers .srch'));app.append(sr);
@@ -80,7 +80,7 @@ function v2Init(){
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
   if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
-  if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
+  if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:{v:f(E.atlas.v),v0:f(E.atlas.v0),conf:E.atlas.conf,n:E.atlas.n,N:E.atlas.N},asset:eo(E.sc.asset),life:eo(E.sc.life),pulse:eo(E.sc.pulse),alpha:eo(E.sc.alpha),gravity:eo(E.gravity)},
     grav:engGravity().map(x=>[x.n,f(x.g.v0),x.g.conf,x.rk]),
     units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)]),
@@ -123,13 +123,15 @@ function v2Drawer(k){
 // ---- the mood: Real, X-ray or Bones, through the same switches as the keys X and B ----
 function v2Mood(){
   if(!v2On())return;
-  const m=bnOn()?'bones':XR.want?'xray':'real';
+  const m=GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real';
   for(const b of document.querySelectorAll('[data-v2mood]')){const k=b.dataset.v2mood;b.setAttribute('aria-pressed',k===m?'true':'false');
-    b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy));b.disabled=(k==='xray'&&!!XR.err)||(k==='bones'&&!!BN.err)}
+    b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy)||(k==='gravity'&&!!GV&&GV.ph==='wait'));b.disabled=((k==='xray'||k==='gravity')&&!!XR.err)||(k==='bones'&&!!BN.err)}
   document.body.classList.toggle('v2real',m==='real');
   V2.nvk='';if(S.cam)v2Nav(S.cam);
 }
 function v2SetMood(m){
+  if(m==='gravity'){if(!GV.want)gvToggle(true);return}   // Gravity (gdx.js): the camera rises over Dubai; any other mood brings it down
+  if(GV&&GV.ph){if(GV.want)gvToggle(false,m);else GV.next=m;return}
   const x=$('#xrB'),b=$('#bnB'),xp=XR.want&&!BN.want,bp=bnOn();
   if(m==='real'){if(bp)b.click();else if(XR.want)x.click()}
   else if(m==='xray'){if(!xp)x.click()}
@@ -882,11 +884,11 @@ function v2NavInit(){
     b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd')+
     b('focus','Focus: fold both columns, the map takes the screen','nvf',`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI.focus}</svg><span>Focus</span>`));
   nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
-  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
+  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out. Gravity stays flat: drag to move, pinch or + and − to zoom.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
   h.hidden=true;h.setAttribute('role','note');app.append(h);
   const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
 }
-const v2NavMode=()=>bnOn()?'bones':XR.want?'xray':'real';
+const v2NavMode=()=>GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real';
 function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
 function v2NavDo(k){
   if(typeof gdxNav==='function'&&gdxNav(k))return;   // the Gravity map takes + / - / home while it is open
@@ -918,17 +920,20 @@ function v2Nav(C){
   if(!v2On()||!C)return;const nv=$('#v2nav');if(!nv)return;
   const hd=norm(C.hd);
   if(V2.nvhd==null||Math.abs(hd-V2.nvhd)>.25){V2.nvhd=hd;$('#v2nvn').setAttribute('transform',`rotate(${(-hd).toFixed(1)})`);$('#v2nvr').innerHTML=`<b>${Math.round(hd)%360}°</b><small>${card(hd)}</small>`}
-  const m=v2NavMode(),free=m!=='real',lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
-  const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  const m=v2NavMode(),gv=m==='gravity',free=m!=='real'&&!gv,lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
+  // Gravity: zoom, all of Dubai (the compass), 4503's island (the house), 2D held, focus; the camera's other tools stay with X-ray and Bones
+  const g0=GV||{},gF=g0.fit,gin=gv&&(g0.ph!=='on'||!gF||g0.d<=gF.d/59.5),gout=gv&&(g0.ph!=='on'||!gF||g0.d>=gF.d/.705);
+  const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo,gin,gout,g0.ph].join('|');if(V2.nvk===key)return;V2.nvk=key;
   nv.dataset.mode=m;
   for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv,cam=NVCAM.includes(k);
     // Real shows only what works there: zoom, 4503, measure, focus; the compass stays as a reading (a tap says where the camera tools are)
-    bt.classList.toggle('nvx',!free&&cam&&k!=='north');
-    const off=cam?(free&&(!lv||(k==='back'&&!XF.C))):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
+    bt.classList.toggle('nvx',gv?(cam&&k!=='north'&&k!=='d2'&&k!=='dim')||k==='meas':!free&&cam&&k!=='north');
+    const off=gv?(k==='in'?gin:k==='out'?gout:g0.ph!=='on'&&k!=='focus'):cam?(free&&(!lv||(k==='back'&&!XF.C))):(k==='in'||k==='out')?(free?!lv:(k==='in'?j>=TOP:j<=0)):false;
     bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
-    const pr=k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:k==='focus'?fo:null;
+    if(k==='north'){const t=gv?'All of Dubai':'Compass: turn north up';if(bt.title!==t){bt.title=t;bt.setAttribute('aria-label',t)}}
+    const pr=gv&&(k==='d2'||k==='dim')?true:k==='hand'?free&&XF.tool!=='rot':k==='rot'?free&&XF.tool==='rot':k==='d2'?free&&two:k==='d3'?free&&!two:k==='spin'?!!XF.spin:k==='meas'?!!S.meas.on:k==='focus'?fo:null;
     if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false');
-    if(k==='dim'){const t=free&&two?'3D':'2D';if(bt.textContent!==t){const l=t==='2D'?'2D: look straight down':'3D: look across';bt.textContent=t;bt.title=l;bt.setAttribute('aria-label',l)}}}
+    if(k==='dim'){const t=gv?'2D':free&&two?'3D':'2D';if(bt.textContent!==t){const l=t==='2D'?'2D: look straight down':'3D: look across';bt.textContent=t;bt.title=l;bt.setAttribute('aria-label',l)}}}
   const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;
 }
 // what the corner map and the tool bar cover on the picture: the callouts, the tags and the buyer's marks keep clear of it

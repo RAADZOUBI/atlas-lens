@@ -269,7 +269,7 @@ function xrCam(C){
 }
 function xrFrame(ts){
   const now=window.__xrT!=null?window.__xrT:performance.now()/1000,dt=Math.min(.1,now-(XR.tl||now));XR.tl=now;   // __xrT: tests pin the clock
-  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*XRK:-dt*XRK2),0,1);   // __xrHold: tests pin the switch
+  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*(XR.kf||XRK):-dt*XRK2),0,1);   // kf: Gravity covers the photo faster   // __xrHold: tests pin the switch
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
@@ -280,7 +280,9 @@ function xrFrame(ts){
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
   const C=S.cam;if(!C)return;xrCam(C);
-  const m=bnStep(dt),ov=m>=1&&bnXL();   // Bones (bones.js) fades over X-ray; with X-ray's layers on, they are drawn over Bones in ink
+  const m=bnStep(dt),ov=m>=1&&bnXL();
+  const gh=!!(GV&&GV.ph&&GV.M>=1);if(gh!==!!XR.gh){XR.gh=gh;XR.cv.style.visibility=gh?'hidden':'';if(BN.cv)BN.cv.style.visibility=gh?'hidden':''}
+  if(gh)return;   // Gravity's map (gdx.js) covers the whole picture: X-ray rests under it   // Bones (bones.js) fades over X-ray; with X-ray's layers on, they are drawn over Bones in ink
   XR.cv.style.opacity=ov?'':m>0?(1-m).toFixed(3):'';if(ov!==XR.ov){XR.ov=ov;b.toggle('xov',ov)}
   if(m<1||ov){if(ov)xrInk(true);XR.comp.render();if(ov)xrInk(false)}
   if(m>0)bnRender(C,now);

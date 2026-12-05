@@ -376,14 +376,14 @@ function flDrawTw(C,P,B,j){
   for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
 }
 const flGlyphTower=c=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none" stroke="${c}"><path d="M14 42V9l8-4 6 4v33" stroke-width="1.6"/><path d="M18 14h6M18 19h6M18 24h6M18 29h6M18 34h6" stroke-width="1.2" stroke-opacity=".7"/><path d="M6 42h30" stroke-width="1.6"/></svg>`;
-// ---------- Gravity (Raed, 5 Dec 2026): first drawn as wells in the film; then (same day) "it should only be on 2D top view, because it
-// should show full Dubai gravity": the Growth lens's Gravity switch now opens the map of Dubai from above (gdx.js). ----------
+// ---------- Gravity (Raed, 5 Dec 2026): first drawn as wells in the film; then a map of Dubai from above; then "this should be a mood like
+// X-ray and Bones" (gdx.js). The Growth lens's Gravity switch is the mood's switch; its story points and cards take you there. ----------
 // why a project pulls: its two strongest signals, in words
 function gvWhy(x){
   const p=x.p,t={spd:`${p.mo.toFixed(1)} sales a month`,cap:`AED ${Math.round(p.val/1e6)}M committed`,inf:`Blue Line ${p.min} min`,hnd:engHnd(p).raw.split(' · ')[0]};
   return x.g.sig.filter(g=>g.v!=null&&t[g.k]).sort((a,b)=>b.w*b.v-a.w*a.v).slice(0,2).map(g=>t[g.k]).join(' · ');
 }
-function flDrawGv(C,P,B){gdxSet(!!(P&&P.grav))}
+function flDrawGv(){}   // Gravity draws itself as a mood (gdx.js)
 const flGlyphGrav=()=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none"><path d="M3 18c8 0 10 2 13 9s3 9 5 9 2-2 5-9 5-9 13-9" stroke="#c4b5fd" stroke-width="1.4"/><path d="M3 12c9 0 12 2 15 7m6 0c3-5 6-7 15-7" stroke="#e2e8ff" stroke-opacity=".5" stroke-width="1"/><circle cx="21" cy="34" r="3.2" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#a78bfa" fill-opacity=".3"/></svg>`;
 const FLGVI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="gw" d="M1 9c5 0 6 1 8 5s2 5 3 5 1-1 3-5 3-5 8-5"></path><circle class="gc" cx="12" cy="17" r="2.2"></circle></svg>';
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
@@ -805,7 +805,7 @@ const flTapIs=(d,t,o)=>!!d&&d.t===t&&(d.p===o||d.x===o||d.s===o);
 function flStoryCard(i){
   const P=flPlan(),F=P&&flSel(P),f=F&&F.focus[i];if(!f)return null;const L=flPx()||[];
   if(f.p)return {t:'place',p:f.p,k:f.k,dr:f.dr,fi:i,m:'v2sc_life'};
-  if(f.x&&/^gx/.test(f.x)){const c=gdxStory(f.x);if(c&&c.gdx){gdxFocus(c.gdx);return {t:'gdx',x:c.gdx}}return null}
+  if(f.x&&/^gx/.test(f.x)){const k=f.x,c=gdxStory(k);if(c&&c.gdx){gvFocus(c.gdx);return {t:'gdx',x:c.gdx}}gvPend(()=>{const q=gdxStory(k);return q&&q.gdx});return null}
   if(f.px||f.yl){const x=L.find(x=>x.isl);return x?{t:f.px?'dist':'yld',x}:null}
   if(f.m){const B=flBl(),s=B&&(B.st.find(s=>s.n==='Dubai Festival City')||B.st[0]);return s?{t:'stn',s}:null}
   if(f.sw){const W=flWave();return W?{t:'site',s:W.s}:null}
@@ -848,7 +848,7 @@ const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; t
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
-  const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:P.grav,lab:'Gravity, where money is going',ic:FLGVI,n:'Gravity · where money is going',m:'22 projects'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
+  const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:!!(GV&&GV.want),lab:'Gravity mood, where money is moving across Dubai',ic:FLGVI,n:'Gravity · where money is moving',m:'all Dubai'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
   if(gvr)R.push(gvr);
   if(P0.price)R.push({id:'price',on:P.price,lab:'Price against Creek Harbour',n:'Price against Creek Harbour',m:'AED/ft²',x:flLegend()});
   if(P0.chg)R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true">▼▲</span>',n:'Change since spring',m:'%'});
@@ -866,7 +866,7 @@ function flRows(P0,P,A,cnt){
   return R;
 }
 const FLLT={value:'Price, change and yield come first; places stay faint.',access:'The metro, walks and drives come first; places stay faint.',living:'Schools, health and daily life come first.',
-  light:'The sun, the view from level 45 and the air come first.',growth:'Gravity comes first: where committed money is going, and the new station\'s pull; new towers by handover year under the film.',home:'Your floor, your view and the distances come first.'};
+  light:'The sun, the view from level 45 and the air come first.',growth:'Gravity comes first: switch it on and the camera rises over Dubai to show where money is moving. New towers by handover year sit under the film.',home:'Your floor, your view and the distances come first.'};
 function flPanel(j){
   if(!FLREADY||!flStop(j))return '';
   const P0=flPlan0(),P=flPlan(),A=V2.af||{},U={enduser:'Live in',yield:'Rent out',investor:'Grow my money',flipper:'Sell before handover'};flSel(P);
@@ -902,6 +902,7 @@ function flPhone(j){
 }
 // a switch: lit or faint (a kind of place, or the rest together), a layer on or off; back to the buyer's own plan drops the change
 function flToggle(id){
+  if(id==='grav'){v2SetMood(GV.want?(GV.from||'real'):'gravity');return}   // the Gravity switch is the mood's
   const P0=flPlan0(),P=flPlan();if(!P0)return;
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
@@ -933,12 +934,7 @@ function flInit(){
   g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gg,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
-// tests: step the Gravity map by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
-if(window.__lens){window.__lens.gv=(on,ms)=>{GDX.man=!!on;if(on&&ms){GDX.tt=(GDX.tt||performance.now())+ms;gdxFrame(GDX.tt,true)}else if(!on)GDX.tt=0;return {on:GDX.on,st:GDX.st,pts:GDX.pts.length}};
-  window.__lens.gdx=()=>({on:GDX.on,st:GDX.st,v:GDX.v,fit:GDX.fit,n:GDX.D?GDX.D.length:0,top:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>b.ex-a.ex).slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),
-    low:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>a.ex-b.ex).slice(0,4).map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,
-    unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}),
-  window.__lens.gdxView=o=>{Object.assign(GDX.v,o);GDX.k=''};window.__lens.gdxXY=(e,n)=>[gdxX(e),gdxY(n)]}
+// (Gravity's test hooks live in gdx.js)
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   lens:V2.lens,focus:FL.focus.map(f=>f.x?f.x:f.m?'metro':f.px?'price':f.sw?'supply':f.yl?'yield':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),

@@ -963,7 +963,7 @@ function preseek(){const o=active==='in'?vout:vin;if(o.readyState>=1)o.currentTi
 function start(v){const p=v.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&flying&&target>=0)jump(target)})}
 function stamp(j){try{history.replaceState(null,'','#'+L[j].id)}catch(e){}}
 function go(j,o={}){
-  if(!ready)return;warmOut();
+  if(!ready)return;if(gvGo(j,o))return;warmOut();
   if((XF.C||XF.anim)&&!o.xf){xfBack(cur,()=>go(j,Object.assign({},o,{xf:1})));return}
   j=clamp(j,0,TOP);
   if(reduce||o.jump)return jump(j);
@@ -1159,6 +1159,7 @@ addEventListener('keydown',e=>{
   if(!roadEl.hidden){if(e.key==='Escape'){e.preventDefault();road(false)}return}
   if(TW.on){if(!e.metaKey&&!e.ctrlKey&&!e.altKey)twKey(e);return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches('input'))return;
+  if(gvKey(e)){e.preventDefault();return}   // Gravity (gdx.js): G, and the map's own keys while it is on
   const k=e.key;if((k===' '||k==='Enter')&&e.target.closest('button'))return;
   if((k===' '||k==='Enter')&&e.target.closest('[role="button"]')){e.preventDefault();e.target.closest('[role="button"]').click();return}
   let j=null;
