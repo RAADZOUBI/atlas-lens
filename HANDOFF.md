@@ -658,6 +658,18 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 22:00): Projects, on `layers` (7222b73 → 34ac568), not live.** Raed: a Projects lens on the right with a switch
+on top; areas from the top, projects when zoomed in, then buildings, then units; the number moves from the Atlas score to the unit
+price. His choices: photos = map snapshots; scores = the lens's own + DEMO. Built (shell.js `v2Proj`, `v2PjItems`, `v2PjShots`,
+`v2PjMark`; engine.js `engMarketOf`): a "4503 | Projects" switch tops `#v2R` (localStorage `atlasLens.rp`); the list follows the
+level: Dubai → 12 areas (Creek Harbour = the average Market Atlas of the island's 22; others DEMO, listed under a DEMO line);
+Creek Harbour → the 22 island projects (Market Atlas, confidence); Creek Waters → its two towers; the tower → homes by bedrooms
+(CW2 Jan–Oct 2026 medians); level 45 → its eight homes (4503 from sales; the rest size × the tower's median AED/ft², estimate).
+Pictures: crops of the film's frame at the stop (`v2PjCrop`), a floor plan for homes, an area's outline where the film can't show
+it; none in Live or the free camera. A path back up (`data-v2pgo`); a card goes down a level where the lens has it, else marks the
+place on the map with its name and number (`.v2pmk`, also on hover). Gold = 4503's line. Phone: switch and list at order 4.
+Test: sandbox `tpj.js` / `tpj2.js`.
+
 **LIVE (5 Dec, 20:10): main = 0a71b23, published to https://atlas-lens.replit.app.** Raed: "put it alive". Live now: the UX
 review fixes 1–8, Gravity over the years, the engine weights (v2 spec), the layer style. Checked live on phone and desktop: the new
 code is served, the welcome shows once, the questions step through, the phone order holds, no page errors.
