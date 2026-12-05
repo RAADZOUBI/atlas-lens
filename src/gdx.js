@@ -170,7 +170,8 @@ function gdxGrid(){
 }
 // what the names must keep clear of: the key, the hint line, the map tools
 function gdxObst(ph){const B=[{x:LW.l+12,y:LW.b-12-(ph?30:84),w:ph?250:390,h:ph?30:84}];if(!ph&&!GDX.used)B.push({x:LW.l+8,y:LW.t+8,w:400,h:18});
-  const nv=$('#v2nav');if(nv&&nv.offsetParent){const r=nv.getBoundingClientRect(),a=$('#app').getBoundingClientRect();B.push({x:r.left-a.left-6,y:r.top-a.top-6,w:r.width+12,h:r.height+12})}return B}
+  const nv=$('#v2nav');if(nv&&nv.getClientRects().length){const r=nv.getBoundingClientRect(),a=GDX.cv.getBoundingClientRect();B.push({x:r.left-a.left-6,y:r.top-a.top-6,w:r.width+12,h:r.height+12})}
+  if(GDX.sbr)B.push(GDX.sbr);return B}
 // names: the strongest pulls in view, then the biggest losses, then the one tapped or under the pointer; chips never overlap
 function gdxLabels(x,ph){
   const B=gdxObst(ph),L=[],inV=d=>{const X=gdxX(d.c[0]),Y=gdxY(d.c[1]);return X>LW.l+8&&X<LW.r-8&&Y>LW.t+8&&Y<LW.b-8};
@@ -211,12 +212,15 @@ function gdxKey(x,ph){
       x.font=fS;x.fillStyle='#ddd6fe';x.fillText('gaining share',l+pad+24,y);
       const c2=l+pad+148;x.strokeStyle='rgba(190,200,215,.55)';x.beginPath();x.arc(c2,cy,7,0,Math.PI*2);x.stroke();x.beginPath();x.arc(c2,cy,3.5,0,Math.PI*2);x.stroke();
       x.fillStyle='#b8c4d4';x.fillText('losing share · size = deals',c2+14,y);y+=16}}
-  // the scale, bottom right (left of the map tools when they sit there)
-  const nv=$('#v2nav'),ar=$('#app').getBoundingClientRect(),nr=nv&&nv.offsetParent?nv.getBoundingClientRect():null,sy0=LW.b-18,
-    rx=nr&&nr.left-ar.left<LW.r&&nr.bottom-ar.top>sy0-16&&nr.top-ar.top<sy0+4?Math.min(LW.r,nr.left-ar.left)-12:LW.r-24;
-  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=(ph?40:70))||20,Lp=km*1000*GDX.v.s,sx=Math.max(l+W+16,rx-Lp),sy=sy0;
+  // the scale: bottom right, clear of the key and the map tools; top left on a phone, or when the bottom has no room
+  const cr=GDX.cv.getBoundingClientRect(),nv=$('#v2nav'),nr=nv&&nv.getClientRects().length?nv.getBoundingClientRect():null,sy0=LW.b-18,
+    rx=nr&&nr.left-cr.left<LW.r&&nr.bottom-cr.top>sy0-16&&nr.top-cr.top<sy0+4?Math.min(LW.r,nr.left-cr.left)-12:LW.r-24;
+  const s=GDX.v.s,MS=[20000,10000,5000,2000,1000,500,200,100,50],mn=ph?36:48,mx=ph?96:150,room=rx-(l+W+16);
+  let m=ph?0:MS.find(k=>k*s>=mn&&k*s<=Math.min(room,mx));const top=!m;
+  if(top)m=MS.find(k=>k*s>=mn&&k*s<=mx)||MS.find(k=>k*s<=mx)||50;
+  const Lp=m*s,sx=top?LW.l+14:rx-Lp,sy=top?LW.t+(ph||GDX.used?28:48):sy0;GDX.sbr=top?{x:sx-6,y:sy-20,w:Lp+12,h:26}:null;
   x.strokeStyle='rgba(226,232,255,.6)';x.lineWidth=1;x.beginPath();x.moveTo(sx,sy-4);x.lineTo(sx,sy);x.lineTo(sx+Lp,sy);x.lineTo(sx+Lp,sy-4);x.stroke();
-  x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(226,232,255,.75)';x.textAlign='center';x.fillText(`${km} KM`,sx+Lp/2,sy-6);
+  x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(226,232,255,.75)';x.textAlign='center';x.fillText(m>=1000?`${m/1000} KM`:`${m} M`,sx+Lp/2,sy-6);
   if(!ph&&!GDX.used){x.textAlign='left';x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(154,168,188,.8)';x.fillText('DRAG TO MOVE · SCROLL OR PINCH TO ZOOM · TAP AN AREA',LW.l+14,LW.t+20)}
 }
 // the district's card: its money flow, then its Gravity prediction in the contract's fields
