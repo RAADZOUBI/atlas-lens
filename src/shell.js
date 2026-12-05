@@ -123,7 +123,7 @@ function v2Drawer(k){
 // ---- the mood: Real, X-ray or Bones, through the same switches as the keys X and B ----
 function v2Mood(){
   if(!v2On())return;
-  const m=GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real';
+  const m=GV&&GV.want?'gravity':GV&&GV.ph==='out'?GV.next||'real':bnOn()?'bones':XR.want?'xray':'real';   // on the way down: the mood asked for
   for(const b of document.querySelectorAll('[data-v2mood]')){const k=b.dataset.v2mood;b.setAttribute('aria-pressed',k===m?'true':'false');
     b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy)||(k==='gravity'&&!!GV&&GV.ph==='wait'));b.disabled=((k==='xray'||k==='gravity')&&!!XR.err)||(k==='bones'&&!!BN.err)}
   document.body.classList.toggle('v2real',m==='real');
@@ -888,7 +888,7 @@ function v2NavInit(){
   h.hidden=true;h.setAttribute('role','note');app.append(h);
   const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
 }
-const v2NavMode=()=>GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real';
+const v2NavMode=()=>GV&&GV.ph?'gravity':bnOn()?'bones':XR.want?'xray':'real';   // Gravity's tools until the camera is back down
 function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
 function v2NavDo(k){
   if(typeof gdxNav==='function'&&gdxNav(k))return;   // the Gravity map takes + / - / home while it is open
