@@ -721,10 +721,10 @@ function flGlyphGauge(yv){const c=yv>=FLYREF?'#FB923C':'#A2B0C2',a=-135+270*FLYR
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><line x1="21" y1="44" x2="21" y2="34" stroke="${c}" stroke-width="1.2"></line><circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".5"></circle>`+
     `<path d="${flArc(21,20,15,-135,135)}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2.6"></path><path d="${flArc(21,20,15,-135,-135+270*Math.min(yv/10,1))}" fill="none" stroke="${c}" stroke-width="2.6"></path>`+
     `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#f5b83d" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
-function flGlyphStation(open,o){const c=open?'#3b78e7':'#6f9cf0';
+function flGlyphStation(open,o){const c=open?'#3b6bd8':'#6f9cf0';
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><path d="M1 34 41 18" stroke="${c}" stroke-width="2.2" stroke-dasharray="${open?'none':'7 4'}" fill="none"></path>`+
     (o!=null?`<polygon transform="translate(21,26)" points="${flHex(15.5)}" fill="#0a1626" stroke="${MTH[o]}" stroke-width="2.2"></polygon>`:'')+
-    `<polygon transform="translate(21,26)" points="${flHex(11)}" fill="${open?'#3b78e7':'#0a1626'}" stroke="${open?'#a9c4f5':c}" stroke-width="2.2"></polygon><g transform="translate(15.7,20.7) scale(.66)" fill="none" stroke="${open?'#fff':c}" stroke-width="1.6" stroke-linecap="round"><rect x="3.6" y="2.6" width="8.8" height="8.8" rx="2"></rect><path d="M3.6 7.1h8.8M5.6 13.6l1-2.2M10.4 13.6l-1-2.2"></path></g></svg>`}
+    `<polygon transform="translate(21,26)" points="${flHex(11)}" fill="${open?'#3b6bd8':'#0a1626'}" stroke="${open?'#a9c3ff':c}" stroke-width="2.2"></polygon><g transform="translate(15.7,20.7) scale(.66)" fill="none" stroke="${open?'#fff':c}" stroke-width="1.6" stroke-linecap="round"><rect x="3.6" y="2.6" width="8.8" height="8.8" rx="2"></rect><path d="M3.6 7.1h8.8M5.6 13.6l1-2.2M10.4 13.6l-1-2.2"></path></g></svg>`}
 function flGlyphSite(yr){const c=FLYC[yr];
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><ellipse cx="21" cy="44" rx="13" ry="3" fill="none" stroke="${c}" stroke-opacity=".5"></ellipse><line x1="21" y1="43" x2="21" y2="32" stroke="${c}" stroke-width="1.2"></line><rect x="9" y="8" width="24" height="24" rx="2.5" fill="#0a1626" stroke="${c}" stroke-width="1.7"></rect>`+
     `<g transform="translate(13.8,12.8) scale(.9)" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2.6h6V14M5 5.6h6M5 8.6h6M5 11.6h6M3 14h10"></path></g></svg>`}
@@ -776,9 +776,9 @@ function flCardHTML(d){
       flNote('DEMO yields, to add from Ejari rents and DLD sales. Creek Harbour’s 5.56% is real.'))}
   if(d.t==='stn'){const s=d.s,open=S.t>=BLUE,days=Math.abs(S.t-NOWT)<.01?daysTo(2029,9,9):Math.max(0,Math.round((BLUE-S.t)*365.25)),fr=Math.max(0,Math.min(1,(S.t-FLBL0)/(BLUE-FLBL0)));
     const H=flHome(),r=v2MetroRows().find(x=>x[0]===s.n),w=r&&r[3]?r[3]:0,dd=Math.hypot(s.x-H[0],s.y-H[1]);
-    const key=open?flBig('OPEN','SINCE 9 SEP 2029','Blue Line · RTA','#a9c4f5'):flBig(fmI(days),'DAYS TO OPENING','Opens 9 Sep 2029 · RTA','#a9c4f5')+`<i class="fpg" aria-hidden="true"><i style="width:${(fr*100).toFixed(0)}%"></i></i>`;
+    const key=open?flBig('OPEN','SINCE 9 SEP 2029','Blue Line · RTA','#a9c3ff'):flBig(fmI(days),'DAYS TO OPENING','Opens 9 Sep 2029 · RTA','#a9c3ff')+`<i class="fpg" aria-hidden="true"><i style="width:${(fr*100).toFixed(0)}%"></i></i>`;
     const body=flKv('On foot from 4503',w?`${Math.max(1,Math.round(w/80))} min · ${fmD(w)}`:`${fmD(dd)} straight line`)+flKv('Lines','Blue'+(s.o!=null?` + ${MTN[s.o].split(' ')[0]}`:''))+flAdd('Homes in 800 m','DLD')+flAdd('Prices near new stations','DLD sales');
-    return flShell('#a9c4f5',`STATION · BLUE LINE${s.o!=null?' + '+MTN[s.o].split(' ')[0].toUpperCase():''}`,s.n,flGlyphStation(open,s.o),key,body,
+    return flShell('#a9c3ff',`STATION · BLUE LINE${s.o!=null?' + '+MTN[s.o].split(' ')[0].toUpperCase():''}`,s.n,flGlyphStation(open,s.o),key,body,
       `<div class="fbr">${flBtn(d.rt?'ROUTE SHOWN':'WALK HERE','route',1)}</div>`+flNote('RTA: opening 9 Sep 2029. Walks along OpenStreetMap streets.'))}
   if(d.t==='site'){const s=d.s,done=flDone(s),c=FLYC[s.yr],win=Math.abs(flQt(s.yr,s.q)-FLHQ)<=2;
     return flShell(c,`SUPPLY · ${done?'HANDED OVER':'HANDS OVER'} ${s.yr}`,`Building site · ${fmD(s.d)} from 4503`,flGlyphSite(s.yr),flBig(`Q${s.q} ${s.yr}`,'HANDOVER','Year and quarter: DEMO',FLYT[s.yr]),

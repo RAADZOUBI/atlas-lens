@@ -1236,30 +1236,31 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2cl.cc .v2cb{background:var(--cc);color:#071019;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 12px var(--cc)}
 .v2cl.cc .v2cx{border-color:var(--cc)}.v2cl.cc .v2cx b{color:var(--cc)}
 #gflt .flu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:4.4px}
-/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge */
-#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.5px;stroke-dasharray:7 5}
+/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge.
+   Access is blue (layer style, 5 Dec): walks light blue, dashed; drives a deep-blue outline and mid-blue dashes */
+#gflt .flr{fill:none;stroke:#6f9cf0;stroke-width:1.5px;stroke-dasharray:7 5}
 #gflt .flr.r0{stroke-width:2.1px}#gflt .flr.r1{stroke-width:1.7px}
-#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.6px;stroke-dasharray:2 6}
-#gflt .flk1,#gflt .flk2{fill:none;stroke:#22c58b;stroke-linecap:round}
+#gflt .flr.dr{stroke:#3b6bd8;stroke-width:2px;stroke-dasharray:none}
+#gflt .flk1,#gflt .flk2{fill:none;stroke:#6f9cf0;stroke-linecap:round}
 #gflt .flk1{stroke-width:1px;stroke-opacity:.6}#gflt .flk2{stroke-width:1.5px;stroke-opacity:.95}
-#gflt .flk1.dr,#gflt .flk2.dr{stroke:#38e1ff}
-#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#22c58b;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#38e1ff}
+#gflt .flk1.dr,#gflt .flk2.dr{stroke:#5b86e0}
+#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#6f9cf0;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#3b6bd8;stroke-opacity:.9}
 #gflt text.flplt{font-size:9.5px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
 #gflt .flro{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flro.w{stroke:#7ff0c0;stroke-width:2.6px;stroke-dasharray:.5 5.5}
-#gflt .flro.d{stroke:#38e1ff;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
-#gflt .flwt{fill:none;stroke:#7ff0c0;stroke-width:1.1px;stroke-opacity:.65}
+#gflt .flro.w{stroke:#a9c3ff;stroke-width:2.6px;stroke-dasharray:.5 5.5}
+#gflt .flro.d{stroke:#6f9cf0;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
+#gflt .flwt{fill:none;stroke:#a9c3ff;stroke-width:1.1px;stroke-opacity:.65}
 #gflt .flro.w.sel{stroke-width:3.2px;stroke-dasharray:.5 4.6}#gflt .flro.d.sel{stroke-width:2.8px}
-body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:8px}body.xr2:not(.bn2) #gflt .flro.w.sel{stroke:#eafff6}
-#gflt .flcv{fill:none;stroke:#38e1ff;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flrb{--rc:#7ff0c0}#gflt .flrb.d{--rc:#38e1ff}
+body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:8px}body.xr2:not(.bn2) #gflt .flro.w.sel{stroke:#eef3ff}
+#gflt .flcv{fill:none;stroke:#6f9cf0;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb{--rc:#a9c3ff}#gflt .flrb.d{--rc:#6f9cf0}
 #gflt .flrb rect{fill:rgba(6,16,28,.95);stroke:var(--rc);stroke-opacity:.8;stroke-width:1px}
 #gflt .flrb g{fill:none;stroke:var(--rc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flrb text{stroke-width:0}
 #gflt .flrb .n{fill:var(--rc);font:700 16px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
 #gflt .flrb .u{fill:#8ea3b8;font-size:8.5px;letter-spacing:.1em}#gflt .flrb .u .m{fill:var(--rc)}
 #gflt text{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px;stroke-linejoin:round}
-#gflt .flrt{fill:#7ff0c0}#gflt .flrt.dr{fill:#9ff0ff}
+#gflt .flrt{fill:#a9c3ff}#gflt .flrt.dr{fill:#8fb0f5}
 /* home 4503: gold rings on the ground under the beacon */
 #gflt .flhm{fill:none;stroke:#f5b83d;stroke-width:1.2px}
 #gflt .flhm.h0{stroke-opacity:.9}#gflt .flhm.h1{stroke-opacity:.42}#gflt .flhm.h2{stroke-opacity:.2}#gflt .flhm.t{stroke-opacity:.7}
@@ -1293,17 +1294,17 @@ body.bn2 #gflt .fp .fc rect{fill:var(--pb);stroke:#fff}body.bn2 #gflt .fp .fc te
 body.v2real #gflt .flu{display:inline}
 body.v2real #gflt .fp .fu{display:inline}
 /* X-ray: a glow round heads, dials and lines */
-body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.12;stroke-width:7px}
-body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.12}
+body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#6f9cf0;stroke-opacity:.12;stroke-width:7px}
+body.xr2:not(.bn2) #gflt .flu.d{stroke:#3b6bd8;stroke-opacity:.16}
 body.xr2:not(.bn2) #gflt .fp .fo{display:inline}
 body.xr2 #gflt .fp .fb{fill:rgba(4,16,30,.78)}
 body.xr2:not(.bn2) #gflt .fp .ft{stroke-width:4px;stroke-opacity:.13}
 body.xr2 #gflt .flrp,body.xr2 #gflt .flrb rect{fill:rgba(4,14,26,.86)}
 /* Bones: a white model, so white plates, ink rims and glyphs, the kinds' darker colours */
 body.bn2 #gflt .flu{display:inline;stroke:#06101c;stroke-opacity:.5;stroke-width:4.6px}
-body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#0c8a5c}body.bn2 #gflt .flr{stroke-width:2px}
-body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#0a6fae}
-body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#0c8a5c}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#0a6fae}
+body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#2f5bc4}body.bn2 #gflt .flr{stroke-width:2px}
+body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#1d4aa8}
+body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#2f5bc4}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#1d4aa8}
 body.bn2 #gflt .flhm{stroke:#b07a10}
 body.bn2 #gflt .fp .fd,body.bn2 #gflt .fp .fp1,body.bn2 #gflt .fp .fp2{stroke:var(--pb)}
 body.bn2 #gflt .fp .fr{display:inline}body.bn2 #gflt .fp.off .fr{display:none}
@@ -1397,25 +1398,25 @@ body.xr2 #gflt .flvt .pl{fill:rgba(4,14,26,.86);stroke-opacity:.75}
 body.xr2 #gflt .flyg .gp{fill:rgba(4,16,30,.78)}
 /* transport (Map layers · 08): the Blue Line before and after it opens */
 #gflt .flbu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:6.5px;stroke-linecap:round;stroke-linejoin:round}body.v2real #gflt .flbu{display:inline}
-#gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:9px;stroke-opacity:.16;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flbg{fill:none;stroke:#3b6bd8;stroke-width:9px;stroke-opacity:.16;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linejoin:round}
 #gflt .flbx{fill:none;stroke:#6f9cf0;stroke-width:1px;stroke-opacity:.5}
-#gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3.6px;stroke-linecap:round}
-#gflt .flbx.core{stroke:#a9c4f5;stroke-opacity:.85;stroke-linecap:round}
-#gflt .flbr{fill:#3b78e7;fill-opacity:.08;stroke:#3b78e7;stroke-width:1.4px;stroke-dasharray:2 5;stroke-linecap:round}
+#gflt .flbls.open .flbd{stroke:#3b6bd8;stroke-dasharray:none;stroke-width:3.6px;stroke-linecap:round}
+#gflt .flbx.core{stroke:#a9c3ff;stroke-opacity:.85;stroke-linecap:round}
+#gflt .flbr{fill:#3b6bd8;fill-opacity:.08;stroke:#3b6bd8;stroke-width:1.4px;stroke-dasharray:2 5;stroke-linecap:round}
 #gflt .flbls.open .flbr{fill-opacity:.05}
-#gflt .flbrp{fill:rgba(6,16,28,.95);stroke:#3b78e7;stroke-opacity:.5;stroke-width:1px}
-#gflt .flbrt{fill:#a9c4f5;font-size:9px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
-#gflt .flbs .bg{fill:none;stroke:#3b78e7;stroke-width:5px;stroke-opacity:.22}
+#gflt .flbrp{fill:rgba(6,16,28,.95);stroke:#3b6bd8;stroke-opacity:.5;stroke-width:1px}
+#gflt .flbrt{fill:#a9c3ff;font-size:9px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
+#gflt .flbs .bg{fill:none;stroke:#3b6bd8;stroke-width:5px;stroke-opacity:.22}
 #gflt .flbs .rt{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-opacity:.2}
 #gflt .flbs .ra{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-linecap:round}
 #gflt .flbs .ih{fill:#0a1626;stroke-width:2.2px}
 #gflt .flbs .c{fill:#0a1626;stroke:#6f9cf0;stroke-width:2.4px}
 #gflt .flbs .tg{fill:none;stroke:#6f9cf0;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flbs.open .c{fill:#3b78e7;stroke:#a9c4f5;stroke-width:1.6px}#gflt .flbs.open .tg{stroke:#fff}
+#gflt .flbs.open .c{fill:#3b6bd8;stroke:#a9c3ff;stroke-width:1.6px}#gflt .flbs.open .tg{stroke:#fff}
 #gflt .flbs .dr{fill:rgba(6,16,28,.95);stroke:#6f9cf0;stroke-opacity:.7;stroke-width:1px}
-#gflt .flbs .dt{fill:#a9c4f5;font-size:9.5px;letter-spacing:.1em;text-anchor:middle;stroke-width:0}
-body.xr2 #gflt .flbs .c,body.xr2 #gflt .flbs .ih{fill:rgba(4,16,30,.78)}body.xr2 #gflt .flbs.open .c{fill:#3b78e7}
+#gflt .flbs .dt{fill:#a9c3ff;font-size:9.5px;letter-spacing:.1em;text-anchor:middle;stroke-width:0}
+body.xr2 #gflt .flbs .c,body.xr2 #gflt .flbs .ih{fill:rgba(4,16,30,.78)}body.xr2 #gflt .flbs.open .c{fill:#3b6bd8}
 body.xr2 #gflt .flbrp,body.xr2 #gflt .flbs .dr{fill:rgba(4,14,26,.86)}
 body.bn2 #gflt .flbg{stroke:#06101c;stroke-width:6px;stroke-opacity:.45}body.bn2 #gflt .flbd,body.bn2 #gflt .flbx{stroke:#1d4aa8}body.bn2 #gflt .flbls.open .flbd{stroke:#1d4aa8}body.bn2 #gflt .flbx.core{stroke:#fff}
 body.bn2 #gflt .flbr{fill:#1d4aa8;fill-opacity:.1;stroke:#1d4aa8}

@@ -6,7 +6,8 @@
 // Data: tools/metro (metro_data.py, OpenStreetMap Dec 2026) -> metro.json on the CDN.
 const XMT_URL=CDN+'bf5f4907-72e3-4877-88d0-f3d5db7d5bb5.json';
 const MT={st:0,d:null,tr:[],sts:[],wa:[],pl:[],en:[],lm:null,x:null,b:null,tn:[],xc:null,bc:null,bw:null,sel:-1,bsel:-2,lab:[]};
-const MTC=[[1,.3,.3],[.3,.92,.5],[.4,.64,1]],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'],MTP='#1d4aa8';   // MTP: Bones' planned outlines, dark enough to read on water too
+// Access is blue (layer style, 5 Dec): the lines in the family's three blues (Red mid, Green light, Blue deep); MTH, the RTA colours, only as dots
+const MTC=[[.435,.612,.941],[.663,.765,1],[.31,.5,.9]],MTB=['#2f5bc4','#5b86e0','#1d4aa8'],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'],MTP='#1d4aa8';   // MTP: Bones' planned outlines, dark enough to read on water too
 const MT_W=5.4,MT_D=1.7;                          // deck: width per track (two tracks side by side read as one deck), depth under the rail
 const MT_SPD=15,MT_GAP=2600,MT_CAR=17.4,MT_CARS=5,MT_MAX=900;   // trains DEMO: 54 km/h, one every 2.6 km a track, five cars of 17.4 m
 const mtOn=()=>BN_GATE;
@@ -186,7 +187,7 @@ function mtB(){
   const open=R.up.filter(r=>!r.con),deck=mtSweep(open,MT_W,MT_D);mesh(deck,white);edge(deck,.5);
   // the line's colour: a band along each side of the deck
   for(const k of [0,1,2]){const rs=open.filter(r=>r.l===k);if(!rs.length)continue;
-    const band=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bo=new T.Mesh(band,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
+    const band=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bo=new T.Mesh(band,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
     bo.frustumCulled=false;bo.userData.noAO=true;g.add(bo)}
   // pillars and entrances: white boxes with ink edges
   const B=mtB0(),w0=[1,1,1];
@@ -208,13 +209,13 @@ function mtB(){
   {const r=[];mtLandmark(r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
     const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTP),transparent:true,opacity:.95}));L.frustumCulled=false;g.add(L)}
   for(const k of [0,1,2]){const rs=R.dn.filter(r=>!r.con&&r.l===k);if(!rs.length)continue;
-    const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
     o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
   // walk areas: a wash of the line's colour, the outline in ink-colour; dotted where estimated
   for(const w of MT.wa){const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(mtFill(w),3));const k=MT.sts[w.s].l;
-    const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,transparent:true,opacity:w.m===5?.16:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
+    const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,transparent:true,opacity:w.m===5?.16:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
   for(const k of [0,1,2]){const r=[];for(const w of MT.wa)if(MT.sts[w.s].l===k)mtOutline(w,r);if(!r.length)continue;const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
-    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTH[k]),transparent:true,opacity:.85,depthWrite:false}));L.frustumCulled=false;L.renderOrder=4;g.add(L)}
+    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTB[k]),transparent:true,opacity:.85,depthWrite:false}));L.frustumCulled=false;L.renderOrder=4;g.add(L)}
   // trains: the line's colour with a white band of windows
   const cg=new T.BoxGeometry(1,1,1);cg.translate(0,0,.5);
   const cars=new T.InstancedMesh(cg,new T.MeshStandardMaterial({roughness:.5}),MT_MAX);cars.count=0;cars.frustumCulled=false;g.add(cars);MT.bc=cars;
@@ -249,7 +250,7 @@ function mtFrameB(on){
   if(MT.st===2&&!MT.b&&BN.built)mtB();
   if(!MT.b)return;const v=on&&subOn('xmetro');if(MT.b.visible!==v){MT.b.visible=v;BN.dirty=1}if(!v)return;
   const c=MT.bc,w=MT.bw,T=TW.T,col=new T.Color(),M=new T.Matrix4(),S3=new T.Vector3(),P=new T.Vector3(),Q=new T.Quaternion();
-  MT.tn.forEach(([m,l],i)=>{c.setMatrixAt(i,m);col.set(MTH[l]);c.setColorAt(i,col);m.decompose(P,Q,S3);S3.set(S3.x-1.2,S3.y+.12,1.05);P.z+=1.7;M.compose(P,Q,S3);w.setMatrixAt(i,M)});
+  MT.tn.forEach(([m,l],i)=>{c.setMatrixAt(i,m);col.set(MTB[l]);c.setColorAt(i,col);m.decompose(P,Q,S3);S3.set(S3.x-1.2,S3.y+.12,1.05);P.z+=1.7;M.compose(P,Q,S3);w.setMatrixAt(i,M)});
   c.count=w.count=MT.tn.length;c.instanceMatrix.needsUpdate=true;if(c.instanceColor)c.instanceColor.needsUpdate=true;w.instanceMatrix.needsUpdate=true;
   if(MT.bsel!==MT.sel){MT.bsel=MT.sel;for(const b of MT.bs)if(b.o.isMesh)b.o.material=b.s.i===MT.sel?MT.bsm[1]:MT.bsm[0]}
 }

@@ -164,7 +164,7 @@ function xmBuild(){
 }
 function xmGroup(id,ro){const g=new TW.T.Group();g.renderOrder=ro||0;XR.scene.add(g);XM.obj[id]=g;return g}
 
-// roads: a glowing line per road; cars as light streaks, white coming towards you, red going away (DEMO pattern)
+// roads: a glowing line per road; cars as light streaks, light blue coming towards you, deep blue going away (DEMO pattern; Access is blue)
 function xmRibbon(lines){
   const T=TW.T;let n=0;for(const l of lines)n+=Math.max(0,l.P.length-1);
   const pos=new Float32Array(n*12),aR=new Float32Array(n*16),aD=new Float32Array(n*8),aP=new Float32Array(n*16),idx=new Uint32Array(n*6);
@@ -198,9 +198,9 @@ function xmRoads(){
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
-      vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
+      vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(.663,.765,1.):vec3(.31,.5,1.);
       col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br)*mix(1.,.55,uQ);
-      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
+      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.)*(core*1.2+glow);   // the picked road: a white halo
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
     }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0},uQ:{value:LK2?1:0}}},XRV2);

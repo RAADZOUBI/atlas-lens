@@ -46,11 +46,11 @@ function xaBuild(){
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,
     {u:{uA:{value:XA.seg.map(s=>xv3(s.A))},uB:{value:XA.seg.map(s=>xv3(s.B))},uK:{value:XA.seg.map(s=>s.K)},uDataA:{value:0}}});
   const nq=new T.Mesh(new T.PlaneGeometry(44000,44000),nm);nq.position.set(ctr[0],ctr[1],1.6);nq.renderOrder=3;nq.frustumCulled=false;grp.add(nq);XA.noise=nq;
-  // the flight paths in use: dashed light in the sky (arrivals white, departures amber)
+  // the flight paths in use: dashed light in the sky (arrivals light blue, departures mid blue: Access, layer style)
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2*3),3));
   pg.setAttribute('aK',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2),1));
   const pm=xrMat(`uniform float uDataA;varying vec3 vW;varying float vK;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-      float s=step(.45,fract(length(vW.xy)/90.));vec3 c=vK>.5?vec3(1.,.72,.35):vec3(.85,.95,1.);
+      float s=step(.45,fract(length(vW.xy)/90.));vec3 c=vK>.5?vec3(.435,.612,.941):vec3(.663,.765,1.);
       gl_FragColor=vec4(xrFog(c*(.25+.5*s),vW,.5)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const pl=new T.LineSegments(pg,pm);pl.frustumCulled=false;pl.renderOrder=44;grp.add(pl);XA.paths=pl;
@@ -60,14 +60,14 @@ function xaBuild(){
   g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(N*4),4));g.instanceCount=0;
   const qm=xrMat(`uniform float uDataA;varying vec2 vQ;varying float vS;varying vec3 vW;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
-      float bl=step(.86,fract(uTime*.9+vS*.37)),ring=smoothstep(.14,0.,abs(r-.72));vec3 c=vec3(1.,.97,.9)*(smoothstep(.4,.18,r)*1.7+exp(-r*r*4.)*.3+ring*.55)+vec3(1.,.35,.3)*bl*smoothstep(.7,.3,r)*1.2;
+      float bl=step(.86,fract(uTime*.9+vS*.37)),ring=smoothstep(.14,0.,abs(r-.72));vec3 c=vec3(.75,.84,1.)*(smoothstep(.4,.18,r)*1.7+exp(-r*r*4.)*.3+ring*.55)+vec3(.35,.55,1.)*bl*smoothstep(.7,.3,r)*1.4;
       gl_FragColor=vec4(xrFog(c,vW,.35)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;uniform vec2 uVP;varying vec2 vQ;varying float vS;varying vec3 vW;
     void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float s=12.*clamp(5000./distance(aC.xyz,uCam),.9,1.8);
       c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vS=aC.w;vW=aC.xyz;gl_Position=c;}`);
   const pq=new T.Mesh(g,qm);pq.frustumCulled=false;pq.renderOrder=46;grp.add(pq);XA.planes=pq;
   const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));tg.setAttribute('aE',new T.Float32BufferAttribute(new Float32Array(N*2).map((_,i)=>i%2),1));
-  const tm=xrMat(`uniform float uDataA;varying float vE;varying vec3 vW;void main(){gl_FragColor=vec4(xrFog(vec3(.9,.95,1.)*vE*vE*.7,vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
+  const tm=xrMat(`uniform float uDataA;varying float vE;varying vec3 vW;void main(){gl_FragColor=vec4(xrFog(vec3(.663,.765,1.)*vE*vE*.7,vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
     `attribute float aE;varying float vE;varying vec3 vW;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const tl=new T.LineSegments(tg,tm);tl.frustumCulled=false;tl.renderOrder=45;grp.add(tl);XA.trail=tl;
 }

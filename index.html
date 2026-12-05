@@ -1236,30 +1236,31 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2cl.cc .v2cb{background:var(--cc);color:#071019;box-shadow:0 0 0 3px rgba(4,12,22,.55),0 0 12px var(--cc)}
 .v2cl.cc .v2cx{border-color:var(--cc)}.v2cl.cc .v2cx b{color:var(--cc)}
 #gflt .flu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:4.4px}
-/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge */
-#gflt .flr{fill:none;stroke:#22c58b;stroke-width:1.5px;stroke-dasharray:7 5}
+/* reach (design canvas, Map layers · 04): bezel rings with a tick a minute, measured routes, their minutes on a badge.
+   Access is blue (layer style, 5 Dec): walks light blue, dashed; drives a deep-blue outline and mid-blue dashes */
+#gflt .flr{fill:none;stroke:#6f9cf0;stroke-width:1.5px;stroke-dasharray:7 5}
 #gflt .flr.r0{stroke-width:2.1px}#gflt .flr.r1{stroke-width:1.7px}
-#gflt .flr.dr{stroke:#38e1ff;stroke-width:1.6px;stroke-dasharray:2 6}
-#gflt .flk1,#gflt .flk2{fill:none;stroke:#22c58b;stroke-linecap:round}
+#gflt .flr.dr{stroke:#3b6bd8;stroke-width:2px;stroke-dasharray:none}
+#gflt .flk1,#gflt .flk2{fill:none;stroke:#6f9cf0;stroke-linecap:round}
 #gflt .flk1{stroke-width:1px;stroke-opacity:.6}#gflt .flk2{stroke-width:1.5px;stroke-opacity:.95}
-#gflt .flk1.dr,#gflt .flk2.dr{stroke:#38e1ff}
-#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#22c58b;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#38e1ff}
+#gflt .flk1.dr,#gflt .flk2.dr{stroke:#5b86e0}
+#gflt .flrp{fill:rgba(6,16,28,.95);stroke:#6f9cf0;stroke-opacity:.6;stroke-width:1px}#gflt .flrp.dr{stroke:#3b6bd8;stroke-opacity:.9}
 #gflt text.flplt{font-size:9.5px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
 #gflt .flro{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flro.w{stroke:#7ff0c0;stroke-width:2.6px;stroke-dasharray:.5 5.5}
-#gflt .flro.d{stroke:#38e1ff;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
-#gflt .flwt{fill:none;stroke:#7ff0c0;stroke-width:1.1px;stroke-opacity:.65}
+#gflt .flro.w{stroke:#a9c3ff;stroke-width:2.6px;stroke-dasharray:.5 5.5}
+#gflt .flro.d{stroke:#6f9cf0;stroke-width:2.2px;stroke-dasharray:10 6;stroke-linecap:butt}
+#gflt .flwt{fill:none;stroke:#a9c3ff;stroke-width:1.1px;stroke-opacity:.65}
 #gflt .flro.w.sel{stroke-width:3.2px;stroke-dasharray:.5 4.6}#gflt .flro.d.sel{stroke-width:2.8px}
-body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:8px}body.xr2:not(.bn2) #gflt .flro.w.sel{stroke:#eafff6}
-#gflt .flcv{fill:none;stroke:#38e1ff;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flrb{--rc:#7ff0c0}#gflt .flrb.d{--rc:#38e1ff}
+body.xr2:not(.bn2) #gflt .flu.sel{stroke:#03121c;stroke-opacity:.7;stroke-width:8px}body.xr2:not(.bn2) #gflt .flro.w.sel{stroke:#eef3ff}
+#gflt .flcv{fill:none;stroke:#6f9cf0;stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flrb{--rc:#a9c3ff}#gflt .flrb.d{--rc:#6f9cf0}
 #gflt .flrb rect{fill:rgba(6,16,28,.95);stroke:var(--rc);stroke-opacity:.8;stroke-width:1px}
 #gflt .flrb g{fill:none;stroke:var(--rc);stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flrb text{stroke-width:0}
 #gflt .flrb .n{fill:var(--rc);font:700 16px Rajdhani,"IBM Plex Sans",sans-serif;letter-spacing:0}
 #gflt .flrb .u{fill:#8ea3b8;font-size:8.5px;letter-spacing:.1em}#gflt .flrb .u .m{fill:var(--rc)}
 #gflt text{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.1em;paint-order:stroke;stroke:rgba(4,11,20,.85);stroke-width:3px;stroke-linejoin:round}
-#gflt .flrt{fill:#7ff0c0}#gflt .flrt.dr{fill:#9ff0ff}
+#gflt .flrt{fill:#a9c3ff}#gflt .flrt.dr{fill:#8fb0f5}
 /* home 4503: gold rings on the ground under the beacon */
 #gflt .flhm{fill:none;stroke:#f5b83d;stroke-width:1.2px}
 #gflt .flhm.h0{stroke-opacity:.9}#gflt .flhm.h1{stroke-opacity:.42}#gflt .flhm.h2{stroke-opacity:.2}#gflt .flhm.t{stroke-opacity:.7}
@@ -1293,17 +1294,17 @@ body.bn2 #gflt .fp .fc rect{fill:var(--pb);stroke:#fff}body.bn2 #gflt .fp .fc te
 body.v2real #gflt .flu{display:inline}
 body.v2real #gflt .fp .fu{display:inline}
 /* X-ray: a glow round heads, dials and lines */
-body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#22c58b;stroke-opacity:.12;stroke-width:7px}
-body.xr2:not(.bn2) #gflt .flu.d{stroke:#38e1ff;stroke-opacity:.12}
+body.xr2:not(.bn2) #gflt .flu{display:inline;stroke:#6f9cf0;stroke-opacity:.12;stroke-width:7px}
+body.xr2:not(.bn2) #gflt .flu.d{stroke:#3b6bd8;stroke-opacity:.16}
 body.xr2:not(.bn2) #gflt .fp .fo{display:inline}
 body.xr2 #gflt .fp .fb{fill:rgba(4,16,30,.78)}
 body.xr2:not(.bn2) #gflt .fp .ft{stroke-width:4px;stroke-opacity:.13}
 body.xr2 #gflt .flrp,body.xr2 #gflt .flrb rect{fill:rgba(4,14,26,.86)}
 /* Bones: a white model, so white plates, ink rims and glyphs, the kinds' darker colours */
 body.bn2 #gflt .flu{display:inline;stroke:#06101c;stroke-opacity:.5;stroke-width:4.6px}
-body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#0c8a5c}body.bn2 #gflt .flr{stroke-width:2px}
-body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#0a6fae}
-body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#0c8a5c}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#0a6fae}
+body.bn2 #gflt .flr,body.bn2 #gflt .flk1,body.bn2 #gflt .flk2{stroke:#2f5bc4}body.bn2 #gflt .flr{stroke-width:2px}
+body.bn2 #gflt .flr.dr,body.bn2 #gflt .flk1.dr,body.bn2 #gflt .flk2.dr{stroke:#1d4aa8}
+body.bn2 #gflt .flro.w,body.bn2 #gflt .flwt{stroke:#2f5bc4}body.bn2 #gflt .flro.d,body.bn2 #gflt .flcv{stroke:#1d4aa8}
 body.bn2 #gflt .flhm{stroke:#b07a10}
 body.bn2 #gflt .fp .fd,body.bn2 #gflt .fp .fp1,body.bn2 #gflt .fp .fp2{stroke:var(--pb)}
 body.bn2 #gflt .fp .fr{display:inline}body.bn2 #gflt .fp.off .fr{display:none}
@@ -1397,25 +1398,25 @@ body.xr2 #gflt .flvt .pl{fill:rgba(4,14,26,.86);stroke-opacity:.75}
 body.xr2 #gflt .flyg .gp{fill:rgba(4,16,30,.78)}
 /* transport (Map layers · 08): the Blue Line before and after it opens */
 #gflt .flbu{display:none;fill:none;stroke:rgba(4,11,20,.55);stroke-width:6.5px;stroke-linecap:round;stroke-linejoin:round}body.v2real #gflt .flbu{display:inline}
-#gflt .flbg{fill:none;stroke:#3b78e7;stroke-width:9px;stroke-opacity:.16;stroke-linecap:round;stroke-linejoin:round}
+#gflt .flbg{fill:none;stroke:#3b6bd8;stroke-width:9px;stroke-opacity:.16;stroke-linecap:round;stroke-linejoin:round}
 #gflt .flbd{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-dasharray:12 7;stroke-linejoin:round}
 #gflt .flbx{fill:none;stroke:#6f9cf0;stroke-width:1px;stroke-opacity:.5}
-#gflt .flbls.open .flbd{stroke:#3b78e7;stroke-dasharray:none;stroke-width:3.6px;stroke-linecap:round}
-#gflt .flbx.core{stroke:#a9c4f5;stroke-opacity:.85;stroke-linecap:round}
-#gflt .flbr{fill:#3b78e7;fill-opacity:.08;stroke:#3b78e7;stroke-width:1.4px;stroke-dasharray:2 5;stroke-linecap:round}
+#gflt .flbls.open .flbd{stroke:#3b6bd8;stroke-dasharray:none;stroke-width:3.6px;stroke-linecap:round}
+#gflt .flbx.core{stroke:#a9c3ff;stroke-opacity:.85;stroke-linecap:round}
+#gflt .flbr{fill:#3b6bd8;fill-opacity:.08;stroke:#3b6bd8;stroke-width:1.4px;stroke-dasharray:2 5;stroke-linecap:round}
 #gflt .flbls.open .flbr{fill-opacity:.05}
-#gflt .flbrp{fill:rgba(6,16,28,.95);stroke:#3b78e7;stroke-opacity:.5;stroke-width:1px}
-#gflt .flbrt{fill:#a9c4f5;font-size:9px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
-#gflt .flbs .bg{fill:none;stroke:#3b78e7;stroke-width:5px;stroke-opacity:.22}
+#gflt .flbrp{fill:rgba(6,16,28,.95);stroke:#3b6bd8;stroke-opacity:.5;stroke-width:1px}
+#gflt .flbrt{fill:#a9c3ff;font-size:9px;letter-spacing:.12em;text-anchor:middle;stroke-width:0}
+#gflt .flbs .bg{fill:none;stroke:#3b6bd8;stroke-width:5px;stroke-opacity:.22}
 #gflt .flbs .rt{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-opacity:.2}
 #gflt .flbs .ra{fill:none;stroke:#6f9cf0;stroke-width:2.4px;stroke-linecap:round}
 #gflt .flbs .ih{fill:#0a1626;stroke-width:2.2px}
 #gflt .flbs .c{fill:#0a1626;stroke:#6f9cf0;stroke-width:2.4px}
 #gflt .flbs .tg{fill:none;stroke:#6f9cf0;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round}
-#gflt .flbs.open .c{fill:#3b78e7;stroke:#a9c4f5;stroke-width:1.6px}#gflt .flbs.open .tg{stroke:#fff}
+#gflt .flbs.open .c{fill:#3b6bd8;stroke:#a9c3ff;stroke-width:1.6px}#gflt .flbs.open .tg{stroke:#fff}
 #gflt .flbs .dr{fill:rgba(6,16,28,.95);stroke:#6f9cf0;stroke-opacity:.7;stroke-width:1px}
-#gflt .flbs .dt{fill:#a9c4f5;font-size:9.5px;letter-spacing:.1em;text-anchor:middle;stroke-width:0}
-body.xr2 #gflt .flbs .c,body.xr2 #gflt .flbs .ih{fill:rgba(4,16,30,.78)}body.xr2 #gflt .flbs.open .c{fill:#3b78e7}
+#gflt .flbs .dt{fill:#a9c3ff;font-size:9.5px;letter-spacing:.1em;text-anchor:middle;stroke-width:0}
+body.xr2 #gflt .flbs .c,body.xr2 #gflt .flbs .ih{fill:rgba(4,16,30,.78)}body.xr2 #gflt .flbs.open .c{fill:#3b6bd8}
 body.xr2 #gflt .flbrp,body.xr2 #gflt .flbs .dr{fill:rgba(4,14,26,.86)}
 body.bn2 #gflt .flbg{stroke:#06101c;stroke-width:6px;stroke-opacity:.45}body.bn2 #gflt .flbd,body.bn2 #gflt .flbx{stroke:#1d4aa8}body.bn2 #gflt .flbls.open .flbd{stroke:#1d4aa8}body.bn2 #gflt .flbx.core{stroke:#fff}
 body.bn2 #gflt .flbr{fill:#1d4aa8;fill-opacity:.1;stroke:#1d4aa8}
@@ -6191,9 +6192,9 @@ function xrKey(noSel){
   return (noSel?'':xmSelHTML())+`<section class="sc xrk" data-sec="xr" style="--c:var(--lock)"><div class="sh"><button class="tg" data-tg="xr" aria-expanded="true"><i class="chev"></i><span class="st">X-ray</span><span class="ss">Drag, zoom, turn · tap anything</span></button></div><div class="sb">`+
     xmKeyHTML()+
     r('#5fe0ff','Buildings','3,311 · real heights')+r('#f5a524','Sun & shade','NOAA sun · shadows from the heights')+r('#f5a524','Creek Waters 1 + 2','under construction')+r('#ffd25c','Home 4503','the pulse starts here')+
-    r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#ffe9cc','Traffic · live','Mapbox congestion · © Mapbox'):r('#ffe9cc',`Traffic ${dm}`,'white towards you, red away'))+
-    r('#ff5050','Metro',mtOn()?'on its viaducts, in its tunnels · trains DEMO · Blue Line 2029':'Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
-    r('#5b8cff','Communities','and land use · OSM')+r('#e8f4ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
+    r('#bfeaff','Roads','OpenStreetMap')+(XT.live?r('#a9c3ff','Traffic · live','Mapbox congestion · © Mapbox'):r('#a9c3ff',`Traffic ${dm}`,'light blue towards you, deep blue away'))+
+    r('#6f9cf0','Metro',mtOn()?'on its viaducts, in its tunnels · trains DEMO · Blue Line 2029':'Red, Green · Blue Line 2029')+r('#22c58b','Daily life','schools, clinics, parks, shops')+
+    r('#5b8cff','Communities','and land use · OSM')+r('#a9c3ff','Flights · DXB',`runway ${XA.dir} in use (wind) · planes DEMO`)+r('#ff9a3c','Aircraft noise','ESTIMATE · bands from 55 dB')+r('#bfeaff','Wind',S.wx?`live · ${Math.round(S.wx.ws)} km/h ${card(S.wx.wd)}`:'no live data')+
     `</div></section>`;
 }
 
@@ -6363,7 +6364,7 @@ function xmBuild(){
 }
 function xmGroup(id,ro){const g=new TW.T.Group();g.renderOrder=ro||0;XR.scene.add(g);XM.obj[id]=g;return g}
 
-// roads: a glowing line per road; cars as light streaks, white coming towards you, red going away (DEMO pattern)
+// roads: a glowing line per road; cars as light streaks, light blue coming towards you, deep blue going away (DEMO pattern; Access is blue)
 function xmRibbon(lines){
   const T=TW.T;let n=0;for(const l of lines)n+=Math.max(0,l.P.length-1);
   const pos=new Float32Array(n*12),aR=new Float32Array(n*16),aD=new Float32Array(n*8),aP=new Float32Array(n*16),idx=new Uint32Array(n*6);
@@ -6397,9 +6398,9 @@ function xmRoads(){
       float gap=vP.y/max(uTraf,.06),s=u*dirn-uTime*vP.x+xh(vP.w*7.31+lane)*gap,m=mod(s,gap),Lc=9.+4.*br;
       float car=m<Lc?pow(max(m,0.)/Lc,1.6):0.,fu=fwidth(u);
       car=mix(car,.45*Lc/gap,smoothstep(.4,1.6,fu/Lc));
-      vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(1.,.93,.8):vec3(1.,.24,.12);
+      vec2 tc=normalize(uCam.xy-vW.xy);vec3 cc=dot(vD*dirn,tc)>0.?vec3(.663,.765,1.):vec3(.31,.5,1.);
       col+=cc*car*lc*3.*clamp(uTraf,0.,1.6)*(.5+.5*br)*mix(1.,.55,uQ);
-      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.,.82,.4)*(core*1.2+glow);
+      if(abs(vP.w-uSelRoad)<.5)col+=vec3(1.)*(core*1.2+glow);   // the picked road: a white halo
       col=xrWave(col,d);
       gl_FragColor=vec4(xrFog(col,vW,.55)*uDataA,1.);
     }`,{add:true,u:{uTraf:{value:1},uSelRoad:{value:-1},uDataA:{value:0},uLiveDim:{value:0},uQ:{value:LK2?1:0}}},XRV2);
@@ -6931,11 +6932,11 @@ function xaBuild(){
       gl_FragColor=vec4(xrFog(c*(.75+.6*ln),vW,.3),(a+ln*.6)*uDataA);}`,
     {u:{uA:{value:XA.seg.map(s=>xv3(s.A))},uB:{value:XA.seg.map(s=>xv3(s.B))},uK:{value:XA.seg.map(s=>s.K)},uDataA:{value:0}}});
   const nq=new T.Mesh(new T.PlaneGeometry(44000,44000),nm);nq.position.set(ctr[0],ctr[1],1.6);nq.renderOrder=3;nq.frustumCulled=false;grp.add(nq);XA.noise=nq;
-  // the flight paths in use: dashed light in the sky (arrivals white, departures amber)
+  // the flight paths in use: dashed light in the sky (arrivals light blue, departures mid blue: Access, layer style)
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2*3),3));
   pg.setAttribute('aK',new T.Float32BufferAttribute(new Float32Array(XA.rw.length*2*2),1));
   const pm=xrMat(`uniform float uDataA;varying vec3 vW;varying float vK;void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;
-      float s=step(.45,fract(length(vW.xy)/90.));vec3 c=vK>.5?vec3(1.,.72,.35):vec3(.85,.95,1.);
+      float s=step(.45,fract(length(vW.xy)/90.));vec3 c=vK>.5?vec3(.435,.612,.941):vec3(.663,.765,1.);
       gl_FragColor=vec4(xrFog(c*(.25+.5*s),vW,.5)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
     `attribute float aK;varying vec3 vW;varying float vK;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const pl=new T.LineSegments(pg,pm);pl.frustumCulled=false;pl.renderOrder=44;grp.add(pl);XA.paths=pl;
@@ -6945,14 +6946,14 @@ function xaBuild(){
   g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(N*4),4));g.instanceCount=0;
   const qm=xrMat(`uniform float uDataA;varying vec2 vQ;varying float vS;varying vec3 vW;
     void main(){float d=distance(vW.xy,uHome);if(d>uReveal)discard;float r=length(vQ);if(r>1.)discard;
-      float bl=step(.86,fract(uTime*.9+vS*.37)),ring=smoothstep(.14,0.,abs(r-.72));vec3 c=vec3(1.,.97,.9)*(smoothstep(.4,.18,r)*1.7+exp(-r*r*4.)*.3+ring*.55)+vec3(1.,.35,.3)*bl*smoothstep(.7,.3,r)*1.2;
+      float bl=step(.86,fract(uTime*.9+vS*.37)),ring=smoothstep(.14,0.,abs(r-.72));vec3 c=vec3(.75,.84,1.)*(smoothstep(.4,.18,r)*1.7+exp(-r*r*4.)*.3+ring*.55)+vec3(.35,.55,1.)*bl*smoothstep(.7,.3,r)*1.4;
       gl_FragColor=vec4(xrFog(c,vW,.35)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0},uVP:{value:new T.Vector2(1,1)}}},
     `attribute vec4 aC;uniform vec2 uVP;varying vec2 vQ;varying float vS;varying vec3 vW;
     void main(){vec4 c=projectionMatrix*viewMatrix*vec4(aC.xyz,1.);float s=12.*clamp(5000./distance(aC.xyz,uCam),.9,1.8);
       c.xy+=position.xy*s/uVP*2.*c.w;vQ=position.xy;vS=aC.w;vW=aC.xyz;gl_Position=c;}`);
   const pq=new T.Mesh(g,qm);pq.frustumCulled=false;pq.renderOrder=46;grp.add(pq);XA.planes=pq;
   const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));tg.setAttribute('aE',new T.Float32BufferAttribute(new Float32Array(N*2).map((_,i)=>i%2),1));
-  const tm=xrMat(`uniform float uDataA;varying float vE;varying vec3 vW;void main(){gl_FragColor=vec4(xrFog(vec3(.9,.95,1.)*vE*vE*.7,vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
+  const tm=xrMat(`uniform float uDataA;varying float vE;varying vec3 vW;void main(){gl_FragColor=vec4(xrFog(vec3(.663,.765,1.)*vE*vE*.7,vW,.4)*uDataA,1.);}`,{add:true,u:{uDataA:{value:0}}},
     `attribute float aE;varying float vE;varying vec3 vW;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
   const tl=new T.LineSegments(tg,tm);tl.frustumCulled=false;tl.renderOrder=45;grp.add(tl);XA.trail=tl;
 }
@@ -7744,7 +7745,8 @@ function bnChip(){
 // Data: tools/metro (metro_data.py, OpenStreetMap Dec 2026) -> metro.json on the CDN.
 const XMT_URL=CDN+'bf5f4907-72e3-4877-88d0-f3d5db7d5bb5.json';
 const MT={st:0,d:null,tr:[],sts:[],wa:[],pl:[],en:[],lm:null,x:null,b:null,tn:[],xc:null,bc:null,bw:null,sel:-1,bsel:-2,lab:[]};
-const MTC=[[1,.3,.3],[.3,.92,.5],[.4,.64,1]],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'],MTP='#1d4aa8';   // MTP: Bones' planned outlines, dark enough to read on water too
+// Access is blue (layer style, 5 Dec): the lines in the family's three blues (Red mid, Green light, Blue deep); MTH, the RTA colours, only as dots
+const MTC=[[.435,.612,.941],[.663,.765,1],[.31,.5,.9]],MTB=['#2f5bc4','#5b86e0','#1d4aa8'],MTH=['#e8423f','#2fb457','#3b78e7'],MTN=['Red Line','Green Line','Blue Line'],MTP='#1d4aa8';   // MTP: Bones' planned outlines, dark enough to read on water too
 const MT_W=5.4,MT_D=1.7;                          // deck: width per track (two tracks side by side read as one deck), depth under the rail
 const MT_SPD=15,MT_GAP=2600,MT_CAR=17.4,MT_CARS=5,MT_MAX=900;   // trains DEMO: 54 km/h, one every 2.6 km a track, five cars of 17.4 m
 const mtOn=()=>BN_GATE;
@@ -7924,7 +7926,7 @@ function mtB(){
   const open=R.up.filter(r=>!r.con),deck=mtSweep(open,MT_W,MT_D);mesh(deck,white);edge(deck,.5);
   // the line's colour: a band along each side of the deck
   for(const k of [0,1,2]){const rs=open.filter(r=>r.l===k);if(!rs.length)continue;
-    const band=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bo=new T.Mesh(band,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
+    const band=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],p[2]+.05])})),MT_W+.12,.75),bo=new T.Mesh(band,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
     bo.frustumCulled=false;bo.userData.noAO=true;g.add(bo)}
   // pillars and entrances: white boxes with ink edges
   const B=mtB0(),w0=[1,1,1];
@@ -7946,13 +7948,13 @@ function mtB(){
   {const r=[];mtLandmark(r);const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
     const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTP),transparent:true,opacity:.95}));L.frustumCulled=false;g.add(L)}
   for(const k of [0,1,2]){const rs=R.dn.filter(r=>!r.con&&r.l===k);if(!rs.length)continue;
-    const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    const ug=mtSweep(rs.map(r=>({...r,P:r.P.map(p=>[p[0],p[1],.55])})),3.2,.01),o=new T.Mesh(ug,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
     o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
   // walk areas: a wash of the line's colour, the outline in ink-colour; dotted where estimated
   for(const w of MT.wa){const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(mtFill(w),3));const k=MT.sts[w.s].l;
-    const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:mtHexN(MTH[k]),side:T.DoubleSide,transparent:true,opacity:w.m===5?.16:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
+    const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:mtHexN(MTB[k]),side:T.DoubleSide,transparent:true,opacity:w.m===5?.16:.08,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));o.frustumCulled=false;o.renderOrder=3;o.userData.noAO=true;g.add(o)}
   for(const k of [0,1,2]){const r=[];for(const w of MT.wa)if(MT.sts[w.s].l===k)mtOutline(w,r);if(!r.length)continue;const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(r,3));
-    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTH[k]),transparent:true,opacity:.85,depthWrite:false}));L.frustumCulled=false;L.renderOrder=4;g.add(L)}
+    const L=new T.LineSegments(lg,new T.LineBasicMaterial({color:mtHexN(MTB[k]),transparent:true,opacity:.85,depthWrite:false}));L.frustumCulled=false;L.renderOrder=4;g.add(L)}
   // trains: the line's colour with a white band of windows
   const cg=new T.BoxGeometry(1,1,1);cg.translate(0,0,.5);
   const cars=new T.InstancedMesh(cg,new T.MeshStandardMaterial({roughness:.5}),MT_MAX);cars.count=0;cars.frustumCulled=false;g.add(cars);MT.bc=cars;
@@ -7987,7 +7989,7 @@ function mtFrameB(on){
   if(MT.st===2&&!MT.b&&BN.built)mtB();
   if(!MT.b)return;const v=on&&subOn('xmetro');if(MT.b.visible!==v){MT.b.visible=v;BN.dirty=1}if(!v)return;
   const c=MT.bc,w=MT.bw,T=TW.T,col=new T.Color(),M=new T.Matrix4(),S3=new T.Vector3(),P=new T.Vector3(),Q=new T.Quaternion();
-  MT.tn.forEach(([m,l],i)=>{c.setMatrixAt(i,m);col.set(MTH[l]);c.setColorAt(i,col);m.decompose(P,Q,S3);S3.set(S3.x-1.2,S3.y+.12,1.05);P.z+=1.7;M.compose(P,Q,S3);w.setMatrixAt(i,M)});
+  MT.tn.forEach(([m,l],i)=>{c.setMatrixAt(i,m);col.set(MTB[l]);c.setColorAt(i,col);m.decompose(P,Q,S3);S3.set(S3.x-1.2,S3.y+.12,1.05);P.z+=1.7;M.compose(P,Q,S3);w.setMatrixAt(i,M)});
   c.count=w.count=MT.tn.length;c.instanceMatrix.needsUpdate=true;if(c.instanceColor)c.instanceColor.needsUpdate=true;w.instanceMatrix.needsUpdate=true;
   if(MT.bsel!==MT.sel){MT.bsel=MT.sel;for(const b of MT.bs)if(b.o.isMesh)b.o.material=b.s.i===MT.sel?MT.bsm[1]:MT.bsm[0]}
 }
@@ -10588,10 +10590,10 @@ function flGlyphGauge(yv){const c=yv>=FLYREF?'#FB923C':'#A2B0C2',a=-135+270*FLYR
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><line x1="21" y1="44" x2="21" y2="34" stroke="${c}" stroke-width="1.2"></line><circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".5"></circle>`+
     `<path d="${flArc(21,20,15,-135,135)}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2.6"></path><path d="${flArc(21,20,15,-135,-135+270*Math.min(yv/10,1))}" fill="none" stroke="${c}" stroke-width="2.6"></path>`+
     `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#f5b83d" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
-function flGlyphStation(open,o){const c=open?'#3b78e7':'#6f9cf0';
+function flGlyphStation(open,o){const c=open?'#3b6bd8':'#6f9cf0';
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><path d="M1 34 41 18" stroke="${c}" stroke-width="2.2" stroke-dasharray="${open?'none':'7 4'}" fill="none"></path>`+
     (o!=null?`<polygon transform="translate(21,26)" points="${flHex(15.5)}" fill="#0a1626" stroke="${MTH[o]}" stroke-width="2.2"></polygon>`:'')+
-    `<polygon transform="translate(21,26)" points="${flHex(11)}" fill="${open?'#3b78e7':'#0a1626'}" stroke="${open?'#a9c4f5':c}" stroke-width="2.2"></polygon><g transform="translate(15.7,20.7) scale(.66)" fill="none" stroke="${open?'#fff':c}" stroke-width="1.6" stroke-linecap="round"><rect x="3.6" y="2.6" width="8.8" height="8.8" rx="2"></rect><path d="M3.6 7.1h8.8M5.6 13.6l1-2.2M10.4 13.6l-1-2.2"></path></g></svg>`}
+    `<polygon transform="translate(21,26)" points="${flHex(11)}" fill="${open?'#3b6bd8':'#0a1626'}" stroke="${open?'#a9c3ff':c}" stroke-width="2.2"></polygon><g transform="translate(15.7,20.7) scale(.66)" fill="none" stroke="${open?'#fff':c}" stroke-width="1.6" stroke-linecap="round"><rect x="3.6" y="2.6" width="8.8" height="8.8" rx="2"></rect><path d="M3.6 7.1h8.8M5.6 13.6l1-2.2M10.4 13.6l-1-2.2"></path></g></svg>`}
 function flGlyphSite(yr){const c=FLYC[yr];
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><ellipse cx="21" cy="44" rx="13" ry="3" fill="none" stroke="${c}" stroke-opacity=".5"></ellipse><line x1="21" y1="43" x2="21" y2="32" stroke="${c}" stroke-width="1.2"></line><rect x="9" y="8" width="24" height="24" rx="2.5" fill="#0a1626" stroke="${c}" stroke-width="1.7"></rect>`+
     `<g transform="translate(13.8,12.8) scale(.9)" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V2.6h6V14M5 5.6h6M5 8.6h6M5 11.6h6M3 14h10"></path></g></svg>`}
@@ -10643,9 +10645,9 @@ function flCardHTML(d){
       flNote('DEMO yields, to add from Ejari rents and DLD sales. Creek Harbour’s 5.56% is real.'))}
   if(d.t==='stn'){const s=d.s,open=S.t>=BLUE,days=Math.abs(S.t-NOWT)<.01?daysTo(2029,9,9):Math.max(0,Math.round((BLUE-S.t)*365.25)),fr=Math.max(0,Math.min(1,(S.t-FLBL0)/(BLUE-FLBL0)));
     const H=flHome(),r=v2MetroRows().find(x=>x[0]===s.n),w=r&&r[3]?r[3]:0,dd=Math.hypot(s.x-H[0],s.y-H[1]);
-    const key=open?flBig('OPEN','SINCE 9 SEP 2029','Blue Line · RTA','#a9c4f5'):flBig(fmI(days),'DAYS TO OPENING','Opens 9 Sep 2029 · RTA','#a9c4f5')+`<i class="fpg" aria-hidden="true"><i style="width:${(fr*100).toFixed(0)}%"></i></i>`;
+    const key=open?flBig('OPEN','SINCE 9 SEP 2029','Blue Line · RTA','#a9c3ff'):flBig(fmI(days),'DAYS TO OPENING','Opens 9 Sep 2029 · RTA','#a9c3ff')+`<i class="fpg" aria-hidden="true"><i style="width:${(fr*100).toFixed(0)}%"></i></i>`;
     const body=flKv('On foot from 4503',w?`${Math.max(1,Math.round(w/80))} min · ${fmD(w)}`:`${fmD(dd)} straight line`)+flKv('Lines','Blue'+(s.o!=null?` + ${MTN[s.o].split(' ')[0]}`:''))+flAdd('Homes in 800 m','DLD')+flAdd('Prices near new stations','DLD sales');
-    return flShell('#a9c4f5',`STATION · BLUE LINE${s.o!=null?' + '+MTN[s.o].split(' ')[0].toUpperCase():''}`,s.n,flGlyphStation(open,s.o),key,body,
+    return flShell('#a9c3ff',`STATION · BLUE LINE${s.o!=null?' + '+MTN[s.o].split(' ')[0].toUpperCase():''}`,s.n,flGlyphStation(open,s.o),key,body,
       `<div class="fbr">${flBtn(d.rt?'ROUTE SHOWN':'WALK HERE','route',1)}</div>`+flNote('RTA: opening 9 Sep 2029. Walks along OpenStreetMap streets.'))}
   if(d.t==='site'){const s=d.s,done=flDone(s),c=FLYC[s.yr],win=Math.abs(flQt(s.yr,s.q)-FLHQ)<=2;
     return flShell(c,`SUPPLY · ${done?'HANDED OVER':'HANDS OVER'} ${s.yr}`,`Building site · ${fmD(s.d)} from 4503`,flGlyphSite(s.yr),flBig(`Q${s.q} ${s.yr}`,'HANDOVER','Year and quarter: DEMO',FLYT[s.yr]),
