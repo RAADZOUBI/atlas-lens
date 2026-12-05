@@ -8915,12 +8915,13 @@ const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light'
 const V2LQ={value:['#FB923C','What is it worth?'],access:['#6f9cf0','How do I get around?'],living:['#22c58b','What is daily life like here?'],
   light:['#FDE047','How much sun, view and air?'],growth:['#8B5CF6','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
 // the layers each lens turns on, everything else off: the photo's marks, X-ray's and Bones' own (the Layers drawer still changes any of them)
+// the old G labels and flows (gravGeo) are in no lens: Gravity is its own view (gdx.js), opened from Growth (UX review, 5 Dec)
 const V2LL={
   value:['icons','districts','prices','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],
   access:['icons','districts','air','metro','walk','creekw','lines','wire','edges','xbld','xroad','xmetro','xair','bdist','bfloor','btree','bcity'],
   living:['schools','health','amen','walk','creekw','wetland','qibla','icons','wire','edges','xbld','xlife','xzone','xgrid','xmetro','bfloor','btree','bcity'],   // xgrid: the life grid (layer style)
   light:['sunnow','sunpath','riseset','sea','creekw','wetland','icons','qibla','wire','edges','xbld','xsun','xwind','xair','btag','bview','bfloor','btree','bcity'],
-  growth:['districts','prices','gravity','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
+  growth:['districts','prices','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
   home:['icons','rings','lines','qibla','creekw','sea','districts','sunnow','wire','edges','xbld','xsun','xmetro','btag','bfloor','bview','bdist','bring','btree','bcity']};
 const V2LK='atlasLens.lens';   // the lens is kept on this browser; ?lens=access in the address opens on that lens
 V2.lens=(()=>{const q=(location.search.match(/[?&]lens=(\w+)/)||[])[1];if(V2LQ[q])return q;try{const v=localStorage.getItem(V2LK);if(V2LQ[v])return v}catch(e){}return 'value'})();
