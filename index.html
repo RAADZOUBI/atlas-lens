@@ -1111,12 +1111,12 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
   .flch button[aria-pressed="true"]{border-color:#38e1ff;background:rgba(56,225,255,.16);color:#f2fbff}
   .flch i{flex:none;display:block;font-style:normal}
   .flch i.cdt{width:9px;height:9px;border-radius:50%;background:var(--c)}.flch i.cdt.o{background:none;border:1.5px solid var(--c);width:8px;height:8px}
-  .flch i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #22c58b}
-  .flch i.cd{width:12px;height:7px;border-radius:50%;border:1.5px dotted #38e1ff}
+  .flch i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #a9c3ff}
+  .flch i.cd{width:12px;height:7px;border-radius:50%;border:1.8px solid #3b6bd8}
   .flch i.cb{width:14px;height:0;border-top:2px dashed #6f9cf0}
   .flch i.cp{width:14px;height:8px;background:radial-gradient(circle,#a2b0c2 1px,transparent 1.4px) 0 0/4px 4px,radial-gradient(circle,#fb923c 1.6px,transparent 2px) 8px 0/6px 6px no-repeat}
-  .flch i.cy{width:10px;height:10px;border-radius:50%;border:2px solid #38e1ff;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(245,184,61,.0)}
-  .flch i.cc{font-size:11px;color:#ff8a7f}
+  .flch i.cy{width:10px;height:10px;border-radius:50%;border:2px solid #fb923c;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(245,184,61,.0)}
+  .flch i.cc{font-size:11px;color:#a2b0c2}.flch i.cc b{font-weight:inherit}.flch i.cc b+b{color:#fdba74}
   .flch i.cs{width:9px;height:9px;background:#f5b83d;box-shadow:4px 0 0 #a78bfa}
   .flch button[aria-pressed="false"] i{opacity:.55}
   .flpl{display:grid;gap:8px;margin-top:12px}
@@ -1335,8 +1335,8 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .fli .gl{fill:none;stroke:var(--pc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fli .gl .fw{stroke-width:2.4}
 .fli .dt{fill:none;stroke:var(--pc);stroke-opacity:.22;stroke-width:1.2}.fli .da{fill:none;stroke:var(--pc);stroke-width:2;stroke-linecap:round}
 .fli .icf{fill:var(--pc)}.fli .ics{fill:none;stroke:var(--pc);stroke-width:1.3}
-.fli .w{fill:none;stroke:#22c58b;stroke-width:1.4;stroke-dasharray:3 2.5}
-.fli .d{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:1.5 3}.fli .d2{fill:none;stroke:#38e1ff;stroke-width:1.4;stroke-dasharray:3 2}
+.fli .w{fill:none;stroke:#a9c3ff;stroke-width:1.4;stroke-dasharray:3 2.5}
+.fli .d{fill:none;stroke:#3b6bd8;stroke-width:1.6}.fli .d2{fill:none;stroke:#6f9cf0;stroke-width:1.4;stroke-dasharray:3 2}
 .flsh{margin:12px 0 0;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9fb6c8}
 .flsl{display:grid;gap:1px;margin-top:6px}
 .flsl>div{display:flex;align-items:center;gap:8px;margin:0 -4px;padding:3px 4px;font:500 11px/1.3 "IBM Plex Mono",monospace;color:#eef3fa}
@@ -1352,7 +1352,7 @@ body.bn2 #gflt .fp.off .fb{stroke:var(--pb)}
 .flyr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 11px "IBM Plex Mono",monospace}
 .flyr span{padding:2px 6px;border:1px solid var(--yc);color:var(--yt)}
 .flyr em{margin-left:2px;padding:1px 4px;border:1px solid rgba(255,138,127,.5);font-style:normal;font-size:10.5px;letter-spacing:.08em;color:#ff8a7f}
-.flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#ff8a7f}
+.flud{display:block;width:24px;text-align:center;font:600 12px "IBM Plex Mono",monospace;color:#a2b0c2}.flud b{font-weight:inherit}.flud b+b{color:#fdba74}   /* ▼ slate, ▲ ember */
 .fli .b{fill:none;stroke:#6f9cf0;stroke-width:2.2;stroke-dasharray:5 3}.fli .bs{fill:#040b14;stroke:#6f9cf0;stroke-width:2.2}
 /* on the map: price by district, the Blue Line, building sites by handover year */
 /* value (Map layers · 05): districts printed in dots against Creek Harbour (the patterns carry colour and size; filters.js flPxDefs) */
@@ -10721,7 +10721,7 @@ function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:!!(GV&&GV.want),lab:'Gravity mood, where money is moving across Dubai',ic:FLGVI,n:'Gravity · where money is moving',m:'all Dubai'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
   if(gvr)R.push(gvr);
   if(P0.price)R.push({id:'price',on:P.price,lab:'Price against Creek Harbour',n:'Price against Creek Harbour',m:'AED/ft²',x:flLegend()});
-  if(P0.chg)R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true">▼▲</span>',n:'Change since spring',m:'%'});
+  if(P0.chg)R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true"><b>▼</b><b>▲</b></span>',n:'Change since spring',m:'%'});
   if(P0.yld||P.yld)R.push({id:'yld',on:P.yld,lab:'Gross yield',ic:FLGI,n:'Gross yield',m:'size = %',x:flYLegend()});
   ks.forEach(k=>{const on=P.lit.has(k);R.push({id:'k'+k,on,lab:FLN[k],ic:flIc(k,on&&FL.nm?FL.nm[k]:null),n:FLN[k]+(k===P0.care?' <em>· matters most</em>':''),m:on?(cnt?`${cnt[k]} · ${rad(k)}`:rad(k)):'faint'})});
   if(P0.walk||P.walk)R.push({id:'walk',on:P.walk,lab:'Walk rings',ic:FLRI,n:'Walk rings',m:'5 · 10 · 15 min'});
@@ -10758,7 +10758,7 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
+const FLCI={grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
   const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity'};
