@@ -628,7 +628,8 @@ Raed: "gravity should only be on 2D top view, because it should show full Dubai 
 
 ## Where we stopped (5 Dec 2026)
 
-**Latest (5 Dec, afternoon, later):** Gravity is now a 2D map of all Dubai (Raed's ask), on `layers` only; screenshots sent. Next after
+**Latest (5 Dec, afternoon, later):** Gravity is now a 2D map of all Dubai (Raed's ask), on `layers` only (0bbca77: the district
+card in two columns; the scale fits its space, top left on a phone); screenshots sent (desktop, Creek close-in, iPad card, phone). Next after
 his review: restyle the other layers in the same language; the real filter; Afile × Cfile. A fresh DLD export (to November) would lift
 the district predictions' confidence: the Drive connector cannot download files over 10 MB (the 12 transaction parts are 40–47 MB).
 
