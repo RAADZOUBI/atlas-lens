@@ -225,15 +225,16 @@ function gdxCard(d){
   const conf=Math.round(n/N*.6*100),dir=!d.k?'—':d.k==='g'?'Forming ↑ · gaining share':d.k==='l'?'Cooling ↓ · losing share':'Steady · holding its share';
   const prob=conf>=40&&d.p!=null?`${Math.round(d.p*100)}%`:'insufficient data';
   const big=flBig(sg==null?'—':pct(sg),"SHARE OF DUBAI'S DEALS",`${fmI(d.t26)} deals 1 Jan–${DXB.asof} · ${fmI(d.t25)} in 2025 · ${d.ex>=0?'+':'−'}${fmI(Math.abs(d.ex))} against its 2025 share`,c);
-  const body=flKv('Prediction','Price per m² beats Dubai\'s')+flKv('Horizon',`12 months from ${DXB.asof}`)+flKv('Direction',dir)+
-    flKv('Probability',`${prob}${conf>=40&&d.p!=null?` · its own ${d.n} past case${d.n===1?'':'s'} weighted with Dubai's ${Math.round(DXB.base[d.k||'f']*100)}% (${DXB.nb[d.k||'f']} cases)`:''}`)+
-    flKv('Confidence',`${conf}% · ${engLab(conf)||'shown'} · ${n} of ${N} signals · data ${DXB.asof}`)+
-    flKv('Price',d.ps26?`AED ${fm(d.ps26)}/m² in 2026${d.pg!=null?` · ${pct(d.pg)} on 2025`:''}`:'—')+
-    flKv('Off-plan pipeline',d.act?`${d.act} projects · ${fmI(d.un)} units · ${d.pc!=null?Math.round(d.pc)+'% built on average':''} (register ${DXB.reg})`:'none registered')+
-    (d.cm!=null?flKv('Committed owners',`${Math.round(d.cm)}% not flipped · renewals ${d.rn!=null?Math.round(d.rn*100)+'%':'—'}`):'')+
-    (d.g2!=null?flKv('Engine district gravity',`${d.g2} / 100 · legacy evidence, not a prediction`):'')+
-    flAdd('Infrastructure arriving','RTA and Etihad Rail dates by district')+flAdd('Buyer inflow','DLD buyers by nationality')+
-    flKv('Model','lens-gravity 0.1 · empirical, not back-tested')+flKv('Evaluated',`5 Dec 2026 · expires with the next DLD export`);
+  const kv=(l,v,o)=>`<div${o?' class="add"':''}><span>${l}</span><b>${v}</b></div>`;
+  const body=`<div class="fgx">`+kv('Prediction','Price per m² beats Dubai\'s')+kv('Horizon',`12 months from ${DXB.asof}`)+kv('Direction',dir)+
+    kv('Probability',`${prob}${conf>=40&&d.p!=null?` · its own ${d.n} past case${d.n===1?'':'s'} weighted with Dubai's ${Math.round(DXB.base[d.k||'f']*100)}% (${DXB.nb[d.k||'f']} cases)`:''}`)+
+    kv('Confidence',`${conf}% · ${engLab(conf)||'shown'} · ${n} of ${N} signals · data ${DXB.asof}`)+
+    kv('Price',d.ps26?`AED ${fm(d.ps26)}/m² in 2026${d.pg!=null?` · ${pct(d.pg)} on 2025`:''}`:'—')+
+    kv('Off-plan',d.act?`${d.act} projects · ${fmI(d.un)} units · ${d.pc!=null?Math.round(d.pc)+'% built on average':''} · register ${DXB.reg}`:'none registered')+
+    (d.cm!=null?kv('Owners',`${Math.round(d.cm)}% kept, not flipped · renewals ${d.rn!=null?Math.round(d.rn*100)+'%':'—'}`):'')+
+    (d.g2!=null?kv('Engine gravity',`${d.g2} / 100 · legacy evidence, not a prediction`):'')+
+    kv('Not in yet','infrastructure dates by district (RTA, Etihad Rail) · buyer inflow by nationality (DLD)',1)+
+    kv('Model','lens-gravity 0.1 · empirical, not back-tested')+kv('Evaluated','5 Dec 2026 · expires with the next DLD export')+`</div>`;
   return flShell(c,`GRAVITY · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
     flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025).`))
 }
