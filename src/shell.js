@@ -334,11 +334,12 @@ const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthl
 const v2Cf=s=>`${s.v==null?'Insufficient data':engFmt(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
-const v2SigX=s=>`<div class="v2sx">${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
+const V2SCC={asset:'#1A56DB',life:'#0EA47A',pulse:'#F59E0B',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
+const v2SigX=(s,k)=>`<div class="v2sx"${k?` style="--sc:${V2SCC[k]}"`:''}>${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
   `${s.n<s.N?`<p>Not in yet: ${s.sig.filter(g=>g.v==null).map(g=>`${esc(g.n.toLowerCase())} <em>(${esc(g.need)})</em>`).join(' · ')}</p>`:''}</div>`;
 const v2Sc=k=>{const A=engAtlas();return k==='gravity'?A.gravity:A.sc[k]};
 for(const k of ['asset','life','pulse','alpha','gravity'])MET['v2sc_'+k]={t:V2SN[k],g:'calc',p:k==='life'?'for this buyer':k==='gravity'?'Creek Waters 2 · at the rail date':'Creek Waters 2 · at the rail date',
-  v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k)),
+  v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k),k),
   r:()=>v2Sc(k).sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}${g.fresh?'':' · not fresh'}`:`no data yet · needs ${esc(g.need)}`]),
   h:V2SH[k],n:V2CFN,s:V2SS[k]};
 MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=>v2Cf(engAtlas().atlas),x:()=>`<p class="v2cfl">${v2CfL(engAtlas().atlas)}</p>`,
@@ -347,7 +348,7 @@ MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=
   n:V2CFN,s:['cifs','wg','osm','ktblue']};
 // each island project's Gravity (the Growth lens's list, the wells' chips and the story points open these)
 CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,g:'calc',p:'at the rail date',
-  v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g),
+  v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g,'gravity'),
   r:()=>r().g.sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}`:`no data yet · needs ${esc(g.need)}`]),h:V2SH.gravity,n:V2CFN,s:V2SS.gravity}});
 for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
   r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],
@@ -371,7 +372,7 @@ function v2Scores(j){
   const why=at.v==null?(sc.life.n?'Most signals are not in yet.':'Life needs the buyer: answer the five questions.'):'';
   return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmt(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
       `<small>Asset 35 · Life 30 · Pulse 20 · Alpha 15 · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
-    `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
+    `<div class="v2rings">${rings}</div><div class="v2mic" style="--v2c:${V2SCC[k]}"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
     `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmt(G)}</strong></div>`+
     `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+
     `<p class="v2n">Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);

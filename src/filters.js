@@ -389,7 +389,7 @@ const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:
 const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
 function gvWells(){
   const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
-  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:16+250*s*s,sg:62+48*s,rk:x.rk,o:x}});
+  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:14+210*s*s,sg:62+48*s,rk:x.rk,o:x}});
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
   GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
 }
@@ -851,7 +851,7 @@ function flCardHTML(d){
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
-    const body=v2SigX(g);
+    const body=v2SigX(g,'gravity');
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
       flNote('Gravity reads where committed money is going before the price moves. Only real signals count: sales speed and money committed ranked among the island\'s 22 projects (January–October 2026 sales), the walk to the new Blue Line station, the handover. The well on the map is as deep as this score.'))}
   if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];

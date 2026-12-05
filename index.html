@@ -989,7 +989,7 @@ body.bn2 #gflt .flvw{stroke:#9a6b12}body.bn2 #gflt .flve{fill:#c8901e}
 .v2rings button[aria-pressed="true"]{border-color:rgba(56,225,255,.45);background:rgba(56,225,255,.08)}
 .v2rings .rg{position:relative;width:58px;height:58px}
 .v2rings .rg b{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff}
-.v2rings button>span:last-child{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--v2l)}
+.v2rings button>span:nth-of-type(2){font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--v2l)}
 .v2home{display:flex;gap:14px;align-items:center;margin-top:12px}
 .v2ring{position:relative;flex:none;width:84px;height:84px;border-radius:50%}
 .v2ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -1151,7 +1151,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2mic .v2s{margin:0 0 6px}
 .v2mr{display:grid;grid-template-columns:minmax(0,1fr) 64px 26px 30px;gap:2px 8px;align-items:center;margin:0 -4px;padding:4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
 .v2mr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2mr>span em{margin-left:5px;font-style:normal;font-size:11px;color:var(--v2n)}
-.v2mr>i{height:5px;background:rgba(56,225,255,.1)}.v2mr>i b{display:block;height:100%;background:linear-gradient(90deg,rgba(56,225,255,.3),var(--v2c))}
+.v2mr>i{height:5px;background:rgba(159,182,200,.12)}.v2mr>i b{display:block;height:100%;background:var(--v2c)}
 .v2mr>strong{font-weight:600;text-align:right}
 .v2mr>small{grid-column:1/-1;font-size:11px;line-height:1.35;color:var(--v2n)}
 .v2g{justify-self:end;padding:1px 4px;border:1px solid;font:600 10px/1.2 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
@@ -1208,7 +1208,7 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2hsr{grid-template-columns:minmax(0,1fr) auto;margin-top:0}
 .v2cfl{margin:0 0 6px;font:500 12px/1.4 "IBM Plex Mono",monospace;color:#cfe3ef}
 .v2sx>div{display:grid;grid-template-columns:minmax(0,1fr) 56px 30px;gap:1px 8px;align-items:center;padding:3px 0;font:500 11px "IBM Plex Mono",monospace;color:#dbe9f3}
-.v2sx>div>span em{font-style:normal;color:#7f98ab;margin-left:4px}.v2sx>div>i{height:5px;background:rgba(56,225,255,.12)}.v2sx>div>i b{display:block;height:100%;background:#38e1ff}
+.v2sx>div>span em{font-style:normal;color:#7f98ab;margin-left:4px}.v2sx>div>i{height:5px;background:rgba(159,182,200,.14)}.v2sx>div>i b{display:block;height:100%;background:var(--sc,#38e1ff)}
 .v2sx>div>strong{text-align:right}.v2sx>div>small{grid-column:1/-1;font-size:11px;color:#8ea6b8}
 .v2sx>p{margin:6px 0 0;font:500 11px/1.5 "IBM Plex Mono",monospace;color:#8ea6b8}.v2sx>p em{font-style:normal;color:#6f8aa0}
 #v2aum{min-width:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 12px 10px;gap:10px}
@@ -8900,11 +8900,12 @@ const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthl
 const v2Cf=s=>`${s.v==null?'Insufficient data':engFmt(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
-const v2SigX=s=>`<div class="v2sx">${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
+const V2SCC={asset:'#1A56DB',life:'#0EA47A',pulse:'#F59E0B',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
+const v2SigX=(s,k)=>`<div class="v2sx"${k?` style="--sc:${V2SCC[k]}"`:''}>${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
   `${s.n<s.N?`<p>Not in yet: ${s.sig.filter(g=>g.v==null).map(g=>`${esc(g.n.toLowerCase())} <em>(${esc(g.need)})</em>`).join(' · ')}</p>`:''}</div>`;
 const v2Sc=k=>{const A=engAtlas();return k==='gravity'?A.gravity:A.sc[k]};
 for(const k of ['asset','life','pulse','alpha','gravity'])MET['v2sc_'+k]={t:V2SN[k],g:'calc',p:k==='life'?'for this buyer':k==='gravity'?'Creek Waters 2 · at the rail date':'Creek Waters 2 · at the rail date',
-  v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k)),
+  v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k),k),
   r:()=>v2Sc(k).sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}${g.fresh?'':' · not fresh'}`:`no data yet · needs ${esc(g.need)}`]),
   h:V2SH[k],n:V2CFN,s:V2SS[k]};
 MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=>v2Cf(engAtlas().atlas),x:()=>`<p class="v2cfl">${v2CfL(engAtlas().atlas)}</p>`,
@@ -8913,7 +8914,7 @@ MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=
   n:V2CFN,s:['cifs','wg','osm','ktblue']};
 // each island project's Gravity (the Growth lens's list, the wells' chips and the story points open these)
 CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,g:'calc',p:'at the rail date',
-  v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g),
+  v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g,'gravity'),
   r:()=>r().g.sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}`:`no data yet · needs ${esc(g.need)}`]),h:V2SH.gravity,n:V2CFN,s:V2SS.gravity}});
 for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
   r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],
@@ -8937,7 +8938,7 @@ function v2Scores(j){
   const why=at.v==null?(sc.life.n?'Most signals are not in yet.':'Life needs the buyer: answer the five questions.'):'';
   return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmt(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
       `<small>Asset 35 · Life 30 · Pulse 20 · Alpha 15 · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
-    `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
+    `<div class="v2rings">${rings}</div><div class="v2mic" style="--v2c:${V2SCC[k]}"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
     `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmt(G)}</strong></div>`+
     `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+
     `<p class="v2n">Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
@@ -9995,7 +9996,7 @@ const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:
 const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
 function gvWells(){
   const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
-  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:16+250*s*s,sg:62+48*s,rk:x.rk,o:x}});
+  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:14+210*s*s,sg:62+48*s,rk:x.rk,o:x}});
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
   GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
 }
@@ -10457,7 +10458,7 @@ function flCardHTML(d){
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
-    const body=v2SigX(g);
+    const body=v2SigX(g,'gravity');
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
       flNote('Gravity reads where committed money is going before the price moves. Only real signals count: sales speed and money committed ranked among the island\'s 22 projects (January–October 2026 sales), the walk to the new Blue Line station, the handover. The well on the map is as deep as this score.'))}
   if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];
