@@ -1186,6 +1186,31 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2tm em,.v2bm em{grid-column:1/-1;font:500 12px/1.5 "IBM Plex Mono",monospace;font-style:normal;color:var(--v2t)}
 .v2bm em{color:var(--v2c)}
 .v2mic .v2mr>u{display:block}
+/* the engine (5 Dec 2026): confidence on every score, the missing signals named, Gravity as its own row */
+.v2rings .rg.nd b{color:rgba(242,251,255,.42);font-weight:600}
+.v2rings button>small.cf{margin-top:-3px;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--v2l)}
+.v2rings button>small.cf.low{color:var(--v2n)}.v2rings button>small.cf.none{color:rgba(111,138,160,.7)}
+.v2atl.nd b{color:rgba(242,251,255,.4);text-shadow:none}
+.v2atl em.v2cf{align-self:center;padding:1px 6px;border:1px solid rgba(159,182,200,.4);border-radius:3px;font:500 11px "IBM Plex Mono",monospace;font-style:normal;color:var(--v2l)}
+.v2atl em.v2cf.none,.v2atl em.v2cf.low{border-style:dashed}
+.v2cfs{font-size:11px;color:var(--v2n)}
+.v2nd{margin:2px 0 8px;font:400 12px/1.45 "IBM Plex Sans",sans-serif;color:var(--v2t)}.v2nd .v2lnk{display:inline-block;margin-top:4px}
+.v2nx{margin:6px -4px 0;padding:6px 4px 2px;border-top:1px dashed rgba(110,210,255,.14);font:500 11px/1.5 "IBM Plex Mono",monospace;color:var(--v2n)}
+.v2nx b{margin-right:4px;font-weight:600;color:var(--v2l);letter-spacing:.04em}
+.v2gvr,.v2hsr{display:grid;align-items:center;gap:2px 10px;margin:10px -4px 0;padding:7px 4px;border-top:1px solid rgba(110,210,255,.12)}
+.v2gvr{grid-template-columns:24px minmax(0,1fr) auto}
+.v2gvr>i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#ddd2ff 22%,rgba(167,139,250,.75) 40%,rgba(109,40,217,.28) 62%,transparent 74%);box-shadow:0 0 12px rgba(167,139,250,.45)}
+.v2gvr>span,.v2hsr>span{font:400 12px/1.35 "IBM Plex Sans",sans-serif;color:var(--v2l)}
+.v2gvr>span b{margin-right:6px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#ece6ff}
+.v2gvr small,.v2hsr small{display:block;font:500 11px "IBM Plex Mono",monospace;color:var(--v2n)}
+.v2gvr>strong,.v2hsr>strong{font:700 20px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff}
+.v2gvr>strong{color:#efeaff;text-shadow:0 0 10px rgba(167,139,250,.6)}
+.v2hsr{grid-template-columns:minmax(0,1fr) auto;margin-top:0}
+.v2cfl{margin:0 0 6px;font:500 12px/1.4 "IBM Plex Mono",monospace;color:#cfe3ef}
+.v2sx>div{display:grid;grid-template-columns:minmax(0,1fr) 56px 30px;gap:1px 8px;align-items:center;padding:3px 0;font:500 11px "IBM Plex Mono",monospace;color:#dbe9f3}
+.v2sx>div>span em{font-style:normal;color:#7f98ab;margin-left:4px}.v2sx>div>i{height:5px;background:rgba(56,225,255,.12)}.v2sx>div>i b{display:block;height:100%;background:#38e1ff}
+.v2sx>div>strong{text-align:right}.v2sx>div>small{grid-column:1/-1;font-size:11px;color:#8ea6b8}
+.v2sx>p{margin:6px 0 0;font:500 11px/1.5 "IBM Plex Mono",monospace;color:#8ea6b8}.v2sx>p em{font-style:normal;color:#6f8aa0}
 #v2aum{min-width:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 12px 10px;gap:10px}
 #v2aum .v2qh{margin:0;font:600 11.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9ff0ff}
 .v2q>span{display:block;margin-bottom:5px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
@@ -1619,6 +1644,24 @@ body.lk2{--fl:352px;--fr:372px}
 #gflt .flci .pr{fill:#eef3fa;font:700 15px Rajdhani,"IBM Plex Sans",sans-serif}
 #gflt .flci .un{fill:#9fb8cb;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.06em}
 #gflt .flci.tap .pl,#gflt .flci.tap .d{stroke:#fff;stroke-width:2px}
+/* Gravity (5 Dec 2026): the only layer in violet and the only one that moves; its canvas sits under the labels */
+#flgv{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#gflt .flgw{pointer-events:auto;cursor:pointer}#gflt .flgw .ht{fill:transparent}
+#gflt .flgw .st{stroke:#c4b5fd;stroke-opacity:.7;stroke-width:1px}
+#gflt .flgw .pl{fill:rgba(12,8,30,.82);stroke:#c4b5fd;stroke-opacity:.65;stroke-width:1px}
+#gflt .flgw .nm{fill:#ddd6fe;font:600 8.5px "IBM Plex Sans",sans-serif;letter-spacing:.12em}
+#gflt .flgw .v{fill:#fff;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;text-anchor:end}
+#gflt .flgw.tap .pl{stroke:#fff;stroke-opacity:1;stroke-width:1.6px}
+body.gvon #gflt .flps{opacity:.45}
+.fli .gw{fill:none;stroke:#c4b5fd;stroke-width:1.6}.fli .gc{fill:#fff;filter:drop-shadow(0 0 2px #a78bfa)}
+.flch i.cg{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#c4b5fd 34%,rgba(124,58,237,.35) 64%,transparent 74%)}
+.v2k.gvk{border-color:rgba(196,181,253,.4)}.v2k.gvk p{color:#d8ccff}.v2k.gvk>b{color:#f1edff;text-shadow:0 0 10px rgba(167,139,250,.6)}
+.v2gl{display:grid;gap:1px;margin-top:2px}
+.v2gl>div{display:grid;grid-template-columns:18px minmax(0,1fr) 54px 32px;gap:0 8px;align-items:center;margin:0 -4px;padding:5px 4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
+.v2gl em{font-style:normal;color:#a99bd6;text-align:right}.v2gl span{min-width:0}.v2gl small{display:block;font-size:11px;color:var(--v2n)}
+.v2gl i{height:4px;background:rgba(196,181,253,.12)}.v2gl i b{display:block;height:100%;background:linear-gradient(90deg,rgba(226,232,255,.55),#a78bfa)}
+.v2gl strong{font:700 15px Rajdhani,"IBM Plex Sans",sans-serif;color:#f1edff;text-align:right}
+.v2gl>div.hi{background:rgba(167,139,250,.1);box-shadow:inset 2px 0 0 #c4b5fd}
 #flcard a.fbt{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
@@ -5008,7 +5051,7 @@ function main(ts){
   const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
   if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
   if(XR.want||XR.P>0)xrFrame(ts);
-  drawRadar(ts);twCTA();
+  drawRadar(ts);twCTA();gvFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
 
@@ -6211,7 +6254,7 @@ function xfHit(C,X,Y,h=0){const d=xfRay(C,X,Y);if(d[2]>-1e-4)return null;const t
 
 // input: in X-ray the stage is the map
 // (the buyer's map-layer marks are buttons too: a tap on one opens its card, it doesn't grab the map)
-const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci');
+const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw');
 stage.addEventListener('pointerdown',e=>{
   if(!xfOn(e)||e.button>2)return;
   e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -8074,6 +8117,127 @@ Object.assign(SRCS,{
 const ciGet=n=>CI.p.find(x=>x[0]===n);
 const ciBeds=(n,b)=>{const x=ciGet(n);return x?x[6].find(r=>r[0]===b):null};   // [beds, sales, median AED, AED/ft², min ft², max ft², small sample]
 
+// ---------- Atlas Engine in the lens (Raed, 5 Dec 2026: "the scoring models are very basic and not as we built them in Atlas Engine") ----------
+// Follows the engine reference (engine.md). Every score is a weighted sum of its signals, each normalised 0–1: per project, ranked
+// among the island's 22 projects (the peers, from real sales); district figures on a stated range. Only signals with real data count
+// (Raed, 5 Dec: the engine rule, no DEMO fill). Confidence = coverage × .6 + freshness × .4, and the display rule: 80 and over shown,
+// 60–80 with "~", 40–60 "low confidence", under 40 "insufficient data". Freshness: the engine's 7 days for live feeds; a monthly or
+// quarterly release counts as fresh until its next one is due (with a strict 7-day rule nothing published would count).
+// Atlas = Asset 35 · Life 30 · Pulse 20 · Alpha 15 over the scores that clear 40%; its confidence is the weighted confidence of all
+// four. The meta-layers (Fear & Greed, macro, geopolitical, seasonal) have no data yet, so they multiply by 1.
+// Gravity (Atlas 3.1: the engine reads the present, Gravity predicts): where committed money is going before the price moves.
+const ENGW={asset:.35,life:.30,pulse:.20,alpha:.15};
+const ENGN={asset:'Asset',life:'Life',pulse:'Pulse',alpha:'Alpha',gravity:'Gravity'};
+const ENGFR={live:7,month:45,quarter:123,static:1e9};   // days a signal stays fresh, by how often its source is released
+const ENGAS={cifs:Date.UTC(2026,9,31),wg:Date.UTC(2026,9,31),ktblue:0,osm:0,afile:0};   // as of (0: does not age)
+// the signal library: [key, weight, name, what would fill it, source key when we have it, how often it is released]
+const ENGS={
+  asset:[['vol',.12,'Sales a month','DLD transactions','cifs','month'],['ptr',.10,'Price trend','DLD transactions','wg','quarter'],
+    ['val',.08,'Sales value','DLD transactions','cifs','month'],['nat',.06,'Buyer nationalities shift','DLD buyers by nationality',null,'live'],
+    ['dewa',.09,'New DEWA connections','DEWA',null,'live'],['esc',.08,'Developer escrow activity','RERA escrow accounts',null,'live'],
+    ['hov',.07,'Handover pipeline','RERA project register',null,'month'],['dfm',.06,'Property stocks, DFM','DFM',null,'live'],
+    ['mtg',.07,'Mortgage approvals','Central Bank',null,'month'],['gv',.05,'Golden visas issued','ICP',null,'month'],
+    ['lst',.08,'Listing prices trend','Bayut listings',null,'live'],['dem',.07,'Demand ratio','Property Finder',null,'live'],
+    ['ylt',.07,'Rental yield trend','Ejari rents',null,'quarter']],
+  pulse:[['gtr',.14,'Searches, Google Trends','Google Trends',null,'live'],['pfs',.12,'Search volume','Property Finder',null,'live'],
+    ['inq',.11,'Listing enquiries','Bayut',null,'live'],['dom',.13,'Days on market trend','DLD and listings',null,'live'],
+    ['frq',.12,'Sales frequency','DLD transactions','cifs','month'],['soc',.10,'Social sentiment','social media',null,'live'],
+    ['news',.09,'News sentiment','news feeds',null,'live'],['frm',.08,'Forum activity','forums',null,'live'],
+    ['ven',.07,'New venues, 90 days','Google Places',null,'month'],['ftf',.04,'Footfall trend','satellite and phones',null,'live']],
+  alpha:[['gap',.20,'Price against the island','DLD transactions','cifs','month'],['yga',.18,'Yield against the area','Ejari rents',null,'quarter'],
+    ['domr',.15,'Days on market against the area','listings',null,'live'],['met',.14,'Metro ahead','RTA Blue Line','ktblue','static'],
+    ['dis',.12,'Developer distress','RERA and developers',null,'month'],['lau',.11,'Discount from launch','launch price lists',null,'month'],
+    ['nin',.10,'New nationality inflow','DLD buyers by nationality',null,'month']],
+  gravity:[['spd',.25,'Sales speed','DLD transactions','cifs','month'],['cap',.20,'Money committed','DLD transactions','cifs','month'],
+    ['inf',.20,'Infrastructure arriving','RTA Blue Line','ktblue','static'],['hnd',.10,'Residents arriving','the project register','cifs','month'],
+    ['lch',.15,'Price since launch','launch price lists',null,'month'],['buy',.10,'Buyer inflow','DLD buyers by nationality',null,'month']]};
+// Life: the buyer's profile (Afile, from the five questions) against the building's (Cfile); the engine's dimensions and weights
+const ENGL=[['community',.22,'Community fit','residents and owners (Cfile)'],['lifestyle',.18,'Lifestyle match','"What matters most?"'],['work',.15,'Work pattern fit','the buyer\'s work pattern'],
+  ['stage',.14,'Life stage fit','"Who will live there?"'],['language',.12,'Language community','residents by language (Cfile)'],['mobility',.10,'Mobility fit','"Getting around"'],['horizon',.09,'Time horizon fit','"How long will you keep it?"']];
+const engShow=c=>c>=80?'ok':c>=60?'approx':c>=40?'low':'none';
+const engLab=c=>({ok:'',approx:'approximate',low:'low confidence',none:'insufficient data'})[engShow(c)];
+const engFresh=(src,cad)=>!ENGAS[src]||(Date.now()-ENGAS[src])/864e5<=ENGFR[cad];
+// a score from its signals: {v 0–10 or null, v0 the number before the display rule, conf 0–100, n of N, sig:[{k,w,n,need,src,v,raw,fresh}]}
+function engScore(lib,vals){
+  const sig=lib.map(([k,w,n,need,src,cad])=>{const o=vals[k];return {k,w,n,need,src:o?src:null,cad,v:o?o.v:null,raw:o?o.raw:'',fresh:o?engFresh(src,cad):false}});
+  const av=sig.filter(s=>s.v!=null),cov=av.length/sig.length,fr=av.length?av.filter(s=>s.fresh).length/av.length:0,conf=Math.round((cov*.6+fr*.4)*100);
+  const tw=av.reduce((a,s)=>a+s.w,0),v=tw?av.reduce((a,s)=>a+s.w*s.v,0)/tw*10:null;
+  return {v:conf>=40&&v!=null?v:null,v0:v,conf,n:av.length,N:sig.length,sig};
+}
+// Dubai Festival City station, the island's nearest new Blue Line station (OpenStreetMap, world metres); a walk is the straight line
+// × 1.72, as measured for 4503 (1,050 m along the streets for 612 m as the crow flies)
+const ENGFC=[556,-57],ENGDT=1050/612;
+const ENGHD={'Creek Waters 2':HANDOVER,'Creek Waters':HANDOVER1,'The Cove II':2026.45};   // handover, as a year
+// the peers: the island's projects with their raw signals and their rank among the 22 (0 lowest, 1 highest; ties share)
+const ENGP={p:null};
+function engPeers(){
+  if(ENGP.p)return ENGP.p;
+  const isl={};for(const x of CI.p)for(const r of x[6]){const o=isl[r[0]]||(isl[r[0]]={n:0,s:0});o.n+=r[1];o.s+=r[1]*r[3]}
+  const P=CI.p.map(x=>{const tw=TWT.find(t=>t.name===x[0]),e=tw?tw.e:(x[2]-LON0)*MLON,n=tw?tw.n:(x[1]-LAT0)*MLAT,[X,Y]=xrS(e,n);
+    const c=x[6].reduce((a,r)=>a+r[1],0),gap=x[6].reduce((a,r)=>a+r[1]*(r[3]/(isl[r[0]].s/isl[r[0]].n)),0)/c-1;
+    const home=x[0]==='Creek Waters 2',wm=home?V2MT0[0][3]:Math.hypot(e-ENGFC[0],n-ENGFC[1])*ENGDT;
+    return {n:x[0],e,nn:n,p:[X,Y],fl:x[3],mo:x[4]/10,val:x[6].reduce((a,r)=>a+r[1]*r[2],0),gap,wm,min:Math.max(1,Math.round(wm/80)),stat:x[8],psf:x[5],home}});
+  const rank=(f,up)=>{const a=P.map(f);return v=>{let lo=0,hi=0;for(const z of a){if(z<v)lo++;if(z<=v)hi++}const r=(lo+hi-1)/2/(a.length-1);return up?r:1-r}};
+  const rMo=rank(p=>p.mo,1),rVal=rank(p=>p.val,1),rGap=rank(p=>p.gap,0),ord=(f,p)=>P.filter(q=>f(q)>f(p)).length+1;
+  for(const p of P){p.rMo=rMo(p.mo);p.rVal=rVal(p.val);p.rGap=rGap(p.gap);p.oMo=ord(q=>q.mo,p);p.oVal=ord(q=>q.val,p);p.oGap=ord(q=>-q.gap,p)}
+  ENGP.p=P;return P;
+}
+const engFw=m=>clamp((30-m)/22,0,1);   // on foot: 8 minutes or less = 1, 30 or more = 0 (the lens's walk curve)
+const engYr=y=>{const m=Math.round((y-Math.floor(y))*12);return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.min(11,m)]} ${Math.floor(y)}`};
+// residents arriving: rises over the three years to handover, then fades as the building settles
+function engHnd(p){
+  const H=ENGHD[p.n],t=S.t;
+  if(H!=null){if(t<H)return {v:clamp(1-(H-t)/3,.3,1),raw:`Hands over ${engYr(H)} · in ${(H-t).toFixed(1)} years`};
+    const v=Math.max(.2,1-(t-H)*.4);return {v,raw:`Handed over ${engYr(H)} · residents ${v>.5?'moving in':'settled'}`}}
+  if(/Ready/.test(p.stat))return {v:.5,raw:'Ready · residents moving in'};
+  return {v:.2,raw:'Completed · residents settled'};
+}
+// Asset, Pulse, Alpha and Gravity of one project at the rail date
+function engProject(name){
+  const P=engPeers(),p=P.find(q=>q.n===name);if(!p)return null;const N=P.length,blue=S.t>=BLUE,trend=MKT.m_dch[1],yrs=BLUE-S.t;
+  const sig={
+    vol:{v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month, ${CI.from}–${CI.to} · ${p.oMo} of ${N} on the island`},
+    val:{v:p.rVal,raw:`AED ${Math.round(p.val/1e6)}M sold, ${CI.from}–${CI.to} · ${p.oVal} of ${N}`},
+    ptr:{v:clamp((trend+10)/20,0,1),raw:`${trend>0?'+':'−'}${Math.abs(trend)}% Creek Harbour, Jul–Oct against Mar–Jun 2026 · −10% = 0, +10% = 10`},
+    frq:{v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month · ${p.oMo} of ${N} on the island`},
+    gap:{v:p.rGap,raw:`${p.gap>=0?'+':'−'}${Math.abs(p.gap*100).toFixed(1)}% against the island, bedroom by bedroom · ${p.oGap} of ${N} for value`},
+    met:{v:blue?0:engFw(p.min),raw:blue?'The Blue Line is open: in the price now':`Festival City station ${p.min} min on foot${p.home?' along the streets':''} · opens 9 Sep 2029`},
+    inf:{v:engFw(p.min)*(blue?.5:clamp(1-yrs/4,.25,1)),raw:blue?`Blue Line open · ${p.min} min on foot`:`Blue Line ${p.min} min on foot · opens in ${yrs.toFixed(1)} years`},
+    hnd:engHnd(p)};
+  sig.spd={v:p.rMo,raw:`${p.mo.toFixed(1)} sales a month · ${p.oMo} of ${N}`};sig.cap={v:p.rVal,raw:sig.val.raw};
+  const o={p};for(const k of ['asset','pulse','alpha','gravity'])o[k]=engScore(ENGS[k],sig);
+  return o;
+}
+// Life of 4503 for this buyer: the Afile (the five questions) against 4503's places and its timeline (the Cfile we have)
+function engLife(){
+  const A=V2.af||{},L=v2Place(),pv=i=>L[i].v/10,v={},me=v2Units().find(u=>u.no==='03');
+  const care={school:1,health:2,park:3,shop:4,mosque:5}[A.care];
+  if(A.care)v.lifestyle={v:A.care==='view'?me.view/10:pv(care),raw:A.care==='view'?`The view · ${me.view.toFixed(1)} / 10`:`${L[care].d}`};
+  const st={single:[4,0],couple:[4,3],kids:[1,3],teens:[1,0],retired:[2,5]}[A.who];
+  if(st)v.stage={v:(pv(st[0])+pv(st[1]))/2,raw:st.map(i=>`${L[i].n} ${L[i].v.toFixed(1)}`).join(' · ')};
+  const mob={metro:[0],foot:[3,4,5],car:[1,2],mix:[0,1,2]}[A.go];
+  if(mob)v.mobility={v:mob.reduce((a,i)=>a+pv(i),0)/mob.length,raw:mob.map(i=>`${L[i].n} ${L[i].v.toFixed(1)}`).join(' · ')};
+  if(A.hz){const f={s:A.use==='flipper'?.8:.4,m:.9,l:.8}[A.hz];
+    v.horizon={v:f,raw:`${v2QLab('hz',A.hz)}: 4503 hands over Dec 2027, the Blue Line opens Sep 2029`}}
+  const sig=ENGL.map(([k,w,n,need])=>{const o=v[k];return {k,w,n,need,src:o?(k==='horizon'?'afile':'osm'):null,cad:'static',v:o?o.v:null,raw:o?o.raw:'',fresh:!!o}});
+  const av=sig.filter(s=>s.v!=null),conf=av.length?Math.round((av.length/sig.length*.6+.4)*100):0,tw=av.reduce((a,s)=>a+s.w,0),val=tw?av.reduce((a,s)=>a+s.w*s.v,0)/tw*10:null;
+  return {v:conf>=40&&val!=null?val:null,v0:val,conf,n:av.length,N:sig.length,sig};
+}
+// home 4503: the Atlas score and its four scores (its project is Creek Waters 2), and Gravity
+function engAtlas(){
+  const pr=engProject('Creek Waters 2'),sc={asset:pr.asset,life:engLife(),pulse:pr.pulse,alpha:pr.alpha},ks=Object.keys(ENGW);
+  const ok=ks.filter(k=>sc[k].v!=null),tw=ok.reduce((a,k)=>a+ENGW[k],0);
+  const conf=Math.round(ks.reduce((a,k)=>a+ENGW[k]*sc[k].conf,0)),v0=tw?ok.reduce((a,k)=>a+ENGW[k]*sc[k].v,0)/tw:null;
+  return {sc,atlas:{v:conf>=40?v0:null,v0,conf,n:ks.reduce((a,k)=>a+sc[k].n,0),N:ks.reduce((a,k)=>a+sc[k].N,0),miss:ks.filter(k=>sc[k].v==null)},gravity:pr.gravity,p:pr.p};
+}
+// every island project's Gravity at the rail date, strongest first (the map's wells, the Growth lens's card)
+function engGravity(){
+  const k=S.t.toFixed(3);if(engGravity.k===k)return engGravity.r;
+  const r=CI.p.map(x=>{const o=engProject(x[0]);return {n:x[0],g:o.gravity,p:o.p}}).sort((a,b)=>(b.g.v0||0)-(a.g.v0||0));
+  r.forEach((x,i)=>{x.rk=i+1});engGravity.k=k;engGravity.r=r;return r;
+}
+const engFmt=s=>s.v==null?'—':`${engShow(s.conf)==='approx'?'~':''}${s.v.toFixed(1)}`;
+
 // ---------- the 3D model under the lens: the third world (Film · Live 3D · Model) ----------
 // One app. The 3D model of Creek Waters 1 + 2 is drawn in the lens's own stage, under the lens's own HUD and chrome:
 // the same top bar, compass, layers panel, radar, telemetry, level rail, time rail and intel panel. Its deeper places
@@ -8479,8 +8643,9 @@ function v2Init(){
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
   if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
-  if(window.__lens)window.__lens.v2=()=>{const A=v2Atlas(),f=v=>+v.toFixed(2);return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
-    sc:{atlas:f(A.sc.atlas),asset:f(A.sc.asset.v),life:f(A.sc.life.v),pulse:f(A.sc.pulse.v),alpha:f(A.sc.alpha.v),parts:Object.fromEntries(['asset','life','pulse','alpha'].map(k=>[k,A.sc[k].parts.map(p=>[p.n,f(p.v),p.d])]))},
+  if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:bnOn()?'bones':XR.want?'xray':'real',
+    sc:{atlas:{v:f(E.atlas.v),v0:f(E.atlas.v0),conf:E.atlas.conf,n:E.atlas.n,N:E.atlas.N},asset:eo(E.sc.asset),life:eo(E.sc.life),pulse:eo(E.sc.pulse),alpha:eo(E.sc.alpha),gravity:eo(E.gravity)},
+    grav:engGravity().map(x=>[x.n,f(x.g.v0),x.g.conf,x.rk]),
     units:A.U.map(u=>[u.no,f(u.h21),f(u.E),f(u.need),f(u.cool),f(u.sun),f(u.view),u.corner,f(u.q)]),
     vd:v2Verdicts().map(v=>[v.b,v.lab,f(v.s)]),tm:(T=>T&&[T.lab,f(T.s),T.phase,T.rec])(v2Time()),af:V2.af,
     mt:(M=>M&&[Math.round(M.mt),M.rec,M.D.map(x=>[x.n,f(x.v)])])(v2Match())}};
@@ -8695,8 +8860,9 @@ function v2Place(){
     {n:'Shop on foot',v:v2fw(W(3)),d:`${near[3][0]} · ${W(3)} min`,g:'calc'},
     {n:'Mosque on foot',v:v2fw(W(4)),d:`${near[4][0]} · ${W(4)} min`,g:'calc'}];
 }
-// the four scores and the Atlas score of home 4503 at the rail date, for the chosen buyer
-function v2Atlas(){
+// the parts model the verdicts and the match report still use (Raed's order, step 4 moves them onto the engine); the four scores and
+// the Atlas score now come from the engine (engine.js)
+function v2Old(){
   const P=v2Place(),U=v2Units(),me=U.find(u=>u.no==='03'),blue=S.t>=BLUE,prog=S.t>=HANDOVER?100:cw2Prog(S.t);
   const wl=v2LifeW();
   P.forEach((p,i)=>{p.w=wl[i]});
@@ -8716,21 +8882,36 @@ function v2Atlas(){
     alpha:[{n:'Value for money',v:clamp(me.q-prem/5,0,10),w:.5,d:`Home score ${me.q.toFixed(1)} against a value ${Math.abs(prem)}% ${prem>=0?'over':'under'} the area median (from the tower's sales) · 1 point a 5%`,g:'calc'},
       {n:'Blue Line ahead',v:blue?0:v2fw(fm),w:.5,d:blue?'Open: in the price now':`Dubai Festival City, ${fm} min on foot from 9 Sep 2029`,g:'calc'}]};
   const sc={};for(const k in S4){const a=S4[k];sc[k]={parts:a,v:a.reduce((t,p)=>t+p.v*p.w,0)/a.reduce((t,p)=>t+p.w,0),demo:a.some(p=>p.g==='demo')}}
-  sc.atlas=Object.keys(V2AW).reduce((t,k)=>t+sc[k].v*V2AW[k],0);
   return {sc,U,me};
 }
 // the score cards behind the rings (the standard data card: the numbers, how they were made, the sources)
-const V2SN={asset:'Asset · the home itself',life:'Life · daily life from 4503',pulse:'Pulse · the market now',alpha:'Alpha · what the price does not show yet'};
-const V2SH={asset:'Sun, view and corner from the 3D model and the sun (2 : 3 : 1). Sun counts both ways: enough sun is a plus, measured against the standard (at least 1.5 h of sun on 21 March; 3 h medium, 4 h high: BRE 209, EN 17037); summer heat is a minus (direct afternoon sun on the glass, May to September, against glass facing west; Dubai\'s Al Sa\'fat code limits solar heat through glazing). Delivery from the DLD inspection; income from the published gross yield.',
-  life:'Places from OpenStreetMap. On foot: the metro along the mapped streets (a station counts once it is open: the Blue Line from 9 Sep 2029); park, shop and mosque as the crow flies × 1.3 at 80 m a minute. By car: × 1.4 at 27 km/h. A score is 10 up to 8 minutes on foot (6 by car) and 0 from 30 (20). The weights follow the buyer chosen in "For".',
-  pulse:'Price trend and resale volume from the published market reports; new supply from the demo supply wave (homes handed over in the next twelve months against what the district sells in a year).',
-  alpha:'Value for money: the home score less one point for every 5% the price sits over the Creek Harbour median (the price of 4503 is demo). Blue Line ahead: the walk to Dubai Festival City station until the line opens; then it is in the price.'};
-const V2SS={asset:['geo','noaa','bre209','en17037','safat','dub1','mpq3'],life:['osm','ktblue'],pulse:['wgavg','mpq3','demo'],alpha:['demo','ktblue','osm']};
-for(const k of ['asset','life','pulse','alpha'])MET['v2sc_'+k]={t:()=>V2SN[k],g:k==='life'?'calc':'ctx',v:()=>`${v2Atlas().sc[k].v.toFixed(1)} / 10`,
-  r:()=>v2Atlas().sc[k].parts.map(p=>[`${p.n} · ${Math.round(p.w*100)}%`,`${p.v.toFixed(1)} · ${p.d}${p.g==='demo'?' (demo)':''}`]),h:V2SH[k],s:V2SS[k]};
-MET.v2sc_atlas={t:'Atlas score · home 4503',g:'ctx',v:()=>`${v2Atlas().sc.atlas.toFixed(1)} / 10`,
-  r:()=>{const a=v2Atlas().sc;return Object.keys(V2AW).map(k=>[`${V2SN[k].split(' · ')[0]} · ${Math.round(V2AW[k]*100)}%`,`${a[k].v.toFixed(1)}${a[k].demo?' (part demo)':''}`])},
-  h:'The engine\'s weights: Asset 35%, Pulse 25%, Alpha 20%, Life 20%. Each score is built from micro-scores 0 to 10; open each ring for its parts.',s:['atlas','osm','geo','mpq3','demo']};
+// the score cards behind the rings (the standard data card): the engine's signals, the ones with data first, what each missing one needs
+const V2SN={asset:'Asset · what the market says',life:'Life · this buyer and 4503',pulse:'Pulse · momentum now',alpha:'Alpha · what the price does not show yet',gravity:'Gravity · where money is going'};
+const V2SH={asset:'The engine\'s thirteen Asset signals (supply and capital), each weighted as in the engine. A signal counts only with real data; each is ranked among the island\'s 22 projects (0 = the lowest, 10 = the highest) or read on the range shown. The sun, view and corner of 4503 are not market signals: they are its Home score.',
+  life:'The engine\'s seven Life dimensions: the buyer\'s answers (the Afile) against what 4503 offers (its Cfile: so far the places round it from OpenStreetMap and its timeline). On foot 10 up to 8 minutes and 0 from 30; by car 10 up to 6 and 0 from 20. Community and language need the residents\' profile, work pattern a question we do not ask yet.',
+  pulse:'The engine\'s ten Pulse signals (momentum). Only the project\'s sales pace has data so far; searches, enquiries, days on market and sentiment need their feeds.',
+  alpha:'The engine\'s seven Alpha signals (what the price does not show yet). Price against the island: each bedroom size\'s AED/ft² against the island\'s median for that size, weighted by sales, ranked among the 22 projects (cheaper = more). Metro ahead: the walk to Dubai Festival City station until the Blue Line opens; then it is in the price.',
+  gravity:'Atlas 3.1: the engine reads the present, Gravity reads where committed money is going before the price moves. Sales speed and money committed are ranked among the island\'s 22 projects; infrastructure arriving is the walk to the new Blue Line station, stronger as its opening comes closer (a quarter of its weight four years out, all of it at opening, half once open); residents arriving rises over the three years to handover.'};
+const V2SS={asset:['cifs','wg'],life:['osm','ktblue'],pulse:['cifs'],alpha:['cifs','ktblue','osm'],gravity:['cifs','ktblue','osm']};
+const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthly release is fresh for 45 days, a quarterly one for 123). 80% and over: shown; 60–80%: shown with ~; 40–60%: low confidence; under 40%: insufficient data.';
+const v2Cf=s=>`${s.v==null?'Insufficient data':engFmt(s)+' / 10'}`;
+const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
+// a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
+const v2SigX=s=>`<div class="v2sx">${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
+  `${s.n<s.N?`<p>Not in yet: ${s.sig.filter(g=>g.v==null).map(g=>`${esc(g.n.toLowerCase())} <em>(${esc(g.need)})</em>`).join(' · ')}</p>`:''}</div>`;
+const v2Sc=k=>{const A=engAtlas();return k==='gravity'?A.gravity:A.sc[k]};
+for(const k of ['asset','life','pulse','alpha','gravity'])MET['v2sc_'+k]={t:V2SN[k],g:'calc',p:k==='life'?'for this buyer':k==='gravity'?'Creek Waters 2 · at the rail date':'Creek Waters 2 · at the rail date',
+  v:()=>v2Cf(v2Sc(k)),x:()=>`<p class="v2cfl">${v2CfL(v2Sc(k))}${k==='gravity'?` · ${engGravity().find(x=>x.n==='Creek Waters 2').rk} of 22 on the island`:''}</p>`+v2SigX(v2Sc(k)),
+  r:()=>v2Sc(k).sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}${g.fresh?'':' · not fresh'}`:`no data yet · needs ${esc(g.need)}`]),
+  h:V2SH[k],n:V2CFN,s:V2SS[k]};
+MET.v2sc_atlas={t:'Atlas score · home 4503',g:'calc',p:'at the rail date',v:()=>v2Cf(engAtlas().atlas),x:()=>`<p class="v2cfl">${v2CfL(engAtlas().atlas)}</p>`,
+  r:()=>{const A=engAtlas();return Object.keys(ENGW).map(k=>[`${ENGN[k]} · ${Math.round(ENGW[k]*100)}%`,`${A.sc[k].v==null?'insufficient data':engFmt(A.sc[k])} · confidence ${A.sc[k].conf}% · ${A.sc[k].n} of ${A.sc[k].N} signals`])},
+  h:'The engine\'s weights: Asset 35%, Life 30%, Pulse 20%, Alpha 15%, over the scores with enough data (40% confidence and over). Its confidence is the four scores\' confidence, weighted the same way. Fear & Greed, macro, geopolitical and seasonal multipliers have no data yet and count as 1.',
+  n:V2CFN,s:['cifs','wg','osm','ktblue']};
+// each island project's Gravity (the Growth lens's list, the wells' chips and the story points open these)
+CI.p.forEach((x,i)=>{const r=()=>engGravity().find(y=>y.n===x[0]);MET['gv'+i]={t:`Gravity · ${x[0]}`,g:'calc',p:'at the rail date',
+  v:()=>`${v2Cf(r().g)} · ${r().rk} of 22`,x:()=>`<p class="v2cfl">${v2CfL(r().g)}</p>`+v2SigX(r().g),
+  r:()=>r().g.sig.map(g=>[`${g.n} · ${Math.round(g.w*100)}%`,g.v!=null?`${(g.v*10).toFixed(1)} · ${esc(g.raw)}`:`no data yet · needs ${esc(g.need)}`]),h:V2SH.gravity,n:V2CFN,s:V2SS.gravity}});
 for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=v2Units().find(o=>o.no===u.no);return `Home score ${x.q.toFixed(1)} / 10`},
   r:()=>{const x=v2Units().find(o=>o.no===u.no);return [['Type',`${u.type} · ${fmI(u.ft)} ft²`],['Glass faces',x.fs.map(f=>fmB(f)).join(' and ')],
     ['Sun on 21 March',`${x.h21.toFixed(1)} h · ${x.h21>=4?'high':x.h21>=3?'medium':x.h21>=1.5?'meets the minimum':'below the standard'} · ${x.need.toFixed(1)}`],
@@ -8739,13 +8920,24 @@ for(const u of TWU)MET['v2u'+u.no]={t:`Home 45${u.no}`,g:'model',v:()=>{const x=
   h:'From the 3D model: which way each home\'s glass faces. Sun counts both ways. Enough sun is a plus, against the standard: hours of direct sun on the glass on 21 March (at least 1.5 h; 3 h medium, 4 h high: BRE 209, EN 17037). Summer heat is a minus: clear-sky direct sun on the glass from noon to sunset, May to September, in kWh per m² of glass a day (a corner home averages its two sides); none = 10, as much as glass facing west = 0. Both before shade from other towers. View: what lies within 60° of the glass, weighted (Burj Khalifa 3, the Creek 2, Downtown 1.5, the Gulf 1.5, Ras Al Khor 1, the canal 1, the rest 0.5). Home score: sun 2 : view 3 : corner 1.',s:['geo','noaa','bre209','en17037','safat']};
 const v2tg=g=>`<u class="v2g ${g}" title="${g==='calc'?'Computed here':g==='pub'?'Published':'Demo'}">${g==='calc'?'calc':g==='pub'?'pub':'demo'}</u>`;
 function v2Scores(j){
-  const {sc}=v2Atlas(),def=({access:'life',living:'life',light:'asset',growth:'pulse',home:'asset'})[V2.lens]||{city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
-  const rings=V2SC.map(([m,n,c,rgb])=>`<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: its parts">`+
-    `<span class="rg"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},.25)" stroke-width="5"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(sc[m].v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${sc[m].v.toFixed(1)}</b></span><span>${n}${sc[m].demo?'*':''}</span></button>`).join('');
-  const mic=a.parts.map(p=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${p.n}<em>${Math.round(p.w*100)}%</em></span><i><b style="width:${(p.v*10).toFixed(0)}%"></b></i><strong>${p.v.toFixed(1)}</strong>${v2tg(p.g)}<small>${esc(p.d)}</small></div>`).join('');
-  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${sc.atlas.toFixed(1)}</b><span>/ 10</span><small>Asset 35 · Pulse 25 · Alpha 20 · Life 20${V2.af&&V2.af.use?' · Life for this buyer':S.buyer?` · for ${BUY[S.buyer].n.toLowerCase()}`:''}</small></div>`+
-    `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]}</p>${mic}</div>`+
-    `<p class="v2n">* part demo. Tap a ring for its parts, a part for the numbers and sources.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
+  const A=engAtlas(),sc=A.sc,def=({access:'life',living:'life',light:'asset',growth:'alpha',home:'asset'})[V2.lens]||{city:'pulse',district:'life',project:'asset',tower:'asset',floor:'asset',home:'asset',view:'alpha'}[v2G(j)],k=V2.scU||def,r=24,cf=2*Math.PI*r,a=sc[k];
+  const op=s=>({ok:1,approx:.85,low:.6,none:0})[engShow(s.conf)];
+  const rings=V2SC.map(([m,n,c,rgb])=>{const s=sc[m],v=s.v;return `<button type="button" data-v2sc="${m}" aria-pressed="${m===k}" title="${n}: ${v==null?'insufficient data':engFmt(s)}, confidence ${s.conf}%">`+
+    `<span class="rg${v==null?' nd':''}"><svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(${rgb},${v==null?.35:.22})" stroke-width="${v==null?2:5}"${v==null?' stroke-dasharray="3 4"':''}/>`+
+    (v==null?'':`<circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-opacity="${op(s)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v/10*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 29 29)"/>`)+
+    `</svg><b>${v==null?'—':engFmt(s)}</b></span><span>${n}</span><small class="cf ${engShow(s.conf)}">${s.conf}%</small></button>`}).join('');
+  const has=a.sig.filter(g=>g.v!=null),no=a.sig.filter(g=>g.v==null);
+  const mic=has.map(g=>`<div class="v2mr ck" ${v2a('v2sc_'+k)}><span>${esc(g.n)}<em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><u class="v2g calc">${g.fresh?'data':'old'}</u><small>${esc(g.raw)}</small></div>`).join('')+
+    (k==='life'&&!has.length?`<p class="v2nd">Life is the buyer against the home: it needs the buyer's answers. <button type="button" class="v2lnk" data-v2act="match">Answer the five questions ▸</button></p>`:'')+
+    (no.length?`<p class="v2nx ck" ${v2a('v2sc_'+k,'The signals still missing and the data each needs')}><b>Not in yet · ${no.length}</b> ${no.map(g=>esc(g.n.toLowerCase())).join(' · ')}</p>`:'');
+  const G=A.gravity,gr=engGravity().find(x=>x.n==='Creek Waters 2'),me=v2Units().find(u=>u.no==='03'),at=A.atlas;
+  const why=at.v==null?(sc.life.n?'Most signals are not in yet.':'Life needs the buyer: answer the five questions.'):'';
+  return v2c(`Atlas score · 4503 <span class="v2calc">calculated</span>`,`<div class="v2atl ck${at.v==null?' nd':''}" ${v2a('v2sc_atlas','The Atlas score: how it is built')}><b>${at.v==null?'—':engFmt(at)}</b><span>/ 10</span><em class="v2cf ${engShow(at.conf)}">${at.v==null?'insufficient data':engLab(at.conf)||'confidence'} · ${at.conf}%</em>`+
+      `<small>Asset 35 · Life 30 · Pulse 20 · Alpha 15 · ${at.n} of ${at.N} signals${why?' · '+why:''}</small></div>`+
+    `<div class="v2rings">${rings}</div><div class="v2mic"><p class="v2s">${V2SN[k]} <span class="v2cfs">· ${esc(v2CfL(a))}</span></p>${mic}</div>`+
+    `<div class="v2gvr ck" ${v2a('v2sc_gravity','Gravity: where money is going')}><i aria-hidden="true"></i><span><b>Gravity</b> where money is going<small>${gr.rk} of 22 on the island · confidence ${G.conf}%</small></span><strong>${engFmt(G)}</strong></div>`+
+    `<div class="v2hsr ck" ${v2a('v2u03','Home 4503: sun, view and corner')}><span>Home score <small>sun, view and corner · the home itself, not the market</small></span><strong>${me.q.toFixed(1)}</strong></div>`+
+    `<p class="v2n">Engine rule: only real data counts; each score shows its confidence. Tap a ring for its signals.${k==='life'&&XR.want?` <button type="button" class="v2lnk" data-xm="life">Life on the map ▸</button>`:''}</p>`);
 }
 // level 45: the eight homes, scored
 function v2Floor(){
@@ -8820,7 +9012,7 @@ Object.assign(MET,{
 });
 // the verdict for each buyer: the Atlas scores' parts and the money, weighted for what that buyer wants (BUY: the four lenses of "For")
 function v2Verdicts(){
-  const {sc,me}=v2Atlas(),M=v2Money(),pt=(k,n)=>sc[k].parts.find(p=>p.n===n),prog=S.t>=HANDOVER?100:cw2Prog(S.t),mo=Math.max(0,(HANDOVER-S.t)*12);
+  const {sc,me}=v2Old(),M=v2Money(),pt=(k,n)=>sc[k].parts.find(p=>p.n===n),prog=S.t>=HANDOVER?100:cw2Prog(S.t),mo=Math.max(0,(HANDOVER-S.t)*12);
   const LW=b=>b==='enduser'?[.12,.3,.2,.23,.12,.03]:[.35,.12,.12,.13,.23,.05],life=b=>{const w=LW(b);return sc.life.parts.reduce((a,p,i)=>a+p.v*w[i],0)/w.reduce((a,x)=>a+x,0)};
   const X=(n,v,w,d,g)=>({n,v:clamp(v,0,10),w,d,g}),Y=(k,n,w,m)=>{const p=pt(k,n);return X(m||n,p.v,w,p.d,p.g)},prem=Math.round((H45PSF/MKT.m_dch[0]-1)*100);
   const D={
@@ -8923,7 +9115,7 @@ function v2LifeW(){
 // the match report: five dimensions 0-10, the match %, the strongest match, the biggest gap and what the agent does next
 function v2Match(){
   const A=V2.af||{};if(!A.use)return null;
-  const {sc,me}=v2Atlas(),V=v2Verdicts().find(x=>x.b===A.use),T=v2Time(),L=sc.life.parts,lv=i=>L[i].v,ld=i=>L[i].d;
+  const {sc,me}=v2Old(),V=v2Verdicts().find(x=>x.b===A.use),T=v2Time(),L=sc.life.parts,lv=i=>L[i].v,ld=i=>L[i].d;
   const D=[{n:'What it is for',v:V.s,d:`${BUY[A.use].n}: ${V.lab}`}];
   const who={single:[[4,0],'shops and the metro'],couple:[[4,3],'shops and a park'],kids:[[1,3],'schools and a park'],teens:[[1,0],'schools and the metro'],retired:[[2,5],'a clinic and a mosque']}[A.who];
   if(who)D.push({n:'Who lives there',v:who[0].reduce((a,i)=>a+lv(i),0)/who[0].length,d:`${v2QLab('who',A.who)}: ${who[1]} · ${who[0].map(i=>ld(i).split(' · ').pop()).join(', ')}`});
@@ -9123,13 +9315,21 @@ function v2Dist(){
   return v2c('Distances from 4503',`<p class="v2s">As the crow flies from level 45, with the bearing</p><div class="v2rl">`+
     ids.map(([id,n])=>{const q=PI[id];return q&&q.d!=null?`<div class="v2r ck" ${v2a('p:'+id)}><span>${esc(n)}</span><b>${fmD(q.d)}${q.ax?' ≈':''}</b><small>${fmB(q.b)}</small></div>`:''}).join('')+`</div>`);
 }
+// Gravity: the island's projects by where committed money is going (engine.js); 4503's tower always in the list
+function v2Gravity(){
+  const R=engGravity(),hm=R.find(x=>x.n==='Creek Waters 2'),L=R.slice(0,5);if(!L.includes(hm))L.push(hm);
+  const no=hm.g.sig.filter(g=>g.v==null).map(g=>g.n.toLowerCase());
+  return v2c(`Gravity · where money is going <span class="v2calc">calculated</span>`,`<p class="v2s">Committed money arriving before the price moves: the island's 22 projects at the rail date. On the map the deeper wells pull harder.</p><div class="v2gl">`+
+    L.map(x=>{const i=CI.p.findIndex(y=>y[0]===x.n),h=x.n==='Creek Waters 2';return `<div class="ck${h?' hi':''}" ${v2a('gv'+i,`Gravity of ${x.n}`)}><em>${x.rk}</em><span>${esc(CISN[x.n]||x.n)}${h?' · 4503':''}<small>${esc(gvWhy(x))}</small></span><i><b style="width:${Math.round((x.g.v0||0)*10)}%"></b></i><strong>${engFmt(x.g)}</strong></div>`}).join('')+
+    `</div><p class="v2n">Confidence ${hm.g.conf}%: ${hm.g.n} of ${hm.g.N} signals.${no.length?` Not in yet: ${no.join(', ')}.`:''}</p>`);
+}
 // each lens's cards: [left column, right column] (the right one opens with what was tapped and home 4503)
 function v2LensCards(L,j){
   const sc=()=>v2Scores(j);
   if(L==='access')return [v2Getting()+v2BlueCard(),v2Metro()+v2Airports()];
   if(L==='living')return [v2Schools()+v2Health()+v2Daily()+sc(),v2Around().h+v2Community()];
   if(L==='light')return [v2SunStd4503()+v2Sun(j,'Sun and light today')+v2Floor(),v2View()+v2Air()];
-  if(L==='growth')return [v2Trend()+v2Timing()+sc(),v2Supply()+v2Constr()];
+  if(L==='growth')return [v2Gravity()+v2Trend()+sc(),v2Supply()+v2Timing()+v2Constr()];
   return [v2Where()+v2MatchCard()+v2Verdict()+sc(),v2Dist()+v2Cash()+v2Yield()+v2Layout()];
 }
 // each lens's four numbers
@@ -9139,15 +9339,15 @@ function v2KpL(L){
   if(L==='access'){const f=v2MetroRows().find(r=>r[0]==='Dubai Festival City')||V2MT0[0];
     return k('Metro on foot',f[3]?`${Math.max(1,Math.round(f[3]/80))}<small> min</small>`:fmD(f[4]),'Festival City station','blue')+blue+
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
-  if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=v2Atlas().sc.life.v;
+  if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=engLife();
     return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
-      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',`${lf.toFixed(1)}<small> / 10</small>`,'calculated per buyer','v2sc_life','gold')}
+      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmt(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','gold')}
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','gold')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
-      k('Handovers · DEMO',u!=null?cu(u):'—','2027–28 · within 4 km','v2tim')+blue}
+      (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmt(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
   const M=v2Money(),Mt=v2Match(),me=v2Units().find(u=>u.no==='03');
   return k('4503 · value',`<small>AED </small>${(H45V/1e6).toFixed(2)}<small>M</small>`,`${fmI(H45PSF)}/ft² · 5 sales`,'h45Price','gold')+k('Gross yield',`${M.gross.toFixed(1)}<small> %</small>`,'at its value','v2m_yield')+
     (Mt?k('Buyer match',`${Math.round(Mt.mt)}<small>%</small>`,Mt.rec,'v2match'):k('Home score',`${me.q.toFixed(1)}<small> / 10</small>`,'sun, view and corner','v2u03'))+
@@ -9529,13 +9729,13 @@ function flPlan0(){
   // the buyer's own places: the Living lens lights them; in the other lenses every place stays faint (the ground)
   const lit=new Set(use==='yield'||inv?[2,3,5]:[0,1,2]);
   ({kids:[0,2],teens:[0],retired:[1,4],single:[3],couple:[2,3]}[A.who]||[]).forEach(k=>lit.add(k));if(care!=null)lit.add(care);
-  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,city:false,order:[]};
+  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,city:false,order:[]};
   if(L==='value')Object.assign(P,{price:true,chg:true,yld:true,city:true,order:use==='yield'?['yl','px','hm']:use==='enduser'?['hm','px','yl']:use==='flipper'?['px','hm','yl']:['px','yl','hm']});
   else if(L==='access')Object.assign(P,{walk:true,drive:car,blue:true,city:true,order:A.go==='car'?['dt','ap','m']:['m','dt','ap']});
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{sup:true,blue:true,city:true,order:use==='flipper'?['sw','px','m']:['px','sw','m']});
+  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:use==='flipper'?['sw','gv','gh']:['gv','gh','m']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -9543,8 +9743,8 @@ function flPlan(){
   const P=flPlan0();if(!P)return null;
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
-  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),key:P.key+'|'+JSON.stringify(o)});
-  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
+  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
+  R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:k==='gv'||k==='gh'?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
 // how many of each kind round home: schools and clinics to 3 km, the rest to 1.5 km
@@ -9605,6 +9805,10 @@ function flFocusList(){
 function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},c,{dyf:null,dx:0,dy:0,hb:null,fl:0})):null}
 // the lens's own story points (not places): where each sits and what it says
 const FLX={
+  gv:()=>{const w=gvWells()[0];if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g),nm=CISN[w.n]||w.n;
+    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#c4b5fd',gvn:w.n,t:`Gravity · ${nm} · ${v}`,s:`Strongest pull on the island · ${gvWhy(w.o)}`,m:'gv'+i,h:'Strongest pull on the island',v:`${v} / 10`,s2:`${nm} · ${gvWhy(w.o)}`}},
+  gh:()=>{const w=gvWells().find(w=>w.n==='Creek Waters 2');if(!w)return null;const i=CI.p.findIndex(x=>x[0]===w.n),v=engFmt(w.o.g);
+    return {at:()=>[w.x,w.y,gvZ(w.x,w.y)],col:'#e2dcff',gvn:w.n,t:`4503's tower · Gravity ${v} · ${w.rk} of 22`,s:gvWhy(w.o),m:'gv'+i,h:'Gravity of 4503\'s tower',v:`${v} · ${w.rk} of 22`,s2:`Creek Waters 2 · ${gvWhy(w.o)}`}},
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
     h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
   ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
@@ -9780,6 +9984,109 @@ function flDrawTw(C,P,B,j){
   for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
 }
 const flGlyphTower=c=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none" stroke="${c}"><path d="M14 42V9l8-4 6 4v33" stroke-width="1.6"/><path d="M18 14h6M18 19h6M18 24h6M18 29h6M18 34h6" stroke-width="1.2" stroke-opacity=".7"/><path d="M6 42h30" stroke-width="1.6"/></svg>`;
+// ---------- Gravity on the map (Raed, 5 Dec 2026: "for gravity we need a special graphic and design, no more blue lines and red dots") ----------
+// Gravity alone moves. The ground is a fine grid that sinks into a well at each island project, deeper where more committed money
+// is arriving (engine.js: engGravity, real signals only); light streams in along the slopes and turns from white to violet at the
+// bottom; the coming Blue Line station sends out slow ripples, stronger as its opening comes closer. No other layer uses violet or motion.
+const GV={cv:null,x:null,W:0,H:0,dpr:1,on:false,k:'',L:null,wells:[],wk:null,Dm:1,bb:[0,0,1,1],pts:[],t:0,drawn:false,rm:false};
+const GVC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // white to violet, shallow to deep
+function gvWells(){
+  const r=engGravity();if(GV.wk===r)return GV.wells;GV.wk=r;
+  GV.wells=r.filter(x=>x.g.v!=null).map(x=>{const s=x.g.v/10;return {n:x.n,x:x.p.p[0],y:x.p.p[1],s,D:8+90*s*s,sg:80+60*s,rk:x.rk,o:x}});
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dm=1;for(const w of GV.wells){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}
+  GV.bb=[x0-360,y0-360,x1+360,y1+360];for(const w of GV.wells)dm=Math.max(dm,-gvZ(w.x,w.y));GV.Dm=dm;GV.k='';GV.wv=(GV.wv||0)+1;return GV.wells;
+}
+function gvZ(x,y){let z=0;for(const w of GV.wells){const d2=(x-w.x)**2+(y-w.y)**2,s2=w.sg*w.sg;if(d2<12*s2)z-=w.D*Math.exp(-d2/(2*s2))}return z}
+// why a project pulls: its two strongest signals, in words
+function gvWhy(x){
+  const p=x.p,t={spd:`${p.mo.toFixed(1)} sales a month`,cap:`AED ${Math.round(p.val/1e6)}M committed`,inf:`Blue Line ${p.min} min`,hnd:engHnd(p).raw.split(' · ')[0]};
+  return x.g.sig.filter(g=>g.v!=null&&t[g.k]).sort((a,b)=>b.w*b.v-a.w*a.v).slice(0,2).map(g=>t[g.k]).join(' · ');
+}
+function gvInit(){
+  if(GV.cv)return;const cv=document.createElement('canvas');cv.id='flgv';cv.setAttribute('aria-hidden','true');$('#geo').before(cv);
+  GV.cv=cv;GV.x=cv.getContext('2d');try{GV.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+}
+// the grid, projected: short segments sorted into depth (5) × edge (3) bundles, one stroke each
+function gvGrid(C){
+  const [x0,y0,x1,y1]=GV.bb,st=isPhone()?34:24,sm=st/2,NB=5,NE=3,L=[...Array(NB*NE)].map(()=>new Path2D());
+  const edge=(x,y)=>clamp(Math.min(x-x0,x1-x,y-y0,y1-y)/260,0,1);
+  const line=(ax,ay,bx,by)=>{const n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/sm));let pv=null;
+    for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n,z=gvZ(x,y),q=prj(C,[x,y,z]),e=edge(x,y);
+      if(!q.front){pv=null;continue}
+      if(pv&&(e>.02||pv.e>.02)){const f=clamp(-(z+pv.z)/2/GV.Dm,0,1),b=Math.min(NB-1,Math.floor(f*NB*.999)),eb=Math.min(NE-1,Math.floor((e+pv.e)/2*NE*.999)),p=L[b*NE+eb];p.moveTo(pv.X,pv.Y);p.lineTo(q.X,q.Y)}
+      pv={X:q.X,Y:q.Y,z,e}}};
+  for(let x=x0;x<=x1;x+=st)line(x,y0,x,y1);for(let y=y0;y<=y1;y+=st)line(x0,y,x1,y);
+  // each well's light at its bottom, its size from the well's width on screen
+  const cores=GV.wells.map((w,i)=>{const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]),q2=prj(C,[w.x+w.sg*.55,w.y,z]);return q.front&&q2.front?{X:q.X,Y:q.Y,r:Math.max(6,Math.hypot(q2.X-q.X,q2.Y-q.Y)),s:w.s,i}:null}).filter(Boolean);
+  const fc=xrS(ENGFC[0],ENGFC[1]);
+  return {L,cores,fc};
+}
+// the light: spawned round a well (more round the strong ones), it runs down the slope towards the pull, faster as it gets deeper
+function gvSpawn(p){
+  const W=GV.wells;let tot=0;for(const w of W)tot+=w.s*w.s;let r=Math.random()*tot,w=W[0];for(const u of W){r-=u.s*u.s;if(r<=0){w=u;break}}
+  const a=Math.random()*Math.PI*2,R=w.sg*1.5+Math.random()*340;p.x=w.x+Math.cos(a)*R;p.y=w.y+Math.sin(a)*R;p.z=gvZ(p.x,p.y);p.a=-Math.random()*1.5;p.L=9+Math.random()*7;p.tr=[];return p;
+}
+function gvStep(p,dt){
+  let fx=0,fy=0;for(const w of GV.wells){const dx=w.x-p.x,dy=w.y-p.y,d=Math.hypot(dx,dy)||1;if(d<w.sg*.14)return false;const f=w.s*w.s/(1+(d/230)**2);fx+=dx/d*f;fy+=dy/d*f}
+  const m=Math.hypot(fx,fy)||1,v=34+150*clamp(-p.z/GV.Dm,0,1);
+  p.x+=fx/m*v*dt;p.y+=fy/m*v*dt;p.z=gvZ(p.x,p.y);p.a+=dt;const l=p.tr[p.tr.length-1];
+  if(!l||Math.hypot(p.x-l[0],p.y-l[1])>=6){p.tr.push([p.x,p.y,p.z]);if(p.tr.length>8)p.tr.shift()}return p.a<p.L;
+}
+function gvFrame(ts){
+  if(!GV.cv)return;const c=GV.cv,x=GV.x;
+  if(!GV.on||!S.cam||!GV.wells.length){if(GV.drawn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);GV.drawn=false;GV.pts.length=0}return}
+  const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
+  if(w!==GV.W||h!==GV.H||d!==GV.dpr){GV.W=w;GV.H=h;GV.dpr=d;c.width=Math.round(w*d);c.height=Math.round(h*d);GV.k=''}
+  const C=S.cam,M=C.M,key=[C.x,C.y,C.z,M[0],M[1],M[2],M[4],M[5],M[8],KX,KY,G.ox,G.oy,G.dw,G.dh,LW.l,LW.t,LW.r,LW.b,w,h].map(v=>v.toFixed(2)).join('|')+'|'+GV.wv;
+  if(key!==GV.k){GV.k=key;GV.g=gvGrid(C)}
+  const dt=Math.min(.05,Math.max(0,(ts-(GV.t||ts))/1000));GV.t=ts;const T=ts/1000;
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.save();x.beginPath();x.rect(LW.l,LW.t,LW.r-LW.l,LW.b-LW.t);x.clip();GV.drawn=true;
+  // the ground: the grid, brighter and more violet the deeper it runs
+  const {L,cores,fc}=GV.g;x.lineCap='round';
+  for(let b=0;b<5;b++)for(let e=0;e<3;e++){x.strokeStyle=`rgba(${GVC[b]},${((.06+.085*b)*(.3+.35*e)).toFixed(3)})`;x.lineWidth=.7+.22*b;x.stroke(L[b*3+e])}
+  x.globalCompositeOperation='lighter';
+  // the coming station: slow ripples, stronger as the opening comes closer (none once it is open: in the price)
+  if(S.t<BLUE){const A=clamp(1-(BLUE-S.t)/4,.25,1);
+    for(let k=0;k<2;k++){const u=GV.rm?.3+k*.35:((T/5.2)+k/2)%1,r=40+u*520,a=A*.5*(1-u)*(1-u);if(a<.01)continue;x.beginPath();let on=false;
+      for(let i=0;i<=72;i++){const t=i/72*Math.PI*2,q=prj(C,[fc[0]+r*Math.cos(t),fc[1]+r*Math.sin(t),0]);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
+      x.strokeStyle=`rgba(232,236,255,${a.toFixed(3)})`;x.lineWidth=1.1;x.stroke()}}
+  // each well's light
+  for(const o of cores){const pu=GV.rm?1:.86+.14*Math.sin(T*1.3+o.i*1.7),r=o.r*(.8+.4*o.s),g=x.createRadialGradient(o.X,o.Y,0,o.X,o.Y,r);
+    g.addColorStop(0,`rgba(255,255,255,${(.5*o.s*pu).toFixed(3)})`);g.addColorStop(.28,`rgba(214,204,255,${(.32*o.s*pu).toFixed(3)})`);g.addColorStop(.62,`rgba(139,92,246,${(.12*o.s*pu).toFixed(3)})`);g.addColorStop(1,'rgba(109,40,217,0)');
+    x.fillStyle=g;x.beginPath();x.arc(o.X,o.Y,r,0,Math.PI*2);x.fill()}
+  // the light running in (still with reduced motion: then only the grid and the wells)
+  if(!GV.rm){const N=isPhone()?90:230;while(GV.pts.length<N)GV.pts.push(gvSpawn({}));
+    for(const p of GV.pts){if(!gvStep(p,dt)){gvSpawn(p);continue}if(p.a<0||p.tr.length<2)continue;
+      const f=clamp(-p.z/GV.Dm,0,1),fa=Math.min(1,p.a/.9)*Math.min(1,(p.L-p.a)/1.2),a=fa*(.3+.6*f);if(a<.02)continue;
+      x.beginPath();let on=false;for(const s of [...p.tr,[p.x,p.y,p.z]]){const q=prj(C,s);if(!q.front){on=false;continue}if(on)x.lineTo(q.X,q.Y);else{x.moveTo(q.X,q.Y);on=true}}
+      x.strokeStyle=`rgba(${GVC[Math.min(4,Math.floor(f*5))]},${a.toFixed(3)})`;x.lineWidth=1+.9*f;x.stroke()}}
+  x.globalCompositeOperation='source-over';x.restore();
+}
+// the names of the strongest wells (the story's points name the first ones); a tap opens the project's Gravity
+function gvChipEl(){
+  const g=flSv('g',{class:'flgw'}),ht=flSv('circle',{class:'ht',r:12}),st=flSv('line',{class:'st'}),c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:22,rx:11}),nm=flSv('text',{class:'nm',x:11,y:14.5}),v=flSv('text',{class:'v',y:15.5});
+  c.append(pl,nm,v);g.append(ht,st,c);Object.assign(g,{_st:st,_c:c,_pl:pl,_nm:nm,_v:v});FL.gg.appendChild(g);FL.gvc.push(g);return g;
+}
+function flDrawGv(C,P,B){
+  const on=!!(P&&P.grav);if(on)gvInit();GV.on=on&&!!GV.cv;document.body.classList.toggle('gvon',GV.on);
+  let m=0;
+  if(GV.on){const W=gvWells(),ph=isPhone(),fo=new Set((flFocusList()||[]).map(c=>c.gvn).filter(Boolean)),tt=FL.tap&&FL.tap.t==='gv'?FL.tap.x:null;
+    const lab=W.filter(w=>!fo.has(w.n)).slice(0,ph?1:3);if(tt&&!lab.includes(tt)&&!fo.has(tt.n))lab.push(tt);
+    for(const w of lab){const z=gvZ(w.x,w.y),q=prj(C,[w.x,w.y,z]);if(!q.front||!inLW(q.X,q.Y,12))continue;
+      const nm=(CISN[w.n]||w.n).toUpperCase(),v=engFmt(w.o.g),wd=Math.round(nm.length*6.1+v.length*8.6+34),h=22;let at=null;
+      for(const [dx,dy] of [[0,-1],[-.7,-1],[.7,-1],[0,1]]){const b={x:q.X-wd/2+dx*(wd/2+10),y:dy<0?q.Y-26-h:q.Y+18,w:wd,h};
+        if(b.x<LW.l+4||b.x+wd>LW.r-4||b.y<LW.t+4||b.y+h>LW.b-4||!flFree(b,B))continue;at=b;break}
+      if(!at)continue;B.push(at);const g=FL.gvc[m]||gvChipEl();m++;
+      const k=[w.n,v,Math.round(at.x-q.X),Math.round(at.y-q.Y),wd].join('|');
+      if(g._k!==k){g._k=k;const ox=at.x-q.X,oy=at.y-q.Y;g._c.setAttribute('transform',`translate(${ox.toFixed(1)},${oy.toFixed(1)})`);g._pl.setAttribute('width',wd);
+        g._nm.textContent=nm;g._v.textContent=v;g._v.setAttribute('x',(wd-11).toFixed(1));
+        const ex=Math.max(at.x,Math.min(at.x+wd,q.X))-q.X,ey=Math.max(at.y,Math.min(at.y+h,q.Y))-q.Y;g._st.setAttribute('x1',0);g._st.setAttribute('y1',0);g._st.setAttribute('x2',ex.toFixed(1));g._st.setAttribute('y2',ey.toFixed(1))}
+      flTapAttr(g,{t:'gv',x:w},`${w.n}: Gravity ${v} of 10, ${w.rk} of 22 on the island`);g.classList.toggle('tap',flTapIs(FL.tap,'gv',w));
+      g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
+  for(let i=m;i<FL.gvc.length;i++)if(FL.gvc[i].style.display!=='none')FL.gvc[i].style.display='none';
+}
+const flGlyphGrav=()=>`<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true" fill="none"><path d="M3 18c8 0 10 2 13 9s3 9 5 9 2-2 5-9 5-9 13-9" stroke="#c4b5fd" stroke-width="1.4"/><path d="M3 12c9 0 12 2 15 7m6 0c3-5 6-7 15-7" stroke="#e2e8ff" stroke-opacity=".5" stroke-width="1"/><circle cx="21" cy="34" r="3.2" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#a78bfa" fill-opacity=".3"/></svg>`;
+const FLGVI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="gw" d="M1 9c5 0 6 1 8 5s2 5 3 5 1-1 3-5 3-5 8-5"></path><circle class="gc" cx="12" cy="17" r="2.2"></circle></svg>';
 // yield gauges (Map layers · 06): standing where the yield is measured, Creek Harbour first; the size is the yield, the arc the yield out of 10%,
 // a gold tick at Creek Harbour's 5.56% on every one; cyan above Creek Harbour, orange below
 const flGr=yv=>Math.max(10,Math.min(30,11+(yv-4)*4.2));
@@ -10034,7 +10341,7 @@ function flDraw(C,j){
   if(!FLREADY||!FL.g)return;
   const P=flShow(j)&&flPlan(),F=P&&flSel(P);
   if(FL.tap&&(!flOn()||(j!==FL.tapJ&&!XF.C)))flClose();
-  if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);flDrawWave(null);return}
+  if(!F){if(FL.g.style.display!=='none')FL.g.style.display='none';flBnSites(null);flDrawWave(null);flDrawGv(null,null,null);return}
   FL.g.style.display='';flBnSites(P);
   // one list of taken boxes for every label on the map (Map layers · 02 rules): the story's boxes and the lens's own tags are in it already
   const B=[...(V2.taken||V2.box||[]),...(typeof MT!=='undefined'&&MT.box&&document.body.classList.contains('xr2')?MT.box:[]),...(CONBOX?[CONBOX]:[])],city=j===0&&!XF.C,ph=isPhone(),SP=ph?FLSTP:FLST,H=flHome();
@@ -10047,7 +10354,7 @@ function flDraw(C,j){
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
-  flDrawWave(P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
+  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
@@ -10146,6 +10453,10 @@ function flCardHTML(d){
     const body=(cv!=null?flKv('Since spring',flPct(cv),{demo:x.dc,col:cv<0?'#ff8a7f':'#4ade80'}):'')+(x.yv!=null?flKv('Gross yield',`${x.yv}%`,{demo:x.yd}):'')+
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
+  if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
+    const body=has.map(z=>flKv(`${z.n} · ${Math.round(z.w*100)}%`,`${(z.v*10).toFixed(1)} · ${esc(z.raw)}`)).join('')+no.map(z=>flAdd(z.n,z.need)).join('');
+    return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
+      flNote('Gravity reads where committed money is going before the price moves. Only real signals count: sales speed and money committed ranked among the island\'s 22 projects (January–October 2026 sales), the walk to the new Blue Line station, the handover. The well on the map is as deep as this score.'))}
   if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];
     const kind=x.home?'ISLAND TOWER · 4503’S TOWER':x.cls==='n'?'ISLAND TOWER · ABOUT THE SAME AS CREEK HARBOUR':`ISLAND TOWER · ${FLVC[x.cls][1].toUpperCase()} THAN CREEK HARBOUR`;
     const bar=`<div class="fvb"><span>vs Creek H.</span><i><i style="${rel<0?'right':'left'}:50%;width:${Math.min(50,Math.abs(rel)).toFixed(0)}%;background:${c}"></i><i class="g"></i></i><b style="color:${c}">${rel>=0?'+':'−'}${Math.abs(rel).toFixed(0)}%</b></div>`;
@@ -10209,13 +10520,13 @@ document.addEventListener('click',e=>{
     else if(v.startsWith('mem:')&&d){const u=d.mem.slice().sort((a,b)=>a.p.d-b.p.d)[+v.slice(4)];if(u)flOpen({t:'place',p:u.p,k:u.k,dr:u.dr})}
     return}
   const c=T.closest('[data-flcard]');if(c){const d=flStoryCard(+c.dataset.flcard);if(d){e.stopPropagation();flOpen(d)}return}
-  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci');if(m&&m._d)flOpen(m._d);
+  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw');if(m&&m._d)flOpen(m._d);
 },true);
 // (capture: Esc closes the card first, before it would also take the free camera back to the stop; the menus' Esc runs before this)
 addEventListener('keydown',e=>{
   if(!FLREADY)return;
   if(e.key==='Escape'&&FL.tap&&!e.defaultPrevented&&!(e.target.closest&&e.target.closest('input,textarea,select'))&&roadEl.hidden){e.preventDefault();e.stopImmediatePropagation();flClose();return}
-  if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,[data-flcard]');
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest){const m=e.target.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw,[data-flcard]');
     if(m){e.preventDefault();if(m.dataset&&m.dataset.flcard!=null){const d=flStoryCard(+m.dataset.flcard);if(d)flOpen(d)}else if(m._d)flOpen(m._d)}}
 },true);
 // a mark's handle for the card and the keyboard
@@ -10236,7 +10547,8 @@ const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; t
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
-  const R=[],rad=k=>k<2?'3 km':'1.5 km',ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
+  const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:P.grav,lab:'Gravity, where money is going',ic:FLGVI,n:'Gravity · where money is going',m:'22 projects'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
+  if(gvr)R.push(gvr);
   if(P0.price)R.push({id:'price',on:P.price,lab:'Price against Creek Harbour',n:'Price against Creek Harbour',m:'AED/ft²',x:flLegend()});
   if(P0.chg)R.push({id:'chg',on:P.chg,lab:'Change since spring',ic:'<span class="flud" aria-hidden="true">▼▲</span>',n:'Change since spring',m:'%'});
   if(P0.yld||P.yld)R.push({id:'yld',on:P.yld,lab:'Gross yield',ic:FLGI,n:'Gross yield',m:'size = %',x:flYLegend()});
@@ -10253,7 +10565,7 @@ function flRows(P0,P,A,cnt){
   return R;
 }
 const FLLT={value:'Price, change and yield come first; places stay faint.',access:'The metro, walks and drives come first; places stay faint.',living:'Schools, health and daily life come first.',
-  light:'The sun, the view from level 45 and the air come first.',growth:'New towers by handover year and the Blue Line come first.',home:'Your floor, your view and the distances come first.'};
+  light:'The sun, the view from level 45 and the air come first.',growth:'Gravity comes first: where committed money is going, and the new station\'s pull; new towers by handover year under the film.',home:'Your floor, your view and the distances come first.'};
 function flPanel(j){
   if(!FLREADY||!flStop(j))return '';
   const P0=flPlan0(),P=flPlan(),A=V2.af||{},U={enduser:'Live in',yield:'Rent out',investor:'Grow my money',flipper:'Sell before handover'};flSel(P);
@@ -10275,10 +10587,10 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
+const FLCI={grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc">▼▲</i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity'};
   const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
     i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
   [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
@@ -10293,7 +10605,7 @@ function flToggle(id){
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
-  else if(['walk','drive','price','chg','yld','blue','sup','view'].includes(id))v[id]=!P[id];
+  else if(['walk','drive','price','chg','yld','blue','sup','view','grav'].includes(id))v[id]=!P[id];
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full
@@ -10308,7 +10620,7 @@ function flInit(){
   pt.appendChild(flSv('line',{x1:0,y1:0,x2:0,y2:10,stroke:'#6f8aa0','stroke-width':1.2,'stroke-opacity':.5}));df.appendChild(pt);
   FL.df=df;FL.pxr=flSv('path',{class:'flpxr'});FL.gy=flSv('g',{class:'flygs'});
   FL.gx=flSv('g',{class:'flpxs'});FL.gs=flSv('g',{class:'flsus'});FL.gb=flSv('g',{class:'flbls'});FL.blr=flSv('path',{class:'flbr'});FL.blrp=flSv('rect',{class:'flbrp',height:16});FL.blrt=flSv('text',{class:'flbrt'});FL.blrp.style.display='none';FL.gb.append(FL.blr,FL.blrp,FL.blrt);
-  const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gw=flSv('g',{class:'flcis'});FL.tws=[];FL.gp=flSv('g',{class:'flps'});
+  const gr=flSv('g',{class:'flrs'}),go=flSv('g',{class:'flros'});FL.gc=flSv('g',{class:'flpcs'});FL.gt=flSv('g',{class:'flsts'});FL.gw=flSv('g',{class:'flcis'});FL.tws=[];FL.gg=flSv('g',{class:'flgws'});FL.gvc=[];FL.gp=flSv('g',{class:'flps'});
   const gh=flSv('g',{class:'flhms'});FL.hm=[0,1,2].map(i=>flSv('ellipse',{class:'flhm h'+i}));FL.hm.push(flSv('path',{class:'flhm t'}));gh.append(...FL.hm);FL.gb2=flSv('g',{class:'flrbs'});
   const slot=(par,cls)=>{const u=flSv('path',{class:'flu'}),t=flSv('path',{class:cls}),x=flSv('text',{class:'flrt'});par.append(u,t,x);return {u,t,x}};
   for(let i=0;i<4;i++){const o=slot(gr,'flr');o.k1=flSv('path',{class:'flk1'});o.k2=flSv('path',{class:'flk2'});o.pr=flSv('rect',{class:'flrp',height:17});o.pr.style.display='none';
@@ -10317,7 +10629,7 @@ function flInit(){
     const b=flSv('g',{class:'flrb'}),r=flSv('rect',{y:-13,height:26,rx:13}),g=flSv('g',{}),n=flSv('text',{class:'n',y:5.5}),u=flSv('text',{class:'u',y:4});
     b.append(r,g,n,u);b._r=r;b._g=g;b._n=n;b._u=u;b.style.display='none';FL.gb2.appendChild(b);o.b=b;FL.ro.push(o)}
   FL.gv=flSv('g',{class:'flvws'});FL.vwp=[];FL.vwe=flSv('circle',{class:'flve',r:4});FL.vwe.style.display='none';FL.gv.appendChild(FL.vwe);
-  g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
+  g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gg,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),

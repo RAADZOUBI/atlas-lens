@@ -80,7 +80,7 @@ function xfHit(C,X,Y,h=0){const d=xfRay(C,X,Y);if(d[2]>-1e-4)return null;const t
 
 // input: in X-ray the stage is the map
 // (the buyer's map-layer marks are buttons too: a tap on one opens its card, it doesn't grab the map)
-const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci');
+const xfOn=e=>xfLive()&&!e.target.closest('.lb,button,a,input,select,textarea,#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw');
 stage.addEventListener('pointerdown',e=>{
   if(!xfOn(e)||e.button>2)return;
   e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}

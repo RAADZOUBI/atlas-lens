@@ -1186,6 +1186,31 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .v2tm em,.v2bm em{grid-column:1/-1;font:500 12px/1.5 "IBM Plex Mono",monospace;font-style:normal;color:var(--v2t)}
 .v2bm em{color:var(--v2c)}
 .v2mic .v2mr>u{display:block}
+/* the engine (5 Dec 2026): confidence on every score, the missing signals named, Gravity as its own row */
+.v2rings .rg.nd b{color:rgba(242,251,255,.42);font-weight:600}
+.v2rings button>small.cf{margin-top:-3px;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--v2l)}
+.v2rings button>small.cf.low{color:var(--v2n)}.v2rings button>small.cf.none{color:rgba(111,138,160,.7)}
+.v2atl.nd b{color:rgba(242,251,255,.4);text-shadow:none}
+.v2atl em.v2cf{align-self:center;padding:1px 6px;border:1px solid rgba(159,182,200,.4);border-radius:3px;font:500 11px "IBM Plex Mono",monospace;font-style:normal;color:var(--v2l)}
+.v2atl em.v2cf.none,.v2atl em.v2cf.low{border-style:dashed}
+.v2cfs{font-size:11px;color:var(--v2n)}
+.v2nd{margin:2px 0 8px;font:400 12px/1.45 "IBM Plex Sans",sans-serif;color:var(--v2t)}.v2nd .v2lnk{display:inline-block;margin-top:4px}
+.v2nx{margin:6px -4px 0;padding:6px 4px 2px;border-top:1px dashed rgba(110,210,255,.14);font:500 11px/1.5 "IBM Plex Mono",monospace;color:var(--v2n)}
+.v2nx b{margin-right:4px;font-weight:600;color:var(--v2l);letter-spacing:.04em}
+.v2gvr,.v2hsr{display:grid;align-items:center;gap:2px 10px;margin:10px -4px 0;padding:7px 4px;border-top:1px solid rgba(110,210,255,.12)}
+.v2gvr{grid-template-columns:24px minmax(0,1fr) auto}
+.v2gvr>i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#ddd2ff 22%,rgba(167,139,250,.75) 40%,rgba(109,40,217,.28) 62%,transparent 74%);box-shadow:0 0 12px rgba(167,139,250,.45)}
+.v2gvr>span,.v2hsr>span{font:400 12px/1.35 "IBM Plex Sans",sans-serif;color:var(--v2l)}
+.v2gvr>span b{margin-right:6px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#ece6ff}
+.v2gvr small,.v2hsr small{display:block;font:500 11px "IBM Plex Mono",monospace;color:var(--v2n)}
+.v2gvr>strong,.v2hsr>strong{font:700 20px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#f2fbff}
+.v2gvr>strong{color:#efeaff;text-shadow:0 0 10px rgba(167,139,250,.6)}
+.v2hsr{grid-template-columns:minmax(0,1fr) auto;margin-top:0}
+.v2cfl{margin:0 0 6px;font:500 12px/1.4 "IBM Plex Mono",monospace;color:#cfe3ef}
+.v2sx>div{display:grid;grid-template-columns:minmax(0,1fr) 56px 30px;gap:1px 8px;align-items:center;padding:3px 0;font:500 11px "IBM Plex Mono",monospace;color:#dbe9f3}
+.v2sx>div>span em{font-style:normal;color:#7f98ab;margin-left:4px}.v2sx>div>i{height:5px;background:rgba(56,225,255,.12)}.v2sx>div>i b{display:block;height:100%;background:#38e1ff}
+.v2sx>div>strong{text-align:right}.v2sx>div>small{grid-column:1/-1;font-size:11px;color:#8ea6b8}
+.v2sx>p{margin:6px 0 0;font:500 11px/1.5 "IBM Plex Mono",monospace;color:#8ea6b8}.v2sx>p em{font-style:normal;color:#6f8aa0}
 #v2aum{min-width:0;width:min(372px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 12px 10px;gap:10px}
 #v2aum .v2qh{margin:0;font:600 11.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9ff0ff}
 .v2q>span{display:block;margin-bottom:5px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
@@ -1619,6 +1644,24 @@ body.lk2{--fl:352px;--fr:372px}
 #gflt .flci .pr{fill:#eef3fa;font:700 15px Rajdhani,"IBM Plex Sans",sans-serif}
 #gflt .flci .un{fill:#9fb8cb;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.06em}
 #gflt .flci.tap .pl,#gflt .flci.tap .d{stroke:#fff;stroke-width:2px}
+/* Gravity (5 Dec 2026): the only layer in violet and the only one that moves; its canvas sits under the labels */
+#flgv{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#gflt .flgw{pointer-events:auto;cursor:pointer}#gflt .flgw .ht{fill:transparent}
+#gflt .flgw .st{stroke:#c4b5fd;stroke-opacity:.7;stroke-width:1px}
+#gflt .flgw .pl{fill:rgba(12,8,30,.82);stroke:#c4b5fd;stroke-opacity:.65;stroke-width:1px}
+#gflt .flgw .nm{fill:#ddd6fe;font:600 8.5px "IBM Plex Sans",sans-serif;letter-spacing:.12em}
+#gflt .flgw .v{fill:#fff;font:700 14px Rajdhani,"IBM Plex Sans",sans-serif;text-anchor:end}
+#gflt .flgw.tap .pl{stroke:#fff;stroke-opacity:1;stroke-width:1.6px}
+body.gvon #gflt .flps{opacity:.45}
+.fli .gw{fill:none;stroke:#c4b5fd;stroke-width:1.6}.fli .gc{fill:#fff;filter:drop-shadow(0 0 2px #a78bfa)}
+.flch i.cg{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#c4b5fd 34%,rgba(124,58,237,.35) 64%,transparent 74%)}
+.v2k.gvk{border-color:rgba(196,181,253,.4)}.v2k.gvk p{color:#d8ccff}.v2k.gvk>b{color:#f1edff;text-shadow:0 0 10px rgba(167,139,250,.6)}
+.v2gl{display:grid;gap:1px;margin-top:2px}
+.v2gl>div{display:grid;grid-template-columns:18px minmax(0,1fr) 54px 32px;gap:0 8px;align-items:center;margin:0 -4px;padding:5px 4px;font:500 11px "IBM Plex Mono",monospace;color:var(--v2t)}
+.v2gl em{font-style:normal;color:#a99bd6;text-align:right}.v2gl span{min-width:0}.v2gl small{display:block;font-size:11px;color:var(--v2n)}
+.v2gl i{height:4px;background:rgba(196,181,253,.12)}.v2gl i b{display:block;height:100%;background:linear-gradient(90deg,rgba(226,232,255,.55),#a78bfa)}
+.v2gl strong{font:700 15px Rajdhani,"IBM Plex Sans",sans-serif;color:#f1edff;text-align:right}
+.v2gl>div.hi{background:rgba(167,139,250,.1);box-shadow:inset 2px 0 0 #c4b5fd}
 #flcard a.fbt{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
