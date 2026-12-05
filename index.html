@@ -2252,7 +2252,7 @@ const BUY={
   enduser:{n:'End-user',ask:'A home to live in',m:'vEnduser',labs:['Strong fit','Good fit','Mixed fit','Weak fit']},
   flipper:{n:'Flipper',ask:'Resale before handover',m:'vFlipper',labs:['Strong flip','Flip possible','Window closing','Hold to handover']}
 };
-const VCOL=['#34d399','#a3e635','#f5a524','#f87171'];
+const VCOL=['#f1f5f9','#cbd5e1','#94a3b8','#ff8a7f'];   // layer style: strong bright, good light, thin slate, weak coral
 const vBand=s=>s>=7.5?0:s>=6?1:s>=4.5?2:3;
 const mTo=t=>Math.max(0,(HANDOVER-t)*12);
 const supRatio=t=>{const y=Math.floor(clamp(t,2018,2031)),a=CHS.find(r=>r[0]===y),b=CHS.find(r=>r[0]===y+1)||a;return (a[2]+b[2])/(2*ABSORB)};
@@ -6570,19 +6570,23 @@ function xmGrid(){
   for(const g of [tg]){g.setAttribute('aC',new T.InstancedBufferAttribute(aC,4));g.setAttribute('aV',new T.InstancedBufferAttribute(aV,4));g.setAttribute('aV2',new T.InstancedBufferAttribute(aV2,4));g.instanceCount=cells.length}
   // asset (the price grid): slate below Creek Harbour's own cells, sand about the same, ember above (Value, layer style)
   const aIs=cells.filter(c=>c.isl),aRef=aIs.length?aIs.reduce((s,c)=>s+c.asset,0)/aIs.length/10:.5;
-  const pick=`uniform float uRef;float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
-    vec3 xmRamp(float v){float t=clamp((v-uRef)/.22,-1.,1.);return t<0.?mix(vec3(.914,.863,.776),vec3(.58,.64,.72),-t):mix(vec3(.914,.863,.776),vec3(.984,.573,.235),t);}
+  // the span: the spread of the cells round 4503 (within 3 km), so near neighbours still split into slate and ember
+  const aH=xmHome(),aNb=cells.filter(c=>{const [x,y]=xrS(c.e,c.n);return Math.hypot(x-aH.x,y-aH.y)<3000}).map(c=>c.asset/10),
+    aMu=aNb.reduce((s,v)=>s+v,0)/Math.max(1,aNb.length),aSd=Math.sqrt(aNb.reduce((s,v)=>s+(v-aMu)*(v-aMu),0)/Math.max(1,aNb.length)),aSpan=Math.min(.22,Math.max(.035,aSd*1.1));
+  const pick=`uniform float uRef,uSpan;float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
+    vec3 xmRamp(float v){float t=clamp((v-uRef)/uSpan,-1.,1.);return t<0.?mix(vec3(.914,.863,.776),vec3(.58,.64,.72),-t):mix(vec3(.914,.863,.776),vec3(.984,.573,.235),t);}
     vec3 xmCol(float m,float v){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.624,.714,.784):m<2.5?xmRamp(v):m<3.5?vec3(.769,.71,.992):m<4.5?vec3(.545,.361,.965):vec3(.525,.937,.757);}`;
-  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0},uRef:{value:aRef}};
+  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0},uRef:{value:aRef},uSpan:{value:aSpan}};
   const tm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0,xmVal(vV,vV2,uMet0)),xmCol(uMet,xmVal(vV,vV2,uMet)),uMix);
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
-      vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
+      float pa=step(1.5,uMet)*step(uMet,2.5),vb=mix(v,max(v,.62),pa);   // the price grid: a floor on brightness so slate, sand and ember read
+      vec3 col=c*(.05+.6*vb*vb)+c*ln*(.2+.5*vb)+(sel?vec3(1.)*(ln*1.6+.12):vec3(0.));
       float so=xrSh(vW.xy);col*=1.-.72*so;
-      float a=((.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
+      float a=((.1+.5*vb*vb)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);
@@ -7297,7 +7301,7 @@ function bnSky(){
 }
 // the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
 function bnGround(){
-  const T=TW.T,S=BN.scene,wm=bnStd(0x2f6fc4,{water:true,rings:true,disc:-1},{roughness:.34});
+  const T=TW.T,S=BN.scene,wm=bnStd(0xaebccb,{water:true,rings:true,disc:-1},{roughness:.34});
   const w=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);w.position.z=-2.4;w.receiveShadow=true;w.frustumCulled=false;S.add(w);BN.water=w;
   const pos=[];for(const r of MAP.land){const pts=[];for(let i=0;i<r.length;i+=2){const [x,y]=xrS(r[i],r[i+1]);pts.push(new T.Vector2(x,y))}
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
@@ -7405,8 +7409,9 @@ function bnIsland(){
   const A=new BnAcc();
   for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2.4],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
+  // water: a pale neutral grey-blue (layer style, 5 Dec: blue is for getting around)
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
-    water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
+    water:bnStd(0xaebccb,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
   const GE={road:.13,foot:.1,park:.12,pier:.22,bridge:.3,water:.2};   // the site plan: road edges, paths, parks, the shore, piers and bridges in fine ink
   for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m);if(GE[k])bnEdges(g,GE[k],40)}
   // buildings: one mesh; parapets and roof plant in their own
@@ -9082,7 +9087,7 @@ const V2NEAR0=[['Swiss International Scientific School',1663],['Mediclinic',750]
 const V2FAC={'01':[234],'02':[234],'03':[234,324],'04':[324,54],'05':[54],'06':[54],'07':[54,144],'08':[144,234]};   // the bearings of each level-45 home's glass (the tower's four sides)
 const V2VW=[['burj',3],['creek',2],['m_dt',1.5],['sea',1.5],['rak',1],['canal',1],['ctower',.5],['difc',.5],['frame',.5]];   // what is worth seeing, Atlas's weights
 const V2AW={asset:.35,pulse:.25,alpha:.2,life:.2};
-const V2SC=[['asset','Asset','#1A56DB','26,86,219'],['life','Life','#0EA47A','14,164,122'],['pulse','Pulse','#F59E0B','245,158,11'],['alpha','Alpha','#8B5CF6','139,92,246']];
+const V2SC=[['asset','Asset','#FB923C','251,146,60'],['life','Life','#22C58B','34,197,139'],['pulse','Pulse','#C4B5FD','196,181,253'],['alpha','Alpha','#8B5CF6','139,92,246']];   // the lens families (Raed, 5 Dec)
 const v2fw=t=>clamp((30-t)/22,0,1)*10,v2fd=t=>clamp((20-t)/14,0,1)*10,v2lin=(v,a,b)=>clamp((v-a)/(b-a),0,1)*10;   // on foot up to 30 min, by car up to 20 (the X-ray grid's curves)
 let V2SUN=null;
 // the sun on each home's glass, against the standard need (Raed, 3 Dec: "the sun could be positive and negative based on the standard needs of sun for each apartment")
@@ -9161,7 +9166,7 @@ const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthl
 const v2Cf=s=>`${s.v==null?'Insufficient data':engFmtH(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
-const V2SCC={asset:'#1A56DB',life:'#0EA47A',pulse:'#F59E0B',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
+const V2SCC={asset:'#FB923C',life:'#22C58B',pulse:'#C4B5FD',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
 const v2SigX=(s,k)=>`<div class="v2sx"${k?` style="--sc:${V2SCC[k]}"`:''}>${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
   `${s.n<s.N?`<p>Not in yet: ${s.sig.filter(g=>g.v==null).map(g=>`${esc(g.n.toLowerCase())} <em>(${esc(g.need)})</em>`).join(' · ')}</p>`:''}</div>`;
 const v2Sc=k=>{const A=engAtlas();return k==='gravity'?A.gravity:A.sc[k]};
@@ -9323,7 +9328,7 @@ function v2Time(){
     {n:'Blue Line ahead',v:t<BLUE?clamp(10-Math.abs(mb-24)/3,0,10):0,w:W[4],d:t<BLUE?`opens in ${Math.round(mb)} months (9 Sep 2029) · best 12 to 36 months ahead`:'open: in the price now',g:'pub'}];
   const sc=parts.reduce((a,p)=>a+p.v*p.w,0)/parts.reduce((a,p)=>a+p.w,0),k=sc>=6.5?0:sc>=4.5?1:2;
   const win=turn&&turn>t+.05?`window ${fmY(Math.max(t,turn-.25))} to ${fmY(turn+.5)}`:'';
-  return {s:sc,k,lab:['Buy','Hold','Wait'][k],col:['#34d399','#f5a524','#f87171'][k],phase,parts,turn,hz,
+  return {s:sc,k,lab:['Buy','Hold','Wait'][k],col:['#f1f5f9','#94a3b8','#ff8a7f'][k],phase,parts,turn,hz,
     rec:k===0?'Enter now':`${k===1?'Watch':'Wait'} for the turn${win?' · '+win:''}`};
 }
 function v2Timing(){

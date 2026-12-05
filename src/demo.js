@@ -193,7 +193,7 @@ const BUY={
   enduser:{n:'End-user',ask:'A home to live in',m:'vEnduser',labs:['Strong fit','Good fit','Mixed fit','Weak fit']},
   flipper:{n:'Flipper',ask:'Resale before handover',m:'vFlipper',labs:['Strong flip','Flip possible','Window closing','Hold to handover']}
 };
-const VCOL=['#34d399','#a3e635','#f5a524','#f87171'];
+const VCOL=['#f1f5f9','#cbd5e1','#94a3b8','#ff8a7f'];   // layer style: strong bright, good light, thin slate, weak coral
 const vBand=s=>s>=7.5?0:s>=6?1:s>=4.5?2:3;
 const mTo=t=>Math.max(0,(HANDOVER-t)*12);
 const supRatio=t=>{const y=Math.floor(clamp(t,2018,2031)),a=CHS.find(r=>r[0]===y),b=CHS.find(r=>r[0]===y+1)||a;return (a[2]+b[2])/(2*ABSORB)};

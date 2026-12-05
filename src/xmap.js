@@ -361,19 +361,23 @@ function xmGrid(){
   for(const g of [tg]){g.setAttribute('aC',new T.InstancedBufferAttribute(aC,4));g.setAttribute('aV',new T.InstancedBufferAttribute(aV,4));g.setAttribute('aV2',new T.InstancedBufferAttribute(aV2,4));g.instanceCount=cells.length}
   // asset (the price grid): slate below Creek Harbour's own cells, sand about the same, ember above (Value, layer style)
   const aIs=cells.filter(c=>c.isl),aRef=aIs.length?aIs.reduce((s,c)=>s+c.asset,0)/aIs.length/10:.5;
-  const pick=`uniform float uRef;float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
-    vec3 xmRamp(float v){float t=clamp((v-uRef)/.22,-1.,1.);return t<0.?mix(vec3(.914,.863,.776),vec3(.58,.64,.72),-t):mix(vec3(.914,.863,.776),vec3(.984,.573,.235),t);}
+  // the span: the spread of the cells round 4503 (within 3 km), so near neighbours still split into slate and ember
+  const aH=xmHome(),aNb=cells.filter(c=>{const [x,y]=xrS(c.e,c.n);return Math.hypot(x-aH.x,y-aH.y)<3000}).map(c=>c.asset/10),
+    aMu=aNb.reduce((s,v)=>s+v,0)/Math.max(1,aNb.length),aSd=Math.sqrt(aNb.reduce((s,v)=>s+(v-aMu)*(v-aMu),0)/Math.max(1,aNb.length)),aSpan=Math.min(.22,Math.max(.035,aSd*1.1));
+  const pick=`uniform float uRef,uSpan;float xmVal(vec4 v,vec4 v2,float m){return m<.5?v.x:m<1.5?v.y:m<2.5?v.z:m<3.5?v.w:m<4.5?v2.x:v2.y;}
+    vec3 xmRamp(float v){float t=clamp((v-uRef)/uSpan,-1.,1.);return t<0.?mix(vec3(.914,.863,.776),vec3(.58,.64,.72),-t):mix(vec3(.914,.863,.776),vec3(.984,.573,.235),t);}
     vec3 xmCol(float m,float v){return m<.5?vec3(.133,.773,.545):m<1.5?vec3(.624,.714,.784):m<2.5?xmRamp(v):m<3.5?vec3(.769,.71,.992):m<4.5?vec3(.545,.361,.965):vec3(.525,.937,.757);}`;
-  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0},uRef:{value:aRef}};
+  const U={uMet:{value:0},uMet0:{value:0},uMix:{value:1},uSelCell:{value:-1},uDataA:{value:0},uRef:{value:aRef},uSpan:{value:aSpan}};
   const tm=xrMat(pick+`uniform float uMet,uMet0,uMix,uSelCell,uDataA;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){
       float d=distance(vW.xy,uHome);if(d>uReveal)discard;
       float v=mix(xmVal(vV,vV2,uMet0),xmVal(vV,vV2,uMet),uMix);vec3 c=mix(xmCol(uMet0,xmVal(vV,vV2,uMet0)),xmCol(uMet,xmVal(vV,vV2,uMet)),uMix);
       vec2 p=abs(vL);float e=.84-max(p.y,dot(p,vec2(.866,.5))),fe=fwidth(e),ln=1.-smoothstep(fe*.5,fe*1.8,e);
       bool sel=abs(vC.z-uSelCell)<.5;
-      vec3 col=c*(.05+.6*v*v)+c*ln*(.2+.5*v)+(sel?vec3(1.,.9,.6)*(ln*1.6+.12):vec3(0.));
+      float pa=step(1.5,uMet)*step(uMet,2.5),vb=mix(v,max(v,.62),pa);   // the price grid: a floor on brightness so slate, sand and ember read
+      vec3 col=c*(.05+.6*vb*vb)+c*ln*(.2+.5*vb)+(sel?vec3(1.)*(ln*1.6+.12):vec3(0.));
       float so=xrSh(vW.xy);col*=1.-.72*so;
-      float a=((.1+.5*v*v)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
+      float a=((.1+.5*vb*vb)*(1.-smoothstep(4500.,6500.,d))+ln*.22+(sel?.3:0.))*(1.-.25*so);
       gl_FragColor=vec4(xrFog(xrWave(col,d),vW,.8),clamp(a,0.,1.)*uDataA);
     }`,{u:U},`attribute vec2 aL;attribute vec4 aC,aV,aV2;varying vec2 vL;varying vec4 vC,vV,vV2;varying vec3 vW;
     void main(){vL=aL;vC=aC;vV=aV;vV2=aV2;vec4 w=vec4(position.xy+aC.xy,1.2,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`);

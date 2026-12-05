@@ -259,7 +259,7 @@ const V2NEAR0=[['Swiss International Scientific School',1663],['Mediclinic',750]
 const V2FAC={'01':[234],'02':[234],'03':[234,324],'04':[324,54],'05':[54],'06':[54],'07':[54,144],'08':[144,234]};   // the bearings of each level-45 home's glass (the tower's four sides)
 const V2VW=[['burj',3],['creek',2],['m_dt',1.5],['sea',1.5],['rak',1],['canal',1],['ctower',.5],['difc',.5],['frame',.5]];   // what is worth seeing, Atlas's weights
 const V2AW={asset:.35,pulse:.25,alpha:.2,life:.2};
-const V2SC=[['asset','Asset','#1A56DB','26,86,219'],['life','Life','#0EA47A','14,164,122'],['pulse','Pulse','#F59E0B','245,158,11'],['alpha','Alpha','#8B5CF6','139,92,246']];
+const V2SC=[['asset','Asset','#FB923C','251,146,60'],['life','Life','#22C58B','34,197,139'],['pulse','Pulse','#C4B5FD','196,181,253'],['alpha','Alpha','#8B5CF6','139,92,246']];   // the lens families (Raed, 5 Dec)
 const v2fw=t=>clamp((30-t)/22,0,1)*10,v2fd=t=>clamp((20-t)/14,0,1)*10,v2lin=(v,a,b)=>clamp((v-a)/(b-a),0,1)*10;   // on foot up to 30 min, by car up to 20 (the X-ray grid's curves)
 let V2SUN=null;
 // the sun on each home's glass, against the standard need (Raed, 3 Dec: "the sun could be positive and negative based on the standard needs of sun for each apartment")
@@ -338,7 +338,7 @@ const V2CFN='Confidence = signals with data × 60% + fresh data × 40% (a monthl
 const v2Cf=s=>`${s.v==null?'Insufficient data':engFmtH(s)+' / 10'}`;
 const v2CfL=s=>`Confidence ${s.conf}%${engLab(s.conf)?' · '+engLab(s.conf):''} · ${s.n} of ${s.N} signals`;
 // a score's signals as a compact list: bars for those with data, then the missing ones and the data each needs
-const V2SCC={asset:'#1A56DB',life:'#0EA47A',pulse:'#F59E0B',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
+const V2SCC={asset:'#FB923C',life:'#22C58B',pulse:'#C4B5FD',alpha:'#8B5CF6',gravity:'linear-gradient(90deg,#e2e8ff,#a78bfa)'};
 const v2SigX=(s,k)=>`<div class="v2sx"${k?` style="--sc:${V2SCC[k]}"`:''}>${s.sig.filter(g=>g.v!=null).map(g=>`<div><span>${esc(g.n)} <em>${Math.round(g.w*100)}%</em></span><i><b style="width:${Math.round(g.v*100)}%"></b></i><strong>${(g.v*10).toFixed(1)}</strong><small>${esc(g.raw)}</small></div>`).join('')}`+
   `${s.n<s.N?`<p>Not in yet: ${s.sig.filter(g=>g.v==null).map(g=>`${esc(g.n.toLowerCase())} <em>(${esc(g.need)})</em>`).join(' · ')}</p>`:''}</div>`;
 const v2Sc=k=>{const A=engAtlas();return k==='gravity'?A.gravity:A.sc[k]};
@@ -500,7 +500,7 @@ function v2Time(){
     {n:'Blue Line ahead',v:t<BLUE?clamp(10-Math.abs(mb-24)/3,0,10):0,w:W[4],d:t<BLUE?`opens in ${Math.round(mb)} months (9 Sep 2029) · best 12 to 36 months ahead`:'open: in the price now',g:'pub'}];
   const sc=parts.reduce((a,p)=>a+p.v*p.w,0)/parts.reduce((a,p)=>a+p.w,0),k=sc>=6.5?0:sc>=4.5?1:2;
   const win=turn&&turn>t+.05?`window ${fmY(Math.max(t,turn-.25))} to ${fmY(turn+.5)}`:'';
-  return {s:sc,k,lab:['Buy','Hold','Wait'][k],col:['#34d399','#f5a524','#f87171'][k],phase,parts,turn,hz,
+  return {s:sc,k,lab:['Buy','Hold','Wait'][k],col:['#f1f5f9','#94a3b8','#ff8a7f'][k],phase,parts,turn,hz,
     rec:k===0?'Enter now':`${k===1?'Watch':'Wait'} for the turn${win?' · '+win:''}`};
 }
 function v2Timing(){

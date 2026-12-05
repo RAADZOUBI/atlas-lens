@@ -205,7 +205,7 @@ function bnSky(){
 }
 // the ground beyond the island: the radar's land and the water; inside the island's disc the detailed ground takes over
 function bnGround(){
-  const T=TW.T,S=BN.scene,wm=bnStd(0x2f6fc4,{water:true,rings:true,disc:-1},{roughness:.34});
+  const T=TW.T,S=BN.scene,wm=bnStd(0xaebccb,{water:true,rings:true,disc:-1},{roughness:.34});
   const w=new T.Mesh(new T.PlaneGeometry(90000,90000),wm);w.position.z=-2.4;w.receiveShadow=true;w.frustumCulled=false;S.add(w);BN.water=w;
   const pos=[];for(const r of MAP.land){const pts=[];for(let i=0;i<r.length;i+=2){const [x,y]=xrS(r[i],r[i+1]);pts.push(new T.Vector2(x,y))}
     if(pts.length>2&&pts[0].distanceTo(pts[pts.length-1])<.01)pts.pop();if(pts.length<3)continue;
@@ -313,8 +313,9 @@ function bnIsland(){
   const A=new BnAcc();
   for(const [k,z0,z1] of [['rest',BN_ZB,0],['road',BN_ZB,-.16],['foot',BN_ZB,.07],['park',BN_ZB,.38],['water',BN_ZB,-2.4],['pier',-1.75,-1.05],['bridge',.6,2]])
     for(const pg of D.g[k]||[])A.prism(k,pg.map(P),z0,z1,{cut:k==='water'?'wcut':k==='pier'||k==='bridge'?null:'cut'});
+  // water: a pale neutral grey-blue (layer style, 5 Dec: blue is for getting around)
   const GM={rest:bnStd(0xdad7cf,{rings:true}),road:bnStd(0xc8cace,{rings:true},{roughness:.9}),foot:bnStd(0xd3d0c8,{rings:true}),park:bnStd(0xd3dbc8,{rings:true},{roughness:.95}),
-    water:bnStd(0x2f6fc4,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
+    water:bnStd(0xaebccb,{water:true,rings:true},{roughness:.34}),pier:bnStd(0xe2e2de),bridge:bnStd(0xebebe8,{},{roughness:.6}),cut:bnStd(0xbdbbb4,{},{roughness:.95}),wcut:bnStd(0x1c3f86,{},{roughness:.5})};
   const GE={road:.13,foot:.1,park:.12,pier:.22,bridge:.3,water:.2};   // the site plan: road edges, paths, parks, the shore, piers and bridges in fine ink
   for(const k in GM){const g=A.geo(k);if(!g)continue;const m=new T.Mesh(g,GM[k]);m.receiveShadow=true;m.castShadow=k==='bridge'||k==='pier';m.frustumCulled=false;S.add(m);if(GE[k])bnEdges(g,GE[k],40)}
   // buildings: one mesh; parapets and roof plant in their own
