@@ -697,14 +697,14 @@ function v2PjItems(j){
 }
 function v2Proj(j){
   const g=v2G(j),A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4);
-  if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));else A.sort((a,b)=>((b.v!=null?b.v:b.v0!=null?b.v0:-1)-(a.v!=null?a.v:a.v0!=null?a.v0:-1)));
+  if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));else A.sort((a,b)=>(!!a.demo-!!b.demo)||((b.v!=null?b.v:b.v0!=null?b.v0:-1)-(a.v!=null?a.v:a.v0!=null?a.v0:-1)));   // real scores first, then the DEMO ones
   const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
   const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n])=>i===jj?`<span aria-current="location">${n}</span>`:`<button type="button" data-v2pgo="${i}">${n}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
   V2.pshot={};
-  const li=A.map(x=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,
+  const li=A.map((x,i)=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,dv=x.demo&&!(A[i-1]||{}).demo&&i>0?'<li class="v2pd" aria-hidden="true">Scores DEMO until the engine scores them</li>':'',
       num=unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
         `<b class="v2pv">${x.v!=null?x.v.toFixed(1):x.v0!=null?'~'+x.v0.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':x.conf!=null?`conf ${x.conf}%`:''}</small>`;
-    return `<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}>`+
+    return dv+`<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}>`+
       `<canvas class="v2ps" data-sk="${esc(x.k)}" width="128" height="96" aria-hidden="true"></canvas>`+
       `<span class="v2pn"><b>${esc(x.n)}</b><span>${x.sub}</span>${x.note?`<span class="nt">${x.note}</span>`:''}${sel&&x.more?`<span class="mo">${x.more}</span>`:''}</span>`+
       `<span class="v2pr">${num}</span>${x.go!=null?'<i class="v2pa" aria-hidden="true">›</i>':''}</button></li>`}).join('');
