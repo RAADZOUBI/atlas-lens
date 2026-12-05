@@ -65,6 +65,16 @@ function xrBuild(){
     fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);float m=max(max(t.r,t.g),t.b);
       vec3 h=t.rgb/max(m,1e-4);float a=clamp(pow(m,1.55)*2.1,0.,.9);vec3 c=mix(vec3(.1,.12,.18),h*.64,.84);gl_FragColor=vec4(c*a,a);}   // faint fills stay faint, lines read`});
   ink.enabled=false;comp.addPass(ink);XR.inkPass=ink;
+  // Gravity's colours (gdx.js, Raed: "Gravity colours from the start"): the twin in Gravity's night-to-violet from its first frame, the
+  // home's gold kept; brightness decides the step on the ramp, so lines stay lines and glass stays glass
+  const gp=new P.SP({uniforms:{tDiffuse:{value:null},uK:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;uniform float uK;varying vec2 vUv;
+      vec3 gvR(float v){return v<.25?mix(vec3(.016,.024,.051),vec3(.09,.07,.22),v/.25):v<.55?mix(vec3(.09,.07,.22),vec3(.42,.3,.86),(v-.25)/.3):v<.8?mix(vec3(.42,.3,.86),vec3(.8,.74,1.),(v-.55)/.25):mix(vec3(.8,.74,1.),vec3(1.),(v-.8)/.2);}
+      void main(){vec4 t=texture2D(tDiffuse,vUv);float a=t.a;vec3 u=a>1e-4?t.rgb/a:t.rgb;
+        float l=dot(u,vec3(.2126,.7152,.0722)),m=max(max(u.r,u.g),u.b),v=clamp(max(l*1.3,m*.8),0.,1.);
+        float w=smoothstep(.12,.3,u.r-u.b)*smoothstep(.08,.25,u.g-u.b);
+        vec3 o=mix(u,mix(gvR(v),u,w),uK);gl_FragColor=vec4(o*a,a);}`});
+  gp.enabled=false;comp.addPass(gp);XR.gvPass=gp;
   XR.comp=comp;XR.bloom=bl;XR.built=true;xrSize();xmLoad();
 }
 
@@ -269,14 +279,19 @@ function xrCam(C){
 }
 function xrFrame(ts){
   const now=window.__xrT!=null?window.__xrT:performance.now()/1000,dt=Math.min(.1,now-(XR.tl||now));XR.tl=now;   // __xrT: tests pin the clock
-  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*(XR.kf||XRK):-dt*XRK2),0,1);   // kf: Gravity covers the photo faster   // __xrHold: tests pin the switch
+  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*(XR.kf||XRK):-dt*XRK2),0,1);   // kf: Gravity covers the photo faster
+  // Gravity's colours: on while Gravity runs, and while the twin fades back to the photo after it; back to X-ray's as it comes down into X-ray or Bones
+  if(XR.gvHold&&XR.P<=0&&!XR.want){XR.gvHold=0;XR.gvK=0}
+  const gw=!!(GV&&GV.ph&&(GV.ph!=='out'||GV.next==='real'||(GV.ok||0)<.45))||!!XR.gvHold;
+  XR.gvK=clamp((XR.gvK||0)+(gw?dt/.5:-dt/.8),0,1);XR.gvL=!!(GV&&GV.ph)||!!XR.gvHold;
+  if(XR.gvPass){XR.gvPass.enabled=XR.gvK>0;XR.gvPass.uniforms.uK.value=ease(XR.gvK)}   // __xrHold: tests pin the switch
   xmFrame(now);
   const P=XR.P,b=document.body.classList;
   if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
   if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();if(XR.ov){XR.ov=false;b.remove('xov')}return}
   b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
-  const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1));
+  const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1))*(1-(XR.gvK||0));   // no home pulse in Gravity's colours
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
   const C=S.cam;if(!C)return;xrCam(C);
@@ -309,7 +324,7 @@ async function xrToggle(on){
     XR.busy=false;if(!XR.built){xrUI();return}
   }
   if(!XR.built)return;
-  XR.want=on;if(on){XR.cv.hidden=false;XR.tl=performance.now()/1000;xrSize()}
+  XR.want=on;if(on){XR.cv.hidden=false;XR.tl=performance.now()/1000;xrSize();XR.gvHold=0;if(!(GV&&GV.ph))XR.gvK=0}
   xrUI();if(shownL>=0)renderIntel(shownL,false);
   say(on?'X-ray on: the city as data. Press X to go back to the photo.':'X-ray off: back to the photo.');
 }

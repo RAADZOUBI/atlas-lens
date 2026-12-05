@@ -130,7 +130,7 @@ async function gvToggle(on,next){
     gdxEls();gdxLoad();GV.from=bnOn()?'bones':XR.want?'xray':'real';Object.assign(GV,{want:true,ph:'wait',M:0,tw:null,next:'',after:null});
     if(BN.want){BN.want=false;bnUI()}
     gvUI();
-    if(!XR.want){XR.kf=1/1.1;await xrToggle(true);if(!XR.want&&GV.ph==='wait'){Object.assign(GV,{want:false,ph:''});XR.kf=0;gvUI();return}}
+    if(!XR.want){XR.kf=1/1.1;XR.gvK=1;await xrToggle(true);if(!XR.want&&GV.ph==='wait'){Object.assign(GV,{want:false,ph:''});XR.kf=0;gvUI();return}}
     say('Gravity: where money is moving across Dubai, from above. Press G or Escape to go back.');
     return;
   }
@@ -138,11 +138,13 @@ async function gvToggle(on,next){
   if(GV.ph==='wait'||!XF.C){gvEnd();return}
   GV.ph='out';GV.tw={t0:gvNow(),dur:GV_OUT,a:{T:XF.T.slice(),d:XF.d,el:XF.el,az:XF.az}};gvUI();
 }
+// the city's height while the camera looks down: 1 standing, near 0 flat (the towers and the Burj)
+function gvFlat(z){z=Math.max(.002,Math.min(1,z));if(XR.city)XR.city.scale.z=z;if(XR.burj)XR.burj.scale.z=z}
 // back on the ground: hand over to the mood asked for (the photo: X-ray flies the camera home and fades)
 function gvEnd(){
   const nx=GV.next||'real',af=GV.after;
   Object.assign(GV,{ph:'',want:false,M:0,tw:null,pend:null,pendF:null,after:null});XR.kf=0;
-  if(XR.city)XR.city.scale.z=1;
+  gvFlat(1);GV.ok=0;if(nx==='real'&&XR.want)XR.gvHold=1;   // the twin fades back to the photo in Gravity's colours
   if(GDX.cv){GDX.cv.hidden=true;GDX.el.hidden=true;GDX.cv.style.opacity=''}
   GDX.pts.length=0;GDX.hov=null;GDX.ptr.clear();GDX.gest=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose();
   gvUI();dirty=true;
@@ -192,7 +194,7 @@ function gvStep(){
     // first the camera turns north and looks straight down (the city flattens), then it rises; Gravity's map comes in on the way up
     const W=GV.tw,k=clamp((now-W.t0)/W.dur,0,1),k1=ease(clamp(k/.38,0,1)),k2=ease(clamp((k-.2)/.8,0,1)),A=W.a,B=W.b,[bx,by]=w2s(B.e,B.n);
     XF.el=xl(A.el,GVEL,k1);XF.az=xl(A.az,GV.az,k1);XF.T=[xl(A.T[0],bx,k2),xl(A.T[1],by,k2),xl(A.T[2],0,k2)];XF.d=Math.exp(xl(Math.log(A.d),Math.log(B.d),k2));
-    XF.C=xfMake();dirty=true;if(XR.city)XR.city.scale.z=Math.max(.002,1-k1);
+    XF.C=xfMake();dirty=true;gvFlat(1-k1);
     const m=clamp((k-.4)/.38,0,1);GV.M=m*m*(3-2*m);
     if(k>=1){Object.assign(GV,{ph:'on',tw:null,e:B.e,n:B.n,d:B.d});gvApply();if(typeof v2Mood==='function')v2Mood();
       if(GV.pend){const d=GV.pend;GV.pend=null;GDX.sel=d;if(!(FL.tap&&FL.tap.x===d))flOpen({t:'gdx',x:d})}}
@@ -206,7 +208,7 @@ function gvStep(){
     // back down the same way: the map gives way to the city as the camera comes down, then it tilts back to where it was
     const W=GV.tw,B=GV.back,A=W.a,k=clamp((now-W.t0)/W.dur,0,1),k2=ease(clamp(k/.75,0,1)),k1=ease(clamp((k-.5)/.5,0,1));
     XF.T=[xl(A.T[0],B.T[0],k2),xl(A.T[1],B.T[1],k2),xl(A.T[2],B.T[2],k2)];XF.d=Math.exp(xl(Math.log(A.d),Math.log(B.d),k2));
-    XF.el=xl(A.el,B.el,k1);XF.az=xl(A.az,B.az,k1);XF.C=xfMake();dirty=true;if(XR.city)XR.city.scale.z=Math.max(.002,Math.min(XR.city.scale.z,1)+(1-XR.city.scale.z)*k1);
+    XF.el=xl(A.el,B.el,k1);XF.az=xl(A.az,B.az,k1);XF.C=xfMake();dirty=true;GV.ok=k;gvFlat(Math.max(W.f0==null?(W.f0=XR.city?XR.city.scale.z:1):W.f0,k1));
     const m=1-clamp(k/.4,0,1);GV.M=m*m*(3-2*m);
     if(k>=1)gvEnd();
   }
