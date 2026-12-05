@@ -314,7 +314,7 @@ function flDrawPx(C,P,B,fl,j){
     const cand=L.filter(x=>x._r&&!x.nh&&!(x.isl&&story)).sort((a,b)=>(a.dp-b.dp)||a.d-b.d);   // market data first, then the nearest DEMO
     FL.vdbg=[];
     const qt=v2Quiet()&&FL.loud!=='price'&&FL.loud!=='chg';   // quiet map: value tags as chips; the full tag on a tap, or when the layer is switched on
-    for(const x of cand){if(m>=mx)break;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<(x.dp?9000:1200)))continue;
+    for(const x of cand){if(m>=mx)break;if(qt&&x.dp&&!flTapIs(FL.tap,'dist',x))continue;const c=flLab(x._r.S,30);FL.vdbg.push([x.n,c?Math.round(c.a):-1]);if(!c||(!x.isl&&c.a<(x.dp?9000:1200)))continue;
       let at=null;if(!qt||flTapIs(FL.tap,'dist',x))for(const [dx,dy] of [[0,0],[0,-52],[0,52],[-124,0],[124,0],[-112,-48],[112,-48],[-112,48],[112,48],[0,-96],[0,96],[-206,0],[206,0],[-190,-84],[190,-84],[-190,84],[190,84]]){
         const bx={x:c.x+dx*sc-W/2,y:c.y+dy*sc-Hh/2,w:W,h:Hh};if(bx.x<LW.l+4||bx.x+W>LW.r-4||bx.y<LW.t+4||bx.y+Hh>LW.b-4||!flFree(bx,B))continue;at=[bx,dx||dy];break}
       let cp=false;
@@ -415,7 +415,7 @@ function flDrawYd(C,P,B,fl){
   if(L){const ph=isPhone(),sc=ph?.8:1,qt=v2Quiet()&&FL.loud!=='yld',mx=qt?(ph?1:2):(ph?2:4);   // quiet map: Creek Harbour's gauge and the nearest one
     const cand=L.filter(x=>x.yv!=null).sort((a,b)=>(b.isl?1:0)-(a.isl?1:0)||a.d-b.d);
     FL.ydbg=[];const story=P.order.includes('yl');
-    for(const x of cand){if(m>=mx)break;const r=flGr(x.yv)*sc,e=r+9,dw=x.yd?28:0,V=x.P.length>8?[0,1,2,3,4,5,6,7].map(i=>x.P[Math.floor(i*x.P.length/8)]):x.P;
+    for(const x of cand){if(m>=mx)break;if(qt&&x.yd&&!x.isl&&!flTapIs(FL.tap,'yld',x))continue;const r=flGr(x.yv)*sc,e=r+9,dw=x.yd?28:0,V=x.P.length>8?[0,1,2,3,4,5,6,7].map(i=>x.P[Math.floor(i*x.P.length/8)]):x.P;
       let H=null,q=null,seen=0;
       if(x.isl&&story){const p=prj(C,[x.c[0],x.c[1],0]);if(p.front&&inLW(p.X,p.Y,14)){seen=1;q=p;H=flGaugeH(p.Y,r);B.push({x:p.X-e,y:p.Y-H-e,w:2*e,h:2*e},{x:p.X-8,y:p.Y-H+e,w:16,h:Math.max(0,H-e)+4})}}
       if(H==null)

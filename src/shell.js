@@ -12,11 +12,11 @@ const V2LQ={value:['#FB923C','What is it worth?'],access:['#6f9cf0','How do I ge
   light:['#FDE047','How much sun, view and air?'],growth:['#8B5CF6','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
 // the layers each lens turns on, everything else off: the photo's marks, X-ray's and Bones' own (the Layers drawer still changes any of them)
 const V2LL={
-  value:['icons','districts','prices','gravity','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],
+  value:['icons','districts','prices','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],
   access:['icons','districts','air','metro','walk','creekw','lines','wire','edges','xbld','xroad','xmetro','xair','bdist','bfloor','btree','bcity'],
   living:['schools','health','amen','walk','creekw','wetland','qibla','icons','wire','edges','xbld','xlife','xzone','xgrid','xmetro','bfloor','btree','bcity'],   // xgrid: the life grid (layer style)
   light:['sunnow','sunpath','riseset','sea','creekw','wetland','icons','qibla','wire','edges','xbld','xsun','xwind','xair','btag','bview','bfloor','btree','bcity'],
-  growth:['districts','prices','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
+  growth:['districts','prices','gravity','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
   home:['icons','rings','lines','qibla','creekw','sea','districts','sunnow','wire','edges','xbld','xsun','xmetro','btag','bfloor','bview','bdist','bring','btree','bcity']};
 const V2LK='atlasLens.lens';   // the lens is kept on this browser; ?lens=access in the address opens on that lens
 V2.lens=(()=>{const q=(location.search.match(/[?&]lens=(\w+)/)||[])[1];if(V2LQ[q])return q;try{const v=localStorage.getItem(V2LK);if(V2LQ[v])return v}catch(e){}return 'value'})();
@@ -108,7 +108,7 @@ function v2PlaceMenu(){
   if(!isPhone()){pm.style.left=Math.round(a.left)+'px';pm.style.top=Math.round(b.bottom+6)+'px'}else{pm.style.left='';pm.style.top=''}
 }
 function v2Menu(k,from){
-  const was=V2.menu;V2.menu=k;const pm=$('#v2pm'),am=$('#v2aum');
+  if(k)v2Hi(false);const was=V2.menu;V2.menu=k;const pm=$('#v2pm'),am=$('#v2aum');
   if(k==='pl')v2PlaceMenu();
   if(k==='au'){if(was!=='au'){const A=V2.af||{},i=V2Q.findIndex(q=>!A[q[0]]);V2.qs=i<0?0:i;V2.qa=from||$('#v2au')}am.innerHTML=v2QForm()}
   pm.hidden=k!=='pl';am.hidden=k!=='au';
@@ -681,8 +681,26 @@ function v2TabShow(anim){
   const a=on.getBoundingClientRect(),r=row.getBoundingClientRect(),x=row.scrollLeft+(a.left+a.width/2)-(r.left+r.width/2);
   try{row.scrollTo({left:x,behavior:anim&&!reduce?'smooth':'auto'})}catch(e){row.scrollLeft=x}
 }
+// first visit (UX review, 5 Dec): a short welcome, once on this browser: the lenses, who it's for, time; then the five questions,
+// the descent to 4503, or just a look around. Choosing a lens or opening a menu closes it too.
+const V2HI='atlasLens.hi';
+function v2Hi(show){
+  let e=$('#v2hi');
+  if(!show){if(!e)return;e.remove();try{localStorage.setItem(V2HI,'1')}catch(x){}return}
+  if(e)return;
+  e=document.createElement('section');e.id='v2hi';e.className='gl';e.setAttribute('role','dialog');e.setAttribute('aria-labelledby','v2hih');
+  e.innerHTML=`<p class="v2hih" id="v2hih">Welcome to Atlas Lens</p><ol>`+
+    `<li><b>Lenses</b><span>Each tab asks one question about this home: what it's worth, getting around, daily life, light and air, where the area is going.</span></li>`+
+    `<li><b>For</b><span>Five quick questions say who it's for. The lens follows the answers.</span></li>`+
+    `<li><b>Time</b><span>The bar at the bottom moves through the years, past and planned.</span></li></ol>`+
+    `<div class="v2hif"><button type="button" class="pri" data-v2hi="q">Answer five questions</button><button type="button" data-v2hi="tour">Descend to 4503</button><button type="button" data-v2hi="x">Look around</button></div>`+
+    `<button type="button" class="v2hix" data-v2hi="x" aria-label="Close the welcome">×</button>`;
+  document.body.appendChild(e);
+}
+function v2HiWait(){let seen=1;try{seen=localStorage.getItem(V2HI)}catch(x){}if(seen)return;
+  const t=setInterval(()=>{if(!ready)return;clearInterval(t);setTimeout(()=>{if(v2On()&&!V2.menu)v2Hi(true)},900)},400)}
 function v2Lens(k){
-  if(!V2LQ[k])return;
+  if(!V2LQ[k])return;v2Hi(false);
   if(k!==V2.lens){V2.lens=k;try{localStorage.setItem(V2LK,k)}catch(e){}V2.scU=null;v2LensApply();if(FLREADY){FL.key='';FL.loud=null;if(FL.tap)flClose()}}
   document.body.dataset.lens=k;
   for(const b of document.querySelectorAll('[data-v2lens]'))if(b.dataset.v2lens===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
@@ -1073,9 +1091,13 @@ document.addEventListener('click',e=>{
   if(c('#v2au')){v2Menu(V2.menu==='au'?'':'au');return}
   if(c('#v2ly')){v2Drawer('lay');return}
   if(c('#v2dat')){v2Drawer('dat');return}
+  if(el=c('[data-v2hi]')){const a=el.dataset.v2hi;v2Hi(false);
+    if(a==='q'){const b=[...document.querySelectorAll('[data-v2act="match"]')].find(x=>x.getClientRects().length);v2Menu('au',b||$('#v2au'))}
+    if(a==='tour')tour();return}
   if(el=c('[data-v2q]')){v2Answer(el.dataset.v2q);return}
   if(el=c('[data-v2act]')){const a=el.dataset.v2act;v2Menu(a==='match'?'au':'',el);if(a==='tour')tour();return}
   if(V2.menu&&(!c('#v2pm,#v2aum')||c('[data-i],[data-pre]')))v2Menu('');
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');const a=k==='au'&&V2.qa&&V2.qa.getClientRects().length?V2.qa:$(k==='pl'?'#v2pl':'#v2au');a.focus()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#v2hi')){e.stopImmediatePropagation();v2Hi(false);return}if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');const a=k==='au'&&V2.qa&&V2.qa.getClientRects().length?V2.qa:$(k==='pl'?'#v2pl':'#v2au');a.focus()}},true);
 v2Init();
+if(LK2)v2HiWait();
