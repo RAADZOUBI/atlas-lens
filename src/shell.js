@@ -642,6 +642,9 @@ function v2Render(j,anim){
 function v2LensApply(){
   const on=new Set(V2LL[V2.lens]||V2LL.value);
   for(const id in SUBS)S.vis[id]=on.has(id);
+  // X-ray's grid follows the lens (layer style): Value the price grid, Living the life grid, Growth the pulse
+  const gm={value:'asset',living:'life',growth:'pulse'}[V2.lens];
+  if(gm&&XM.metric!==gm){XM.prev=XM.metric;XM.metric=gm;XM.mt0=performance.now()}
   S.solo=null;syncLayers();layerCounts();RAD.key='';dirty=true;
 }
 // when the lens tabs scroll sideways (phone, narrow iPad), keep the current one in the middle of the row
