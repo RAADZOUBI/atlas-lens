@@ -10998,8 +10998,9 @@ function gdxKey(x,ph){
       const c2=l+pad+148;x.strokeStyle='rgba(190,200,215,.55)';x.beginPath();x.arc(c2,cy,7,0,Math.PI*2);x.stroke();x.beginPath();x.arc(c2,cy,3.5,0,Math.PI*2);x.stroke();
       x.fillStyle='#b8c4d4';x.fillText('losing share · size = deals',c2+14,y);y+=16}}
   // the scale, bottom right (left of the map tools when they sit there)
-  const nv=$('#v2nav'),nr=nv&&nv.offsetParent?nv.getBoundingClientRect():null,rx=nr&&nr.left<LW.r&&nr.bottom>LW.b-60?Math.min(LW.r,nr.left)-12:LW.r-24;
-  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=70)||20,Lp=km*1000*GDX.v.s,sx=Math.max(l+W+16,rx-Lp),sy=LW.b-18;
+  const nv=$('#v2nav'),ar=$('#app').getBoundingClientRect(),nr=nv&&nv.offsetParent?nv.getBoundingClientRect():null,sy0=LW.b-18,
+    rx=nr&&nr.left-ar.left<LW.r&&nr.bottom-ar.top>sy0-16&&nr.top-ar.top<sy0+4?Math.min(LW.r,nr.left-ar.left)-12:LW.r-24;
+  const km=[1,2,5,10,20].find(k=>k*1000*GDX.v.s>=(ph?40:70))||20,Lp=km*1000*GDX.v.s,sx=Math.max(l+W+16,rx-Lp),sy=sy0;
   x.strokeStyle='rgba(226,232,255,.6)';x.lineWidth=1;x.beginPath();x.moveTo(sx,sy-4);x.lineTo(sx,sy);x.lineTo(sx+Lp,sy);x.lineTo(sx+Lp,sy-4);x.stroke();
   x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(226,232,255,.75)';x.textAlign='center';x.fillText(`${km} KM`,sx+Lp/2,sy-6);
   if(!ph&&!GDX.used){x.textAlign='left';x.font='500 10px "IBM Plex Mono",monospace';x.fillStyle='rgba(154,168,188,.8)';x.fillText('DRAG TO MOVE · SCROLL OR PINCH TO ZOOM · TAP AN AREA',LW.l+14,LW.t+20)}
