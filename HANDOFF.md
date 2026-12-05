@@ -658,6 +658,9 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**LIVE (5 Dec, 22:20): main = 257ba1f, published.** Raed: "put it alive". Projects is live; checked on the live site,
+desktop and phone: every level, the path back up, the map mark, no page errors.
+
 **Latest (5 Dec, 22:00): Projects, on `layers` (7222b73 → 34ac568), not live.** Raed: a Projects lens on the right with a switch
 on top; areas from the top, projects when zoomed in, then buildings, then units; the number moves from the Atlas score to the unit
 price. His choices: photos = map snapshots; scores = the lens's own + DEMO. Built (shell.js `v2Proj`, `v2PjItems`, `v2PjShots`,
