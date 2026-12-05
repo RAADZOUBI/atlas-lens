@@ -656,7 +656,7 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 ## Where we stopped (5 Dec 2026)
 
 **Latest (5 Dec, evening):** Gravity rebuilt as the fourth mood (Raed: "this should be a mood like X-ray and Bones … no map over map"),
-on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
+on `layers` only, not live (2982f85; Gravity's colours from the start 867f66d, recording CDN f8417f30-ec94-4390-bcbb-96e95d987253.mp4). Sent: the four steps, desktop all Dubai and Creek close in, iPad, phone, and the recording
 (CDN 113ee766-43bf-40a8-966b-a702c2f97b45.mp4, 6.4 s, 1120×700, photo → X-ray → straight down → up to all of Dubai). Next: his review;
 then restyle the other layers; the real filter; Afile × Cfile.
 
