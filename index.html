@@ -9408,7 +9408,7 @@ function v2AuLabel(){
 function v2QForm(){
   const A=V2.af||{},i=clamp(V2.qs||0,0,V2Q.length-1),[k,q,o]=V2Q[i],last=i===V2Q.length-1;
   return `<p class="v2qh">Buyer match · ${i+1} of ${V2Q.length}</p><div class="v2qd" role="group" aria-label="The five questions">`+
-    V2Q.map(([kk,qq],j)=>`<button type="button" data-v2q="go:${j}" class="${A[kk]?'ok':''}${j===i?' on':''}" aria-label="${esc(qq)}${A[kk]?': '+esc(v2QLab(kk,A[kk])):''}" aria-current="${j===i}"></button>`).join('')+`</div>`+
+    V2Q.map(([kk,qq],j)=>`<button type="button" data-v2q="step:${j}" class="${A[kk]?'ok':''}${j===i?' on':''}" aria-label="${esc(qq)}${A[kk]?': '+esc(v2QLab(kk,A[kk])):''}" aria-current="${j===i}"></button>`).join('')+`</div>`+
     `<div class="v2q" role="group" aria-label="${q}"><span>${q}</span><div>`+o.map(([v,l])=>`<button type="button" data-v2q="${k}:${v}" aria-pressed="${A[k]===v}">${l}</button>`).join('')+`</div></div>`+
     `<div class="v2qf"><button type="button" data-v2q="${i?'back':'clear'}">${i?'‹ Back':'Clear · all buyers'}</button>`+
     `<button type="button" data-v2q="${last?'done':'skip'}"${last?' class="pri"':''}>${last?'Done':'Skip ›'}</button></div>`;
@@ -9427,7 +9427,7 @@ function v2Answer(q){
   const fo=()=>{const b=$('#v2aum .v2q button[aria-pressed="true"]')||$('#v2aum .v2q button');if(b)b.focus({preventScroll:true})};
   if(q==='done'){v2QDone();return}
   if(q==='clear'){V2.af={};V2.qs=0;v2AfSave();applyPreset('all');v2LensApply();v2Menu('au');v2AuLabel();fo();return}
-  if(q==='back'||q==='skip'||q.startsWith('go:')){V2.qs=q==='back'?V2.qs-1:q==='skip'?V2.qs+1:+q.slice(3);v2Menu('au');fo();return}
+  if(q==='back'||q==='skip'||q.startsWith('step:')){V2.qs=q==='back'?V2.qs-1:q==='skip'?V2.qs+1:+q.slice(5);v2Menu('au');fo();return}
   const [k,v]=q.split(':'),A=Object.assign({},V2.af);A[k]=A[k]===v?undefined:v;V2.af=A;v2AfSave();
   if(k==='use'){applyPreset(A.use||'all');v2LensApply()}else v2Render(shownL<0?cur:shownL,false);
   v2AuLabel();
