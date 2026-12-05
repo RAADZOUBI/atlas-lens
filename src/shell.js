@@ -158,6 +158,13 @@ function v2Kp(j){
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
   if(g==='city')return k('Sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Median · AED/ft²',cu(1368),'Dubai, ready apts','medianCity')+
     k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
+  if((g==='project'||g==='tower')&&ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null,W=f=>eng2Why(ENG2HOME,f),wt=ENG2.st===1?'loading':'could not load';
+    if(!p)return k('Value today · AED/ft²','—',wt,W('market_atlas'))+k('Paid vs fair','—',wt,W('market_atlas'))+k('Deals in profit','—',wt,W('market_atlas'))+k('Median ROI','—',wt,W('market_atlas'));
+    const pf=p.cs_recent_paid_vs_fair_pct,ro=p.cs_median_roi_pct,sg=v=>v>0?'+':v<0?'−':'±';
+    return k('Value today · AED/ft²',cu(Math.round(p.cs_value_now_aed_sqm/10.764)),`Creek Waters 2 · ${Math.round(p.cs_value_conf_pct||0)}% · engine`,W('market_atlas'),'gold')+
+      k('Paid vs fair',pf!=null?`${sg(pf)}${Math.abs(pf).toFixed(1)}<small>%</small>`:'—',`${Math.round(p.cs_recent_under_fair_pct||0)}% of ${Math.round(p.cs_recent_sales_6m||0)} recent buyers under`,W('market_atlas'))+
+      k('Deals in profit',`${Math.round(p.cs_successful_pct||0)}<small>%</small>`,`of ${fmI(p.cs_deals||0)} deals`,W('market_atlas'))+
+      k('Median ROI',ro!=null?`${sg(ro)}${Math.abs(ro).toFixed(1)}<small>%</small>`:'—',`${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''} · ${e2pc(p.cs_median_annual_pct)} a year`,W('market_atlas'))}
   if(g==='project')return k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),'DLD · 31 Jul 2026','cw2Prog')+k('Handover','Dec 2027',`${tv('hand',TV.hand(S.t))} · Emaar`,'cw2Time')+
     k('2 BR asking · AED/ft²','2,432<small>–2,802</small>','2026 listings','cw2Ask')+k('Over the area median','+9<small>% to </small>+25<small>%</small>','vs AED 2,238/ft²','cw2Prem','gold');
   if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
@@ -731,21 +738,67 @@ function v2PjItems(j){
   }
   return A;
 }
-// a building's card when its row is open: the header of the brief (Rating, Market Atlas, Timing, risk when it matters, the data date);
-// every number opens its Why
+// a building's card when its row is open: the brief's header (Rating, Market Atlas, Timing, risk when it matters), then panels that
+// fold to one line; each lens opens the panel that answers its question first (Growth: Forward and look-alikes; Value: value and
+// deals; Home: Rating). Every number opens its Why. Prices: the engine's AED per m², shown per ft² (÷ 10.764), m² in the detail.
+const e2ft=v=>v==null?'—':fmI(v/10.764),e2pc=(v,d=1)=>v==null?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(d)}%`;
+function eng2Range(lo,ex,hi){
+  if(lo==null||hi==null)return '';const m=Math.max(5,Math.abs(lo),Math.abs(hi))*1.1,W=260,x=v=>((v+m)/(2*m)*W).toFixed(1);
+  return `<svg class="e2rg" viewBox="0 0 ${W} 34" role="img" aria-label="Likely range ${eng2Pt(lo)} to ${eng2Pt(hi)} against its area, expected ${eng2Pt(ex)}">`+
+    `<line class="ax" x1="0" y1="14" x2="${W}" y2="14"/><rect class="bd" x="${x(lo)}" y="8" width="${(x(hi)-x(lo)).toFixed(1)}" height="12"/>`+
+    `<line class="z" x1="${x(0)}" y1="3" x2="${x(0)}" y2="25"/>${ex!=null?`<rect class="ex" x="${(x(ex)-1.5).toFixed(1)}" y="5" width="3" height="18"/>`:''}`+
+    `<text x="${x(lo)}" y="33" text-anchor="middle">${eng2Pt(lo)}</text><text x="${x(hi)}" y="33" text-anchor="middle">${eng2Pt(hi)}</text><text class="zt" x="${x(0)}" y="33" text-anchor="middle">area</text></svg>`;
+}
+function eng2Deals(p){
+  const G=['A','B','C','D','E'],n=G.map(g=>p['cs_rating_'+g]||0),t=n.reduce((a,b)=>a+b,0);if(!t)return '';let x=0;
+  return `<div class="e2dl" role="img" aria-label="Deal ratings: ${G.map((g,i)=>g+' '+n[i]).join(', ')}">`+G.map((g,i)=>{const w=n[i]/t*100;x+=w;return w?`<i class="g${g}" style="width:${w.toFixed(2)}%" title="${g}: ${n[i]} deals"></i>`:''}).join('')+`</div>`+
+    `<div class="e2dk">${G.map((g,i)=>`<span><i class="g${g}"></i>${g} ${n[i]}</span>`).join('')}</div>`;
+}
 function eng2Card(k){
-  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0);
+  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0),L=V2.lens||'value';
+  const pn=(id,t,line,body,open)=>`<details class="e2pn"${open?' open':''}><summary><span>${t}</span><em>${line}</em></summary><div class="e2pb">${body}</div></details>`;
+  // Forward: the score, what it means against its area, the likely range, confidence, the area's year and the reasons
+  const why=(p.forward_reasons||'').split(/;\s*/).filter(Boolean).slice(0,4);
+  const fwd=pn('fwd','Forward',`Forward ${n('forward_score')} · ${eng2Pt(p.forward_vs_area_pct)}`,
+    `<button type="button" class="e2f" ${W('forward_score')}><span>Forward Score <b>${n('forward_score')}</b> / 10</span><span>expected ${eng2Pt(p.forward_vs_area_pct)} vs its area over the next 12 months · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
+    eng2Range(p.forward_low_pct,p.forward_vs_area_pct,p.forward_high_pct)+
+    `<p class="e2s">Likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} against its area: in testing, the bands held 57% of the time. Its area's last 12 months: ${e2pc(p.area_trend_12m_pct)}. Not a price forecast.</p>`+
+    (why.length?`<ul class="e2ul">${why.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),L==='growth');
+  // look-alike projects and the usual path for its stage
+  const lk=(p.lookalike_projects||'').split(/;\s*/).filter(Boolean).map(s=>{const m=/^(.*) \((\d{4})\):\s*(.*)$/.exec(s);return m?{n:m[1],y:m[2],r:m[3]}:{n:s,y:'',r:''}});
+  const onMap=nm=>{const q=ENG2.proj.find(x=>x.n===nm||(CISN[x.n]||'')===nm||x.n.startsWith(nm));return q&&q.n!==k.proj?q.n:null};
+  const pv=p.path_vs_usual_pts;
+  const lka=pn('lka','Look-alikes and stage',p.lookalike_beat_area_pct!=null?`${Math.round(p.lookalike_beat_area_pct)}% of look-alikes beat their area`:'pending',
+    `<p class="e2s"><b>Similar projects did ${eng2Pt(p.lookalike_vs_area_pct)} against their areas; ${p.lookalike_beat_area_pct!=null?Math.round(p.lookalike_beat_area_pct)+'%':'—'} beat their area.</b></p>`+
+    (lk.length?`<div class="e2lk">${lk.map(x=>{const m=onMap(x.n),inner=`<span>${esc(x.n)}</span><small>${esc(x.y)}</small><b>${esc(x.r)}</b>`;return m?`<button type="button" class="e2lr" data-v2fw="${esc(m)}" title="Open it in the list and on the map">${inner}</button>`:`<div class="e2lr">${inner}</div>`}).join('')}</div>`:'')+
+    `<p class="e2s"><span class="e2st">${esc(p.path_stage||'stage pending')}</span> usually ${eng2Pt(p.path_next_12m_pct)} against its area next year. `+
+    (pv!=null?`It is ${Math.abs(pv).toFixed(1)} pts ${pv<0?'behind':'ahead of'} the usual path for its stage${pv>0?'; ahead tends to lag next':''}.`:'')+`</p>`,L==='growth');
+  // value today and how buyers did here (Customer Success)
+  const dl=p.cs_deals!=null?Math.round(p.cs_deals):null;
+  const val=pn('val','Value and deals',dl!=null?`${Math.round(p.cs_successful_pct||0)}% of ${fmI(dl)} deals in profit`:'pending',
+    `<div class="e2vg"><div><small>Value today</small><b>AED ${e2ft(p.cs_value_now_aed_sqm)}<em>/ft²</em></b><span>AED ${p.cs_value_now_aed_sqm!=null?fmI(p.cs_value_now_aed_sqm):'—'}/m² · ${eng2Cf(p.cs_value_conf_pct||0)}</span></div>`+
+    `<div><small>Recent buyers vs fair</small><b>${e2pc(p.cs_recent_paid_vs_fair_pct)}</b><span>${p.cs_recent_under_fair_pct!=null?Math.round(p.cs_recent_under_fair_pct)+'% paid under':''} · ${p.cs_recent_sales_6m!=null?Math.round(p.cs_recent_sales_6m)+' sales in 6 months':''}</span></div>`+
+    `<div><small>Deals in profit</small><b>${p.cs_successful_pct!=null?Math.round(p.cs_successful_pct)+'%':'—'}</b><span>of ${dl!=null?fmI(dl):'—'} deals</span></div>`+
+    `<div><small>Median ROI</small><b>${e2pc(p.cs_median_roi_pct)}</b><span>${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''} · ${e2pc(p.cs_median_annual_pct)} a year</span></div></div>`+
+    `<p class="e2s">Deal ratings, A best</p>${eng2Deals(p)}`+
+    `<p class="e2s">${p.cs_best_deal_multiple!=null?`Best deal ${(+p.cs_best_deal_multiple).toFixed(2)}× · ${esc(p.cs_best_deal_date||'')}${p.cs_best_deal_price_aed?` · AED ${fmAED(p.cs_best_deal_price_aed).replace('AED ','')}`:''}. `:''}`+
+    `${p.cs_launch_aed_sqm!=null?`Since launch (${esc(p.cs_launch_date||'')}): AED ${e2ft(p.cs_launch_aed_sqm)} → ${e2ft(p.cs_value_now_aed_sqm)}/ft², ${e2pc(p.cs_value_increase_pct)} in ${p.cs_years_since_launch!=null?(+p.cs_years_since_launch).toFixed(1):'—'} years, against its area's ${e2pc(p.cs_area_median_change_same_years_pct)} over the same years. `:''}`+
+    `Ready resales: ${p.cs_resales_ready!=null?Math.round(p.cs_resales_ready):'—'}${p.cs_resales_ready_12m!=null?` (${Math.round(p.cs_resales_ready_12m)} in the last 12 months)`:''}.</p>`,L==='value');
+  // the Rating: the band, the parts of Market Atlas with their confidence, cap and watch, the disclaimer, and how it did in its test
+  const rat=pn('rat','Rating',p.rating?`${p.rating} · ${esc((p.outlook||'').toLowerCase())} outlook`:'not rated',
+    `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%${f==='pulse'&&p.pulse_zone?' · '+esc(p.pulse_zone):''}</small></button>`).join('')}</div>`+
+    `<p class="e2s">Gravity has not yet passed its test: it counts 10% of Alpha. ${p.rating_capped?`Capped by Risk: ${esc(String(p.rating_capped))}. `:''}${p.rating_watch?`On watch: ${esc(String(p.rating_watch))}. `:''}`+
+    `In its test the Rating was below the bar (−0.148 against 0.1); A and above had the fewest falls (2 of 14, none over 5%).</p>`,L==='home');
   return `<div class="e2cd">`+
     `<div class="e2hd"><button type="button" class="e2b" ${W('rating')}>${eng2Badge(p)||'<span class="e2r nr">not rated</span>'}<small>${p.outlook?esc(p.outlook.toLowerCase())+' outlook':'rating'}</small></button>`+
     `<button type="button" class="e2b" ${W('market_atlas')}><b>${n('market_atlas')}</b><small>Market Atlas · ${eng2Cf(cf('market_atlas'))}</small></button>`+
     `<button type="button" class="e2b" ${W('timing')}>${eng2Tm(p)||'—'}<small>timing · ${esc(p.timing_basis||'')}</small></button></div>`+
     (p.risk&&p.risk!=='Low'?`<button type="button" class="e2w" ${W('risk')}>Handover risk ${esc(p.risk)} · ${esc(p.risk_note||'')}</button>`:'')+
-    `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%</small></button>`).join('')}</div>`+
-    `<button type="button" class="e2f" ${W('forward_score')}><span>Forward <b>${n('forward_score')}</b></span><span>${eng2Pt(p.forward_vs_area_pct)} vs its area · likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
+    (L==='value'?val+fwd+lka+rat:L==='home'?rat+fwd+lka+val:fwd+lka+val+rat)+
     `<p class="e2d">Data to ${eng2Date()} · ${esc((ENG2.atlas||{}).disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
 }
 function v2Proj(j){
-  const g=v2G(j);if(g!=='district')V2.pjp=null;
+  const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;
   const A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
   const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
   if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
@@ -1027,6 +1080,13 @@ function v2KpL(L){
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','sun')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
+  if(L==='growth'&&ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null,W=f=>eng2Why(ENG2HOME,f),wt=ENG2.st===1?'loading':'could not load';
+    if(!p)return k('Forward · 4503\'s tower','—',wt,W('forward_score'))+k('Expected vs its area','—',wt,W('forward_score'))+k('Timing','—',wt,W('timing'))+k('Its area · 12 months','—',wt,W('forward_score'));
+    const vs=p.forward_vs_area_pct,at=p.area_trend_12m_pct,c=Math.round(p.forward_conf_pct||0),sg=v=>v>0?'+':v<0?'−':'±';
+    return k('Forward · 4503\'s tower',`${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}<small> / 10</small>`,`${c}%${c<40?' · '+eng2Lab(c):''}`,W('forward_score'),'gvk')+
+      k('Expected vs its area',vs!=null?`${sg(vs)}${Math.abs(vs).toFixed(1)}<small> pts</small>`:'—',`likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)}`,W('forward_score'))+
+      k('Timing',esc(p.timing||'pending'),`${esc(p.timing_basis||'')} · Atlas Engine`,W('timing'))+
+      k('Its area · 12 months',at!=null?`${sg(at)}${Math.abs(at)}<small>%</small>`:'—',`to ${eng2Date()} · DLD`,W('forward_score'))}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(ENG2.st!==0?(()=>{const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;return k('Timing',p?esc(p.timing||'pending'):'—',p?`${esc(p.timing_basis||'')} · Atlas Engine`:ENG2.st===1?'loading':'could not load',eng2Why(ENG2HOME,'timing'))})():T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
       (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmtH(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
@@ -1273,6 +1333,8 @@ document.addEventListener('click',e=>{
   // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
   if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
   if(el=c('[data-v2pgo]')){const t=+el.dataset.v2pgo;V2.psel=null;V2.pjp=null;if(t===cur&&!flying)v2Render(shownL<0?cur:shownL,false);else{stopTour();go(t)}dirty=true;return}
+  if(el=c('[data-v2fw]')){V2.rp='proj';try{localStorage.setItem(V2RPK,'proj')}catch(x){}V2.pjp=el.dataset.v2fw;V2.psel=null;V2.phov=null;
+    if(v2G(cur)!=='district'){stopTour();go(1)}else v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj');if(h&&isPhone())h.scrollIntoView({block:'start',behavior:'smooth'});dirty=true;return}
   if(el=c('[data-v2ps]')){V2.pjs=el.dataset.v2ps;v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pf]')){const f=el.dataset.v2pf,F=V2.pjf=V2.pjf||new Set();F.has(f)?F.delete(f):F.add(f);v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pi]')){const k=el.dataset.v2pi;

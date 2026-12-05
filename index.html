@@ -1288,6 +1288,28 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .e2f{display:grid;gap:2px;padding:5px 7px;border:1px solid rgba(196,181,253,.35);background:rgba(139,92,246,.07);color:#ede9fe;text-align:left;cursor:pointer;font:400 10.5px/1.35 "IBM Plex Sans",sans-serif}
 .e2f b{font:500 15px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#fff;margin-left:3px}.e2f>span:first-child{font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#c4b5fd}
 .e2d{margin:0;font:400 9.5px/1.4 "IBM Plex Sans",sans-serif;color:var(--dim)}
+/* a building's card: panels that fold to one line (Engine v2, step 2) */
+.e2pn{border:1px solid rgba(110,210,255,.16);background:rgba(8,20,34,.6)}
+.e2pn>summary{display:flex;align-items:baseline;gap:8px;padding:7px 8px;cursor:pointer;list-style:none}.e2pn>summary::-webkit-details-marker{display:none}
+.e2pn>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid #9ff0ff;border-bottom:1.5px solid #9ff0ff;transform:rotate(-45deg);flex:none;align-self:center;transition:transform .15s}
+.e2pn[open]>summary::before{transform:rotate(45deg)}
+.e2pn>summary span{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#f2fbff;flex:none}
+.e2pn>summary em{font:400 10.5px "IBM Plex Sans",sans-serif;font-style:normal;color:var(--v2l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.e2pb{display:grid;gap:7px;padding:0 8px 9px}
+.e2s{margin:0;font:400 10.5px/1.45 "IBM Plex Sans",sans-serif;color:#c7d6e2}.e2s b{font-weight:600;color:#f2fbff}
+.e2ul{margin:0;padding-left:16px;font:400 10.5px/1.45 "IBM Plex Sans",sans-serif;color:#c7d6e2}
+.e2rg{width:100%;height:auto;display:block}.e2rg .ax{stroke:rgba(196,181,253,.25)}.e2rg .bd{fill:rgba(139,92,246,.32);stroke:#a78bfa}.e2rg .z{stroke:#e2e8f0;stroke-dasharray:2 2}
+.e2rg .ex{fill:#ede9fe}.e2rg text{font:500 9px "IBM Plex Mono",monospace;fill:#c4b5fd}.e2rg .zt{fill:#94a3b8}
+.e2lk{display:grid;gap:3px}.e2lr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;padding:4px 6px;border:1px solid rgba(196,181,253,.16);background:none;color:#e8eef3;text-align:left;font:inherit}
+.e2lr span{font:400 10.5px "IBM Plex Sans",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e2lr small{font:500 9px "IBM Plex Mono",monospace;color:var(--v2l)}
+.e2lr b{font:600 10px "IBM Plex Mono",monospace;color:#c4b5fd}button.e2lr{cursor:pointer;border-color:rgba(196,181,253,.4)}button.e2lr span{text-decoration:underline;text-decoration-color:rgba(196,181,253,.4);text-underline-offset:3px}
+.e2st{display:inline-block;padding:1px 6px;margin-right:4px;border:1px solid rgba(196,181,253,.55);font:600 9px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#ddd6fe}
+.e2vg{display:grid;grid-template-columns:1fr 1fr;gap:5px}.e2vg>div{display:grid;gap:2px;padding:5px 7px;border:1px solid rgba(251,146,60,.22);background:rgba(251,146,60,.05)}
+.e2vg small{font:500 8.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--v2l)}.e2vg b{font:500 18px/1 Rajdhani,"IBM Plex Sans",sans-serif;color:#fff}
+.e2vg b em{font-style:normal;font-size:11px;color:#e9dcc6;margin-left:2px}.e2vg span{font:400 9.5px/1.3 "IBM Plex Sans",sans-serif;color:#b9c9d6}
+.e2dl{display:flex;height:12px;border:1px solid rgba(233,220,198,.3)}.e2dl i{display:block;height:100%}
+.e2dk{display:flex;flex-wrap:wrap;gap:8px}.e2dk span{display:inline-flex;align-items:center;gap:3px;font:500 9.5px "IBM Plex Mono",monospace;color:#c7d6e2}.e2dk i{width:9px;height:9px}
+.gA{background:#ea580c}.gB{background:#fb923c}.gC{background:#e9dcc6}.gD{background:#a2b0c2}.gE{background:#7a8ba3}
 .v2pd{margin:6px 0 1px;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#ff9fc8}
 .v2pf{margin:8px 0 0;font:400 10px/1.4 "IBM Plex Sans",sans-serif;color:var(--dim)}
 /* the place marked on the map from the list */
@@ -1787,6 +1809,16 @@ body.lk2{--fl:352px;--fr:372px}
 #gdxc[hidden],#gdxin[hidden]{display:none}
 body.gvm #geo,body.gvm #marks,body.gvm #v2co,body.gvm #flwave,body.gvm #radar,body.gvm #xhint,body.gvm #xchip,body.gvm #xback,body.gvm #sunm,body.gvm #bnl,body.gvm #mtl,body.gvm #holo,body.gvm #win{display:none!important}
 .fli .gw{fill:none;stroke:#c4b5fd;stroke-width:1.6}.fli .gc{fill:#fff;filter:drop-shadow(0 0 2px #a78bfa)}
+.flch i.cf{width:11px;height:11px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 0 2px rgba(4,12,22,.9),0 0 0 3px #8b5cf6}
+/* Engine v2 · Growth: Forward against its area on the map (filters.js flDrawFw) */
+#gflt .flfw{pointer-events:auto;cursor:pointer}#gflt .flfw .d{stroke:#04121c;stroke-width:1.5}#gflt .flfw .o{fill:none;stroke-width:1.4;opacity:.9}
+#gflt .flfw.home .d{stroke:#f5b83d;stroke-width:2}
+#gflt .flfw .tm .tr{fill:rgba(4,12,22,.92);stroke:rgba(148,163,184,.7)}#gflt .flfw .tm .tt{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.08em;fill:#cbd5e1}
+#gflt .flfw .tm.buy .tr{fill:#9ff0ff;stroke:#9ff0ff}#gflt .flfw .tm.buy .tt{fill:#04121c}#gflt .flfw .tm.wait .tr{stroke:#ff8a7f}#gflt .flfw .tm.wait .tt{fill:#ffb4ac}
+#gflt .flfw .lb .lr{fill:rgba(4,12,22,.92);stroke:rgba(196,181,253,.55)}#gflt .flfw.home .lb .lr{stroke:#f5b83d}
+#gflt .flfw .lb .lt{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.06em;fill:#ede9fe}
+.flfk{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 3px}.flfk span{display:inline-flex;align-items:center;gap:4px;font:500 9.5px "IBM Plex Mono",monospace;color:#c7d6e2}
+.flfk i{width:9px;height:9px;border-radius:50%}
 .flch i.cg{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#c4b5fd 34%,rgba(124,58,237,.35) 64%,transparent 74%)}
 .v2k.gvk{border-color:rgba(196,181,253,.4)}.v2k.gvk p{color:#d8ccff}.v2k.gvk>b{color:#f1edff;text-shadow:0 0 10px rgba(167,139,250,.6)}
 .v2gl{display:grid;gap:1px;margin-top:2px}
@@ -9265,6 +9297,13 @@ function v2Kp(j){
   const g=v2G(j),tv=(id,v)=>`<span data-tv="${id}">${v}</span>`;
   if(g==='city')return k('Sales 2025 · AED',`${cu(917)}<small>B</small>`,`${v2u(20)} · 270,328 deals`,'dld2025')+k('Median · AED/ft²',cu(1368),'Dubai, ready apts','medianCity')+
     k('Price trend 2026',`−4.5<small>%</small>`,'ValuStrat · YoY','idx2026')+blue;
+  if((g==='project'||g==='tower')&&ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null,W=f=>eng2Why(ENG2HOME,f),wt=ENG2.st===1?'loading':'could not load';
+    if(!p)return k('Value today · AED/ft²','—',wt,W('market_atlas'))+k('Paid vs fair','—',wt,W('market_atlas'))+k('Deals in profit','—',wt,W('market_atlas'))+k('Median ROI','—',wt,W('market_atlas'));
+    const pf=p.cs_recent_paid_vs_fair_pct,ro=p.cs_median_roi_pct,sg=v=>v>0?'+':v<0?'−':'±';
+    return k('Value today · AED/ft²',cu(Math.round(p.cs_value_now_aed_sqm/10.764)),`Creek Waters 2 · ${Math.round(p.cs_value_conf_pct||0)}% · engine`,W('market_atlas'),'gold')+
+      k('Paid vs fair',pf!=null?`${sg(pf)}${Math.abs(pf).toFixed(1)}<small>%</small>`:'—',`${Math.round(p.cs_recent_under_fair_pct||0)}% of ${Math.round(p.cs_recent_sales_6m||0)} recent buyers under`,W('market_atlas'))+
+      k('Deals in profit',`${Math.round(p.cs_successful_pct||0)}<small>%</small>`,`of ${fmI(p.cs_deals||0)} deals`,W('market_atlas'))+
+      k('Median ROI',ro!=null?`${sg(ro)}${Math.abs(ro).toFixed(1)}<small>%</small>`:'—',`${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''} · ${e2pc(p.cs_median_annual_pct)} a year`,W('market_atlas'))}
   if(g==='project')return k('Construction',tv('cw2Prog',TV.cw2Prog(S.t)),'DLD · 31 Jul 2026','cw2Prog')+k('Handover','Dec 2027',`${tv('hand',TV.hand(S.t))} · Emaar`,'cw2Time')+
     k('2 BR asking · AED/ft²','2,432<small>–2,802</small>','2026 listings','cw2Ask')+k('Over the area median','+9<small>% to </small>+25<small>%</small>','vs AED 2,238/ft²','cw2Prem','gold');
   if(g==='tower')return k('Creek Waters 2',`54<small> floors</small>`,'≈196 m to the crown','cw2Floors')+k('Home 4503','Level 45',`≈${H45Y} m up · west corner`,'h45Pos','gold')+
@@ -9838,21 +9877,67 @@ function v2PjItems(j){
   }
   return A;
 }
-// a building's card when its row is open: the header of the brief (Rating, Market Atlas, Timing, risk when it matters, the data date);
-// every number opens its Why
+// a building's card when its row is open: the brief's header (Rating, Market Atlas, Timing, risk when it matters), then panels that
+// fold to one line; each lens opens the panel that answers its question first (Growth: Forward and look-alikes; Value: value and
+// deals; Home: Rating). Every number opens its Why. Prices: the engine's AED per m², shown per ft² (÷ 10.764), m² in the detail.
+const e2ft=v=>v==null?'—':fmI(v/10.764),e2pc=(v,d=1)=>v==null?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(d)}%`;
+function eng2Range(lo,ex,hi){
+  if(lo==null||hi==null)return '';const m=Math.max(5,Math.abs(lo),Math.abs(hi))*1.1,W=260,x=v=>((v+m)/(2*m)*W).toFixed(1);
+  return `<svg class="e2rg" viewBox="0 0 ${W} 34" role="img" aria-label="Likely range ${eng2Pt(lo)} to ${eng2Pt(hi)} against its area, expected ${eng2Pt(ex)}">`+
+    `<line class="ax" x1="0" y1="14" x2="${W}" y2="14"/><rect class="bd" x="${x(lo)}" y="8" width="${(x(hi)-x(lo)).toFixed(1)}" height="12"/>`+
+    `<line class="z" x1="${x(0)}" y1="3" x2="${x(0)}" y2="25"/>${ex!=null?`<rect class="ex" x="${(x(ex)-1.5).toFixed(1)}" y="5" width="3" height="18"/>`:''}`+
+    `<text x="${x(lo)}" y="33" text-anchor="middle">${eng2Pt(lo)}</text><text x="${x(hi)}" y="33" text-anchor="middle">${eng2Pt(hi)}</text><text class="zt" x="${x(0)}" y="33" text-anchor="middle">area</text></svg>`;
+}
+function eng2Deals(p){
+  const G=['A','B','C','D','E'],n=G.map(g=>p['cs_rating_'+g]||0),t=n.reduce((a,b)=>a+b,0);if(!t)return '';let x=0;
+  return `<div class="e2dl" role="img" aria-label="Deal ratings: ${G.map((g,i)=>g+' '+n[i]).join(', ')}">`+G.map((g,i)=>{const w=n[i]/t*100;x+=w;return w?`<i class="g${g}" style="width:${w.toFixed(2)}%" title="${g}: ${n[i]} deals"></i>`:''}).join('')+`</div>`+
+    `<div class="e2dk">${G.map((g,i)=>`<span><i class="g${g}"></i>${g} ${n[i]}</span>`).join('')}</div>`;
+}
 function eng2Card(k){
-  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0);
+  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0),L=V2.lens||'value';
+  const pn=(id,t,line,body,open)=>`<details class="e2pn"${open?' open':''}><summary><span>${t}</span><em>${line}</em></summary><div class="e2pb">${body}</div></details>`;
+  // Forward: the score, what it means against its area, the likely range, confidence, the area's year and the reasons
+  const why=(p.forward_reasons||'').split(/;\s*/).filter(Boolean).slice(0,4);
+  const fwd=pn('fwd','Forward',`Forward ${n('forward_score')} · ${eng2Pt(p.forward_vs_area_pct)}`,
+    `<button type="button" class="e2f" ${W('forward_score')}><span>Forward Score <b>${n('forward_score')}</b> / 10</span><span>expected ${eng2Pt(p.forward_vs_area_pct)} vs its area over the next 12 months · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
+    eng2Range(p.forward_low_pct,p.forward_vs_area_pct,p.forward_high_pct)+
+    `<p class="e2s">Likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} against its area: in testing, the bands held 57% of the time. Its area's last 12 months: ${e2pc(p.area_trend_12m_pct)}. Not a price forecast.</p>`+
+    (why.length?`<ul class="e2ul">${why.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),L==='growth');
+  // look-alike projects and the usual path for its stage
+  const lk=(p.lookalike_projects||'').split(/;\s*/).filter(Boolean).map(s=>{const m=/^(.*) \((\d{4})\):\s*(.*)$/.exec(s);return m?{n:m[1],y:m[2],r:m[3]}:{n:s,y:'',r:''}});
+  const onMap=nm=>{const q=ENG2.proj.find(x=>x.n===nm||(CISN[x.n]||'')===nm||x.n.startsWith(nm));return q&&q.n!==k.proj?q.n:null};
+  const pv=p.path_vs_usual_pts;
+  const lka=pn('lka','Look-alikes and stage',p.lookalike_beat_area_pct!=null?`${Math.round(p.lookalike_beat_area_pct)}% of look-alikes beat their area`:'pending',
+    `<p class="e2s"><b>Similar projects did ${eng2Pt(p.lookalike_vs_area_pct)} against their areas; ${p.lookalike_beat_area_pct!=null?Math.round(p.lookalike_beat_area_pct)+'%':'—'} beat their area.</b></p>`+
+    (lk.length?`<div class="e2lk">${lk.map(x=>{const m=onMap(x.n),inner=`<span>${esc(x.n)}</span><small>${esc(x.y)}</small><b>${esc(x.r)}</b>`;return m?`<button type="button" class="e2lr" data-v2fw="${esc(m)}" title="Open it in the list and on the map">${inner}</button>`:`<div class="e2lr">${inner}</div>`}).join('')}</div>`:'')+
+    `<p class="e2s"><span class="e2st">${esc(p.path_stage||'stage pending')}</span> usually ${eng2Pt(p.path_next_12m_pct)} against its area next year. `+
+    (pv!=null?`It is ${Math.abs(pv).toFixed(1)} pts ${pv<0?'behind':'ahead of'} the usual path for its stage${pv>0?'; ahead tends to lag next':''}.`:'')+`</p>`,L==='growth');
+  // value today and how buyers did here (Customer Success)
+  const dl=p.cs_deals!=null?Math.round(p.cs_deals):null;
+  const val=pn('val','Value and deals',dl!=null?`${Math.round(p.cs_successful_pct||0)}% of ${fmI(dl)} deals in profit`:'pending',
+    `<div class="e2vg"><div><small>Value today</small><b>AED ${e2ft(p.cs_value_now_aed_sqm)}<em>/ft²</em></b><span>AED ${p.cs_value_now_aed_sqm!=null?fmI(p.cs_value_now_aed_sqm):'—'}/m² · ${eng2Cf(p.cs_value_conf_pct||0)}</span></div>`+
+    `<div><small>Recent buyers vs fair</small><b>${e2pc(p.cs_recent_paid_vs_fair_pct)}</b><span>${p.cs_recent_under_fair_pct!=null?Math.round(p.cs_recent_under_fair_pct)+'% paid under':''} · ${p.cs_recent_sales_6m!=null?Math.round(p.cs_recent_sales_6m)+' sales in 6 months':''}</span></div>`+
+    `<div><small>Deals in profit</small><b>${p.cs_successful_pct!=null?Math.round(p.cs_successful_pct)+'%':'—'}</b><span>of ${dl!=null?fmI(dl):'—'} deals</span></div>`+
+    `<div><small>Median ROI</small><b>${e2pc(p.cs_median_roi_pct)}</b><span>${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''} · ${e2pc(p.cs_median_annual_pct)} a year</span></div></div>`+
+    `<p class="e2s">Deal ratings, A best</p>${eng2Deals(p)}`+
+    `<p class="e2s">${p.cs_best_deal_multiple!=null?`Best deal ${(+p.cs_best_deal_multiple).toFixed(2)}× · ${esc(p.cs_best_deal_date||'')}${p.cs_best_deal_price_aed?` · AED ${fmAED(p.cs_best_deal_price_aed).replace('AED ','')}`:''}. `:''}`+
+    `${p.cs_launch_aed_sqm!=null?`Since launch (${esc(p.cs_launch_date||'')}): AED ${e2ft(p.cs_launch_aed_sqm)} → ${e2ft(p.cs_value_now_aed_sqm)}/ft², ${e2pc(p.cs_value_increase_pct)} in ${p.cs_years_since_launch!=null?(+p.cs_years_since_launch).toFixed(1):'—'} years, against its area's ${e2pc(p.cs_area_median_change_same_years_pct)} over the same years. `:''}`+
+    `Ready resales: ${p.cs_resales_ready!=null?Math.round(p.cs_resales_ready):'—'}${p.cs_resales_ready_12m!=null?` (${Math.round(p.cs_resales_ready_12m)} in the last 12 months)`:''}.</p>`,L==='value');
+  // the Rating: the band, the parts of Market Atlas with their confidence, cap and watch, the disclaimer, and how it did in its test
+  const rat=pn('rat','Rating',p.rating?`${p.rating} · ${esc((p.outlook||'').toLowerCase())} outlook`:'not rated',
+    `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%${f==='pulse'&&p.pulse_zone?' · '+esc(p.pulse_zone):''}</small></button>`).join('')}</div>`+
+    `<p class="e2s">Gravity has not yet passed its test: it counts 10% of Alpha. ${p.rating_capped?`Capped by Risk: ${esc(String(p.rating_capped))}. `:''}${p.rating_watch?`On watch: ${esc(String(p.rating_watch))}. `:''}`+
+    `In its test the Rating was below the bar (−0.148 against 0.1); A and above had the fewest falls (2 of 14, none over 5%).</p>`,L==='home');
   return `<div class="e2cd">`+
     `<div class="e2hd"><button type="button" class="e2b" ${W('rating')}>${eng2Badge(p)||'<span class="e2r nr">not rated</span>'}<small>${p.outlook?esc(p.outlook.toLowerCase())+' outlook':'rating'}</small></button>`+
     `<button type="button" class="e2b" ${W('market_atlas')}><b>${n('market_atlas')}</b><small>Market Atlas · ${eng2Cf(cf('market_atlas'))}</small></button>`+
     `<button type="button" class="e2b" ${W('timing')}>${eng2Tm(p)||'—'}<small>timing · ${esc(p.timing_basis||'')}</small></button></div>`+
     (p.risk&&p.risk!=='Low'?`<button type="button" class="e2w" ${W('risk')}>Handover risk ${esc(p.risk)} · ${esc(p.risk_note||'')}</button>`:'')+
-    `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%</small></button>`).join('')}</div>`+
-    `<button type="button" class="e2f" ${W('forward_score')}><span>Forward <b>${n('forward_score')}</b></span><span>${eng2Pt(p.forward_vs_area_pct)} vs its area · likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
+    (L==='value'?val+fwd+lka+rat:L==='home'?rat+fwd+lka+val:fwd+lka+val+rat)+
     `<p class="e2d">Data to ${eng2Date()} · ${esc((ENG2.atlas||{}).disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
 }
 function v2Proj(j){
-  const g=v2G(j);if(g!=='district')V2.pjp=null;
+  const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;
   const A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
   const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
   if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
@@ -10134,6 +10219,13 @@ function v2KpL(L){
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','sun')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
+  if(L==='growth'&&ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null,W=f=>eng2Why(ENG2HOME,f),wt=ENG2.st===1?'loading':'could not load';
+    if(!p)return k('Forward · 4503\'s tower','—',wt,W('forward_score'))+k('Expected vs its area','—',wt,W('forward_score'))+k('Timing','—',wt,W('timing'))+k('Its area · 12 months','—',wt,W('forward_score'));
+    const vs=p.forward_vs_area_pct,at=p.area_trend_12m_pct,c=Math.round(p.forward_conf_pct||0),sg=v=>v>0?'+':v<0?'−':'±';
+    return k('Forward · 4503\'s tower',`${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}<small> / 10</small>`,`${c}%${c<40?' · '+eng2Lab(c):''}`,W('forward_score'),'gvk')+
+      k('Expected vs its area',vs!=null?`${sg(vs)}${Math.abs(vs).toFixed(1)}<small> pts</small>`:'—',`likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)}`,W('forward_score'))+
+      k('Timing',esc(p.timing||'pending'),`${esc(p.timing_basis||'')} · Atlas Engine`,W('timing'))+
+      k('Its area · 12 months',at!=null?`${sg(at)}${Math.abs(at)}<small>%</small>`:'—',`to ${eng2Date()} · DLD`,W('forward_score'))}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(ENG2.st!==0?(()=>{const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;return k('Timing',p?esc(p.timing||'pending'):'—',p?`${esc(p.timing_basis||'')} · Atlas Engine`:ENG2.st===1?'loading':'could not load',eng2Why(ENG2HOME,'timing'))})():T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
       (()=>{const g=engGravity().find(x=>x.n==='Creek Waters 2');return k('Gravity · 4503\'s tower',`${engFmtH(g.g)}<small> / 10</small>`,`${g.rk} of 22 on the island`,'v2sc_gravity','gvk')})()+blue}
@@ -10380,6 +10472,8 @@ document.addEventListener('click',e=>{
   // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
   if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
   if(el=c('[data-v2pgo]')){const t=+el.dataset.v2pgo;V2.psel=null;V2.pjp=null;if(t===cur&&!flying)v2Render(shownL<0?cur:shownL,false);else{stopTour();go(t)}dirty=true;return}
+  if(el=c('[data-v2fw]')){V2.rp='proj';try{localStorage.setItem(V2RPK,'proj')}catch(x){}V2.pjp=el.dataset.v2fw;V2.psel=null;V2.phov=null;
+    if(v2G(cur)!=='district'){stopTour();go(1)}else v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj');if(h&&isPhone())h.scrollIntoView({block:'start',behavior:'smooth'});dirty=true;return}
   if(el=c('[data-v2ps]')){V2.pjs=el.dataset.v2ps;v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pf]')){const f=el.dataset.v2pf,F=V2.pjf=V2.pjf||new Set();F.has(f)?F.delete(f):F.add(f);v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pi]')){const k=el.dataset.v2pi;
@@ -10540,13 +10634,13 @@ function flPlan0(){
   // the buyer's own places: the Living lens lights them; in the other lenses every place stays faint (the ground)
   const lit=new Set(use==='yield'||inv?[2,3,5]:[0,1,2]);
   ({kids:[0,2],teens:[0],retired:[1,4],single:[3],couple:[2,3]}[A.who]||[]).forEach(k=>lit.add(k));if(care!=null)lit.add(care);
-  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,city:false,order:[]};
+  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,fwd:false,city:false,order:[]};
   if(L==='value')Object.assign(P,{price:true,chg:true,yld:true,city:true,order:use==='yield'?['yl','px','hm']:use==='enduser'?['hm','px','yl']:use==='flipper'?['px','hm','yl']:['px','yl','hm']});
   else if(L==='access')Object.assign(P,{walk:true,drive:car,blue:true,city:true,order:A.go==='car'?['dt','ap','m']:['m','dt','ap']});
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:['gx1','gx2','gx3']});
+  else if(L==='growth')Object.assign(P,{grav:true,fwd:true,sup:true,city:true,order:['gx1','gx2','gx3']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -10554,7 +10648,7 @@ function flPlan(){
   const P=flPlan0();if(!P)return null;
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
-  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
+  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),fwd:b('fwd'),key:P.key+'|'+JSON.stringify(o)});
   R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:/^gx\d$/.test(k)?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
@@ -11070,7 +11164,7 @@ function flDraw(C,j){
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
-  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
+  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawFw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
@@ -11263,6 +11357,38 @@ const flLegend=()=>`<div class="flx"><div class="flht" role="img" aria-label="Do
   `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (sand). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
 const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Sand tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Ember above it, slate below. Other districts DEMO</small></div>`;
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
+// Engine v2 · Growth: Forward against its area, a dot at each island project's tallest building (brief: Map)
+const FLFWI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="13" r="5" fill="#8b5cf6"/><circle cx="18" cy="9" r="3.5" fill="#94a3b8"/><circle cx="8" cy="13" r="7.5" fill="none" stroke="#8b5cf6" stroke-dasharray="2.5 2"/></svg>';
+const flFwLegend=()=>`<div class="flx"><div class="flfk"><span><i style="background:#8b5cf6"></i>above its area</span><span><i style="background:#e2e8f0"></i>about the same</span><span><i style="background:#94a3b8"></i>below</span></div>`+
+  `<small>Expected against its area over the next 12 months (not a price forecast); size: sales in the last 6 months; a dashed edge: low confidence; the chip: Timing. Atlas Engine · data to ${eng2Date()}. Tap a dot to open the project.</small></div>`;
+function flFwEl(){
+  const g=flSv('g',{class:'flfw'}),o=flSv('circle',{class:'o'}),d=flSv('circle',{class:'d'}),t=flSv('g',{class:'tm'}),tr=flSv('rect',{class:'tr',height:12,y:0}),tt=flSv('text',{class:'tt',x:4,y:9}),
+    l=flSv('g',{class:'lb'}),lr=flSv('rect',{class:'lr',height:18,y:-9}),lt=flSv('text',{class:'lt',y:4,'text-anchor':'middle'});
+  t.append(tr,tt);l.append(lr,lt);g.append(o,d,t,l);Object.assign(g,{_o:o,_d:d,_t:t,_tr:tr,_tt:tt,_l:l,_lr:lr,_lt:lt});FL.gf.appendChild(g);return g;
+}
+// violet when expected above its area, slate below, pale near zero; size by its last 6 months' sales; a dashed edge at low
+// confidence; the Timing chip beside it (Buy bright, Hold slate, Wait coral); labels for 4503's project and the strongest
+function flDrawFw(C,P,B,j){
+  let n=0;
+  if(P.fwd&&eng2On()&&(j>=1||XF.C)){
+    if(!FL.gf){FL.gf=flSv('g',{class:'flfws'});FL.g.appendChild(FL.gf);FL.fwp=[]}
+    const ph=isPhone(),qt=v2Quiet(),V=[];
+    for(const pr of ENG2.proj){const t=pr.tall,q=prj(C,[t.P[0],t.P[1],0]);if(q.front&&inLW(q.X,q.Y,8))V.push({pr,q})}
+    const top=new Set([...V].sort((a,b)=>(b.pr.p.forward_score??-1)-(a.pr.p.forward_score??-1)).slice(0,qt||ph?1:3).map(v=>v.pr));
+    for(const v of V.sort((a,b)=>(a.pr.n==='Creek Waters 2')-(b.pr.n==='Creek Waters 2'))){
+      const p=v.pr.p,vs=p.forward_vs_area_pct,c=vs==null?'#64748b':vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',s=v.pr.tall.p.cs_recent_sales_6m||0,r=clamp(4+Math.sqrt(s)*1.3,4,12)*(ph?.85:1),lo=(p.forward_conf_pct||0)<40;
+      const g=FL.fwp[n]||(FL.fwp[n]=flFwEl());n++;flShowEl(g);
+      g.setAttribute('transform',`translate(${v.q.X.toFixed(1)},${v.q.Y.toFixed(1)})`);g.dataset.v2fw=v.pr.n;g.classList.toggle('home',v.pr.n==='Creek Waters 2');
+      g._d.setAttribute('r',r.toFixed(1));g._d.style.fill=c;g._o.setAttribute('r',(r+3).toFixed(1));g._o.style.stroke=c;g._o.style.strokeDasharray=lo?'3 2.5':'';
+      const tm=p.timing&&p.timing!=='pending'?p.timing:'';g._t.style.display=tm?'':'none';
+      if(tm){g._t.setAttribute('class','tm '+tm.toLowerCase());g._tt.textContent=tm.toUpperCase()+(p.timing_basis==='rule'?' · R':'');g._tr.setAttribute('width',(g._tt.textContent.length*6.1+8).toFixed(1));g._t.setAttribute('transform',`translate(${(r+5).toFixed(1)},-6)`)}
+      let shown=false;
+      if(v.pr.n==='Creek Waters 2'||top.has(v.pr)){const tx=`${(CISN[v.pr.n]||v.pr.n).toUpperCase()} · ${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'} · ${eng2Pt(vs)}`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
+        if(flFree(bx,B)){B.push(bx);shown=true;g._lt.textContent=tx;g._lr.setAttribute('x',(-w/2).toFixed(1));g._lr.setAttribute('width',w.toFixed(1));g._l.setAttribute('transform',`translate(0,${(-r-21).toFixed(1)})`)}}
+      g._l.style.display=shown?'':'none'}
+  }
+  if(FL.fwp)flHide(FL.fwp,n);
+}
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:!!(GV&&GV.want),lab:'Gravity mood, where money is moving across Dubai',ic:FLGVI,n:'Gravity · where money is moving',m:'all Dubai'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
@@ -11275,6 +11401,7 @@ function flRows(P0,P,A,cnt){
   const sch=(A.who==='kids'||A.who==='teens')&&P0.lit.has(0)?'School run':'Drive ring';
   if(P0.drive||P.drive)R.push({id:'drive',on:P.drive,lab:sch,ic:FLDI,n:sch,m:'10 min by car'});
   if(P0.blue||P.blue)R.push({id:'blue',on:P.blue,lab:'Blue Line and stations',ic:FLBI,n:'Blue Line, stations',m:S.t>=BLUE?'open':'2029'});
+  if(P0.fwd||P.fwd)R.push({id:'fwd',on:P.fwd,lab:'Forward against its area, from the Atlas Engine',ic:FLFWI,n:'Forward vs its area',m:eng2On()?'12 months':ENG2.st===1?'loading':'engine',x:flFwLegend()});
   if(P0.sup)R.push({id:'sup',on:P.sup,lab:'New towers by handover year',n:'New towers by handover',m:'year',x:flYears()});
   if(P0.view||P.view)R.push({id:'view',on:P.view,lab:'Sight lines from 4503',ic:FLVI,n:'The view from 4503',m:'level 45'});
   const rest=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k));
@@ -11305,10 +11432,10 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
+const FLCI={fwd:'<i class="cf"></i>',grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity',fwd:'Forward'};
   const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
     i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
   [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
@@ -11324,7 +11451,7 @@ function flToggle(id){
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
-  else if(['walk','drive','price','chg','yld','blue','sup','view','grav'].includes(id))v[id]=!P[id];
+  else if(['walk','drive','price','chg','yld','blue','sup','view','grav','fwd'].includes(id))v[id]=!P[id];
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full

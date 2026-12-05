@@ -128,13 +128,13 @@ function flPlan0(){
   // the buyer's own places: the Living lens lights them; in the other lenses every place stays faint (the ground)
   const lit=new Set(use==='yield'||inv?[2,3,5]:[0,1,2]);
   ({kids:[0,2],teens:[0],retired:[1,4],single:[3],couple:[2,3]}[A.who]||[]).forEach(k=>lit.add(k));if(care!=null)lit.add(care);
-  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,city:false,order:[]};
+  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,fwd:false,city:false,order:[]};
   if(L==='value')Object.assign(P,{price:true,chg:true,yld:true,city:true,order:use==='yield'?['yl','px','hm']:use==='enduser'?['hm','px','yl']:use==='flipper'?['px','hm','yl']:['px','yl','hm']});
   else if(L==='access')Object.assign(P,{walk:true,drive:car,blue:true,city:true,order:A.go==='car'?['dt','ap','m']:['m','dt','ap']});
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
     Object.assign(P,{lit,walk:true,drive:car,blue:A.go==='metro',order:[...new Set([...(care!=null?[care]:[]),...(A.go==='metro'?['m']:[]),...base])].slice(0,3)})}
   else if(L==='light')Object.assign(P,{view:true,city:true,order:['sn','vw','wd']});
-  else if(L==='growth')Object.assign(P,{grav:true,sup:true,city:true,order:['gx1','gx2','gx3']});
+  else if(L==='growth')Object.assign(P,{grav:true,fwd:true,sup:true,city:true,order:['gx1','gx2','gx3']});
   else Object.assign(P,{view:true,city:true,order:['fl','vw','ap']});
   P.key=[L,use,A.who,A.go,A.care].join('|');return P;
 }
@@ -142,7 +142,7 @@ function flPlan(){
   const P=flPlan0();if(!P)return null;
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
-  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),key:P.key+'|'+JSON.stringify(o)});
+  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),fwd:b('fwd'),key:P.key+'|'+JSON.stringify(o)});
   R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:/^gx\d$/.test(k)?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
@@ -658,7 +658,7 @@ function flDraw(C,j){
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
-  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
+  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawFw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
@@ -851,6 +851,38 @@ const flLegend=()=>`<div class="flx"><div class="flht" role="img" aria-label="Do
   `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (sand). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
 const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Sand tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Ember above it, slate below. Other districts DEMO</small></div>`;
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
+// Engine v2 · Growth: Forward against its area, a dot at each island project's tallest building (brief: Map)
+const FLFWI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="13" r="5" fill="#8b5cf6"/><circle cx="18" cy="9" r="3.5" fill="#94a3b8"/><circle cx="8" cy="13" r="7.5" fill="none" stroke="#8b5cf6" stroke-dasharray="2.5 2"/></svg>';
+const flFwLegend=()=>`<div class="flx"><div class="flfk"><span><i style="background:#8b5cf6"></i>above its area</span><span><i style="background:#e2e8f0"></i>about the same</span><span><i style="background:#94a3b8"></i>below</span></div>`+
+  `<small>Expected against its area over the next 12 months (not a price forecast); size: sales in the last 6 months; a dashed edge: low confidence; the chip: Timing. Atlas Engine · data to ${eng2Date()}. Tap a dot to open the project.</small></div>`;
+function flFwEl(){
+  const g=flSv('g',{class:'flfw'}),o=flSv('circle',{class:'o'}),d=flSv('circle',{class:'d'}),t=flSv('g',{class:'tm'}),tr=flSv('rect',{class:'tr',height:12,y:0}),tt=flSv('text',{class:'tt',x:4,y:9}),
+    l=flSv('g',{class:'lb'}),lr=flSv('rect',{class:'lr',height:18,y:-9}),lt=flSv('text',{class:'lt',y:4,'text-anchor':'middle'});
+  t.append(tr,tt);l.append(lr,lt);g.append(o,d,t,l);Object.assign(g,{_o:o,_d:d,_t:t,_tr:tr,_tt:tt,_l:l,_lr:lr,_lt:lt});FL.gf.appendChild(g);return g;
+}
+// violet when expected above its area, slate below, pale near zero; size by its last 6 months' sales; a dashed edge at low
+// confidence; the Timing chip beside it (Buy bright, Hold slate, Wait coral); labels for 4503's project and the strongest
+function flDrawFw(C,P,B,j){
+  let n=0;
+  if(P.fwd&&eng2On()&&(j>=1||XF.C)){
+    if(!FL.gf){FL.gf=flSv('g',{class:'flfws'});FL.g.appendChild(FL.gf);FL.fwp=[]}
+    const ph=isPhone(),qt=v2Quiet(),V=[];
+    for(const pr of ENG2.proj){const t=pr.tall,q=prj(C,[t.P[0],t.P[1],0]);if(q.front&&inLW(q.X,q.Y,8))V.push({pr,q})}
+    const top=new Set([...V].sort((a,b)=>(b.pr.p.forward_score??-1)-(a.pr.p.forward_score??-1)).slice(0,qt||ph?1:3).map(v=>v.pr));
+    for(const v of V.sort((a,b)=>(a.pr.n==='Creek Waters 2')-(b.pr.n==='Creek Waters 2'))){
+      const p=v.pr.p,vs=p.forward_vs_area_pct,c=vs==null?'#64748b':vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',s=v.pr.tall.p.cs_recent_sales_6m||0,r=clamp(4+Math.sqrt(s)*1.3,4,12)*(ph?.85:1),lo=(p.forward_conf_pct||0)<40;
+      const g=FL.fwp[n]||(FL.fwp[n]=flFwEl());n++;flShowEl(g);
+      g.setAttribute('transform',`translate(${v.q.X.toFixed(1)},${v.q.Y.toFixed(1)})`);g.dataset.v2fw=v.pr.n;g.classList.toggle('home',v.pr.n==='Creek Waters 2');
+      g._d.setAttribute('r',r.toFixed(1));g._d.style.fill=c;g._o.setAttribute('r',(r+3).toFixed(1));g._o.style.stroke=c;g._o.style.strokeDasharray=lo?'3 2.5':'';
+      const tm=p.timing&&p.timing!=='pending'?p.timing:'';g._t.style.display=tm?'':'none';
+      if(tm){g._t.setAttribute('class','tm '+tm.toLowerCase());g._tt.textContent=tm.toUpperCase()+(p.timing_basis==='rule'?' · R':'');g._tr.setAttribute('width',(g._tt.textContent.length*6.1+8).toFixed(1));g._t.setAttribute('transform',`translate(${(r+5).toFixed(1)},-6)`)}
+      let shown=false;
+      if(v.pr.n==='Creek Waters 2'||top.has(v.pr)){const tx=`${(CISN[v.pr.n]||v.pr.n).toUpperCase()} · ${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'} · ${eng2Pt(vs)}`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
+        if(flFree(bx,B)){B.push(bx);shown=true;g._lt.textContent=tx;g._lr.setAttribute('x',(-w/2).toFixed(1));g._lr.setAttribute('width',w.toFixed(1));g._l.setAttribute('transform',`translate(0,${(-r-21).toFixed(1)})`)}}
+      g._l.style.display=shown?'':'none'}
+  }
+  if(FL.fwp)flHide(FL.fwp,n);
+}
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:!!(GV&&GV.want),lab:'Gravity mood, where money is moving across Dubai',ic:FLGVI,n:'Gravity · where money is moving',m:'all Dubai'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
@@ -863,6 +895,7 @@ function flRows(P0,P,A,cnt){
   const sch=(A.who==='kids'||A.who==='teens')&&P0.lit.has(0)?'School run':'Drive ring';
   if(P0.drive||P.drive)R.push({id:'drive',on:P.drive,lab:sch,ic:FLDI,n:sch,m:'10 min by car'});
   if(P0.blue||P.blue)R.push({id:'blue',on:P.blue,lab:'Blue Line and stations',ic:FLBI,n:'Blue Line, stations',m:S.t>=BLUE?'open':'2029'});
+  if(P0.fwd||P.fwd)R.push({id:'fwd',on:P.fwd,lab:'Forward against its area, from the Atlas Engine',ic:FLFWI,n:'Forward vs its area',m:eng2On()?'12 months':ENG2.st===1?'loading':'engine',x:flFwLegend()});
   if(P0.sup)R.push({id:'sup',on:P.sup,lab:'New towers by handover year',n:'New towers by handover',m:'year',x:flYears()});
   if(P0.view||P.view)R.push({id:'view',on:P.view,lab:'Sight lines from 4503',ic:FLVI,n:'The view from 4503',m:'level 45'});
   const rest=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k));
@@ -893,10 +926,10 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
+const FLCI={fwd:'<i class="cf"></i>',grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity',fwd:'Forward'};
   const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
     i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
   [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
@@ -912,7 +945,7 @@ function flToggle(id){
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
-  else if(['walk','drive','price','chg','yld','blue','sup','view','grav'].includes(id))v[id]=!P[id];
+  else if(['walk','drive','price','chg','yld','blue','sup','view','grav','fwd'].includes(id))v[id]=!P[id];
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full
