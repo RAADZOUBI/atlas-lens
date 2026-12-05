@@ -658,6 +658,15 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 20:00): UX review items 4–8, on `layers` (52a22be, da9e3c6), not live.** Raed: "yes". 4: the old G labels
+and flows (gravGeo, layer `gravity`) are in no lens now: Gravity is its own view, opened from Growth; the quiet first view
+(`v2Quiet`) shows real numbers only: DEMO district tags and DEMO yield gauges wait for a closer look, a tap or the layer switched
+on. 5: the corner map 206 → 158 px on desktop, 230 px on the phone; 8b: caption on one line (the word "Range" hidden, `.rk`).
+6: phone order: place, on the map, four numbers, the home card (or the picked item, `#v2R` is display:contents), the area's cards,
+the rest of the home column, the corner map, the tools. 7: a welcome once per browser (`v2Hi`, localStorage `atlasLens.hi`):
+lenses, For, time; Answer five questions / Descend to 4503 / Look around; a lens, a menu or Escape closes it. 8a: `#v2tools` z 12,
+above the columns' fold arrows (z 10). Test: sandbox `tux3.js` (desk/phone/ipadL).
+
 **Latest (5 Dec, 19:50): UX review fixes 1–3, on `layers` (8d0e762 → ef4a5ff), not live.** Raed (19:00): this chat designs the
 lens and its UX; the full 3D map and the engine are built in other chats and plugged in later. From the 8-item UX review he okayed
 1–3: (1) phone and iPad upright: the time bar is fixed at the foot of the screen with a compact For button (For over the answer);
