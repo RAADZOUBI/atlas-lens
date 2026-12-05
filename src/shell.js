@@ -14,7 +14,7 @@ const V2LQ={value:['#FB923C','What is it worth?'],access:['#6f9cf0','How do I ge
 const V2LL={
   value:['icons','districts','prices','gravity','sea','creekw','metro','rings','wire','edges','xbld','xgrid','xroad','xmetro','btag','bproj','bstat','bdist','bfloor','btree','bcity'],
   access:['icons','districts','air','metro','walk','creekw','lines','wire','edges','xbld','xroad','xmetro','xair','bdist','bfloor','btree','bcity'],
-  living:['schools','health','amen','walk','creekw','wetland','qibla','icons','wire','edges','xbld','xlife','xzone','xmetro','bfloor','btree','bcity'],
+  living:['schools','health','amen','walk','creekw','wetland','qibla','icons','wire','edges','xbld','xlife','xzone','xgrid','xmetro','bfloor','btree','bcity'],   // xgrid: the life grid (layer style)
   light:['sunnow','sunpath','riseset','sea','creekw','wetland','icons','qibla','wire','edges','xbld','xsun','xwind','xair','btag','bview','bfloor','btree','bcity'],
   growth:['districts','prices','metro','icons','creekw','wire','edges','xbld','xgrid','xmetro','btag','bproj','bstat','btree','bcity'],
   home:['icons','rings','lines','qibla','creekw','sea','districts','sunnow','wire','edges','xbld','xsun','xmetro','btag','bfloor','bview','bdist','bring','btree','bcity']};
@@ -790,7 +790,7 @@ function v2KpL(L){
       k('DXB airport',`10<small>–18 min</small>`,`by car · ${fmD(PI.dxb.d)}`,'drive')+k('Downtown',`15<small>–20 min</small>`,`by car · ${fmD(PI.burj.d)}`,'drive')}
   if(L==='living'){const c=FLREADY?flCount():null,cl=v2Near(1,1)[0],lf=engLife();
     return k('Schools · 3 km',String(c?c[0]:V2AR0.sch3),'OpenStreetMap','sisd')+k('Parks · 1.5 km',String(c?c[2]:V2AR0.n[2]),'OpenStreetMap','parks')+
-      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmtH(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','gold')}
+      k('Nearest clinic',cl?`${xmDrive(cl.d)}<small> min</small>`:'—',cl?`${esc(cl.n||'a clinic')} · by car`:'','mediM')+k('Life score',lf.v==null?'—':`${engFmtH(lf)}<small> / 10</small>`,lf.v==null?'answer the 5 questions':`for this buyer · ${lf.conf}%`,'v2sc_life','life')}
   if(L==='light'){const me=v2Units().find(u=>u.no==='03'),D=day(),w=S.wx;
     return k('Sun on the glass',`${me.h21.toFixed(1)}<small> h</small>`,`21 March · ${me.h21>=4?'high':'by the standard'}`,'v2u03','sun')+k('Summer heat',`${me.E.toFixed(1)}<small> kWh/m²</small>`,`summer day · west ${me.W.toFixed(1)}`,'v2u03')+
       k('Sunset today',fmT(D.set),`${fmB(D.setAz)} · in view`,'sunT')+k('Wind now',w?`${Math.round(w.ws)}<small> km/h</small>`:'—',w?`from the ${card(w.wd)} · live`:'loading','wx')}
