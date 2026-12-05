@@ -21,16 +21,31 @@ var GV={want:false,ph:'',M:0,from:'real',next:'',tw:null,back:null,az:0,e:0,n:0,
 const GVB={E0:-37000,E1:25000,N0:-40000,N1:13000},GV_IN=2.6,GV_OUT=1.7,GVEL=Math.PI/2;
 const GDXC=['226,232,255','214,206,255','200,186,253','184,164,252','170,144,250'];   // Gravity's white to violet, as on the island
 const gdxDec=a=>{const P=[];let x=0,y=0;for(let i=0;i+1<a.length;i+=2){x+=a[i];y+=a[i+1];P.push([x,y])}return P};
-// the districts: the engine's data joined to their place
+// Gravity over the years (Raed, 5 Dec 2026: "go ahead"): the time bar picks the year, 2019 to 2026 (2026 is 1 Jan to 8 Jul); before 2019
+// it shows 2019, after 2026 the latest. Each year: a district's deals against its share of Dubai's deals the year before (DLD, dxb.js).
+function gvYear(){const y=Math.floor(S.t);return y<2019?2019:y>2026?2026:y}
+function gvYrS(y){return y===2026?`1 Jan–${DXB.asof} against 2025`:`${y} against ${y-1}`}
+// a district's money flow in a year; under 30 deals the year before it gets no class (as in 2026)
+function gdxFlow(r,yr){
+  if(yr===2026||!r[20])return {yr:2026,tp:r[2],tc:r[3],ex:r[4],sg:r[5],k:r[6]};
+  const i=DXB.Y.indexOf(yr),tp=r[20][i-1]||0,tc=r[20][i]||0,Tp=DXB.TY[i-1],Tc=DXB.TY[i],sg=tp>=30?(tc/Tc)/(tp/Tp)-1:null;
+  return {yr,tp,tc,ex:Math.round(tc-tp/Tp*Tc),sg,k:sg==null?null:sg>.1?'g':sg<-.1?'l':'f'};
+}
+// the districts: the engine's data joined to their place, for the year on the time bar
 function gdxData(){
-  if(GDX.D||!GDX.geo)return GDX.D;
-  const G2=GDX.geo.dist||{},D=[];
-  for(const r of DXB.d){const g=G2[r[0]];if(!g||!g.c)continue;
-    D.push({en:r[0],nm:r[1],t25:r[2],t26:r[3],ex:r[4],sg:r[5],k:r[6],p:r[7],n:r[8],ps25:r[9],ps26:r[10],pg:r[11],g2:r[12],cm:r[13],pi:r[14],fw:r[15],rn:r[16],act:r[17],un:r[18],pc:r[19],
+  const yr=gvYear();
+  if(GDX.D&&GDX.yr===yr||!GDX.geo)return GDX.D;
+  const G2=GDX.geo.dist||{},D=[],old=GDX.D;
+  for(const r of DXB.d){const g=G2[r[0]];if(!g||!g.c)continue;const f=gdxFlow(r,yr);
+    D.push({en:r[0],nm:r[1],t25:r[2],t26:r[3],ex:f.ex,sg:f.sg,k:f.k,p:yr===2026?r[7]:null,yr,tp:f.tp,tc:f.tc,dl:r[20],py:r[21],n:r[8],ps25:r[9],ps26:r[10],pg:r[11],g2:r[12],cm:r[13],pi:r[14],fw:r[15],rn:r[16],act:r[17],un:r[18],pc:r[19],
       c:g.c,poly:g.p!=null?g.p:null,how:g.m})}
   const act=D.filter(d=>d.k);GDX.mx=Math.max(1,...act.map(d=>d.ex));GDX.mo=Math.max(1,...act.map(d=>-d.ex));
   for(const d of D){d.s=!d.k?0:d.ex>0?Math.sqrt(d.ex/GDX.mx):-Math.sqrt(-d.ex/GDX.mo);d.R=d.k?700+2600*Math.abs(d.s):500}
-  GDX.D=D;return D;
+  GDX.D=D;GDX.yr=yr;GDX.k='';
+  // a new year: the tapped, hovered and open districts follow to the new year's rows
+  if(old){const m=new Map(D.map(d=>[d.en,d]));if(GDX.sel)GDX.sel=m.get(GDX.sel.en)||null;if(GDX.hov)GDX.hov=m.get(GDX.hov.en)||null;
+    if(typeof FL!=='undefined'&&FL.tap&&FL.tap.t==='gdx'&&FL.tap.x){const n=m.get(FL.tap.x.en);if(n){FL.tap.x=n;flCardRender(false)}}}
+  return D;
 }
 function gdxLoad(){
   if(GDX.st)return;GDX.st=1;
@@ -224,7 +239,7 @@ function gdxPull(e,n){let fx=0,fy=0;
   return [fx,fy];
 }
 function gdxSpawn(p){
-  const D=GDX.Dk;let tot=0;for(const d of D)tot+=Math.sqrt(d.t25);let r=Math.random()*tot,d=D[0];for(const q of D){r-=Math.sqrt(q.t25);if(r<=0){d=q;break}}
+  const D=GDX.Dk;let tot=0;for(const d of D)tot+=Math.sqrt(d.tc);let r=Math.random()*tot,d=D[0];for(const q of D){r-=Math.sqrt(q.tc);if(r<=0){d=q;break}}
   const a=Math.random()*Math.PI*2,R=600+Math.random()*2600;p.e=d.c[0]+Math.cos(a)*R;p.n=d.c[1]+Math.sin(a)*R;p.a=-Math.random()*1.2;p.L=5+Math.random()*5;p.tr=[];return p;
 }
 // the frame: the whole picture (under the glass columns too), through the camera
@@ -280,7 +295,7 @@ function gdxFrame(ts,man){
       for(const f of [1,.55]){x.beginPath();x.arc(q.X,q.Y,r*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<1?4:1]},${(.25+.5*gv).toFixed(3)})`;x.lineWidth=1;x.stroke()}
       const g=x.createRadialGradient(q.X,q.Y,0,q.X,q.Y,r*.6);g.addColorStop(0,`rgba(255,255,255,${(.7*gv).toFixed(3)})`);g.addColorStop(1,'rgba(139,92,246,0)');x.fillStyle=g;x.beginPath();x.arc(q.X,q.Y,r*.6,0,Math.PI*2);x.fill()}}
   x.globalCompositeOperation='source-over';
-  gdxLabels(x,ph);gdxKey(x,ph);
+  gdxLabels(x,ph);gdxKey(x,ph);gdxYear(x,ph);
   x.restore();
 }
 function gdxStep(p,dt){
@@ -306,7 +321,12 @@ function gdxGrid(){
 const GDXKH=100;   // the key's height on a large screen
 function gdxObst(ph){const B=[{x:LW.l+12,y:LW.b-12-(ph?30:GDXKH),w:ph?250:420,h:ph?30:GDXKH}];if(!ph&&!GDX.used)B.push({x:LW.l+8,y:LW.t+8,w:400,h:18});
   const nv=$('#v2nav');if(nv&&nv.getClientRects().length){const r=nv.getBoundingClientRect(),a=GDX.cv.getBoundingClientRect();B.push({x:r.left-a.left-6,y:r.top-a.top-6,w:r.width+12,h:r.height+12})}
-  if(GDX.sbr)B.push(GDX.sbr);return B}
+  if(GDX.sbr)B.push(GDX.sbr);const Y=gdxYearBox(ph);B.push(Y);return B}
+function gdxYearBox(ph){const w=ph?96:132,h=ph?34:44;return ph?{x:(LW.l+LW.r)/2-w/2,y:LW.t+6,w,h}:{x:LW.r-14-w,y:LW.t+10,w,h}}
+function gdxYear(x,ph){const yr=GDX.yr||2026,B=gdxYearBox(ph),cx=B.x+B.w/2;x.textAlign='center';x.textBaseline='alphabetic';
+  x.font=`600 ${ph?24:32}px Rajdhani,"IBM Plex Sans",sans-serif`;x.fillStyle=S.play?'rgba(236,230,255,.95)':'rgba(226,232,255,.72)';x.fillText(String(yr),cx,B.y+(ph?22:30));
+  x.font=`500 ${ph?8.5:9.5}px "IBM Plex Mono",monospace`;x.fillStyle='rgba(154,168,188,.85)';if(x.letterSpacing!==undefined)x.letterSpacing='1px';
+  x.fillText(yr===2026?`TO ${DXB.asof.toUpperCase()}`:`AGAINST ${yr-1}`,cx,B.y+(ph?32:42));if(x.letterSpacing!==undefined)x.letterSpacing='0px'}
 // names: the strongest pulls in view, then the biggest losses, then the one tapped or under the pointer; chips never overlap
 function gdxLabels(x,ph){
   const B=gdxObst(ph),L=[],inV=d=>{const X=gdxX(d.c[0]),Y=gdxY(d.c[1]);return X>LW.l+8&&X<LW.r-8&&Y>LW.t+8&&Y<LW.b-8};
@@ -336,7 +356,8 @@ function gdxLabels(x,ph){
 // the live key and the scale, bottom left; the title, top left
 function gdxKey(x,ph){
   const l=LW.l+12,b=LW.b-12,pad=10;x.textAlign='left';x.textBaseline='alphabetic';
-  const L=ph?[['GRAVITY · WHERE MONEY IS MOVING','t']]:[['GRAVITY · WHERE MONEY IS MOVING','t'],[`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025 · DLD`,'s'],['','k'],['Areas tinted the same way · brightest: the 3 strongest pulls','s'],[`Predictions: low confidence until a newer DLD export`,'s']];
+  const yr=GDX.yr||2026,L=ph?[[`GRAVITY · MONEY MOVING · ${yr}`,'t']]:[[`GRAVITY · WHERE MONEY IS MOVING · ${yr}`,'t'],[`Share of Dubai's deals, ${gvYrS(yr)} · DLD`,'s'],['','k'],['Areas tinted the same way · brightest: the 3 strongest pulls','s'],
+    [yr===2026?'Time bar: 2019 → 2026 · ▶ plays the years':'Each area\'s card: what happened the year after','s']];
   const fT='600 10px "IBM Plex Mono",monospace',fS='500 10.5px "IBM Plex Mono",monospace';let W=0;
   for(const [t,k] of L){x.font=k==='t'?fT:fS;W=Math.max(W,k==='k'?318:x.measureText(t).width+(k==='t'?t.length*1.4:0))}
   W=Math.ceil(W+2*pad);const H=ph?30:GDXKH,y0=b-H;x.fillStyle='rgba(6,8,18,.84)';x.strokeStyle='rgba(196,181,253,.28)';x.lineWidth=1;x.beginPath();x.rect(l,y0,W,H);x.fill();x.stroke();
@@ -361,6 +382,7 @@ function gdxKey(x,ph){
 }
 // the district's card: its money flow, then its Gravity prediction in the contract's fields
 function gdxCard(d){
+  if(d.yr&&d.yr!==2026)return gdxCardPast(d);
   const sg=d.sg,c='#c4b5fd',pct=v=>`${v>=0?'+':'−'}${Math.abs(Math.round(v*100))}%`,fm=v=>v==null?'—':fmI(Math.round(v));
   const has={share:d.sg!=null,price:d.pg!=null,own:d.n>=3,pipe:d.act!=null,renew:d.rn!=null,infra:false,buyers:false},N=7,n=Object.values(has).filter(Boolean).length;
   const conf=Math.round(n/N*.6*100),dir=!d.k?'—':d.k==='g'?'Forming ↑ · gaining share':d.k==='l'?'Cooling ↓ · losing share':'Steady · holding its share';
@@ -379,13 +401,27 @@ function gdxCard(d){
   return flShell(c,`GRAVITY · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
     flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025).`))
 }
+// a past year's card: the flow that year, then the year after: its price per m² against Dubai's (DLD medians)
+function gdxCardPast(d){
+  const yr=d.yr,i=DXB.Y.indexOf(yr),c='#c4b5fd',pct=v=>`${v>=0?'+':'−'}${Math.abs(Math.round(v*100))}%`,kv=(l,v,o)=>`<div${o?' class="add"':''}><span>${l}</span><b>${v}</b></div>`;
+  const big=flBig(d.sg==null?'—':pct(d.sg),`SHARE OF DUBAI'S DEALS · ${yr}`,`${fmI(d.tc)} deals in ${yr} · ${fmI(d.tp)} in ${yr-1} · ${d.ex>=0?'+':'−'}${fmI(Math.abs(d.ex))} against its ${yr-1} share`,c);
+  const dir=!d.k?'too few deals the year before (under 30)':d.k==='g'?'Forming ↑ · gained share':d.k==='l'?'Cooling ↓ · lost share':'Steady · held its share';
+  const p0=d.py&&d.py[i],p1=d.py&&d.py[i+1],D0=DXB.PY[i],D1=DXB.PY[i+1],nx=yr+1,part=nx===2026?' (to 8 Jul)':'';
+  const next=p0&&p1&&D0&&D1?(()=>{const a=p1/p0-1,b=D1/D0-1;return `${pct(a)} price per m² in ${nx}${part} · Dubai ${pct(b)} · ${a>b?'beat Dubai':'did not beat Dubai'}`})():'no price data';
+  const body=`<div class="fgx">`+kv('Year',`${gvYrS(yr)} · DLD`)+kv('Direction',dir)+kv('The year after',next)+
+    kv('Price',p0?`AED ${fmI(p0)}/m² in ${yr} · Dubai AED ${fmI(D0)}/m²`:'—')+
+    kv('Deals',(d.dl||[]).map((v,k)=>`${String(DXB.Y[k]).slice(2)}: ${fmI(v)}`).join(' · '))+
+    kv('Model','the record from DLD data, not a prediction · today\'s prediction is on 2026')+`</div>`;
+  return flShell(c,`GRAVITY · ${yr} · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
+    flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.TY[i])} in ${yr}; ${fmI(DXB.TY[i-1])} in ${yr-1}). Prices: the district's median AED/m²; Dubai's: the districts' medians weighted by their priced deals.`))
+}
 // the story's three points on the map: the strongest pull, 4503's district, the biggest outflow
 function gdxStory(k){
-  const D=(gdxData()||[]).filter(d=>d.k),fb=DXB.d.filter(r=>r[6]).map(r=>({en:r[0],nm:r[1],ex:r[4],sg:r[5],k:r[6]})),L=D.length?D:fb;if(!L.length)return null;
+  const yr=gvYear(),D=(gdxData()||[]).filter(d=>d.k),fb=DXB.d.map(r=>Object.assign({en:r[0],nm:r[1]},gdxFlow(r,yr))).filter(d=>d.k),L=D.length?D:fb;if(!L.length)return null;
   const d=k==='gx1'?L.reduce((a,b)=>b.ex>a.ex?b:a):k==='gx3'?L.reduce((a,b)=>b.ex<a.ex?b:a):L.find(d=>d.en==='Al Khairan First');if(!d)return null;
   const v=d.sg==null?'':`${d.sg>=0?'+':'−'}${Math.round(Math.abs(d.sg)*100)}%`,home=d.en==='Al Khairan First';
   return {gdx:D.length?d:null,at:()=>PI.unit.p,col:k==='gx3'?'#b8c4d4':home?'#f5c96b':'#c4b5fd',t:`${k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow'} · ${d.nm} · ${v}`,
-    s:`Share of Dubai's deals, 1 Jan–${DXB.asof} against 2025`,h:k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow',v,s2:`${d.nm} · its share of Dubai's deals`}
+    s:`Share of Dubai's deals, ${gvYrS(yr)}`,h:k==='gx1'?'Strongest pull':home?'4503\'s district':'Biggest outflow',v,s2:`${d.nm} · its share of Dubai's deals`}
 }
 // the Gravity card's districts: tap one to go there in Gravity (it opens if it is off) and open its card
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-gdxd]');if(!r)return;const en=r.dataset.gdxd,D=gdxData(),d=D&&D.find(x=>x.en===en);
@@ -397,7 +433,7 @@ if(window.__lens){
     const al=top[0]&&C&&GV.ph==='on'?(()=>{const p=pc(top[0].c[0],top[0].c[1]);return p?[+(gdxX(top[0].c[0])-p[0]).toFixed(2),+(gdxY(top[0].c[1])-p[1]).toFixed(2)]:null})():null;
     const nu=C&&GV.ph==='on'?(()=>{const a=pc(GV.e,GV.n),b=pc(GV.e,GV.n+1000);return a&&b?[+(b[0]-a[0]).toFixed(2),+(b[1]-a[1]).toFixed(2)]:null})():null;
     return {on:!!GV.ph,ph:GV.ph,want:GV.want,M:+GV.M.toFixed(3),st:GDX.st,v:GDX.v,fit:GV.fit,d:GV.d,cam:C?{z:+C.z.toFixed(0),el:+XF.el.toFixed(4),az:+XF.az.toFixed(4)}:null,align:al,north1km:nu,
-      n:GDX.D?GDX.D.length:0,top:top.slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),low:top.slice(-4).reverse().map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,
+      yr:GDX.yr,n:GDX.D?GDX.D.length:0,top:top.slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),low:top.slice(-4).reverse().map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,
       sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,xr:{P:+XR.P.toFixed(3),want:XR.want,hid:XR.cv?XR.cv.style.visibility:null},mood:typeof v2NavMode==='function'?v2NavMode():null,cls:document.body.classList.contains('gvm'),
       unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}};
   window.__lens.gdxView=o=>{if(GV.ph!=='on')return false;GV.tw=null;gvSet(o.s?gvAt(o.e,o.n,gvFoc()/(o.s*SCL)):Object.assign({e:GV.e,n:GV.n,d:GV.d},o));return true};

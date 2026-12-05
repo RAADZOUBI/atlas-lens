@@ -1259,7 +1259,7 @@ function tvRefresh(){
 let tphase='',tLast=0;
 function timeTick(ts){
   const dt=tLast?Math.min(.1,(ts-tLast)/1000):0;tLast=ts;xdStep(dt);
-  if(S.play){let t=S.t+dt*2.2;if(t>=T1){t=T1;S.play=false}S.t=t;S.tDirty=true}
+  if(S.play){const gv=typeof GV!=='undefined'&&GV&&GV.ph,end=gv?NOWT:T1;let t=S.t+dt*(gv?.8:2.2);if(t>=end){t=end;S.play=false}S.t=t;S.tDirty=true}   // in Gravity: the years, slower
   if(!S.tDirty)return;S.tDirty=false;
   timeUI();
   const ph=[S.t>=LAUNCH,S.t>=BUILD0,S.t>=HANDOVER,S.t>=BLUE,S.t>NOWT+.01,S.t<NOWT-.01,Math.floor(S.t*2),S.buyer].join('');
@@ -1268,7 +1268,7 @@ function timeTick(ts){
   if(isPhone()){const hb=ib.querySelector('.hero');if(hb)hb.innerHTML=heroHTML(ib._j)}
   dirty=true;
 }
-function togglePlay(){S.play=!S.play;if(S.play&&(S.t>=T1-.01||Math.abs(S.t-NOWT)<.01))S.t=2016;S.tDirty=true}
+function togglePlay(){const gv=typeof GV!=='undefined'&&GV&&GV.ph;S.play=!S.play;if(S.play&&(gv?S.t>=NOWT-.01||S.t<2019:S.t>=T1-.01||Math.abs(S.t-NOWT)<.01))S.t=gv?2019:2016;S.tDirty=true}
 (el=>{let on=false;const at=e=>{const r=el.getBoundingClientRect();S.play=false;setT(T0+clamp((e.clientX-r.left)/r.width,0,1)*(T1-T0),true)};
   el.addEventListener('pointerdown',e=>{e.preventDefault();on=true;el.setPointerCapture(e.pointerId);document.body.classList.add('tscrub');at(e)});
   el.addEventListener('pointermove',e=>{if(on)at(e)});
