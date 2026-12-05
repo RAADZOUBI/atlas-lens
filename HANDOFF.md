@@ -658,6 +658,10 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 18:25): the layer style is LIVE** (Raed: "Put it live now"): `main` = `layers` at f905095, published on Replit
+(deployment 7c40cea2). Live check (sandbox `tlens_live.js`, URL env): desktop Value in Real and X-ray, phone Access; the new colours
+are in the live page; no page errors.
+
 **Latest (5 Dec, night): the layer style, built on `layers` (not live).** Raed OK'd the page ("looks good, proceed"); built lens by lens,
 screenshots after each (sandbox `tval.js`, `tacc.js`, `tlens.js` with LENS/H/STEPS env; shots come back through `image_paths`, saved
 by the harness under /tmp/claude-tool-results/…/mcp-Higgsfield-blob-*.jpg, then copied to /home/claude/shots and sent).
