@@ -658,6 +658,14 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (5 Dec, 18:40): Gravity over the years, on `layers` (c604138, 2ea0125), not live.** Raed chose it next. The time bar picks
+the year (`gvYear`: 2019–2026, 2026 = 1 Jan–8 Jul); `gdxFlow(r,yr)`: deals against the district's share of Dubai the year before
+(class only with ≥30 deals the year before). dxb.js rows gained deals a year and median AED/m² a year 2018–2026 (`DXB.Y/TY/PY`,
+`tools/dxb_years.py` from seed_district_gravity_v2). The map, tint, wells, key, story points and the panel's Gravity card follow the
+year; the year stands large on the map (top right; top middle on a phone); a past year's card (`gdxCardPast`) shows that year's flow
+and the year after (its price per m² against Dubai's; the record, not a prediction). In Gravity ▶ plays 2019 → now at 0.8 years a
+second. Test: sandbox `tgvy.js`. Also fixed (2ea0125, live bug since the layer style): the supply card's bars renamed their container.
+
 **Latest (5 Dec, 18:25): the layer style is LIVE** (Raed: "Put it live now"): `main` = `layers` at f905095, published on Replit
 (deployment 7c40cea2). Live check (sandbox `tlens_live.js`, URL env): desktop Value in Real and X-ray, phone Access; the new colours
 are in the live page; no page errors.
