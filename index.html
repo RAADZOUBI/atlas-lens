@@ -10000,7 +10000,7 @@ function flFocus(j){return FLREADY&&flShow(j)?flFocusList():null}
 function flFocusList(){
   const P=flPlan(),F=P&&flSel(P);if(!F||!F.focus.length)return null;
   return F.focus.map(f=>{
-    if(f.x){const c=FLX[f.x];if(!c)return null;const o=c();return o&&o.gdx?o:o&&Object.assign(o,{nc:1})}   // no tap card: they open their data card (the map's own points open on the map)
+    if(f.x){const c=FLX[f.x];if(!c)return null;const o=c();return o&&'gdx' in o?o:o&&Object.assign(o,{nc:1})}   // no tap card: they open their data card (the map's own points open on the map)
     if(f.px)return {at:()=>PI.m_dch.p,col:'#f5c96b',t:`Creek Harbour · AED ${fmI(MKT.m_dch[0])}/ft²`,s:`${flPct(MKT.m_dch[1])} since spring · Downtown ${flPct(MKT.m_dt[1])}`,m:'areaMed',skip:'m_dch',
       h:'Creek Harbour · AED/ft²',v:fmI(MKT.m_dch[0])};
     if(f.sw){const W=flWave();if(!W)return null;
