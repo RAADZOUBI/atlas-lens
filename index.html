@@ -11092,7 +11092,7 @@ function gdxLabels(x,ph){
   const pick=[...(GDX.sel&&!GDX.sel.isl?[GDX.sel]:[]),...(GDX.hov&&!GDX.hov.isl?[GDX.hov]:[]),...up.slice(0,ph?3:7),...dn.slice(0,ph?1:3)];
   const seen=new Set();x.textBaseline='middle';
   for(const d of pick){if(seen.has(d))continue;seen.add(d);const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),gain=d.s>0,v=d.sg==null?'':`${d.sg>=0?'+':'−'}${Math.round(Math.abs(d.sg)*100)}%`;
-    const nm=d.nm.toUpperCase();x.font='600 9px "IBM Plex Sans",sans-serif';const w1=x.measureText(nm).width+nm.length*1.1;x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';const w2=x.measureText(v).width;
+    const nm=d.nm.toUpperCase().replace(/ /g,'\u2002');x.font='600 9px "IBM Plex Sans",sans-serif';const w1=x.measureText(nm).width+nm.length*1.1;x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';const w2=x.measureText(v).width;
     const W=Math.round(w1+w2+30),H=22,R=Math.max(10,d.R*GDX.v.s*.4);let at=null;
     for(const [ox,oy] of [[0,-R-8-H],[0,R+8],[R+8,-H/2],[-R-8-W,-H/2]]){const b={x:X-(ox===0?W/2:0)+ox,y:Y+oy,w:W,h:H};
       if(b.x<LW.l+4||b.x+W>LW.r-4||b.y<LW.t+4||b.y+H>LW.b-4)continue;if(B.some(o=>b.x<o.x+o.w+4&&b.x+b.w+4>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y))continue;at=b;break}
@@ -11102,7 +11102,7 @@ function gdxLabels(x,ph){
     x.font='600 9px "IBM Plex Sans",sans-serif';x.fillStyle=gain?'#ddd6fe':'#b8c4d4';x.textAlign='left';
     if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+11,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
     x.font='700 14px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle=gain?'#fff':'#c9d3e0';x.textAlign='right';x.fillText(v,at.x+W-10,at.y+H/2+1)}
-  for(const q of GDX.isl||[]){if(!(q.o.rk<=3||q.n==='Creek Waters 2'))continue;const nm=((CISN[q.n]||q.n)+(q.n==='Creek Waters 2'?' · 4503':'')).toUpperCase(),v=engFmt(q.o.g);
+  for(const q of GDX.isl||[]){if(!(q.o.rk<=3||q.n==='Creek Waters 2'))continue;const nm=((CISN[q.n]||q.n)+(q.n==='Creek Waters 2'?' · 4503':'')).toUpperCase().replace(/ /g,'\u2002'),v=engFmt(q.o.g);
     x.font='600 9px "IBM Plex Sans",sans-serif';const W=Math.round(x.measureText(nm).width+nm.length*1.1+46),H=20,at={x:q.X-W/2,y:q.Y-28-H,w:W,h:H};
     if(B.some(o=>at.x<o.x+o.w+4&&at.x+at.w+4>o.x&&at.y<o.y+o.h+4&&at.y+at.h+4>o.y)||at.x<LW.l+4||at.x+W>LW.r-4||at.y<LW.t+4)continue;B.push(at);
     x.fillStyle='rgba(12,8,30,.86)';x.strokeStyle=q.n==='Creek Waters 2'?'#f5b83d':'rgba(196,181,253,.7)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,10):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
