@@ -10040,8 +10040,8 @@ function gvStep(p,dt){
   p.x+=fx/m*v*dt;p.y+=fy/m*v*dt;p.z=gvZ(p.x,p.y);p.a+=dt;const l=p.tr[p.tr.length-1];
   if(!l||Math.hypot(p.x-l[0],p.y-l[1])>=6){p.tr.push([p.x,p.y,p.z]);if(p.tr.length>8)p.tr.shift()}return p.a<p.L;
 }
-function gvFrame(ts){
-  if(!GV.cv)return;const c=GV.cv,x=GV.x;
+function gvFrame(ts,man){
+  if(!GV.cv||(GV.man&&!man))return;const c=GV.cv,x=GV.x;
   if(!GV.on||!S.cam||!GV.wells.length){if(GV.drawn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);GV.drawn=false;GV.pts.length=0}return}
   const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
   if(w!==GV.W||h!==GV.H||d!==GV.dpr){GV.W=w;GV.H=h;GV.dpr=d;c.width=Math.round(w*d);c.height=Math.round(h*d);GV.k=''}
@@ -10640,6 +10640,8 @@ function flInit(){
   g.append(df,FL.gx,FL.pxr,FL.gs,FL.gb,FL.gv,gr,gh,go,FL.gw,FL.gg,FL.gy,FL.gc,FL.gt,FL.gp,FL.gb2);g.style.display='none';grings.parentNode.appendChild(g);FL.g=g;
 }
 flInit();FLREADY=true;
+// tests: step Gravity by hand, so a recording on a slow machine still plays at an even frame rate (the main loop leaves it alone)
+if(window.__lens)window.__lens.gv=(on,ms)=>{GV.man=!!on;if(on&&ms){GV.tt=(GV.tt||performance.now())+ms;gvFrame(GV.tt,true)}else if(!on)GV.tt=0;return {on:GV.on,pts:GV.pts.length,wells:GV.wells.length}};
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   lens:V2.lens,focus:FL.focus.map(f=>f.x?f.x:f.m?'metro':f.px?'price':f.sw?'supply':f.yl?'yield':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),
