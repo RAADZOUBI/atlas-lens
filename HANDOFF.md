@@ -665,6 +665,8 @@ the year (`gvYear`: 2019–2026, 2026 = 1 Jan–8 Jul); `gdxFlow(r,yr)`: deals a
 year; the year stands large on the map (top right; top middle on a phone); a past year's card (`gdxCardPast`) shows that year's flow
 and the year after (its price per m² against Dubai's; the record, not a prediction). In Gravity ▶ plays 2019 → now at 0.8 years a
 second. Test: sandbox `tgvy.js`. Also fixed (2ea0125, live bug since the layer style): the supply card's bars renamed their container.
+Raed: "Only the card fix" live → `main` = 6577276 (the fix alone, built on the live code), published, checked live (card right, no
+Gravity years, no page errors); merged back into `layers` (f804f97). Gravity over the years waits on `layers` for his go.
 
 **Latest (5 Dec, 18:25): the layer style is LIVE** (Raed: "Put it live now"): `main` = `layers` at f905095, published on Replit
 (deployment 7c40cea2). Live check (sandbox `tlens_live.js`, URL env): desktop Value in Real and X-ray, phone Access; the new colours
