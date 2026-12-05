@@ -938,7 +938,7 @@ if(window.__lens){window.__lens.gv=(on,ms)=>{GDX.man=!!on;if(on&&ms){GDX.tt=(GDX
   window.__lens.gdx=()=>({on:GDX.on,st:GDX.st,v:GDX.v,fit:GDX.fit,n:GDX.D?GDX.D.length:0,top:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>b.ex-a.ex).slice(0,6).map(d=>[d.nm,d.ex,d.sg,d.c]),
     low:(GDX.D||[]).filter(d=>d.k).sort((a,b)=>a.ex-b.ex).slice(0,4).map(d=>[d.nm,d.ex,d.sg]),labels:GDX.boxes.length,isl:GDX.isl?GDX.isl.length:0,sel:GDX.sel?GDX.sel.nm||GDX.sel.n:null,
     unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}),
-  window.__lens.gdxView=o=>{Object.assign(GDX.v,o);GDX.k=''}}
+  window.__lens.gdxView=o=>{Object.assign(GDX.v,o);GDX.k=''};window.__lens.gdxXY=(e,n)=>[gdxX(e),gdxY(n)]}
 if(window.__lens)window.__lens.fl=()=>({on:flOn(),stop:flStop(shownL<0?cur:shownL),ov:FL.ov,panel:!!document.querySelector('#v2L .flp'),sw:[...document.querySelectorAll('[data-flsw]')].map(b=>b.dataset.flsw+':'+b.getAttribute('aria-pressed')),
   po:FL.po?FL.po.length:XM.st,sel:FL.sel.length,lit:FL.sel.filter(x=>x.on).length,drawn:FL.pins.filter(p=>p.style.display!=='none').length,
   lens:V2.lens,focus:FL.focus.map(f=>f.x?f.x:f.m?'metro':f.px?'price':f.sw?'supply':f.yl?'yield':[FLK[f.k][0],f.p.n,Math.round(f.p.d)]),shown:!!FL.g&&FL.g.style.display!=='none',rings:FL.rg.map(o=>o.x.textContent),

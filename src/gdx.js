@@ -126,7 +126,7 @@ function gdxFrame(ts,man){
   // the rings: districts losing share send slow ripples out
   x.globalCompositeOperation='lighter';
   for(const d of GDX.Dk){if(d.s>=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
-    for(let k=0;k<2;k++){const u=GDX.rm?.4+k*.3:((T/4.4)+k/2+d.c[0]*1e-4)%1,r=R*(.25+.85*u),a=-d.s*.42*(1-u)*(1-u);if(a<.01)continue;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.strokeStyle=`rgba(190,200,215,${a.toFixed(3)})`;x.lineWidth=1;x.stroke()}}
+    for(let k=0;k<2;k++){const u=GDX.rm?.4+k*.3:(((T/4.4)+k/2+d.c[0]*1e-4)%1+1)%1,r=R*(.25+.85*u),a=-d.s*.42*(1-u)*(1-u);if(a<.01)continue;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.strokeStyle=`rgba(190,200,215,${a.toFixed(3)})`;x.lineWidth=1;x.stroke()}}
   // the wells: closing rings and a light at the bottom
   for(const d of GDX.Dk){if(d.s<=0)continue;const X=gdxX(d.c[0]),Y=gdxY(d.c[1]),R=d.R*s;if(X<LW.l-R||X>LW.r+R||Y<LW.t-R||Y>LW.b+R)continue;
     const pu=GDX.rm?1:.85+.15*Math.sin(T*1.2+d.c[0]*3e-4);
