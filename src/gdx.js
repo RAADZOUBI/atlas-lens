@@ -121,13 +121,15 @@ function gdxEls(){
       if(d0>4)gvZoom(d1/d0,(X+o[0])/2,(Y+o[1])/2)}
     GDX.ptr.set(e.pointerId,[X,Y]);if(g&&Math.hypot(X-g.x0,Y-g.y0)>6)g.moved=true;el.style.cursor='grabbing'});
   const up=e=>{const g=GDX.gest,[X,Y]=pos(e);GDX.ptr.delete(e.pointerId);el.style.cursor='grab';
-    if(live()&&g&&!g.moved&&g.n===1&&performance.now()-g.t0<500){const h=gdxHit(X,Y);if(h){GDX.sel=h;flOpen(h.isl?{t:'gv',x:h.w}:{t:'gdx',x:h})}else if(FL.tap)flClose()}
+    if(live()&&g&&!g.moved&&g.n===1&&performance.now()-g.t0<500){const ck=gdxCsHit(X,Y);if(ck){flOpen({t:'cs',k:ck});if(!GDX.ptr.size)GDX.gest=null;return}const h=gdxHit(X,Y);if(h){GDX.sel=h;flOpen(h.isl?{t:'gv',x:h.w}:{t:'gdx',x:h})}else if(FL.tap)flClose()}
     if(!GDX.ptr.size)GDX.gest=null};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('pointerleave',()=>{if(!GDX.ptr.size)GDX.hov=null});
   el.addEventListener('wheel',e=>{e.preventDefault();if(!live())return;const [X,Y]=pos(e);gvZoom(Math.exp(-e.deltaY*.0015),X,Y)},{passive:false});
   el.addEventListener('dblclick',e=>{e.preventDefault();if(!live())return;const [X,Y]=pos(e);gvZoom(2,X,Y)});
 }
+// Customer Success dots on the city map (the layer's switch): the nearest within a finger's reach
+function gdxCsHit(X,Y){let b=null,bd=isPhone()?16:11;for(const q of GDX.csp||[]){const d=Math.hypot(q.X-X,q.Y-Y)-q.r;if(d<bd){bd=d;b=q.k}}return b}
 // the nearest district (or island project when close in) under a point on the screen
 function gdxHit(X,Y){
   let b=null,bd=34;
@@ -295,6 +297,14 @@ function gdxFrame(ts,man){
       for(const f of [1,.55]){x.beginPath();x.arc(q.X,q.Y,r*f,0,Math.PI*2);x.strokeStyle=`rgba(${GDXC[f<1?4:1]},${(.25+.5*gv).toFixed(3)})`;x.lineWidth=1;x.stroke()}
       const g=x.createRadialGradient(q.X,q.Y,0,q.X,q.Y,r*.6);g.addColorStop(0,`rgba(255,255,255,${(.7*gv).toFixed(3)})`);g.addColorStop(1,'rgba(139,92,246,0)');x.fillStyle=g;x.beginPath();x.arc(q.X,q.Y,r*.6,0,Math.PI*2);x.fill()}}
   x.globalCompositeOperation='source-over';
+  // Customer Success (its layer switched on): every engine building with deal history, island, Business Bay and JVC; colour: deals in
+  // profit; size: deals; close in, the share beside each dot
+  GDX.csp=[];const PL=typeof FLREADY!=='undefined'&&FLREADY&&flPlan();
+  if(PL&&PL.cs&&eng2On()){const zm=s>.03,lab=s>.06;x.lineWidth=1;
+    for(const k of csAll()){const ll=k.ll;if(!ll)continue;const X=gdxX((ll[0]-LON0)*MLON),Y=gdxY((ll[1]-LAT0)*MLAT);if(out(X,Y,8))continue;
+      const p=k.p,r=clamp(1.6+Math.sqrt(p.cs_deals)*(zm?.16:.08),2,zm?7.5:4.5);GDX.csp.push({X,Y,r,k});
+      x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=CSC(p.cs_successful_pct);x.fill();x.strokeStyle=FL.tap&&FL.tap.t==='cs'&&FL.tap.k===k?'#f5b83d':'rgba(4,12,22,.85)';x.stroke();
+      if(lab){x.font='600 9.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillStyle='rgba(237,233,254,.9)';x.fillText(`${Math.round(p.cs_successful_pct)}%`,X+r+3,Y+3)}}}
   gdxLabels(x,ph);gdxKey(x,ph);gdxYear(x,ph);
   x.restore();
 }
@@ -387,19 +397,63 @@ function gdxCard(d){
   const has={share:d.sg!=null,price:d.pg!=null,own:d.n>=3,pipe:d.act!=null,renew:d.rn!=null,infra:false,buyers:false},N=7,n=Object.values(has).filter(Boolean).length;
   const conf=Math.round(n/N*.6*100),dir=!d.k?'—':d.k==='g'?'Forming ↑ · gaining share':d.k==='l'?'Cooling ↓ · losing share':'Steady · holding its share';
   const prob=conf>=40&&d.p!=null?`${Math.round(d.p*100)}%`:'insufficient data';
-  const big=flBig(sg==null?'—':pct(sg),"SHARE OF DUBAI'S DEALS",`${fmI(d.t26)} deals 1 Jan–${DXB.asof} · ${fmI(d.t25)} in 2025 · ${d.ex>=0?'+':'−'}${fmI(Math.abs(d.ex))} against its 2025 share`,c);
+  // the big number: the engine's district gravity (legacy evidence); the share change beside it
+  const big=d.g2!=null?flBig(`${(+d.g2).toFixed(1)}<small class="gxu">/100</small>`,'ENGINE GRAVITY',`District gravity v2 · legacy evidence, not a prediction · share of Dubai's deals ${sg==null?'—':pct(sg)} against 2025`,c):
+    flBig(sg==null?'—':pct(sg),"SHARE OF DUBAI'S DEALS",`${fmI(d.t26)} deals 1 Jan–${DXB.asof} · the engine has no district gravity here`,c);
+  const tile=(l,v,s2)=>`<div><span>${l}</span><b>${v}</b><small>${s2||''}</small></div>`;
+  const sh25=d.t25/DXB.T25*100,sh26=d.t26/DXB.T26*100;
+  const tiles=`<div class="gxt">`+tile('Share change',sg==null?'—':pct(sg),`${sh25.toFixed(2)}% → ${sh26.toFixed(2)}% of Dubai`)+tile('Deals 2026',fmI(d.t26),`1 Jan–${DXB.asof}`)+tile('Deals 2025',fmI(d.t25),`${d.ex>=0?'+':'−'}${fmI(Math.abs(d.ex))} vs its 2025 share`)+
+    tile('AED/m² 2026',fm(d.ps26),d.ps26?`AED ${fmI(Math.round(d.ps26/10.764))}/ft²`:'')+tile('Price change',d.pg!=null?pct(d.pg):'—','2026 on 2025')+tile('Probability',prob,'price beats Dubai\'s')+`</div>`;
+  // its years: deals (bars) and median AED/m² (line) against Dubai's (dashed), 2018–2026 (2026 to 8 Jul)
+  const Y=DXB.Y,dl=d.dl||[],py=d.py||[],W=300,H=74;
+  const bars=(()=>{const mx=Math.max(1,...dl.filter(v=>v!=null)),bw=W/Y.length;return dl.map((v,i)=>v==null?'':`<rect x="${(i*bw+3).toFixed(1)}" y="${(H-14-(H-26)*v/mx).toFixed(1)}" width="${(bw-6).toFixed(1)}" height="${((H-26)*v/mx).toFixed(1)}" class="${i===Y.length-1?'b26':'b'}"/>`).join('')+
+    Y.map((y,i)=>`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H-2}" text-anchor="middle">${String(y).slice(2)}</text>`).join('')+(dl.length?`<text class="v" x="${(W-W/Y.length/2).toFixed(1)}" y="${(H-18-(H-26)*(dl[dl.length-1]||0)/mx).toFixed(1)}" text-anchor="middle">${fmI(dl[dl.length-1]||0)}</text>`:'')})();
+  const line=(()=>{const A=[...py,...DXB.PY].filter(v=>v!=null&&v>0);if(!A.length)return '';const lo=Math.min(...A)*.92,hi=Math.max(...A)*1.04,bw=W/Y.length,X=i=>(i*bw+bw/2).toFixed(1),Yv=v=>(H-14-(H-24)*(v-lo)/(hi-lo)).toFixed(1);
+    const pth=a=>a.map((v,i)=>v==null||!(v>0)?null:`${X(i)},${Yv(v)}`).filter(Boolean).join(' ');
+    return `<polyline class="dx" points="${pth(DXB.PY)}"/><polyline class="ds" points="${pth(py)}"/>`+py.map((v,i)=>v>0?`<circle cx="${X(i)}" cy="${Yv(v)}" r="2"/>`:'').join('')+
+      Y.map((y,i)=>`<text x="${X(i)}" y="${H-2}" text-anchor="middle">${String(y).slice(2)}</text>`).join('')})();
+  const charts=`<div class="gxc"><p>Deals a year <em>2026: to ${DXB.asof}</em></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Deals a year in ${esc(d.nm)}, 2018 to 2026">${bars}</svg>`+
+    `<p>Median AED/m² <em><i class="ds"></i>${esc(d.nm)} <i class="dx"></i>Dubai</em></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median price per square metre a year against Dubai's">${line}</svg></div>`;
+  const gain=(GDX.Dk||[]).filter(x=>x.ex>0).sort((a,b)=>b.ex-a.ex),rk=gain.indexOf(d);
   const kv=(l,v,o)=>`<div${o?' class="add"':''}><span>${l}</span><b>${v}</b></div>`;
-  const body=`<div class="fgx">`+kv('Prediction','Price per m² beats Dubai\'s')+kv('Horizon',`12 months from ${DXB.asof}`)+kv('Direction',dir)+
+  const body=tiles+charts+`<div class="fgx">`+kv('Prediction','Price per m² beats Dubai\'s')+kv('Horizon',`12 months from ${DXB.asof}`)+kv('Direction',dir)+
+    kv('Rank',rk>=0?`#${rk+1} of ${gain.length} districts adding deals above their 2025 share`:'not adding deals above its 2025 share')+
     kv('Probability',`${prob}${conf>=40&&d.p!=null?` · its own ${d.n} past case${d.n===1?'':'s'} weighted with Dubai's ${Math.round(DXB.base[d.k||'f']*100)}% (${DXB.nb[d.k||'f']} cases)`:''}`)+
     kv('Confidence',`${conf}% · ${engLab(conf)||'shown'} · ${n} of ${N} signals · data ${DXB.asof}`)+
-    kv('Price',d.ps26?`AED ${fm(d.ps26)}/m² in 2026${d.pg!=null?` · ${pct(d.pg)} on 2025`:''}`:'—')+
+    kv('Price',d.ps26?`AED ${fm(d.ps26)}/m² in 2026 · ${fm(d.ps25)} in 2025${d.pg!=null?` · ${pct(d.pg)}`:''}`:'—')+
     kv('Off-plan',d.act?`${d.act} projects · ${fmI(d.un)} units · ${d.pc!=null?Math.round(d.pc)+'% built on average':''} · register ${DXB.reg}`:'none registered')+
     (d.cm!=null?kv('Owners',`${Math.round(d.cm)}% kept, not flipped · renewals ${d.rn!=null?Math.round(d.rn*100)+'%':'—'}`):'')+
-    (d.g2!=null?kv('Engine gravity',`${d.g2} / 100 · legacy evidence, not a prediction`):'')+
+    (d.pi!=null?kv('Permanence',`${(+d.pi).toFixed(2)} · how long owners hold (engine, 0–1)`):'')+
+    (d.fw!=null?kv('Formation windows',`${d.fw} · years it gained share before prices followed (engine)`):'')+
+    (d.g2!=null?kv('Engine gravity',`${d.g2} / 100 · district gravity v2, legacy evidence, not a prediction`):'')+
     kv('Not in yet','infrastructure dates by district (RTA, Etihad Rail) · buyer inflow by nationality (DLD)',1)+
-    kv('Model','lens-gravity 0.1 · empirical, not back-tested')+kv('Evaluated','5 Dec 2026 · expires with the next DLD export')+`</div>`;
+    kv('Model','lens-gravity 0.1 · empirical, not back-tested')+kv('Evaluated','5 Dec 2026 · expires with the next DLD export')+`</div>`+gdxEng(d);
   return flShell(c,`GRAVITY · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
-    flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025).`))
+    flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025). Engine v2 below: the engine's own project scores in this DLD area, as listed (the Lens does not average them).`))
+}
+// the Atlas Engine v2 in this district: its projects' Forward and Timing (the Dubai-wide list), and Customer Success where the engine has the area's map
+function gdxEng(d){
+  if(typeof ENG2F==='undefined')return '';if(!ENG2F.st)eng2LoadF();
+  const a=String(d.en||'').toLowerCase(),F=ENG2F.st===2?ENG2F.keys.filter(k=>(k.p.area_l||'').toLowerCase()===a):null;
+  let h=`<div class="gxe"><p class="gxh">Atlas Engine v2 · ${esc(d.nm)}</p>`;
+  if(!F)h+=`<p class="gxn">${ENG2F.st===1?'Loading the engine\'s Forward list…':'The engine\'s Forward list could not load.'}</p>`;
+  else if(!F.length)h+=`<p class="gxn">No project here in the engine's Forward list yet.</p>`;
+  else{const T={Buy:0,Hold:0,Wait:0};for(const k of F)if(T[k.p.timing]!=null)T[k.p.timing]++;
+    const top=[...F].sort((x,y)=>(y.p.forward_score??-1)-(x.p.forward_score??-1)).slice(0,5);
+    h+=`<p class="gxn"><b>${F.length}</b> project${F.length>1?'s':''} scored for the next 12 months · Timing: <b>${T.Buy}</b> Buy · <b>${T.Hold}</b> Hold · <b>${T.Wait}</b> Wait</p>`+
+      `<div class="gxl">${top.map(k=>`<div><span>${esc(k.n)}</span><b>${k.p.forward_score!=null?(+k.p.forward_score).toFixed(1):'—'}</b><small>${eng2Pt(k.p.forward_vs_area_pct)} · ${Math.round(k.p.forward_conf_pct||0)}% · ${esc(k.p.timing||'—')}</small></div>`).join('')}</div>`+
+      `<button type="button" class="fbt" data-gxfw="${esc(d.en)}">ALL ${F.length} IN THE FORWARD LIST</button>`}
+  // Customer Success: the island (Al Khairan First), Business Bay and JVC (Al Barsha South Fourth)
+  const ar=a==='al khairan first'?'isl':a==='business bay'?'bb':a==='al barsha south fourth'?'jvc':null;
+  if(ar){const X=ar==='isl'?null:ENG2X[ar];if(X&&!X.st)eng2LoadX(ar);
+    const K=ar==='isl'?ENG2.keys:X&&X.st===2?X.keys:null;
+    if(K){const C=K.filter(k=>k.p.cs_deals>=30).sort((x,y)=>y.p.cs_successful_pct-x.p.cs_successful_pct);
+      if(C.length){const row=k=>`<div><span>${esc(k.n)}</span><b style="color:${CSC(k.p.cs_successful_pct)}">${Math.round(k.p.cs_successful_pct)}%</b><small>${fmI(k.p.cs_deals)} deals · ROI ${k.p.cs_median_roi_pct>=0?'+':'−'}${Math.abs(k.p.cs_median_roi_pct).toFixed(1)}%</small></div>`;
+        h+=`<p class="gxh">Customer Success · how buyers did</p><p class="gxn"><b>${C.length}</b> building${C.length>1?'s':''} with 30+ deals · most and fewest in profit:</p>`+
+          `<div class="gxl">${C.slice(0,3).map(row).join('')}${C.length>5?'<i></i>':''}${C.slice(Math.max(3,C.length-2)).map(row).join('')}</div>`+
+          `<button type="button" class="fbt" data-flsw="cs">${flPlan()&&flPlan().cs?'CUSTOMER SUCCESS ON THE MAP: ON':'SHOW CUSTOMER SUCCESS ON THE MAP'}</button>`}}
+    else h+=`<p class="gxn">Loading the engine's Customer Success…</p>`}
+  return h+`</div>`;
 }
 // a past year's card: the flow that year, then the year after: its price per m² against Dubai's (DLD medians)
 function gdxCardPast(d){

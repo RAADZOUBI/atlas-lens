@@ -1419,6 +1419,11 @@ document.addEventListener('click',e=>{
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
   if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
+  // from a map card: a Business Bay or JVC building, or a district's Forward list, opened in the Projects panel at Dubai
+  if(el=c('[data-cspj],[data-gxfw]')){const cs=el.dataset.cspj,[a,key,nm]=cs?cs.split('|'):['dxf',null,el.dataset.gxfw];
+    V2.rp='proj';try{localStorage.setItem(V2RPK,'proj')}catch(x){}V2.pja=a;V2.pq=nm||'';V2.pjn=30;V2.phov=null;V2.psel=key?'e:'+key:null;if(a==='dxf')eng2LoadF();else eng2LoadX(a);
+    if(v2G(base())!=='city'){stopTour();go(0)}else v2Render(shownL<0?cur:shownL,false);
+    setTimeout(()=>{const h=document.querySelector('#v2R .v2pj');if(h)h.scrollIntoView({block:'start'})},60);return}
   if(el=c('[data-v2pm]')){V2.pjn=(V2.pjn||30)+30;v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-e2nl]')){const w=el.closest('.e2nt'),ar=el.dataset.e2nl==='ar';V2.nl=ar?'ar':'en';if(!w)return;const t=w.querySelector('.e2tx'),cp=w.querySelector('[data-e2cp]');
     t.textContent=(ar?w.dataset.ar:w.dataset.en)||'';if(ar){t.lang='ar';t.dir='rtl'}else{t.removeAttribute('lang');t.removeAttribute('dir')}

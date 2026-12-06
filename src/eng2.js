@@ -71,7 +71,7 @@ function eng2Load(){
     ENG2.atlas=g.atlas||{};ENG2.fields=g.fields||{};
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],b=ENG2B[p.engine_building_key],tw=ENG2TW[p.engine_building_key]&&TWT.find(t=>t.id===ENG2TW[p.engine_building_key]);
       const [X,Y]=tw?xrS(tw.e,tw.n):xrS((c[0]-LON0)*MLON,(c[1]-LAT0)*MLAT);
-      const k={key:p.engine_building_key,p,n:b?b[0]:p.name,proj:b?b[1]:null,kind:b?b[2]:'',fl:b?b[3]:null,h:b?b[4]:20,P:[X,Y],scored:p.market_atlas!=null||!!p.rating};
+      const k={key:p.engine_building_key,p,n:b?b[0]:p.name,proj:b?b[1]:null,kind:b?b[2]:'',fl:b?b[3]:null,h:b?b[4]:20,P:[X,Y],ll:c,scored:p.market_atlas!=null||!!p.rating};
       ENG2.keys.push(k);ENG2.by[k.key]=k;ENG2.all[k.key]=k}
     // projects: the keys grouped by the 3D map's project (Dubai Creek Residences North and South are one DLD project, two on the map)
     const G={};for(const k of ENG2.keys){if(!k.proj||!k.scored)continue;(G[k.proj]=G[k.proj]||[]).push(k)}
@@ -142,7 +142,7 @@ function eng2LoadX(a){
     const G={};for(const k of A.keys){if(!k.scored)continue;const id=String(k.p.dld_project_no||k.key);(G[id]=G[id]||[]).push(k)}
     A.proj=Object.values(G).map(K=>{const p=K[0].p,pk=K.find(k=>k.p.basis==='project'),rs=K.map(k=>k.p.rating).filter(Boolean).sort((a,b)=>eng2Rk(a)-eng2Rk(b));
       return {n:K.length===1?K[0].n:K[0].n.replace(/\s+(Tower|Building|Block)\s*\S*$/i,''),K,p,tall:K[0],best:rs[0]||null,worst:rs[rs.length-1]||null,cs:pk?pk.p.cs_successful_pct:K.length===1?K[0].p.cs_successful_pct:null,area:a}});
-    A.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);
+    A.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);eng2CardWake();
   }).catch(e=>{A.st=-1;A.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
 }
 // the Dubai-wide Forward list (forward-scores-dubai.csv): no coordinates yet, so a list to search, not a map
@@ -159,7 +159,7 @@ function eng2LoadF(){
     ENG2F.rows=R.filter(r=>r.length>=H.length-1).map(r=>{const o={};H.forEach((h,i)=>{const v=r[i]==null?'':r[i];o[h]=num.has(h)?(v===''?null:+v):v});o.pn=o.pn?String(Math.round(+o.pn)):'';o.area=tc(o.area_l||'');
       o.timing=o.timing_learned||'';o.timing_basis='learned';return o}).sort((a,b)=>(b.forward_score??-1)-(a.forward_score??-1));
     ENG2F.keys=ENG2F.rows.map((o,i)=>{const k={key:'DXF-'+(o.pn||i),p:o,n:o.name||('Project '+o.pn),area:'dxf'};ENG2.all[k.key]=k;return k});
-    ENG2F.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);
+    ENG2F.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);eng2CardWake();
   }).catch(e=>{ENG2F.st=-1;ENG2F.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
 }
 // a note in English and Arabic, with a copy button (brief: Home · Note; IBM Plex Sans Arabic, right to left)
@@ -183,4 +183,35 @@ function phoImg(f){
   o.im.onload=()=>{o.ok=true;if(v2On())v2PjShots(6)};
   o.im.onerror=()=>{if(o.t++<1)o.im.src=ENG2GH+'data/photos/'+f};
   o.im.src='data/photos/'+f;return null;
+}
+
+function eng2CardWake(){if(typeof FL!=='undefined'&&FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='cs'))flCardRender(false);dirty=true}
+// ---------- Customer Success (6 Dec): how DLD buyers of each building did, from the engine's map files (cs_*) ----------
+// colour: share of deals in profit (violet 75%+, lavender 50–75, slate 25–50, coral under 25); size: deals; ring: deal grades A–E
+const CSC=v=>v==null?'#64748b':v>=75?'#8b5cf6':v>=50?'#c4b5fd':v>=25?'#94a3b8':'#ff8a7a';
+const CSG=['A','B','C','D','E'],CSGC={A:'#ea580c',B:'#fb923c',C:'#e9dcc6',D:'#a2b0c2',E:'#7a8ba3'};
+function csAll(){const L=[];for(const k of ENG2.keys)if(k.p.cs_deals>0)L.push(k);
+  for(const a of ['bb','jvc']){const X=ENG2X[a];if(X.st===2)for(const k of X.keys)if(k.p.cs_deals>0)L.push(k)}return L}
+function csArea(k){return k.area==='bb'?'Business Bay':k.area==='jvc'?'Jumeirah Village Circle':'Creek Island'}
+function csGlyph(c){return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><circle cx="21" cy="24" r="15" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="58 36"/><circle cx="21" cy="24" r="9" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.6"/><path d="M16.5 24.5l3 3 6-6.5" fill="none" stroke="#f2fbff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function csCard(k){
+  const p=k.p,ft=v=>v==null?'—':fmI(v/10.764),pc=(v,d=1)=>v==null?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(d)}%`,n=v=>v==null?'—':fmI(Math.round(v)),x2=v=>v==null?'—':(+v).toFixed(2)+'×';
+  const s=p.cs_successful_pct,c=CSC(s),G=CSG.map(g=>p['cs_rating_'+g]||0),gt=G.reduce((a,b)=>a+b,0);
+  const big=flBig(s!=null?`${Math.round(s)}%`:'—','OF DEALS IN PROFIT',`${n(p.cs_deals)} deals · median ROI ${pc(p.cs_median_roi_pct)} · ${x2(p.cs_median_multiple)} · ${pc(p.cs_median_annual_pct)} a year`,c);
+  const bar=gt?`<div class="e2dl csg" role="img" aria-label="Deal grades: ${CSG.map((g,i)=>g+' '+G[i]).join(', ')}">${CSG.map((g,i)=>G[i]?`<i class="g${g}" style="width:${(G[i]/gt*100).toFixed(2)}%"></i>`:'').join('')}</div>`+
+    `<div class="e2dk">${CSG.map((g,i)=>`<span><i class="g${g}"></i>${g} ${G[i]}</span>`).join('')}</div>`:'';
+  const body=`<div class="fcs">`+
+    flKv('Deals',`${n(p.cs_deals)} registered`)+`<div class="fcsg"><span>Deal grades, A best</span>${bar||'<b>—</b>'}</div>`+
+    flKv('Median deal',`${x2(p.cs_median_multiple)} · ROI ${pc(p.cs_median_roi_pct)} · ${pc(p.cs_median_annual_pct)} a year`)+
+    flKv('Best deal',p.cs_best_deal_multiple!=null?`${x2(p.cs_best_deal_multiple)} · ${esc(p.cs_best_deal_date||'')}${p.cs_best_deal_price_aed?` · AED ${fmI(p.cs_best_deal_price_aed)}`:''}`:'—')+
+    flKv('At launch',p.cs_launch_aed_sqm!=null?`AED ${ft(p.cs_launch_aed_sqm)}/ft² · ${esc(p.cs_launch_date||'')}`:'—')+
+    flKv('Value today',`AED ${ft(p.cs_value_now_aed_sqm)}/ft² · confidence ${n(p.cs_value_conf_pct)}%`)+
+    flKv('Since launch',`${pc(p.cs_value_increase_pct)} · ${x2(p.cs_value_increase_x)} in ${p.cs_years_since_launch!=null?(+p.cs_years_since_launch).toFixed(1):'—'} years`)+
+    flKv('Its area, same years',pc(p.cs_area_median_change_same_years_pct))+
+    flKv('Ready resales',`${n(p.cs_resales_ready)} · ${n(p.cs_resales_ready_12m)} in 12 months${p.cs_resale_vs_launch_x!=null?` · ${x2(p.cs_resale_vs_launch_x)} launch`:''}`)+
+    flKv('Recent buyers',`${n(p.cs_recent_sales_6m)} sales in 6 months · ${pc(p.cs_recent_paid_vs_fair_pct)} vs fair${p.cs_recent_under_fair_pct!=null?` · ${Math.round(p.cs_recent_under_fair_pct)}% paid under`:''}`)+
+    flKv('Built from',p.basis==='project'?'the project\'s deals (no flat sales under this building\'s name)':'this building\'s own DLD deals')+`</div>`;
+  const open=k.area?`<button type="button" class="fbt" data-cspj="${k.area}|${esc(k.key)}|${esc(k.n)}">OPEN IN PROJECTS</button>`:k.proj?`<button type="button" class="fbt" data-v2fw="${esc(k.proj)}">OPEN IN PROJECTS</button>`:'';
+  return flShell(c,`CUSTOMER SUCCESS · ${esc(csArea(k).toUpperCase())}`,k.n,csGlyph(c),big,body,
+    `<div class="fbr">${open}</div>`+flNote(`Atlas Engine, Customer Success · DLD deals to ${eng2Date()}. A deal is in profit when the unit is worth more today (the engine's fair value) than it cost; the grade A–E ranks each deal against the others. Not a forecast.`));
 }

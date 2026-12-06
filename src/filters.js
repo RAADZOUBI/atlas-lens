@@ -128,7 +128,7 @@ function flPlan0(){
   // the buyer's own places: the Living lens lights them; in the other lenses every place stays faint (the ground)
   const lit=new Set(use==='yield'||inv?[2,3,5]:[0,1,2]);
   ({kids:[0,2],teens:[0],retired:[1,4],single:[3],couple:[2,3]}[A.who]||[]).forEach(k=>lit.add(k));if(care!=null)lit.add(care);
-  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,fwd:false,city:false,order:[]};
+  const P={use,inv,lens:L,care,lit:new Set(),walk:false,drive:false,price:false,chg:false,yld:false,blue:false,sup:false,view:false,grav:false,fwd:false,cs:false,city:false,order:[]};
   if(L==='value')Object.assign(P,{price:true,chg:true,yld:true,city:true,order:use==='yield'?['yl','px','hm']:use==='enduser'?['hm','px','yl']:use==='flipper'?['px','hm','yl']:['px','yl','hm']});
   else if(L==='access')Object.assign(P,{walk:true,drive:car,blue:true,city:true,order:A.go==='car'?['dt','ap','m']:['m','dt','ap']});
   else if(L==='living'){const base=A.who==='retired'?[1,4,2]:A.who==='single'?[3,'m',2]:use==='yield'||inv?[2,3,'m']:[0,2,1];
@@ -142,7 +142,7 @@ function flPlan(){
   const P=flPlan0();if(!P)return null;
   const o=FL.ov&&FL.ov.k===P.key&&FL.ov.v;if(!o||!Object.keys(o).length)return P;
   const lit=new Set(P.lit);for(let k=0;k<6;k++){const v=o['k'+k];if(v===true)lit.add(k);else if(v===false)lit.delete(k)}
-  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),fwd:b('fwd'),key:P.key+'|'+JSON.stringify(o)});
+  const b=k=>o[k]!=null?o[k]:P[k],R=Object.assign({},P,{lit,walk:b('walk'),drive:b('drive'),price:b('price'),chg:b('chg'),yld:b('yld'),blue:b('blue'),sup:b('sup'),view:b('view'),grav:b('grav'),fwd:b('fwd'),cs:b('cs'),key:P.key+'|'+JSON.stringify(o)});
   R.order=P.order.filter(k=>k==='sw'?R.sup:k==='yl'?R.yld:/^gx\d$/.test(k)?R.grav:k==='m'?(!P.inv||R.blue||P.lens==='access'):typeof k==='number'?lit.has(k):true);
   return R;
 }
@@ -669,7 +669,7 @@ function flDraw(C,j){
   if(!city){for(const s of F.sel){const q=prj(C,[s.p.x,s.p.y,0]);if(q.front&&inLW(q.X,q.Y,6))vis.push({s,q,f:fx.has(s.p)})}
     for(const v of vis)if(v.f){const Z=SP.fx;v.st='fx';v.H=flMastH(v.q.Y,Z);I.push(v);B.push(box(v.q,v.H,Z.R+6))}}
   // then the yield gauges (they stand on their spot), the value layer (its tags can move), the Blue Line, supply tags
-  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawFw(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
+  flDrawWave(P,B);flDrawGv(C,P,B);flDrawYd(C,P,B,fl);flDrawPx(C,P,B,fl,j);flDrawTw(C,P,B,j);flDrawFw(C,P,B,j);flDrawCs(C,P,B,j);flDrawBl(C,P,B,fl);flDrawSu(C,P,B,fl);flDrawVw(C,P);
   if(city){FL.rg.forEach(o=>flRing(o,null));FL.ro.forEach(o=>flRoute(o));flHide(FL.pins,0);for(const e of FL.hm)e.style.display='none';return}
   flHomeMark(C,H,fl);
   // lit places, kind by kind in the buyer's order, nearest first; the same kind within 48 px on screen is one head with a count;
@@ -769,6 +769,7 @@ function flCardHTML(d){
       (ref?flKv('Resale deals, Q3 2026','294'):'')+(st&&Math.hypot(st.x-x.c[0],st.y-x.c[1])<=3000?flKv('Blue Line',`${esc(st.n)} · ${fmD(Math.hypot(st.x-x.c[0],st.y-x.c[1]))}`):'')+(ref?'':flAdd('Deals, homes for sale','DLD transactions'));
     return flShell(c,kind,nm,flGlyphField(cls),key,body,flNote(ref?'Creek Harbour: DLD median (Area prices), resale data Q3 2026.':x.dp?'Price, change, yield: DEMO, to add from DLD.':'Price: DLD median (Area prices).'+(x.dc?' Change since spring: DEMO.':'')))}
   if(d.t==='gdx')return gdxCard(d.x);
+  if(d.t==='cs')return csCard(d.k);
   if(d.t==='gv'){const w=d.x,o=w.o,g=o.g,c='#c4b5fd',has=g.sig.filter(z=>z.v!=null),no=g.sig.filter(z=>z.v==null);
     const body=v2SigX(g,'gravity');
     return flShell(c,`GRAVITY · ${o.rk} OF 22 ON THE ISLAND`,w.n,flGlyphGrav(),flBig(engFmt(g),`/ 10 · CONFIDENCE ${g.conf}%`,gvWhy(o),c),body,
@@ -846,7 +847,7 @@ document.addEventListener('click',e=>{
     else if(v.startsWith('mem:')&&d){const u=d.mem.slice().sort((a,b)=>a.p.d-b.p.d)[+v.slice(4)];if(u)flOpen({t:'place',p:u.p,k:u.k,dr:u.dr})}
     return}
   const c=T.closest('[data-flcard]');if(c){const d=flStoryCard(+c.dataset.flcard);if(d){e.stopPropagation();flOpen(d)}return}
-  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw');if(m&&m._d)flOpen(m._d);
+  const m=T.closest('#gflt .fp,#gflt .flvt,#gflt .flyg,#gflt .flbs,#gflt .flsg,#gflt .flci,#gflt .flgw,#gflt .flcs');if(m&&m._d)flOpen(m._d);
 },true);
 // (capture: Esc closes the card first, before it would also take the free camera back to the stop; the menus' Esc runs before this)
 addEventListener('keydown',e=>{
@@ -907,6 +908,38 @@ function flDrawFw(C,P,B,j){
   }
   if(FL.fwp)flHide(FL.fwp,n);
 }
+// Customer Success: each island building with deal history, at its roof; colour: deals in profit; size: deals; the ring: grades A–E
+const FLCSI='<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="18 42"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#a2b0c2" stroke-width="2" stroke-dasharray="0 18 24 18"/><circle cx="12" cy="12" r="5.5" fill="#8b5cf6"/></svg>';
+const flCsLegend=()=>`<div class="flx"><div class="flfk"><span><i style="background:#8b5cf6"></i>75%+ in profit</span><span><i style="background:#c4b5fd"></i>50–75</span><span><i style="background:#94a3b8"></i>25–50</span><span><i style="background:#ff8a7a"></i>under 25</span></div>`+
+  `<small>Share of each building's DLD deals worth more today than they cost; size: deals; the ring: deal grades A (ember) to E (slate). With Gravity on, Business Bay and JVC show on the city map too. Atlas Engine · data to ${eng2Date()}. Tap a dot for the full card.</small></div>`;
+function flCsEl(){
+  const g=flSv('g',{class:'flcs'}),r=flSv('g',{class:'rg'}),d=flSv('circle',{class:'d'}),l=flSv('g',{class:'lb'}),lr=flSv('rect',{class:'lr',height:18,y:-9}),lt=flSv('text',{class:'lt',y:4,'text-anchor':'middle'});
+  l.append(lr,lt);g.append(r,d,l);Object.assign(g,{_r:r,_d:d,_l:l,_lr:lr,_lt:lt});FL.gcs.appendChild(g);return g;
+}
+function flCsRing(g,R,p){   // the grades as arcs round the dot
+  const G=CSG.map(x=>p['cs_rating_'+x]||0),t=G.reduce((a,b)=>a+b,0),key=R.toFixed(1)+'|'+G.join(',');if(g._rk===key)return;g._rk=key;g._r.innerHTML='';if(!t)return;
+  let a=-90;CSG.forEach((x,i)=>{if(!G[i])return;const b=a+360*G[i]/t,e=flSv('path',{d:flArc(0,0,R,a+1,Math.max(a+1.5,b-1))});e.style.stroke=CSGC[x];g._r.appendChild(e);a=b});
+}
+function flDrawCs(C,P,B,j){
+  let n=0;
+  if(P.cs&&eng2On()&&(j>=1||XF.C)&&!(GV&&GV.ph)){
+    if(!FL.gcs){FL.gcs=flSv('g',{class:'flcss'});FL.g.appendChild(FL.gcs);FL.csp=[]}
+    const ph=isPhone(),V=[];
+    for(const k of ENG2.keys){if(!(k.p.cs_deals>0))continue;const q=prj(C,[k.P[0],k.P[1],k.h||20]);if(q.front&&inLW(q.X,q.Y,8))V.push({k,q})}
+    const home=ENG2.by[ENG2HOME],lab=new Set([home,...V.map(v=>v.k).filter(k=>k!==home&&k.p.cs_deals>=150).sort((a,b)=>b.p.cs_successful_pct-a.p.cs_successful_pct).slice(0,ph?0:2)]);
+    for(const v of V.sort((a,b)=>(b.k===home)-(a.k===home)||b.k.p.cs_deals-a.k.p.cs_deals)){
+      const p=v.k.p,c=CSC(p.cs_successful_pct),r=clamp(3+Math.sqrt(p.cs_deals)*.32,4,11)*(ph?.6:1);
+      const g=FL.csp[n]||(FL.csp[n]=flCsEl());n++;flShowEl(g);g.setAttribute('transform',`translate(${v.q.X.toFixed(1)},${v.q.Y.toFixed(1)})`);g.classList.toggle('home',v.k===home);
+      g._d.setAttribute('r',r.toFixed(1));g._d.style.fill=c;flCsRing(g,r+3,p);
+      flTapAttr(g,{t:'cs',k:v.k},`Customer Success: ${v.k.n}, ${Math.round(p.cs_successful_pct)}% of deals in profit`);
+      let shown=false;
+      if(lab.has(v.k)){const tx=`${v.k.n.toUpperCase()} · ${Math.round(p.cs_successful_pct)}% IN PROFIT · ROI ${p.cs_median_roi_pct>=0?'+':'−'}${Math.abs(p.cs_median_roi_pct).toFixed(0)}%`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
+        if(flFree(bx,B)){B.push(bx);shown=true;g._lt.textContent=tx;g._lr.setAttribute('x',(-w/2).toFixed(1));g._lr.setAttribute('width',w.toFixed(1));g._l.setAttribute('transform',`translate(0,${(-r-21).toFixed(1)})`)}}
+      B.push({x:v.q.X-r,y:v.q.Y-r,w:2*r,h:2*r});g._l.style.display=shown?'':'none';if(v.k===home)FL.csh=g}
+    if(FL.csh&&FL.csh.parentNode&&FL.csh!==FL.gcs.lastChild)FL.gcs.appendChild(FL.csh);
+  }
+  if(FL.csp)flHide(FL.csp,n);
+}
 const flYears=()=>`<div class="flx"><div class="flyr">${[2026,2027,2028,2029].map(y=>`<span style="--yc:${FLYC[y]};--yt:${FLYT[y]}">${y}</span>`).join('')}<em>DEMO</em></div></div>`;
 function flRows(P0,P,A,cnt){
   const R=[],rad=k=>k<2?'3 km':'1.5 km',gvr=P0.grav||P.grav?{id:'grav',on:!!(GV&&GV.want),lab:'Gravity mood, where money is moving across Dubai',ic:FLGVI,n:'Gravity · where money is moving',m:'all Dubai'}:null,ks=[...new Set([...(P0.care!=null&&P0.lit.size?[P0.care]:[]),...P0.order.filter(k=>typeof k==='number'),...[...P0.lit].sort((a,b)=>a-b)])];
@@ -920,6 +953,8 @@ function flRows(P0,P,A,cnt){
   if(P0.drive||P.drive)R.push({id:'drive',on:P.drive,lab:sch,ic:FLDI,n:sch,m:'10 min by car'});
   if(P0.blue||P.blue)R.push({id:'blue',on:P.blue,lab:'Blue Line and stations',ic:FLBI,n:'Blue Line, stations',m:S.t>=BLUE?'open':'2029'});
   if(P0.fwd||P.fwd)R.push({id:'fwd',on:P.fwd,lab:'Forward against its area, from the Atlas Engine',ic:FLFWI,n:'Forward vs its area',m:eng2On()?'12 months':ENG2.st===1?'loading':'engine',x:flFwLegend()});
+  // Customer Success: every lens can switch it on (island buildings on the film; with Gravity, Business Bay and JVC too)
+  R.push({id:'cs',on:P.cs,lab:'Customer Success, how buyers did, from the Atlas Engine',ic:FLCSI,n:'Customer Success',m:eng2On()?'deals in profit':ENG2.st===1?'loading':'engine',x:P.cs?flCsLegend():''});
   if(P0.sup)R.push({id:'sup',on:P.sup,lab:'New towers by handover year',n:'New towers by handover',m:'year',x:flYears()});
   if(P0.view||P.view)R.push({id:'view',on:P.view,lab:'Sight lines from 4503',ic:FLVI,n:'The view from 4503',m:'level 45'});
   const rest=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k));
@@ -950,10 +985,10 @@ function flWho(P0,A){
     {s:v('stay under 2 years','stays under 2 years'),m:v('stay 2 to 5 years','stays 2 to 5 years'),l:v('stay 5 years or more','stays 5 years or more')}[A.hz]].filter(Boolean);
   return `For ${who}${x.length?' who '+x.join(' and '):''}.`;
 }
-const FLCI={fwd:'<i class="cf"></i>',grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
+const FLCI={cs:'<i class="ccs"></i>',fwd:'<i class="cf"></i>',grav:'<i class="cg"></i>',walk:'<i class="cw"></i>',drive:'<i class="cd"></i>',blue:'<i class="cb"></i>',price:'<i class="cp"></i>',chg:'<i class="cc"><b>▼</b><b>▲</b></i>',yld:'<i class="cy"></i>',sup:'<i class="cs"></i>',view:'<i class="cv"></i>'};
 function flPhone(j){
   if(!FLREADY||!flStop(j))return '';
-  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity',fwd:'Forward'};
+  const P0=flPlan0(),P=flPlan(),A=V2.af||{},lab={walk:'Walk rings',price:'Price',chg:'Change',yld:'Yield',blue:'Blue Line',sup:'Handover',view:'View',grav:'Gravity',fwd:'Forward',cs:'Success'};
   const R=flRows(P0,P,A,null).filter(r=>r.id!=='rest').map(r=>({id:r.id,on:r.on,n:lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]),
     i:FLCI[r.id]||`<i class="cdt${r.id==='k0'?' o':''}" style="--c:${FLK[+r.id.slice(1)][1]}"></i>`}));
   [0,1,2,3,4,5].filter(k=>!P0.lit.has(k)).forEach(k=>R.push({id:'k'+k,on:P.lit.has(k),n:FLN[k],i:''}));
@@ -969,11 +1004,12 @@ function flToggle(id){
   const v=FL.ov&&FL.ov.k===P0.key&&FL.ov.v?Object.assign({},FL.ov.v):{};
   if(id==='rest'){const R=[0,1,2,3,4,5].filter(k=>!P0.lit.has(k)),on=R.every(k=>P.lit.has(k));R.forEach(k=>{v['k'+k]=!on})}
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
-  else if(['walk','drive','price','chg','yld','blue','sup','view','grav','fwd'].includes(id))v[id]=!P[id];
+  else if(['walk','drive','price','chg','yld','blue','sup','view','grav','fwd','cs'].includes(id))v[id]=!P[id];
+  if(id==='cs'&&!P.cs){eng2LoadX('bb');eng2LoadX('jvc')}   // the city map's dots need Business Bay and JVC
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full
-  FL.key='';flSync();
+  FL.key='';flSync();if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='cs'))flCardRender(false);
   const b=[...document.querySelectorAll(`[data-flsw="${id}"]`)].find(e=>e.offsetParent);if(b)b.focus();
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-flsw]');if(b&&FLREADY)flToggle(b.dataset.flsw)});
