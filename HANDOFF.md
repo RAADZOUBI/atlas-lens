@@ -658,7 +658,14 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
-**Latest (6 Dec): Engine v2 step 3 on `layers` (ceeccdf), not live.** Raed: "Go to 3".
+**Live (6 Dec, ~09:10): steps 1–3 are live at 6aab1f5** (Raed: "put alive"). Tested on the live URL, phone: no page errors.
+- Gotcha: the Replit server serves only index.html (its build fetches the page from GitHub main; any other path returns the
+  page). So `eng2Get` reads `data/engine/*` from raw.githubusercontent.com (main) when the site has no such file. Data files
+  must therefore be on GitHub main to work live.
+- Gotcha: raw.githubusercontent caches about 5 minutes. Publish right after a push can ship the old page: check the live page
+  for the new code (curl | grep) and republish if needed.
+
+**Step 3 (6 Dec), built on `layers` (ceeccdf).** Raed: "Go to 3".
 - Notes: each engine building card has a Note panel (the engine's `note_en` / `note_ar`), English or Arabic (IBM Plex Sans Arabic,
   right to left) with a Copy button; Home opens it first. The language switch works in place (`V2.nl`).
 - Business Bay (107 keys, 106 projects) and JVC (232) from `data/engine/business-bay-map.geojson` and `jvc-map.geojson`, loaded
