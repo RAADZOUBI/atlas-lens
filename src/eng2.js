@@ -2,7 +2,7 @@
 // Design brief for Engine v2 (Raed, 5 Dec 2026), step 1: Creek Island. One map file per area, one point per GPS building key
 // (data/engine/<area>-map.geojson, copied unchanged from the Atlas project). Every score keeps its confidence: 40% and over shown,
 // 20–40% "low confidence", under 20% "pending". The Lens never averages, re-scores or fills a gap.
-const ENG2={st:0,area:null,keys:[],by:{},proj:[],fields:{},atlas:null,err:''};
+const ENG2={st:0,area:null,keys:[],by:{},proj:[],fields:{},atlas:null,err:'',all:{}};
 const ENG2URL='data/engine/creek-island-map.geojson';
 // the 3D map's names, floors and heights for each key (Creek Island key table v3, 5 Dec 2026): the engine's names lag v3 in places
 // (Address Harbour Point's towers were swapped; "Unidentified low-rise" is The Bay). [name, project, kind, floors, height m]
@@ -65,7 +65,7 @@ function eng2Load(){
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],b=ENG2B[p.engine_building_key],tw=ENG2TW[p.engine_building_key]&&TWT.find(t=>t.id===ENG2TW[p.engine_building_key]);
       const [X,Y]=tw?xrS(tw.e,tw.n):xrS((c[0]-LON0)*MLON,(c[1]-LAT0)*MLAT);
       const k={key:p.engine_building_key,p,n:b?b[0]:p.name,proj:b?b[1]:null,kind:b?b[2]:'',fl:b?b[3]:null,h:b?b[4]:20,P:[X,Y],scored:p.market_atlas!=null||!!p.rating};
-      ENG2.keys.push(k);ENG2.by[k.key]=k}
+      ENG2.keys.push(k);ENG2.by[k.key]=k;ENG2.all[k.key]=k}
     // projects: the keys grouped by the 3D map's project (Dubai Creek Residences North and South are one DLD project, two on the map)
     const G={};for(const k of ENG2.keys){if(!k.proj||!k.scored)continue;(G[k.proj]=G[k.proj]||[]).push(k)}
     ENG2.proj=Object.entries(G).map(([n,K])=>{const p=K[0].p,tall=K.reduce((a,k)=>k.h>a.h?k:a,K[0]),pk=K.find(k=>k.p.basis==='project'),rs=K.map(k=>k.p.rating).filter(Boolean).sort((a,b)=>eng2Rk(a)-eng2Rk(b));
@@ -98,7 +98,7 @@ function eng2Of(field,proj){const P=ENG2.proj.filter(x=>x.p[field]!=null),me=P.f
 const ENG2N={market_atlas:'Market Atlas',asset:'Asset',pulse:'Pulse',alpha:'Alpha',gravity:'Gravity',forward_score:'Forward Score',rating:'Atlas Rating',timing:'Timing',risk:'Handover risk'};
 const ENG2TK={market_atlas:'market_atlas',asset:'asset',pulse:'pulse',alpha:'alpha',gravity:'gravity',forward_score:'forward',rating:'rating',timing:'timing',risk:'risk'};
 function eng2Why(key,f){
-  const id=`eng:${key}:${f}`;if(MET[id])return id;const k=ENG2.by[key];if(!k)return id;
+  const id=`eng:${key}:${f}`;if(MET[id])return id;const k=ENG2.all[key];if(!k)return id;const AT=k.area&&ENG2X[k.area]?ENG2X[k.area].atlas||{}:ENG2.atlas||{};
   MET[id]={t:`${ENG2N[f]||f} · ${esc(k.n)}`,g:'eng',p:`data to ${eng2Date()}`,
     v:()=>{const p=k.p,v=p[f];if(f==='rating')return v?`${v}${p.outlook?' · '+p.outlook.toLowerCase()+' outlook':''}`:'Not rated';
       if(f==='timing')return v?`${v} · ${p.timing_basis||''}`:'Pending';if(f==='risk')return v||'Pending';
@@ -109,13 +109,57 @@ function eng2Why(key,f){
       if(f==='rating')R.push(['Outlook',`${p.outlook||'—'}${p.outlook_change!=null?` · Market Atlas ${p.outlook_change>0?'+':'−'}${Math.abs(p.outlook_change).toFixed(2)} in 6 months`:''}`],['Capped by Risk',p.rating_capped?esc(String(p.rating_capped)):'no'],['On watch',p.rating_watch?esc(String(p.rating_watch)):'no']);
       if(f==='timing')R.push(['Learned or rule',p.timing_basis||'—'],['The old rule says',p.timing_rule||'—']);
       if(f==='risk')R.push(['Why',esc(p.risk_note||'—')]);
-      R.push(['Built from',k.p.basis==='project'?'the project (no flat sales under this building\'s name)':k.p.basis==='inherited'?'its developer or area (a new project, capped at 39%)':'its own building\'s sales']);
+      if(k.area==='dxf')R.push(['Built from','the engine\'s Dubai-wide Forward list (forward-scores-dubai.csv): no map position, Rating or value yet']);else R.push(['Built from',k.p.basis==='project'?'the project (no flat sales under this building\'s name)':k.p.basis==='inherited'?'its developer or area (a new project, capped at 39%)':'its own building\'s sales']);
       if(p.notes)R.push(['Notes',esc(p.notes)]);
-      R.push(['Signals and sources','to add · the engine\'s score inputs (health/creek-island/score_inputs.csv, in the engine zip)']);
+      R.push(['Signals and sources',`to add · the engine's score inputs (health/${{bb:'business-bay',jvc:'jvc',dxf:'dubai'}[k.area]||'creek-island'}/score_inputs.csv, in the engine zip)`]);
       if(T)R.push(['In its test',`${T[1]} · ${T[2]}`],['The test',`${T[0]} · ${T[3]}`]);
       R.push(['Data',`to ${eng2Date()} · engine ${esc(p.engine_version||'')}`],['Key',`<code>${esc(key)}</code>`]);return R},
-    h:esc((ENG2.fields[f]||'')+(f==='rating'||f==='market_atlas'?' '+(ENG2.atlas.disclaimer||''):'')),
+    h:esc((ENG2.fields[f]||'')+(f==='rating'||f==='market_atlas'?' '+(AT.disclaimer||''):'')),
     n:'The Lens shows the engine\'s numbers as they are: it does not average, re-score or fill a gap. 40% confidence and over: shown; 20–40%: low confidence; under 20%: pending.',
     s:['eng2','eng2h','eng2k']};
   return id;
+}
+
+// ---------- step 3: Business Bay and JVC (their map files load when their list opens), the Dubai-wide Forward list, the notes ----------
+// Neither area is in the Lens's film: their projects are lists with plan pictures from their GPS points, until the full 3D map arrives.
+const ENG2X={bb:{url:'data/engine/business-bay-map.geojson',nm:'Business Bay',st:0},jvc:{url:'data/engine/jvc-map.geojson',nm:'Jumeirah Village Circle',sn:'JVC',st:0}};
+function eng2LoadX(a){
+  const A=ENG2X[a];if(!A||A.st)return;A.st=1;
+  fetch(A.url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(g=>{
+    A.atlas=g.atlas||{};A.keys=[];if(!ENG2.fields||!Object.keys(ENG2.fields).length)ENG2.fields=g.fields||{};
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],k={key:p.engine_building_key,p,n:p.name||p.engine_building_key,ll:c,area:a,scored:p.market_atlas!=null||!!p.rating};
+      A.keys.push(k);ENG2.all[k.key]=k;x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])}
+    A.bb=[x0,x1,y0,y1];
+    // projects: the keys grouped by DLD project number (one key each, mostly)
+    const G={};for(const k of A.keys){if(!k.scored)continue;const id=String(k.p.dld_project_no||k.key);(G[id]=G[id]||[]).push(k)}
+    A.proj=Object.values(G).map(K=>{const p=K[0].p,pk=K.find(k=>k.p.basis==='project'),rs=K.map(k=>k.p.rating).filter(Boolean).sort((a,b)=>eng2Rk(a)-eng2Rk(b));
+      return {n:K.length===1?K[0].n:K[0].n.replace(/\s+(Tower|Building|Block)\s*\S*$/i,''),K,p,tall:K[0],best:rs[0]||null,worst:rs[rs.length-1]||null,cs:pk?pk.p.cs_successful_pct:K.length===1?K[0].p.cs_successful_pct:null,area:a}});
+    A.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);
+  }).catch(e=>{A.st=-1;A.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
+}
+// the Dubai-wide Forward list (forward-scores-dubai.csv): no coordinates yet, so a list to search, not a map
+const ENG2F={url:'data/engine/forward-scores-dubai.csv',st:0,rows:[]};
+function eng2Csv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'){row.push(f);R.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
+  if(f||row.length){row.push(f);R.push(row)}return R}
+function eng2LoadF(){
+  if(ENG2F.st)return;ENG2F.st=1;
+  fetch(ENG2F.url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{
+    const R=eng2Csv(t),H=R.shift(),num=new Set(['forward_score','forward_vs_area_pct','forward_low_pct','forward_high_pct','forward_conf_pct','area_trend_12m_pct','lookalike_vs_area_pct','lookalike_beat_area_pct','path_next_12m_pct','path_vs_usual_pts']);
+    const tc=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+    ENG2F.rows=R.filter(r=>r.length>=H.length-1).map(r=>{const o={};H.forEach((h,i)=>{const v=r[i]==null?'':r[i];o[h]=num.has(h)?(v===''?null:+v):v});o.pn=o.pn?String(Math.round(+o.pn)):'';o.area=tc(o.area_l||'');
+      o.timing=o.timing_learned||'';o.timing_basis='learned';return o}).sort((a,b)=>(b.forward_score??-1)-(a.forward_score??-1));
+    ENG2F.keys=ENG2F.rows.map((o,i)=>{const k={key:'DXF-'+(o.pn||i),p:o,n:o.name||('Project '+o.pn),area:'dxf'};ENG2.all[k.key]=k;return k});
+    ENG2F.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);
+  }).catch(e=>{ENG2F.st=-1;ENG2F.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
+}
+// a note in English and Arabic, with a copy button (brief: Home · Note; IBM Plex Sans Arabic, right to left)
+function eng2Note(p,AT){
+  if(!p||(!p.note_en&&!p.note_ar))return '<p class="e2s">No note for this key yet.</p>';
+  const ar=V2.nl==='ar',t=ar?(p.note_ar||''):(p.note_en||'');
+  return `<div class="e2nt" data-en="${esc(p.note_en||'')}" data-ar="${esc(p.note_ar||'')}"><div class="e2nl" role="group" aria-label="Language"><button type="button" data-e2nl="en" aria-pressed="${!ar}">English</button><button type="button" data-e2nl="ar" aria-pressed="${ar}" lang="ar">العربية</button>`+
+    `<button type="button" class="e2cp" data-e2cp="${ar?'ar':'en'}">Copy</button></div>`+
+    `<p class="e2tx"${ar?' lang="ar" dir="rtl"':''}>${esc(t)}</p><p class="e2d">Written by the Atlas Engine from its scores · data to ${eng2Date()}</p></div>`;
 }

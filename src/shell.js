@@ -694,7 +694,7 @@ const v2Dm=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return 4.2+
 const V2PJL={city:'Areas · Dubai',district:'Projects · Creek Island',project:'Buildings · Creek Waters',tower:'Homes · Creek Waters 2'};
 function v2PjItems(j){
   const g=v2G(j),A=[],P=engPeers(),tw=n=>{const p=P.find(q=>q.n===n),x=ciGet(n);return p&&x?{k:'v',P:p.p,h:x[3]*3.7}:null};
-  if(g==='city'){
+  if(g==='city'&&!V2.pja){
     const geo=FLREADY?flPx():null;
     for(const n of ['Creek Harbour',...Object.keys(FLPX)]){
       const e=n==='Creek Harbour'?[MKT.m_dch[0],MKT.m_dch[1],'']:FLPX[n];if(e[2]==='n')continue;
@@ -706,7 +706,32 @@ function v2PjItems(j){
         home:isl1,go:isl1?1:null,shot:gx?{k:'area',P:gx.P}:null,real:e[2]!=='d',d:gx?gx.d:9e9});
     }
     // Creek Harbour, the areas with market prices, then the nearest: twelve
-    const keep=[...A.filter(x=>x.real),...A.filter(x=>!x.real).sort((a,b)=>a.d-b.d)].slice(0,12);A.length=0;A.push(...keep);
+    const bbo=(A.find(x=>x.k==='a:Business Bay')||{}).shot;
+    const keep=[...A.filter(x=>x.real),...A.filter(x=>!x.real).sort((a,b)=>a.d-b.d)].slice(0,12).filter(x=>x.k!=='a:Business Bay');A.length=0;A.push(...keep);
+    // Business Bay and JVC: scored by the engine (step 3); their map files load with this list. No area score: the Lens does not average.
+    const bbp=FLPX['Business Bay'],bbc=MKT[bbp[1]][1];
+    for(const a of ['bb','jvc']){const X=ENG2X[a];eng2LoadX(a);
+      A.splice(a==='bb'?1:2,0,{k:'a:'+X.nm,n:X.sn||X.nm,sub:a==='bb'?`AED ${fmI(bbp[0])}/ft²${bbc!=null?` · ${bbc>0?'+':'−'}${Math.abs(bbc)}%`:''}`:'Al Barsha South Fourth (DLD)',
+        num:`<b class="v2pv">—</b><small>area score pending</small>`,note:X.st===2?`${X.proj.length} projects scored by the engine · no film map yet`:X.st===1?'loading the engine\'s data':X.st<0?'the engine\'s data could not load':'',
+        pja:a,real:true,shot:a==='bb'&&bbo?bbo:X.st===2?{k:'pts',a}:null})}
+    A.splice(3,0,{k:'a:dxf',n:'Dubai · Forward list',sub:'every project the engine scores for the next 12 months',num:`<b class="v2pv">${ENG2F.st===2?fmI(ENG2F.rows.length):'—'}</b><small>projects</small>`,
+      note:'a list to search: no map positions yet',pja:'dxf',real:true,shot:{k:'rng',lo:-8,ex:2,hi:9}});
+  }else if(g==='city'){
+    // inside Business Bay, JVC or the Dubai-wide list (V2.pja): rows are the engine's projects; tap one for its card
+    const a=V2.pja,F=V2.pjf||new Set(),q=(V2.pq||'').trim().toLowerCase();
+    if(a==='dxf'){if(ENG2F.st!==2)return A;
+      for(const k of ENG2F.keys){const p=k.p;if(F.has('buy')&&p.timing!=='Buy')continue;if(q&&!(`${p.name} ${p.area}`.toLowerCase().includes(q)))continue;
+        A.push({k:'f:'+k.key,n:k.n,sub:`<span class="e2a">${esc(p.area||'—')}</span>${eng2Tm(p)}`,note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
+          num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,sv:{fwd:p.forward_score,cf:p.forward_conf_pct},fw:k,
+          shot:{k:'rng',lo:p.forward_low_pct,ex:p.forward_vs_area_pct,hi:p.forward_high_pct}})}
+      return A}
+    const X=ENG2X[a];if(!X||X.st!==2)return A;
+    for(const pr of X.proj)for(const k of pr.K){const p=k.p;
+      if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(p.rating&&eng2Rk(p.rating)<=eng2Rk('BBB')))continue;if(q&&!k.n.toLowerCase().includes(q))continue;
+      A.push({k:'e:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}`,
+        note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}${pr.K.length>1?' · '+esc(pr.n):''}`,
+        num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
+        sv:{fwd:p.forward_score,rat:p.rating?-eng2Rk(p.rating):null,cs:p.cs_successful_pct},eng:k,shot:{k:'pts',a,key:k.key}})}
   }else if(g==='district'&&!V2.pjp){
     // Creek Island's projects from the engine: Forward Score, Timing, the Rating of its buildings (best–worst, as written), risk
     if(!eng2On())return A;
@@ -754,25 +779,41 @@ function eng2Deals(p){
   return `<div class="e2dl" role="img" aria-label="Deal ratings: ${G.map((g,i)=>g+' '+n[i]).join(', ')}">`+G.map((g,i)=>{const w=n[i]/t*100;x+=w;return w?`<i class="g${g}" style="width:${w.toFixed(2)}%" title="${g}: ${n[i]} deals"></i>`:''}).join('')+`</div>`+
     `<div class="e2dk">${G.map((g,i)=>`<span><i class="g${g}"></i>${g} ${n[i]}</span>`).join('')}</div>`;
 }
-function eng2Card(k){
-  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0),L=V2.lens||'value';
-  const pn=(id,t,line,body,open)=>`<details class="e2pn"${open?' open':''}><summary><span>${t}</span><em>${line}</em></summary><div class="e2pb">${body}</div></details>`;
-  // Forward: the score, what it means against its area, the likely range, confidence, the area's year and the reasons
-  const why=(p.forward_reasons||'').split(/;\s*/).filter(Boolean).slice(0,4);
-  const fwd=pn('fwd','Forward',`Forward ${n('forward_score')} · ${eng2Pt(p.forward_vs_area_pct)}`,
+const e2pn=(id,t,line,body,open)=>`<details class="e2pn"${open?' open':''}><summary><span>${t}</span><em>${line}</em></summary><div class="e2pb">${body}</div></details>`;
+const eng2AT=k=>(k&&k.area&&ENG2X[k.area]&&ENG2X[k.area].atlas)||ENG2.atlas||{};
+// Forward: the score, what it means against its area, the likely range, confidence, the area's year and the reasons
+function eng2FwdP(k,open){
+  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',why=(p.forward_reasons||'').split(/;\s*/).filter(Boolean).slice(0,4);
+  return e2pn('fwd','Forward',`Forward ${n('forward_score')} · ${eng2Pt(p.forward_vs_area_pct)}`,
     `<button type="button" class="e2f" ${W('forward_score')}><span>Forward Score <b>${n('forward_score')}</b> / 10</span><span>expected ${eng2Pt(p.forward_vs_area_pct)} vs its area over the next 12 months · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
     eng2Range(p.forward_low_pct,p.forward_vs_area_pct,p.forward_high_pct)+
     `<p class="e2s">Likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} against its area: in testing, the bands held 57% of the time. Its area's last 12 months: ${e2pc(p.area_trend_12m_pct)}. Not a price forecast.</p>`+
-    (why.length?`<ul class="e2ul">${why.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),L==='growth');
-  // look-alike projects and the usual path for its stage
-  const lk=(p.lookalike_projects||'').split(/;\s*/).filter(Boolean).map(s=>{const m=/^(.*) \((\d{4})\):\s*(.*)$/.exec(s);return m?{n:m[1],y:m[2],r:m[3]}:{n:s,y:'',r:''}});
-  const onMap=nm=>{const q=ENG2.proj.find(x=>x.n===nm||(CISN[x.n]||'')===nm||x.n.startsWith(nm));return q&&q.n!==k.proj?q.n:null};
+    (why.length?`<ul class="e2ul">${why.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),open);
+}
+// look-alike projects and the usual path for its stage (a look-alike on Creek Island opens in the list and on the map)
+function eng2LkaP(k,open){
+  const p=k.p,lk=(p.lookalike_projects||'').split(/;\s*/).filter(Boolean).map(s=>{const m=/^(.*) \((\d{4})\):\s*(.*)$/.exec(s);return m?{n:m[1],y:m[2],r:m[3]}:{n:s,y:'',r:''}});
+  const onMap=nm=>{if(k.area)return null;const q=ENG2.proj.find(x=>x.n===nm||(CISN[x.n]||'')===nm||x.n.startsWith(nm));return q&&q.n!==k.proj?q.n:null};
   const pv=p.path_vs_usual_pts;
-  const lka=pn('lka','Look-alikes and stage',p.lookalike_beat_area_pct!=null?`${Math.round(p.lookalike_beat_area_pct)}% of look-alikes beat their area`:'pending',
+  return e2pn('lka','Look-alikes and stage',p.lookalike_beat_area_pct!=null?`${Math.round(p.lookalike_beat_area_pct)}% of look-alikes beat their area`:'pending',
     `<p class="e2s"><b>Similar projects did ${eng2Pt(p.lookalike_vs_area_pct)} against their areas; ${p.lookalike_beat_area_pct!=null?Math.round(p.lookalike_beat_area_pct)+'%':'—'} beat their area.</b></p>`+
     (lk.length?`<div class="e2lk">${lk.map(x=>{const m=onMap(x.n),inner=`<span>${esc(x.n)}</span><small>${esc(x.y)}</small><b>${esc(x.r)}</b>`;return m?`<button type="button" class="e2lr" data-v2fw="${esc(m)}" title="Open it in the list and on the map">${inner}</button>`:`<div class="e2lr">${inner}</div>`}).join('')}</div>`:'')+
     `<p class="e2s"><span class="e2st">${esc(p.path_stage||'stage pending')}</span> usually ${eng2Pt(p.path_next_12m_pct)} against its area next year. `+
-    (pv!=null?`It is ${Math.abs(pv).toFixed(1)} pts ${pv<0?'behind':'ahead of'} the usual path for its stage${pv>0?'; ahead tends to lag next':''}.`:'')+`</p>`,L==='growth');
+    (pv!=null?`It is ${Math.abs(pv).toFixed(1)} pts ${pv<0?'behind':'ahead of'} the usual path for its stage${pv>0?'; ahead tends to lag next':''}.`:'')+`</p>`,open);
+}
+// the Dubai-wide list's card: Forward and look-alikes only (the engine's list has no Rating, value or map position yet)
+function eng2FwCard(k){
+  const p=k.p;
+  return `<div class="e2cd"><div class="e2hd"><button type="button" class="e2b" ${Mm(eng2Why(k.key,'forward_score'))}><b>${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'}</b><small>Forward · ${eng2Cf(p.forward_conf_pct||0)}</small></button>`+
+    `<span class="e2b">${eng2Tm(p)||'—'}<small>timing · learned</small></span><span class="e2b"><b class="sm">${esc(p.area||'—')}</b><small>its area · ${e2pc(p.area_trend_12m_pct)} in 12 months</small></span></div>`+
+    eng2FwdP(k,true)+eng2LkaP(k,false)+
+    `<p class="e2d">Atlas Engine Forward list · data to ${eng2Date()} · DLD project ${esc(p.pn||'—')}. Rating, value and deals come with the project's own map file.</p></div>`;
+}
+function eng2Card(k){
+  const p=k.p,W=f=>Mm(eng2Why(k.key,f)),n=f=>p[f]!=null?(+p[f]).toFixed(1):'pending',cf=f=>Math.round(p[f+'_conf_pct']||0),L=V2.lens||'value',pn=e2pn,AT=eng2AT(k);
+  const fwd=eng2FwdP(k,L==='growth'),lka=eng2LkaP(k,L==='growth');
+  // the engine's note, in English and Arabic (Home opens it first)
+  const note=p.note_en||p.note_ar?pn('note','Note','English · العربية · copy',eng2Note(p,AT),L==='home'):'';
   // value today and how buyers did here (Customer Success)
   const dl=p.cs_deals!=null?Math.round(p.cs_deals):null;
   const val=pn('val','Value and deals',dl!=null?`${Math.round(p.cs_successful_pct||0)}% of ${fmI(dl)} deals in profit`:'pending',
@@ -788,53 +829,61 @@ function eng2Card(k){
   const rat=pn('rat','Rating',p.rating?`${p.rating} · ${esc((p.outlook||'').toLowerCase())} outlook`:'not rated',
     `<div class="e2pt">${['asset','pulse','alpha','gravity'].map(f=>`<button type="button" class="e2p" ${W(f)}><span>${ENG2N[f]}</span><b>${n(f)}</b><small>${cf(f)}%${f==='pulse'&&p.pulse_zone?' · '+esc(p.pulse_zone):''}</small></button>`).join('')}</div>`+
     `<p class="e2s">Gravity has not yet passed its test: it counts 10% of Alpha. ${p.rating_capped?`Capped by Risk: ${esc(String(p.rating_capped))}. `:''}${p.rating_watch?`On watch: ${esc(String(p.rating_watch))}. `:''}`+
-    `In its test the Rating was below the bar (−0.148 against 0.1); A and above had the fewest falls (2 of 14, none over 5%).</p>`,L==='home');
+    `In its test the Rating was below the bar (−0.148 against 0.1); A and above had the fewest falls (2 of 14, none over 5%).</p>`,false);
   return `<div class="e2cd">`+
     `<div class="e2hd"><button type="button" class="e2b" ${W('rating')}>${eng2Badge(p)||'<span class="e2r nr">not rated</span>'}<small>${p.outlook?esc(p.outlook.toLowerCase())+' outlook':'rating'}</small></button>`+
     `<button type="button" class="e2b" ${W('market_atlas')}><b>${n('market_atlas')}</b><small>Market Atlas · ${eng2Cf(cf('market_atlas'))}</small></button>`+
     `<button type="button" class="e2b" ${W('timing')}>${eng2Tm(p)||'—'}<small>timing · ${esc(p.timing_basis||'')}</small></button></div>`+
     (p.risk&&p.risk!=='Low'?`<button type="button" class="e2w" ${W('risk')}>Handover risk ${esc(p.risk)} · ${esc(p.risk_note||'')}</button>`:'')+
-    (L==='value'?val+fwd+lka+rat:L==='home'?rat+fwd+lka+val:fwd+lka+val+rat)+
-    `<p class="e2d">Data to ${eng2Date()} · ${esc((ENG2.atlas||{}).disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
+    (L==='value'?val+fwd+lka+rat+note:L==='home'?note+rat+fwd+lka+val:fwd+lka+val+rat+note)+
+    `<p class="e2d">Data to ${eng2Date()} · ${esc(AT.disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
 }
 function v2Proj(j){
-  const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;
+  const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;if(v2G(base())!=='city')V2.pja=null;
+  const xa=g==='city'?V2.pja:null,XA=xa&&xa!=='dxf'?ENG2X[xa]:null,xst=xa==='dxf'?ENG2F.st:XA?XA.st:0;
   const A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
   const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
   if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
-  else if(projs||blds)A.sort((a,b)=>((sv(b)??-1e9)-(sv(a)??-1e9)));
+  else if(projs||blds||xa)A.sort((a,b)=>((sv(b)??-1e9)-(sv(a)??-1e9)));
   else A.sort((a,b)=>(!!a.demo-!!b.demo)||((b.v!=null?b.v:-1)-(a.v!=null?a.v:-1)));   // real first, then the DEMO ones
   const pr=blds&&eng2On()?ENG2.proj.find(x=>x.n===(V2.pjp||'Creek Waters 2')):null;
   const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters 2'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
   if(g==='district'&&V2.pjp)crumbs.push([9,CISN[V2.pjp]||V2.pjp]);
+  if(xa)crumbs.push([8,xa==='dxf'?'Forward list':XA.nm]);
   const cn=crumbs.length-1;
   const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n],q)=>q===cn?`<span aria-current="location">${esc(n)}</span>`:`<button type="button" data-v2pgo="${i}">${esc(n)}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
   V2.pshot={};
+  const tot=A.length,cap=xa?(V2.pjn||30):1e9;if(tot>cap){const s=A.findIndex(x=>x.k===V2.psel);A.length=cap;if(s>=cap)V2.psel=null}
   const li=A.map((x,i)=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,dv=x.demo&&!(A[i-1]||{}).demo&&i>0?'<li class="v2pd" aria-hidden="true">Scores DEMO until the engine scores them</li>':'',
       num=x.num||(unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
-        `<b class="v2pv">${x.v!=null?x.v.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':''}</small>`),dr=x.go!=null||x.pjp;
-    return dv+`<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}${x.pjp?` data-pjp="${esc(x.pjp)}"`:''}${x.eng?' aria-expanded="'+sel+'"':''}>`+
+        `<b class="v2pv">${x.v!=null?x.v.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':''}</small>`),dr=x.go!=null||x.pjp||x.pja;
+    return dv+`<li><button type="button" class="v2pi${x.home?' home':''}" data-v2pi="${esc(x.k)}" aria-pressed="${sel}"${x.go!=null?` data-go="${x.go}"`:''}${x.pjp?` data-pjp="${esc(x.pjp)}"`:''}${x.pja?` data-pja="${esc(x.pja)}"`:''}${x.eng||x.fw?' aria-expanded="'+sel+'"':''}>`+
       `<canvas class="v2ps" data-sk="${esc(x.k)}" width="128" height="96" aria-hidden="true"></canvas>`+
       `<span class="v2pn"><b>${esc(x.n)}</b><span class="sb">${x.sub}</span>${x.note?`<span class="nt">${x.note}</span>`:''}${sel&&x.more?`<span class="mo">${x.more}</span>`:''}</span>`+
-      `<span class="v2pr">${num}</span>${dr?'<i class="v2pa" aria-hidden="true">›</i>':''}</button>${sel&&x.eng?eng2Card(x.eng):''}</li>`}).join('');
+      `<span class="v2pr">${num}</span>${dr?'<i class="v2pa" aria-hidden="true">›</i>':''}</button>${sel&&x.eng?eng2Card(x.eng):sel&&x.fw?eng2FwCard(x.fw):''}</li>`}).join('')+
+    (tot>A.length?`<li><button type="button" class="v2pm" data-v2pm="1">Show ${Math.min(30,tot-A.length)} more · ${A.length} of ${fmI(tot)}</button></li>`:'');
   // sort and filter: the projects' list (brief: Forward, Rating, share of deals in profit; Timing = Buy, Rating BBB or better)
-  const ctl=projs&&eng2On()?`<div class="e2sf" role="group" aria-label="Sort and filter the projects"><span>Sort</span>`+
-    [['fwd','Forward'],['rat','Rating'],['cs','In profit']].map(([k,l])=>`<button type="button" data-v2ps="${k}" aria-pressed="${sk===k}">${l}</button>`).join('')+
-    `<span>Only</span>`+[['buy','Buy'],['bbb','BBB or better']].map(([k,l])=>`<button type="button" data-v2pf="${k}" aria-pressed="${!!(V2.pjf&&V2.pjf.has(k))}">${l}</button>`).join('')+`</div>`:'';
+  const SO=xa==='dxf'?[['fwd','Forward'],['cf','Confidence']]:[['fwd','Forward'],['rat','Rating'],['cs','In profit']],FO=xa==='dxf'?[['buy','Buy']]:[['buy','Buy'],['bbb','BBB or better']];
+  const ctl=(projs&&eng2On())||(xa&&xst===2)?`<div class="e2sf" role="group" aria-label="Sort and filter the projects"><span>Sort</span>`+
+    SO.map(([k,l])=>`<button type="button" data-v2ps="${k}" aria-pressed="${sk===k}">${l}</button>`).join('')+
+    `<span>Only</span>`+FO.map(([k,l])=>`<button type="button" data-v2pf="${k}" aria-pressed="${!!(V2.pjf&&V2.pjf.has(k))}">${l}</button>`).join('')+`</div>`+
+    (xa?`<label class="e2q"><span class="v2sr">Search</span><input type="search" data-v2pq="1" value="${esc(V2.pq||'')}" placeholder="${xa==='dxf'?'Search a project or an area':'Search a project'}" autocomplete="off" spellcheck="false"></label>`:''):'';
   // a project's own line above its buildings: Forward, Timing and Risk are the project's
   const ph=pr?`<div class="e2ph"><button type="button" class="e2f" ${Mm(eng2Why(pr.tall.key,'forward_score'))}><span>Forward <b>${pr.p.forward_score!=null?(+pr.p.forward_score).toFixed(1):'pending'}</b></span>`+
     `<span>${eng2Pt(pr.p.forward_vs_area_pct)} vs its area · ${eng2Cf(pr.p.forward_conf_pct||0)}</span></button>${eng2Tm(pr.p)}<span class="e2k${pr.p.risk&&pr.p.risk!=='Low'?' hi':''}">risk ${esc(pr.p.risk||'—')}</span></div>`:'';
-  const key=unit?'Price · lowest first':projs?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating · its best building',cs:'Share of deals in profit'}[sk]} · best first`:
+  const key=xa?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating',cs:'Share of deals in profit',cf:'Forward confidence'}[sk]||'Forward Score'} · best first · tap one for its card`:unit?'Price · lowest first':projs?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating · its best building',cs:'Share of deals in profit'}[sk]} · best first`:
     blds?'Market Atlas · each building, with its Rating and Timing · tap one for its card':'Atlas score · best first';
   const e2f=`Atlas Engine ${esc((ENG2.atlas||{}).engine_version||'')} · data to ${eng2Date()}. ${esc((ENG2.atlas||{}).disclaimer||'')}`;
-  const wait=(projs||blds)&&!eng2On()?`<p class="v2pk">${ENG2.st===1?'Loading the engine\'s data…':`The engine's data could not load${ENG2.err?' ('+esc(ENG2.err)+')':''}.`}</p>`:'';
-  const none=(projs||blds)&&eng2On()&&!A.length?`<p class="v2pk">No project matches${V2.pjf&&V2.pjf.size?': '+[...V2.pjf].map(f=>f==='buy'?'Timing Buy':'BBB or better').join(' and '):''}.</p>`:'';
-  const foot={city:'Creek Harbour: its projects are scored by the Atlas Engine; the area\'s own score waits for the engine\'s area summary. Other areas: score DEMO until the engine scores them. Prices: market data for Downtown, Business Bay and Al Jaddaf, the rest DEMO.',
+  const wait=xa&&xst!==2?`<p class="v2pk">${xst===1||!xst?'Loading the engine\'s data…':`The engine's data could not load${(xa==='dxf'?ENG2F:XA).err?' ('+esc((xa==='dxf'?ENG2F:XA).err)+')':''}.`}</p>`:(projs||blds)&&!eng2On()?`<p class="v2pk">${ENG2.st===1?'Loading the engine\'s data…':`The engine's data could not load${ENG2.err?' ('+esc(ENG2.err)+')':''}.`}</p>`:'';
+  const none=((projs||blds)&&eng2On()||xa&&xst===2)&&!A.length?`<p class="v2pk">No project matches${V2.pjf&&V2.pjf.size?': '+[...V2.pjf].map(f=>f==='buy'?'Timing Buy':'BBB or better').join(' and '):''}${xa&&V2.pq?`${V2.pjf&&V2.pjf.size?' and':':'} “${esc(V2.pq)}”`:''}.</p>`:'';
+  const foot={city:'Creek Harbour, Business Bay and JVC: their projects are scored by the Atlas Engine; an area\'s own score waits for the engine\'s area summary. The Forward list: every Dubai project the engine scores, to search. Other areas: score DEMO until the engine scores them. Prices: market data for Downtown, Business Bay and Al Jaddaf, the rest DEMO.',
     district:e2f+(projs?' In profit: the project\'s share of deals worth more today than they cost, where the engine gives it for the whole project.':''),project:e2f,
     tower:'Creek Waters 2, January–October 2026 registered sales by bedrooms (DLD-based medians). The engine prices buildings, not single homes, yet.'}[g]||
     '4503: the median of 5 three-bed sales in the tower. The others: the Lens\'s estimate, their size × the tower\'s median AED/ft² for the same bedrooms; the engine does not price single homes yet.';
-  const ttl=projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
-  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${foot}</p>`,'v2pj');
+  const xat=XA?XA.atlas||{}:{},xf=xa==='dxf'?`Atlas Engine Forward list · ${ENG2F.st===2?fmI(ENG2F.rows.length)+' Dubai projects · ':''}data to ${eng2Date()}. No map positions yet: the pictures show each project's likely range against its area, and Timing is the engine's learned one. Rating, value and deals come with each area's map file.`:
+    xa?`Atlas Engine ${esc(xat.engine_version||'')} · ${esc(XA.nm)} · data to ${eng2Date()}. ${esc(xat.disclaimer||'')} No film map here yet: each picture is the project's GPS point among the area's others.`:'';
+  const ttl=xa?(xa==='dxf'?'Forward · Dubai':`Projects · ${esc(XA.nm)}`):projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
+  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}
@@ -862,11 +911,33 @@ function v2PjShape(x,W,H,s){
   x.beginPath();s.P.forEach((p,i)=>{const X=ox+p[0]*sc,Y=oy-p[1]*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
   x.fillStyle='rgba(251,146,60,.22)';x.fill();x.strokeStyle='#fb923c';x.lineWidth=1.5;x.stroke();
 }
+// Business Bay and JVC have no film yet: the area's projects as GPS points, this one ringed (north up)
+function v2PjPts(x,W,H,s){
+  const X=ENG2X[s.a];if(!X||X.st!==2)return;const [a,b,c,d]=X.bb,mx=(a+b)/2,cl=Math.cos(((c+d)/2)*D2R),w=(b-a)*cl||1e-4,h=(d-c)||1e-4,sc=Math.min((W-12)/w,(H-12)/h);
+  const P=ll=>[W/2+(ll[0]-mx)*cl*sc,H/2-(ll[1]-(c+d)/2)*sc];
+  x.strokeStyle='rgba(110,210,255,.07)';x.lineWidth=1;for(let i=8;i<W;i+=12){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
+  x.fillStyle='rgba(160,190,210,.42)';for(const k of X.keys){const [u,v]=P(k.ll);x.fillRect(u-.9,v-.9,1.8,1.8)}
+  const k=s.key&&ENG2.all[s.key];if(!k)return;const [u,v]=P(k.ll);
+  x.fillStyle='#9ff0ff';x.beginPath();x.arc(u,v,2.6,0,7);x.fill();x.strokeStyle='#38e1ff';x.lineWidth=1.4;x.beginPath();x.arc(u,v,6.5,0,7);x.stroke();
+}
+// the Dubai-wide list: the likely range against its area (violet above, slate below), its expected mark, the area at zero
+function v2PjRng(x,W,H,s){
+  if(s.lo==null||s.hi==null){x.fillStyle='#7f93a6';x.font='500 8px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText('RANGE PENDING',W/2,H/2+3);return}
+  const m=Math.max(6,Math.abs(s.lo),Math.abs(s.hi))*1.1,X=v=>6+(v+m)/(2*m)*(W-12),y=H/2;
+  x.strokeStyle='rgba(160,190,210,.3)';x.lineWidth=1;x.beginPath();x.moveTo(4,y);x.lineTo(W-4,y);x.stroke();
+  const z=X(0);x.fillStyle='rgba(100,116,139,.5)';x.fillRect(X(s.lo),y-6,Math.max(0,Math.min(z,X(s.hi))-X(s.lo)),12);
+  x.fillStyle='rgba(167,139,250,.55)';x.fillRect(Math.max(z,X(s.lo)),y-6,Math.max(0,X(s.hi)-Math.max(z,X(s.lo))),12);
+  x.strokeStyle='#e8eef4';x.beginPath();x.moveTo(z,y-11);x.lineTo(z,y+11);x.stroke();
+  if(s.ex!=null){x.fillStyle='#f2fbff';x.fillRect(X(s.ex)-1.2,y-9,2.4,18)}
+  x.fillStyle='#9fb3c4';x.font='500 7.5px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText('AREA',z,y+19);
+}
 function v2PjShots(tries){
   const el=$('#v2R .v2pj');if(!el)return;const j=V2.j,v=V(active),still=!flying&&!scrubbing&&cur===j&&v.readyState>=2&&v.videoWidth>0;let wait=false;
   for(const cv of el.querySelectorAll('canvas[data-sk]')){const it=V2.pshot&&V2.pshot[cv.dataset.sk];if(!it)continue;
     const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=it.shot;x.setTransform(1,0,0,1,0,0);x.fillStyle='#07121d';x.fillRect(0,0,W,H);
     if(s&&s.k==='plan'){x.setTransform(2,0,0,2,0,0);v2PjPlan(x,W/2,H/2,s);continue}
+    if(s&&s.k==='pts'){x.setTransform(2,0,0,2,0,0);v2PjPts(x,W/2,H/2,s);continue}
+    if(s&&s.k==='rng'){x.setTransform(2,0,0,2,0,0);v2PjRng(x,W/2,H/2,s);continue}
     const cr=v2PjCrop(j,s);
     if(cr&&still){const vw=v.videoWidth,vh=v.videoHeight;try{x.drawImage(v,cr[0]*vw,cr[1]*vh,cr[2]*vw,cr[3]*vh,0,0,W,H)}catch(e){}continue}
     if(cr&&!still){wait=true;continue}
@@ -877,7 +948,7 @@ function v2PjShots(tries){
 // the place under the finger or the pointer, on the map: a ring and its stem for a tower, the outline for an area
 function v2PjMark(C){
   let g=V2.pmg;const it=v2On()&&v2RP()==='proj'&&V2.pshot&&(V2.pshot[V2.phov]||V2.pshot[V2.psel]),s=it&&it.shot;
-  if(!s||s.k==='plan'){if(g)g.style.display='none';return}
+  if(!s||s.k==='plan'||s.k==='pts'||s.k==='rng'){if(g)g.style.display='none';return}
   if(!g){const host=$('#grings');if(!host)return;g=V2.pmg=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','v2pmk');
     g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/><text class="tx"></text>';host.parentNode.appendChild(g)}
   const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3],tx=g.children[4];
@@ -1332,12 +1403,22 @@ document.addEventListener('click',e=>{
   if(el=c('.v2fb')){v2Fold(el.closest('.v2c'));return}
   // Projects: the switch, the path back up, a card (one level down where the lens has it, else the place marked on the map)
   if(el=c('[data-v2rp]')){V2.rp=el.dataset.v2rp;try{localStorage.setItem(V2RPK,V2.rp)}catch(x){}V2.psel=V2.phov=null;v2Render(shownL<0?cur:shownL,false);dirty=true;return}
-  if(el=c('[data-v2pgo]')){const t=+el.dataset.v2pgo;V2.psel=null;V2.pjp=null;if(t===cur&&!flying)v2Render(shownL<0?cur:shownL,false);else{stopTour();go(t)}dirty=true;return}
+  if(el=c('[data-v2pm]')){V2.pjn=(V2.pjn||30)+30;v2Render(shownL<0?cur:shownL,false);return}
+  if(el=c('[data-e2nl]')){const w=el.closest('.e2nt'),ar=el.dataset.e2nl==='ar';V2.nl=ar?'ar':'en';if(!w)return;const t=w.querySelector('.e2tx'),cp=w.querySelector('[data-e2cp]');
+    t.textContent=(ar?w.dataset.ar:w.dataset.en)||'';if(ar){t.lang='ar';t.dir='rtl'}else{t.removeAttribute('lang');t.removeAttribute('dir')}
+    for(const b of w.querySelectorAll('[data-e2nl]'))b.setAttribute('aria-pressed',String(b===el));if(cp)cp.dataset.e2cp=V2.nl;return}
+  if(el=c('[data-e2cp]')){const w=el.closest('.e2nt'),t=w?(el.dataset.e2cp==='ar'?w.dataset.ar:w.dataset.en)||'':'';
+    const ok=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy'},1600)},old=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();
+      try{document.execCommand('copy');ok()}catch(x){el.textContent='Select the text'}a.remove()};
+    try{navigator.clipboard.writeText(t).then(ok,old)}catch(x){old()}return}
+  if(el=c('[data-v2pgo]')){const t=+el.dataset.v2pgo;V2.psel=null;V2.pjp=null;V2.pja=null;if(V2.pjs==='cf')V2.pjs='fwd';if(t===cur&&!flying)v2Render(shownL<0?cur:shownL,false);else{stopTour();go(t)}dirty=true;return}
   if(el=c('[data-v2fw]')){V2.rp='proj';try{localStorage.setItem(V2RPK,'proj')}catch(x){}V2.pjp=el.dataset.v2fw;V2.psel=null;V2.phov=null;
     if(v2G(cur)!=='district'){stopTour();go(1)}else v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj');if(h&&isPhone())h.scrollIntoView({block:'start',behavior:'smooth'});dirty=true;return}
   if(el=c('[data-v2ps]')){V2.pjs=el.dataset.v2ps;v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pf]')){const f=el.dataset.v2pf,F=V2.pjf=V2.pjf||new Set();F.has(f)?F.delete(f):F.add(f);v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-v2pi]')){const k=el.dataset.v2pi;
+    if(el.dataset.pja){const a=el.dataset.pja;V2.pja=a;if(a==='dxf'?V2.pjs==='rat'||V2.pjs==='cs':V2.pjs==='cf')V2.pjs='fwd';V2.psel=null;V2.phov=null;V2.pq='';V2.pjn=30;if(a==='dxf')eng2LoadF();else eng2LoadX(a);
+      v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj .v2pp');if(h)h.scrollIntoView({block:'nearest'});return}
     if(el.dataset.pjp){V2.pjp=el.dataset.pjp;V2.psel=null;V2.phov=null;v2Render(shownL<0?cur:shownL,false);const h=document.querySelector('#v2R .v2pj .v2pp');if(h)h.scrollIntoView({block:'nearest'})}
     else if(el.dataset.go!=null){V2.psel=null;V2.pjp=null;stopTour();go(+el.dataset.go)}
     else{V2.psel=V2.psel===k?null:k;v2Render(shownL<0?cur:shownL,false);const b=[...document.querySelectorAll('#v2R [data-v2pi]')].find(x=>x.dataset.v2pi===k);if(b)b.focus({preventScroll:true})}
@@ -1361,6 +1442,10 @@ document.addEventListener('click',e=>{
   if(el=c('[data-v2act]')){const a=el.dataset.v2act;v2Menu(a==='match'?'au':'',el);if(a==='tour')tour();return}
   if(V2.menu&&(!c('#v2pm,#v2aum')||c('[data-i],[data-pre]')))v2Menu('');
 });
+// the area lists' search box: the list re-renders as you type; the box keeps its focus and caret
+addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-v2pq]'))return;
+  V2.pq=t.value;V2.pjn=30;V2.psel=null;const a=t.selectionStart,b=t.selectionEnd;v2Render(shownL<0?cur:shownL,false);
+  const q=document.querySelector('#v2R [data-v2pq]');if(q&&q!==document.activeElement){q.focus({preventScroll:true});try{q.setSelectionRange(a,b)}catch(x){}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#v2hi')){e.stopImmediatePropagation();v2Hi(false);return}if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');const a=k==='au'&&V2.qa&&V2.qa.getClientRects().length?V2.qa:$(k==='pl'?'#v2pl':'#v2au');a.focus()}},true);
 v2Init();
 if(LK2)v2HiWait();
