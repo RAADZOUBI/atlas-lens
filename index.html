@@ -9974,7 +9974,9 @@ function eng2Range(lo,ex,hi){
   return `<svg class="e2rg" viewBox="0 0 ${W} 34" role="img" aria-label="Likely range ${eng2Pt(lo)} to ${eng2Pt(hi)} against its area, expected ${eng2Pt(ex)}">`+
     `<line class="ax" x1="0" y1="14" x2="${W}" y2="14"/><rect class="bd" x="${x(lo)}" y="8" width="${(x(hi)-x(lo)).toFixed(1)}" height="12"/>`+
     `<line class="z" x1="${x(0)}" y1="3" x2="${x(0)}" y2="25"/>${ex!=null?`<rect class="ex" x="${(x(ex)-1.5).toFixed(1)}" y="5" width="3" height="18"/>`:''}`+
-    `<text x="${x(lo)}" y="33" text-anchor="middle">${eng2Pt(lo)}</text><text x="${x(hi)}" y="33" text-anchor="middle">${eng2Pt(hi)}</text><text class="zt" x="${x(0)}" y="33" text-anchor="middle">area</text></svg>`;
+    // labels: kept inside the picture; 'area' only where it does not sit on an end's number
+    `${[lo,hi].map(v=>{const X=+x(v),a=X<34?'start':X>W-34?'end':'middle';return `<text x="${X}" y="33" text-anchor="${a}">${eng2Pt(v)}</text>`}).join('')}`+
+    `${Math.min(Math.abs(x(lo)-x(0)),Math.abs(x(hi)-x(0)))>40?`<text class="zt" x="${x(0)}" y="33" text-anchor="middle">area</text>`:''}</svg>`;
 }
 function eng2Deals(p){
   const G=['A','B','C','D','E'],n=G.map(g=>p['cs_rating_'+g]||0),t=n.reduce((a,b)=>a+b,0);if(!t)return '';let x=0;
@@ -10006,7 +10008,7 @@ function eng2LkaP(k,open){
 // the Dubai-wide list's card: Forward and look-alikes only (the engine's list has no Rating, value or map position yet)
 function eng2FwCard(k){
   const p=k.p;
-  return `<div class="e2cd"><div class="e2hd"><button type="button" class="e2b" ${Mm(eng2Why(k.key,'forward_score'))}><b>${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'}</b><small>Forward · ${eng2Cf(p.forward_conf_pct||0)}</small></button>`+
+  return `<div class="e2cd"><div class="e2hd"><button type="button" class="e2b" ${Mm(eng2Why(k.key,'forward_score'))}><b>${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'}</b><small>Forward · ${Math.round(p.forward_conf_pct||0)}% conf.</small></button>`+
     `<span class="e2b">${eng2Tm(p)||'—'}<small>timing · learned</small></span><span class="e2b"><b class="sm">${esc(p.area||'—')}</b><small>its area · ${e2pc(p.area_trend_12m_pct)} in 12 months</small></span></div>`+
     eng2FwdP(k,true)+eng2LkaP(k,false)+
     `<p class="e2d">Atlas Engine Forward list · data to ${eng2Date()} · DLD project ${esc(p.pn||'—')}. Rating, value and deals come with the project's own map file.</p></div>`;
