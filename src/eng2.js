@@ -4,6 +4,13 @@
 // 20–40% "low confidence", under 20% "pending". The Lens never averages, re-scores or fills a gap.
 const ENG2={st:0,area:null,keys:[],by:{},proj:[],fields:{},atlas:null,err:'',all:{}};
 const ENG2URL='data/engine/creek-island-map.geojson';
+// the live server (Replit) serves only the page, so the engine's files come from the repo on GitHub when the site has none
+// (a missing file there comes back as the page itself: text/html)
+const ENG2GH='https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/main/';
+function eng2Get(u,txt){
+  const one=x=>fetch(x).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);if((r.headers.get('content-type')||'').includes('text/html'))throw new Error('not on this site');return txt?r.text():r.json()});
+  return one(u).catch(()=>one(ENG2GH+u));
+}
 // the 3D map's names, floors and heights for each key (Creek Island key table v3, 5 Dec 2026): the engine's names lag v3 in places
 // (Address Harbour Point's towers were swapped; "Unidentified low-rise" is The Bay). [name, project, kind, floors, height m]
 const ENG2B={
@@ -60,7 +67,7 @@ const eng2On=()=>ENG2.st===2;
 function eng2S(v,c){c=c==null?0:Math.round(c);return {v:v!=null&&c>=20?v:null,v0:v,conf:c,n:null,N:null,sig:[],eng:1}}
 function eng2Load(){
   if(ENG2.st)return;ENG2.st=1;
-  fetch(ENG2URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(g=>{
+  eng2Get(ENG2URL).then(g=>{
     ENG2.atlas=g.atlas||{};ENG2.fields=g.fields||{};
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],b=ENG2B[p.engine_building_key],tw=ENG2TW[p.engine_building_key]&&TWT.find(t=>t.id===ENG2TW[p.engine_building_key]);
       const [X,Y]=tw?xrS(tw.e,tw.n):xrS((c[0]-LON0)*MLON,(c[1]-LAT0)*MLAT);
@@ -125,7 +132,7 @@ function eng2Why(key,f){
 const ENG2X={bb:{url:'data/engine/business-bay-map.geojson',nm:'Business Bay',st:0},jvc:{url:'data/engine/jvc-map.geojson',nm:'Jumeirah Village Circle',sn:'JVC',st:0}};
 function eng2LoadX(a){
   const A=ENG2X[a];if(!A||A.st)return;A.st=1;
-  fetch(A.url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(g=>{
+  eng2Get(A.url).then(g=>{
     A.atlas=g.atlas||{};A.keys=[];if(!ENG2.fields||!Object.keys(ENG2.fields).length)ENG2.fields=g.fields||{};
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],k={key:p.engine_building_key,p,n:p.name||p.engine_building_key,ll:c,area:a,scored:p.market_atlas!=null||!!p.rating};
@@ -146,7 +153,7 @@ function eng2Csv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i+
   if(f||row.length){row.push(f);R.push(row)}return R}
 function eng2LoadF(){
   if(ENG2F.st)return;ENG2F.st=1;
-  fetch(ENG2F.url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>{
+  eng2Get(ENG2F.url,true).then(t=>{
     const R=eng2Csv(t),H=R.shift(),num=new Set(['forward_score','forward_vs_area_pct','forward_low_pct','forward_high_pct','forward_conf_pct','area_trend_12m_pct','lookalike_vs_area_pct','lookalike_beat_area_pct','path_next_12m_pct','path_vs_usual_pts']);
     const tc=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
     ENG2F.rows=R.filter(r=>r.length>=H.length-1).map(r=>{const o={};H.forEach((h,i)=>{const v=r[i]==null?'':r[i];o[h]=num.has(h)?(v===''?null:+v):v});o.pn=o.pn?String(Math.round(+o.pn)):'';o.area=tc(o.area_l||'');
