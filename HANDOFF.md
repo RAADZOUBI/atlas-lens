@@ -658,6 +658,18 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Gravity card and Customer Success layer (6 Dec), on `layers` (42bb485), not live.** Raed: "more numbers and gravity value big, the
+full engine details, and where is the customer success engine layer"; answers: Gravity score big, CS on film + city map.
+- gdxCard (2026): engine district gravity big (g2, "legacy evidence"); six tiles (share change, deals 2026/2025, AED/m², price change,
+  probability); deals a year bars and median AED/m² against Dubai's (DXB dl/py, PY); rank among districts adding deals; permanence (pi),
+  formation windows (fw); `gdxEng(d)`: the engine v2 Forward list for that DLD area (area_l matches all 59 areas), Timing counts, top 5,
+  "ALL n IN THE FORWARD LIST" (data-gxfw → Projects · Forward · Dubai, searched); Customer Success for Al Khairan First, Business Bay,
+  Al Barsha South Fourth (most and fewest in profit, 30+ deals) with a switch for the layer.
+- Customer Success layer: `P.cs` row in every lens (chip "Success" on phone); `flDrawCs` island buildings at their roofs (colour = in
+  profit, size = deals, ring = grades A–E, labels for 4503's tower and two best); in Gravity, `csAll()` dots for island + Business Bay + JVC
+  on the city map (`GDX.csp`, `gdxCsHit`); tap → `csCard(k)` (eng2.js). Switching it on loads the Business Bay and JVC map files.
+- Test: tools/test/tgx.js (desk and phone), no page errors. Phone: tapping a film dot in the island cluster is hard (small, packed).
+
 **Photos (6 Dec): live at 4535286** (Raed: "yes"), tested on the live site, phone, no page errors. Raed: projects and buildings from the project PDFs on Drive, areas by AI.
 - `data/photos/` (155 jpgs, 2.6 MB) + `index.json` {areas, ci, bb, jvc}; `phoLoad`/`phoImg` in eng2.js (GitHub fallback like
   the engine data); rows get `x.ph` in `v2PjPho`; drawn in `v2PjShots`; AI pictures carry an "AI" tag; footnote credits them.
