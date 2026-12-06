@@ -914,7 +914,7 @@ const flCsLegend=()=>`<div class="flx"><div class="flfk"><span><i style="backgro
   `<small>Share of each building's DLD deals worth more today than they cost; size: deals; the ring: deal grades A (ember) to E (slate). With Gravity on, Business Bay and JVC show on the city map too. Atlas Engine · data to ${eng2Date()}. Tap a dot for the full card.</small></div>`;
 function flCsEl(){
   const g=flSv('g',{class:'flcs'}),r=flSv('g',{class:'rg'}),d=flSv('circle',{class:'d'}),l=flSv('g',{class:'lb'}),lr=flSv('rect',{class:'lr',height:18,y:-9}),lt=flSv('text',{class:'lt',y:4,'text-anchor':'middle'});
-  l.append(lr,lt);g.append(r,d,l);Object.assign(g,{_r:r,_d:d,_l:l,_lr:lr,_lt:lt});FL.gcs.appendChild(g);return g;
+  l.append(lr,lt);g.append(r,d,l);Object.assign(g,{_r:r,_c:d,_l:l,_lr:lr,_lt:lt});FL.gcs.appendChild(g);return g;
 }
 function flCsRing(g,R,p){   // the grades as arcs round the dot
   const G=CSG.map(x=>p['cs_rating_'+x]||0),t=G.reduce((a,b)=>a+b,0),key=R.toFixed(1)+'|'+G.join(',');if(g._rk===key)return;g._rk=key;g._r.innerHTML='';if(!t)return;
@@ -930,7 +930,7 @@ function flDrawCs(C,P,B,j){
     for(const v of V.sort((a,b)=>(b.k===home)-(a.k===home)||b.k.p.cs_deals-a.k.p.cs_deals)){
       const p=v.k.p,c=CSC(p.cs_successful_pct),r=clamp(3+Math.sqrt(p.cs_deals)*.32,4,11)*(ph?.6:1);
       const g=FL.csp[n]||(FL.csp[n]=flCsEl());n++;flShowEl(g);g.setAttribute('transform',`translate(${v.q.X.toFixed(1)},${v.q.Y.toFixed(1)})`);g.classList.toggle('home',v.k===home);
-      g._d.setAttribute('r',r.toFixed(1));g._d.style.fill=c;flCsRing(g,r+3,p);
+      g._c.setAttribute('r',r.toFixed(1));g._c.style.fill=c;flCsRing(g,r+3,p);
       flTapAttr(g,{t:'cs',k:v.k},`Customer Success: ${v.k.n}, ${Math.round(p.cs_successful_pct)}% of deals in profit`);
       let shown=false;
       if(lab.has(v.k)){const tx=`${v.k.n.toUpperCase()} · ${Math.round(p.cs_successful_pct)}% IN PROFIT · ROI ${p.cs_median_roi_pct>=0?'+':'−'}${Math.abs(p.cs_median_roi_pct).toFixed(0)}%`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};

@@ -22,7 +22,7 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
   await pg.goto('http://lens.local/index.html?lens=growth#creek-harbour');
   await pg.waitForFunction("document.querySelector('#load').hidden",null,{timeout:150000});
   await pg.waitForTimeout(3500);if(await pg.locator('#v2hi').count())await pg.locator('#v2hi .v2hif [data-v2hi="x"]').click().catch(()=>{});
-  await pg.locator('[data-v2mood="gravity"]').first().click();
+  await pg.locator('[data-v2mood="gravity"]:visible').first().click();
   await pg.waitForFunction(()=>{const g=__lens.gdx();return g.ph==='on'&&g.st===2&&g.M>=1},null,{timeout:60000}).catch(()=>console.log('gravity not on'));
   await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{const b=document.createElement('button');b.dataset.gdxd='Madinat Al Mataar';document.body.appendChild(b);b.click();b.remove()});
@@ -43,7 +43,7 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
   console.log(T(),'tap',xy);
   if(xy){const r=await pg.evaluate(()=>{const c=document.getElementById('gdxc');const b=c.getBoundingClientRect();return [b.left,b.top]});await pg.mouse.click(r[0]+xy[0],r[1]+xy[1]);await pg.waitForTimeout(1200);console.log(T(),'cs card',await card());await shot('d_cs_card')}
   // back to the film at Creek Harbour with the layer on
-  await pg.locator('[data-v2mood="real"]').first().click();await pg.waitForTimeout(6000);
+  await pg.locator('[data-v2mood="real"]:visible').first().click();await pg.waitForTimeout(6000);
   await pg.evaluate(()=>{const c=document.querySelector('#flcard .fcx');if(c)c.click()});
   await pg.waitForFunction(()=>__lens.cur===1&&!__lens.flying,null,{timeout:40000}).catch(()=>console.log('not at 1, cur',''));
   await pg.waitForTimeout(2500);console.log(T(),'film dots',await pg.evaluate(()=>[...document.querySelectorAll('#gflt .flcs')].filter(e=>e.style.display!=='none').length));await shot('e_cs_film');
