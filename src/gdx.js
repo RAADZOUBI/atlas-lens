@@ -492,4 +492,5 @@ if(window.__lens){
       unplaced:DXB.d.filter(r=>!(GDX.geo&&GDX.geo.dist&&GDX.geo.dist[r[0]]&&GDX.geo.dist[r[0]].c)).map(r=>r[0])}};
   window.__lens.gdxView=o=>{if(GV.ph!=='on')return false;GV.tw=null;gvSet(o.s?gvAt(o.e,o.n,gvFoc()/(o.s*SCL)):Object.assign({e:GV.e,n:GV.n,d:GV.d},o));return true};
   window.__lens.gdxXY=(e,n)=>[gdxX(e),gdxY(n)];
+  window.__lens.csp=()=>(GDX.csp||[]).map(q=>[+q.X.toFixed(1),+q.Y.toFixed(1),q.k.area||'isl',q.k.n]);
 }
