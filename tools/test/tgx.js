@@ -31,7 +31,8 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
   await pg.locator('#flcard .gxe').scrollIntoViewIfNeeded().catch(()=>{});await pg.waitForTimeout(600);await shot('b_card_engine');
   // Business Bay's card: its Customer Success list, then the layer on
   await pg.evaluate(()=>{const b=document.createElement('button');b.dataset.gdxd='Business Bay';document.body.appendChild(b);b.click();b.remove()});
-  await pg.waitForTimeout(4000);console.log(T(),'bb card',(await card()).slice(-600));
+  await pg.waitForTimeout(4000);console.log(T(),'bb card cs',await pg.evaluate(()=>{const e=document.querySelector('#flcard .gxe');return e?e.textContent.replace(/\s+/g,' ').slice(0,700):'none'}));
+  await pg.locator('#flcard .gxe .gxh').nth(1).scrollIntoViewIfNeeded().catch(()=>{});await pg.waitForTimeout(500);await shot('b2_bb_cs');
   await pg.locator('#flcard [data-flsw="cs"]').click().catch(e=>console.log('no cs button',String(e).slice(0,80)));
   await pg.waitForTimeout(3000);
   const MLON=111320*Math.cos(25.20985*Math.PI/180),MLAT=110540,E=(55.272-55.34825)*MLON,N=(25.1855-25.20985)*MLAT;
