@@ -658,6 +658,13 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Latest (6 Dec, 08:10): Value map on the engine, on `layers` (0da2911+), not live.** Raed asked for a recommendation; the two
+Creek Island price sources differ little (median 1.8%, 20 of 22 projects within 5%, max 6.2% Address Harbour Point), so: the
+engine's value today on the map, the fact sheets as the second source. `flTwr` now prices each island dot with the main tower's
+`cs_value_now_aed_sqm` ÷ 10.764 (colour against Creek Harbour as before); a ring = deals in profit, a tick under the dot = recent
+buyers vs value (slate under, ember over); the dot's card shows the engine first, each building's value, then the fact sheet's
+Jan–Oct 2026 median with the gap and its bedrooms. Still open: fresher DLD sales in the engine (its data stop at 20 May 2026).
+
 **Latest (6 Dec, 00:15): Engine v2, step 2 (Growth and Value), on `layers` (48e5455 → dc031a3+), not live.** Raed: "Step 2 first".
 Growth: `flDrawFw` (filters.js) draws Forward vs its area at each island project's tallest building (violet above, slate below,
 pale near zero; size = cs_recent_sales_6m; dashed edge under 40% confidence; Timing chip where it has room, the phone shows 4503's

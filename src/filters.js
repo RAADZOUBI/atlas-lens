@@ -782,7 +782,7 @@ function flCardHTML(d){
       const body=flKv('Recent buyers vs value',`${e2pc(p.cs_recent_paid_vs_fair_pct)} · ${Math.round(p.cs_recent_under_fair_pct||0)}% of ${Math.round(p.cs_recent_sales_6m||0)} paid under`)+
         flKv('Deals in profit',`${Math.round(p.cs_successful_pct||0)}% of ${fmI(p.cs_deals||0)}`)+flKv('Median ROI',`${e2pc(p.cs_median_roi_pct)} · ${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''}`)+
         x.e.pj.K.filter(k=>k.p.cs_value_now_aed_sqm!=null).map(k=>flKv(esc(k.n),`AED ${fmI(Math.round(k.p.cs_value_now_aed_sqm/10.764))}/ft² · ${Math.round(k.p.cs_value_conf_pct||0)}%`)).join('')+
-        flKv('Second source · fact sheet',`AED ${fmI(x.fsp)}/ft² · ${x.s} sales, Jan–Oct 2026 · ${gp>=0?'+':'−'}${Math.abs(gp).toFixed(1)}%`)+fsb;
+        flKv('Fact sheet',`AED ${fmI(x.fsp)}/ft² · ${gp>=0?'+':'−'}${Math.abs(gp).toFixed(1)}% · Jan–Oct 2026`)+fsb;
       return flShell(c,kind,x.n,flGlyphTower(c),flBig(fmI(x.pr),'AED/FT² · VALUE TODAY',`Atlas Engine · data to ${eng2Date()} · ${Math.round(p.cs_value_conf_pct||0)}% confidence`,c)+bar,body,
         flNote(`Value today: the Atlas Engine's fair value for ${esc(x.e.k.n)}, from sales to ${eng2Date()}; on Creek Island it lands within 6.4% of the next real sale (median). The ring on the map: deals in profit; the tick under the dot: what recent buyers paid against this value. Second source: the project's fact sheet, January–October 2026 registered sales (newer, one median for the project).`)+
         `<div class="fbr"><a class="fbt" href="${CI.fs+x.fs}" target="_blank" rel="noopener">FACT SHEET</a></div>`)}
