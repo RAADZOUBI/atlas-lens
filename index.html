@@ -1793,6 +1793,9 @@ body.lk2{--fl:352px;--fr:372px}
 .lk2:not(.xr) .mk.on:not(.e) .rt::before{content:"";position:absolute;inset:-12px}
 /* island towers (filters.js flDrawTw): a dot per project at its towers, coloured against Creek Harbour; chips on dark glass */
 #gflt .flci{--vc:#c7d6e2;pointer-events:auto;cursor:pointer}
+/* Engine v2 · Value: deals in profit (the ring) and recent buyers against value (the tick: slate under, ember over) */
+#gflt .flci .pf{fill:none;stroke:var(--vc);stroke-width:2;stroke-opacity:.85;stroke-linecap:butt}
+#gflt .flci .pv{fill:none;stroke-width:2;stroke-linecap:round}#gflt .flci .pv.u{stroke:#a2b0c2}#gflt .flci .pv.o{stroke:#fb923c}
 #gflt .flci .ht{fill:transparent}
 #gflt .flci .d{fill:var(--vc);stroke:#06101c;stroke-width:1.5px}
 #gflt .flci .hm{display:none;fill:none;stroke:#f5b83d;stroke-width:1.8px}#gflt .flci.home .hm{display:inline}
@@ -10841,17 +10844,21 @@ function flDrawPx(C,P,B,fl,j){
 // island towers (Raed, 4 Dec: real data): every island project at its towers, coloured like the districts against Creek Harbour and
 // sized by its January–October 2026 sales; chips for 4503's tower and the dearest and the cheapest in view (all of them close in, or
 // when Price has just been switched on); a tap opens the project's sales by bedroom
+// Engine v2 (Raed, 6 Dec: the engine's prices on the map, the fact sheets as the second source): each dot's price is the Atlas
+// Engine's value today for the project's main tower (data to 20 May 2026); the fact sheet's January–October 2026 median goes in its card
 function flTwr(){
-  if(FL.tw)return FL.tw;
+  if(FL.tw&&FL.twk===ENG2.st)return FL.tw;FL.twk=ENG2.st;
   // Creek Waters 1 and 2 stand where the lens's own towers stand (the film and the 3D model); the register traced them off a render
-  FL.tw=CI.p.map(x=>{const tw=TWT.find(t=>t.name===x[0]),[X,Y]=tw?xrS(tw.e,tw.n):xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr:x[5],b:x[6],fs:x[7],st:x[8],cls:flVcl(x[5]),home:x[0]==='Creek Waters 2'}});
+  FL.tw=CI.p.map(x=>{const tw=TWT.find(t=>t.name===x[0]),[X,Y]=tw?xrS(tw.e,tw.n):xrS((x[2]-LON0)*MLON,(x[1]-LAT0)*MLAT);
+    const q=eng2On()&&ENG2.proj.find(o=>o.n===x[0]),ep=q&&q.tall.p.cs_value_now_aed_sqm!=null?q.tall.p:null,pr=ep?Math.round(ep.cs_value_now_aed_sqm/10.764):x[5];
+    return {n:x[0],sn:(CISN[x[0]]||x[0])+(x[0]==='Creek Waters 2'?' · 4503':''),p:[X,Y],f:x[3],s:x[4],pr,fsp:x[5],e:ep?{k:q.tall,p:ep,pj:q}:null,b:x[6],fs:x[7],st:x[8],cls:flVcl(pr),home:x[0]==='Creek Waters 2'}});
   return FL.tw;
 }
 // the dot is _dot, not _d: flTapAttr keeps the tap card's data in _d
 function flTwEl(){
-  const g=flSv('g',{class:'flci'}),ht=flSv('circle',{class:'ht',r:12}),hm=flSv('circle',{class:'hm'}),st=flSv('line',{class:'st'}),d=flSv('circle',{class:'d'}),
+  const g=flSv('g',{class:'flci'}),ht=flSv('circle',{class:'ht',r:12}),hm=flSv('circle',{class:'hm'}),st=flSv('line',{class:'st'}),d=flSv('circle',{class:'d'}),pf=flSv('circle',{class:'pf',transform:'rotate(-90)'}),pv=flSv('path',{class:'pv'}),
     c=flSv('g',{}),pl=flSv('rect',{class:'pl',height:31}),nm=flSv('text',{class:'nm',x:8,y:11.5}),pr=flSv('text',{class:'pr',x:8,y:26.5}),un=flSv('text',{class:'un',y:26});
-  c.append(pl,nm,pr,un);g.append(ht,hm,st,d,c);Object.assign(g,{_hm:hm,_st:st,_dot:d,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});FL.gw.appendChild(g);FL.tws.push(g);return g;
+  c.append(pl,nm,pr,un);g.append(ht,hm,st,pf,pv,d,c);Object.assign(g,{_hm:hm,_st:st,_dot:d,_pf:pf,_pv:pv,_c:c,_pl:pl,_nm:nm,_pr:pr,_un:un});FL.gw.appendChild(g);FL.tws.push(g);return g;
 }
 function flDrawTw(C,P,B,j){
   let m=0;
@@ -10871,16 +10878,23 @@ function flDrawTw(C,P,B,j){
           if(b.x<LW.l+4||b.x+w>LW.r-4||b.y<LW.t+4||b.y+h>LW.b-4||!flFree(b,B))continue;at=b;break}
         if(at)B.push(at)}
       const g=FL.tws[m]||flTwEl();m++;
-      const k=[t.n,r.toFixed(1),at?Math.round(at.x-q.X)+','+Math.round(at.y-q.Y):'',w].join('|');
+      const k=[t.n,t.pr,r.toFixed(1),at?Math.round(at.x-q.X)+','+Math.round(at.y-q.Y):'',w].join('|');
       if(g._k!==k){g._k=k;g.setAttribute('class','flci '+t.cls+(t.home?' home':''));g.style.setProperty('--vc',FLVC[t.cls][0]);
         g._dot.setAttribute('r',r.toFixed(1));g._hm.setAttribute('r',(r+4).toFixed(1));
+        // the engine's two marks: a ring for the share of deals in profit, a tick under the dot for what recent buyers paid against value
+        if(t.e){const p=t.e.p,R=r+(t.home?7:3.4),C2=2*Math.PI*R,f=clamp((p.cs_successful_pct||0)/100,0,1),v=p.cs_recent_paid_vs_fair_pct;
+          g._pf.style.display='';g._pf.setAttribute('r',R.toFixed(1));g._pf.style.strokeDasharray=`${(C2*f).toFixed(1)} ${C2.toFixed(1)}`;
+          if(v!=null){const L=clamp(Math.abs(v)/20,0,1)*12+2,y=R+5;g._pv.style.display='';g._pv.setAttribute('d',`M0 ${y.toFixed(1)}h${(v<0?-L:L).toFixed(1)}M0 ${(y-3).toFixed(1)}v6`);g._pv.setAttribute('class','pv '+(v<0?'u':'o'))}
+          else g._pv.style.display='none'}
+        else{g._pf.style.display='none';g._pv.style.display='none'}
         if(at){const x=at.x-q.X,y=at.y-q.Y,W=w/sc;g._c.style.display='';g._c.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})${sc!==1?` scale(${sc})`:''}`);
           g._pl.setAttribute('width',W);g._nm.textContent=t.sn.toUpperCase();g._pr.textContent=fmI(t.pr);g._un.setAttribute('x',(14+fmI(t.pr).length*8.4).toFixed(1));g._un.textContent='AED/FT²';
           // the stem: from the dot to the chip's nearest edge
           const ex=Math.max(at.x,Math.min(at.x+w,q.X))-q.X,ey=Math.max(at.y,Math.min(at.y+h,q.Y))-q.Y,L=Math.hypot(ex,ey)||1;
           g._st.style.display='';g._st.setAttribute('x1',(ex/L*r).toFixed(1));g._st.setAttribute('y1',(ey/L*r).toFixed(1));g._st.setAttribute('x2',ex.toFixed(1));g._st.setAttribute('y2',ey.toFixed(1))}
         else{g._c.style.display='none';g._st.style.display='none'}}
-      flTapAttr(g,{t:'twr',x:t},`${t.n}: about AED ${fmI(t.pr)} a square foot, ${t.s} sales from January to October 2026`);g.classList.toggle('tap',flTapIs(FL.tap,'twr',t));
+      flTapAttr(g,{t:'twr',x:t},t.e?`${t.n}: value today about AED ${fmI(t.pr)} a square foot (Atlas Engine, data to ${eng2Date()}); recent buyers paid ${e2pc(t.e.p.cs_recent_paid_vs_fair_pct)} against it; ${Math.round(t.e.p.cs_successful_pct||0)}% of deals in profit`:
+        `${t.n}: about AED ${fmI(t.pr)} a square foot, ${t.s} sales from January to October 2026`);g.classList.toggle('tap',flTapIs(FL.tap,'twr',t));
       g.setAttribute('transform',`translate(${q.X.toFixed(1)},${q.Y.toFixed(1)})`);flShowEl(g)}}
   for(let i=m;i<FL.tws.length;i++)if(FL.tws[i].style.display!=='none')FL.tws[i].style.display='none';
 }
@@ -11271,8 +11285,17 @@ function flCardHTML(d){
   if(d.t==='twr'){const x=d.x,c=FLVC[x.cls][0],R=flRef(),rel=(x.pr-R)/R*100,dx=CI.dxb[x.n];
     const kind=x.home?'ISLAND TOWER · 4503’S TOWER':x.cls==='n'?'ISLAND TOWER · ABOUT THE SAME AS CREEK HARBOUR':`ISLAND TOWER · ${FLVC[x.cls][1].toUpperCase()} THAN CREEK HARBOUR`;
     const bar=`<div class="fvb"><span>vs Creek H.</span><i><i style="${rel<0?'right':'left'}:50%;width:${Math.min(50,Math.abs(rel)).toFixed(0)}%;background:${c}"></i><i class="g"></i></i><b style="color:${c}">${rel>=0?'+':'−'}${Math.abs(rel).toFixed(0)}%</b></div>`;
-    const body=x.b.map(r=>flKv(`${r[0]} bed · ${r[1]} sale${r[1]>1?'s':''}${r[6]?' · few':''}`,`AED ${(r[2]/1e6).toFixed(2)}M · ${fmI(r[3])}/ft²`)).join('')+
+    const fsb=x.b.map(r=>flKv(`${r[0]} bed · ${r[1]} sale${r[1]>1?'s':''}${r[6]?' · few':''}`,`AED ${(r[2]/1e6).toFixed(2)}M · ${fmI(r[3])}/ft²`)).join('')+
       (dx?flKv('Last 12 months · DXB Interact',`${dx[0]} sales · AED ${fmI(dx[2])}/ft²`):'')+flKv('Status',esc(x.st))+flKv('Tallest',`${x.f} floors`);
+    if(x.e){const p=x.e.p,gp=(x.fsp-x.pr)/x.pr*100;
+      const body=flKv('Recent buyers vs value',`${e2pc(p.cs_recent_paid_vs_fair_pct)} · ${Math.round(p.cs_recent_under_fair_pct||0)}% of ${Math.round(p.cs_recent_sales_6m||0)} paid under`)+
+        flKv('Deals in profit',`${Math.round(p.cs_successful_pct||0)}% of ${fmI(p.cs_deals||0)}`)+flKv('Median ROI',`${e2pc(p.cs_median_roi_pct)} · ${p.cs_median_multiple!=null?(+p.cs_median_multiple).toFixed(2)+'×':''}`)+
+        x.e.pj.K.filter(k=>k.p.cs_value_now_aed_sqm!=null).map(k=>flKv(esc(k.n),`AED ${fmI(Math.round(k.p.cs_value_now_aed_sqm/10.764))}/ft² · ${Math.round(k.p.cs_value_conf_pct||0)}%`)).join('')+
+        flKv('Second source · fact sheet',`AED ${fmI(x.fsp)}/ft² · ${x.s} sales, Jan–Oct 2026 · ${gp>=0?'+':'−'}${Math.abs(gp).toFixed(1)}%`)+fsb;
+      return flShell(c,kind,x.n,flGlyphTower(c),flBig(fmI(x.pr),'AED/FT² · VALUE TODAY',`Atlas Engine · data to ${eng2Date()} · ${Math.round(p.cs_value_conf_pct||0)}% confidence`,c)+bar,body,
+        flNote(`Value today: the Atlas Engine's fair value for ${esc(x.e.k.n)}, from sales to ${eng2Date()}; on Creek Island it lands within 6.4% of the next real sale (median). The ring on the map: deals in profit; the tick under the dot: what recent buyers paid against this value. Second source: the project's fact sheet, January–October 2026 registered sales (newer, one median for the project).`)+
+        `<div class="fbr"><a class="fbt" href="${CI.fs+x.fs}" target="_blank" rel="noopener">FACT SHEET</a></div>`)}
+    const body=fsb;
     return flShell(c,kind,x.n,flGlyphTower(c),flBig(fmI(x.pr),'AED/FT² · ABOUT',`${x.s} sales · January–October 2026`,c)+bar,body,
       flNote('Registered sales, January–October 2026: the medians in the project’s fact sheet (October 2026). “About” weighs each bedroom’s median by its sales.')+
       `<div class="fbr"><a class="fbt" href="${CI.fs+x.fs}" target="_blank" rel="noopener">FACT SHEET</a></div>`)}
@@ -11354,7 +11377,7 @@ const flIc=(k,mn)=>`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" 
 const flSwatch=k=>{const r={c2:1,c1:1.45,n:1.55,w1:2,w2:2.6}[k],c=FLVC[k][0];let d='';for(let y=3.5;y<16;y+=7)for(let x=3.5;x<46;x+=7)d+=`<circle cx="${x}" cy="${y}" r="${r}"></circle>`;
   return `<span><svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><rect width="46" height="16" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".5"></rect><g fill="${c}">${d}</g></svg>${{c2:'−20%',c1:'−5',n:'±5',w1:'+5',w2:'+20%'}[k]}</span>`};
 const flLegend=()=>`<div class="flx"><div class="flht" role="img" aria-label="Dots: much cheaper, cheaper, about the same, dearer, much dearer than Creek Harbour">${FLVK.map(flSwatch).join('')}</div>`+
-  `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (sand). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO</small></div>`;
+  `<small>Against Creek Harbour, AED ${fmI(flRef())}/ft² (sand). Market data: Creek Harbour, Downtown, Business Bay, Al Jaddaf (its change DEMO) · other districts DEMO${eng2On()?`. Island towers: the Atlas Engine's value today (data to ${eng2Date()}); the ring: deals in profit; the tick under: what recent buyers paid against it`:''}</small></div>`;
 const flYLegend=()=>`<div class="flx"><small>Gross yield where it is measured; the gauge grows with it. Sand tick: Creek Harbour ${FLYREF}% (resale, Q3 2026). Ember above it, slate below. Other districts DEMO</small></div>`;
 const FLGI=`<svg class="fli" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle class="gp" cx="12" cy="13" r="6.5"></circle><path class="gt" d="${flArc(12,13,9.5,-135,135)}"></path><path class="gv" d="${flArc(12,13,9.5,-135,40)}"></path><line class="gr" x1="${(12+flPol(-135+270*FLYREF/10,6.8)[0]).toFixed(1)}" y1="${(13+flPol(-135+270*FLYREF/10,6.8)[1]).toFixed(1)}" x2="${(12+flPol(-135+270*FLYREF/10,12)[0]).toFixed(1)}" y2="${(13+flPol(-135+270*FLYREF/10,12)[1]).toFixed(1)}"></line></svg>`;
 // Engine v2 · Growth: Forward against its area, a dot at each island project's tallest building (brief: Map)
