@@ -658,7 +658,21 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
-**Latest (6 Dec, 08:10): Value map on the engine, on `layers` (0da2911+), not live.** Raed asked for a recommendation; the two
+**Latest (6 Dec): Engine v2 step 3 on `layers` (ceeccdf), not live.** Raed: "Go to 3".
+- Notes: each engine building card has a Note panel (the engine's `note_en` / `note_ar`), English or Arabic (IBM Plex Sans Arabic,
+  right to left) with a Copy button; Home opens it first. The language switch works in place (`V2.nl`).
+- Business Bay (107 keys, 106 projects) and JVC (232) from `data/engine/business-bay-map.geojson` and `jvc-map.geojson`, loaded
+  when the Dubai Projects list opens (`ENG2X`, `eng2LoadX`). Dubai rows: Creek Harbour, Business Bay, JVC, then the Forward list;
+  no area score (no averaging). Tap an area → its projects (`V2.pja`), sort Forward / Rating / In profit, filter Buy / BBB+,
+  search box, 30 rows at a time; tap a row → the full engine card. No film map for them: the picture is the project's GPS point
+  among the area's others (`v2PjPts`).
+- Dubai-wide Forward list from `data/engine/forward-scores-dubai.csv` (1,258 projects, loaded on tap, `ENG2F`): search by name or
+  area, sort Forward / Confidence, filter Buy; card = Forward and look-alikes only (`eng2FwCard`); picture = its likely range.
+- Why panels name the area's score inputs file. Test: tst3.js in the sandbox (desk and phone), no page errors.
+- Open: no clipboard API on plain http (falls back to execCommand; the live site is https). Business Bay and JVC still need the
+  full 3D map from the other chat.
+
+**Earlier (6 Dec, 08:10): Value map on the engine, on `layers` (0da2911+), not live.** Raed asked for a recommendation; the two
 Creek Island price sources differ little (median 1.8%, 20 of 22 projects within 5%, max 6.2% Address Harbour Point), so: the
 engine's value today on the map, the fact sheets as the second source. `flTwr` now prices each island dot with the main tower's
 `cs_value_now_aed_sqm` ÷ 10.764 (colour against Creek Harbour as before); a ring = deals in profit, a tick under the dot = recent
