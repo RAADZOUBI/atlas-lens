@@ -1857,7 +1857,7 @@ body.gvm #geo,body.gvm #marks,body.gvm #v2co,body.gvm #flwave,body.gvm #radar,bo
 #gflt .flcs .lb .lr{fill:rgba(4,12,22,.92);stroke:rgba(234,88,12,.55)}#gflt .flcs.home .lb .lr{stroke:#f5b83d}
 #gflt .flcs .lb .lt{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.06em;fill:#ffedd5}
 .flch i.ccs{width:11px;height:11px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 0 2px rgba(4,12,22,.9),0 0 0 3px #ea580c}
-#flcard .fcsg{padding:7px 0;border-bottom:1px solid rgba(110,210,255,.08);display:grid;gap:5px}#flcard .fcsg>span{font:500 11px "IBM Plex Mono",monospace;color:#9fb6c8}
+#flcard .fcs .e2dl{margin-top:2px}#flcard .fcs .e2dk{margin-top:4px}
 #flcard .e2dk{display:flex;flex-wrap:wrap;gap:8px;font:500 9.5px "IBM Plex Mono",monospace;color:#c7d6e2}#flcard .e2dk i{display:inline-block;width:8px;height:8px;margin-right:3px;vertical-align:middle}
 .flfk{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 3px}.flfk span{display:inline-flex;align-items:center;gap:4px;font:500 9.5px "IBM Plex Mono",monospace;color:#c7d6e2}
 .flfk i{width:9px;height:9px;border-radius:50%}
@@ -8936,17 +8936,18 @@ function csCard(k){
   const big=flBig(s!=null?`${Math.round(s)}%`:'—','OF DEALS IN PROFIT',`${n(p.cs_deals)} deals · median ROI ${pc(p.cs_median_roi_pct)} · ${x2(p.cs_median_multiple)} · ${pc(p.cs_median_annual_pct)} a year`,c);
   const bar=gt?`<div class="e2dl csg" role="img" aria-label="Deal grades: ${CSG.map((g,i)=>g+' '+G[i]).join(', ')}">${CSG.map((g,i)=>G[i]?`<i class="g${g}" style="width:${(G[i]/gt*100).toFixed(2)}%"></i>`:'').join('')}</div>`+
     `<div class="e2dk">${CSG.map((g,i)=>`<span><i class="g${g}"></i>${g} ${G[i]}</span>`).join('')}</div>`:'';
-  const body=`<div class="fcs">`+
-    flKv('Deals',`${n(p.cs_deals)} registered`)+`<div class="fcsg"><span>Deal grades, A best</span>${bar||'<b>—</b>'}</div>`+
-    flKv('Median deal',`${x2(p.cs_median_multiple)} · ROI ${pc(p.cs_median_roi_pct)} · ${pc(p.cs_median_annual_pct)} a year`)+
-    flKv('Best deal',p.cs_best_deal_multiple!=null?`${x2(p.cs_best_deal_multiple)} · ${esc(p.cs_best_deal_date||'')}${p.cs_best_deal_price_aed?` · AED ${fmI(p.cs_best_deal_price_aed)}`:''}`:'—')+
-    flKv('At launch',p.cs_launch_aed_sqm!=null?`AED ${ft(p.cs_launch_aed_sqm)}/ft² · ${esc(p.cs_launch_date||'')}`:'—')+
-    flKv('Value today',`AED ${ft(p.cs_value_now_aed_sqm)}/ft² · confidence ${n(p.cs_value_conf_pct)}%`)+
-    flKv('Since launch',`${pc(p.cs_value_increase_pct)} · ${x2(p.cs_value_increase_x)} in ${p.cs_years_since_launch!=null?(+p.cs_years_since_launch).toFixed(1):'—'} years`)+
-    flKv('Its area, same years',pc(p.cs_area_median_change_same_years_pct))+
-    flKv('Ready resales',`${n(p.cs_resales_ready)} · ${n(p.cs_resales_ready_12m)} in 12 months${p.cs_resale_vs_launch_x!=null?` · ${x2(p.cs_resale_vs_launch_x)} launch`:''}`)+
-    flKv('Recent buyers',`${n(p.cs_recent_sales_6m)} sales in 6 months · ${pc(p.cs_recent_paid_vs_fair_pct)} vs fair${p.cs_recent_under_fair_pct!=null?` · ${Math.round(p.cs_recent_under_fair_pct)}% paid under`:''}`)+
-    flKv('Built from',p.basis==='project'?'the project\'s deals (no flat sales under this building\'s name)':'this building\'s own DLD deals')+`</div>`;
+  const kv=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  const body=`<div class="fgx fcs">`+
+    kv('Deals',`${n(p.cs_deals)} registered`)+`<div class="fcsg"><span>Deal grades</span><b>${bar||'—'}</b></div>`+
+    kv('Median deal',`${x2(p.cs_median_multiple)} · ROI ${pc(p.cs_median_roi_pct)} · ${pc(p.cs_median_annual_pct)} a year`)+
+    kv('Best deal',p.cs_best_deal_multiple!=null?`${x2(p.cs_best_deal_multiple)} · ${esc(p.cs_best_deal_date||'')}${p.cs_best_deal_price_aed?` · AED ${fmI(p.cs_best_deal_price_aed)}`:''}`:'—')+
+    kv('At launch',p.cs_launch_aed_sqm!=null?`AED ${ft(p.cs_launch_aed_sqm)}/ft² · ${esc(p.cs_launch_date||'')}`:'—')+
+    kv('Value today',`AED ${ft(p.cs_value_now_aed_sqm)}/ft² · confidence ${n(p.cs_value_conf_pct)}%`)+
+    kv('Since launch',`${pc(p.cs_value_increase_pct)} · ${x2(p.cs_value_increase_x)} in ${p.cs_years_since_launch!=null?(+p.cs_years_since_launch).toFixed(1):'—'} years`)+
+    kv('Its area, same years',pc(p.cs_area_median_change_same_years_pct))+
+    kv('Ready resales',`${n(p.cs_resales_ready)} · ${n(p.cs_resales_ready_12m)} in 12 months${p.cs_resale_vs_launch_x!=null?` · ${x2(p.cs_resale_vs_launch_x)} launch`:''}`)+
+    kv('Recent buyers',`${n(p.cs_recent_sales_6m)} sales in 6 months · ${pc(p.cs_recent_paid_vs_fair_pct)} vs fair${p.cs_recent_under_fair_pct!=null?` · ${Math.round(p.cs_recent_under_fair_pct)}% paid under`:''}`)+
+    kv('Built from',p.basis==='project'?'the project\'s deals (no flat sales under this building\'s name)':'this building\'s own DLD deals')+`</div>`;
   const open=k.area?`<button type="button" class="fbt" data-cspj="${k.area}|${esc(k.key)}|${esc(k.n)}">OPEN IN PROJECTS</button>`:k.proj?`<button type="button" class="fbt" data-v2fw="${esc(k.proj)}">OPEN IN PROJECTS</button>`:'';
   return flShell(c,`CUSTOMER SUCCESS · ${esc(csArea(k).toUpperCase())}`,k.n,csGlyph(c),big,body,
     `<div class="fbr">${open}</div>`+flNote(`Atlas Engine, Customer Success · DLD deals to ${eng2Date()}. A deal is in profit when the unit is worth more today (the engine's fair value) than it cost; the grade A–E ranks each deal against the others. Not a forecast.`));
