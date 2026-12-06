@@ -658,6 +658,15 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
+**Photos (6 Dec), on `layers` (80c2235), not live.** Raed: projects and buildings from the project PDFs on Drive, areas by AI.
+- `data/photos/` (155 jpgs, 2.6 MB) + `index.json` {areas, ci, bb, jvc}; `phoLoad`/`phoImg` in eng2.js (GitHub fallback like
+  the engine data); rows get `x.ph` in `v2PjPho`; drawn in `v2PjShots`; AI pictures carry an "AI" tag; footnote credits them.
+- Areas: 12 Higgsfield images (9 credits, approved), Umm Hurair not done (0.75 more).
+- Creek Island: 18 of 22 projects (brochure PDFs ≤10 MB; bigger ones via the Drive "Project renders"); buildings use their
+  project's picture. No picture: The Grand, The Cove II, Island Park I and II (film crop stays).
+- Business Bay 31 of 106, JVC 93 of 232: brochure, else the exterior photo listed in the area's Drive media sheet (fetched from
+  its recorded source link, since the Drive connector caps downloads at 10 MB). Sources: tools/photos/bb-jvc-sources.tsv.
+
 **Live (6 Dec, ~09:10): steps 1–3 are live at 6aab1f5** (Raed: "put alive"). Tested on the live URL, phone: no page errors.
 - Gotcha: the Replit server serves only index.html (its build fetches the page from GitHub main; any other path returns the
   page). So `eng2Get` reads `data/engine/*` from raw.githubusercontent.com (main) when the site has no such file. Data files
