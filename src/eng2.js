@@ -170,3 +170,17 @@ function eng2Note(p,AT){
     `<button type="button" class="e2cp" data-e2cp="${ar?'ar':'en'}">Copy</button></div>`+
     `<p class="e2tx"${ar?' lang="ar" dir="rtl"':''}>${esc(t)}</p><p class="e2d">Written by the Atlas Engine from its scores · data to ${eng2Date()}</p></div>`;
 }
+
+// ---------- photos (6 Dec): projects and buildings from the developers' brochures and renders on Drive; areas made by AI ----------
+// data/photos/index.json: {areas:{name:{f,src}}, ci:{project:{f,src}}, bb:{pn:{f,src}}, jvc:{pn:{f,src}}}; src brochure | render | exterior | ai
+const PHO={st:0,m:null,img:{}};
+function phoLoad(){if(PHO.st)return;PHO.st=1;eng2Get('data/photos/index.json').then(m=>{PHO.m=m;PHO.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false)}).catch(()=>{PHO.st=-1})}
+function phoOf(kind,key){const m=PHO.m&&PHO.m[kind];return m&&key!=null&&m[key]?m[key]:null}
+// an image, from this site or else from the repo on GitHub (the live server serves only the page); redraws the list when it arrives
+function phoImg(f){
+  let o=PHO.img[f];if(o)return o.ok?o.im:null;
+  o=PHO.img[f]={ok:false,im:new Image(),t:0};o.im.decoding='async';
+  o.im.onload=()=>{o.ok=true;if(v2On())v2PjShots(6)};
+  o.im.onerror=()=>{if(o.t++<1)o.im.src=ENG2GH+'data/photos/'+f};
+  o.im.src='data/photos/'+f;return null;
+}

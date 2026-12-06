@@ -37,7 +37,7 @@ const v2el=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id
 const v2btn=(a,label,cls='')=>`<button type="button" ${a}${cls?` class="${cls}"`:''}>${label}</button>`;
 
 function v2Init(){
-  eng2Load();
+  eng2Load();phoLoad();
   if(!LK2)return;
   document.body.classList.add('lk2');document.body.dataset.lens=V2.lens;
   const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap';document.head.append(fl);
@@ -840,10 +840,20 @@ function eng2Card(k){
     (L==='value'?val+fwd+lka+rat+note:L==='home'?note+rat+fwd+lka+val:fwd+lka+val+rat+note)+
     `<p class="e2d">Data to ${eng2Date()} · ${esc(AT.disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
 }
+// each row's photo, where Drive has one (areas: the AI pictures)
+function v2PjPho(A,g,xa){
+  for(const x of A){let p=null;const k=x.k||'';
+    if(k.startsWith('a:'))p=phoOf('areas',k.slice(2));
+    else if(k.startsWith('p:'))p=phoOf('ci',k.slice(2));
+    else if(k.startsWith('b:')){const e=ENG2.by[k.slice(2)];p=e?phoOf('ci',e.proj):null}
+    else if(k.startsWith('e:')&&x.eng){const pn=x.eng.p.dld_project_no;p=pn!=null?phoOf(x.eng.area,String(Math.round(+pn))):null}
+    else if(k.startsWith('f:')&&x.fw){const pn=x.fw.p.pn;p=phoOf('bb',pn)||phoOf('jvc',pn)}
+    if(p){x.ph=p;if(x.shot&&x.shot.k!=='plan')x.shot={...x.shot,ph:p};else if(!x.shot)x.shot={k:'pho',ph:p}}}
+}
 function v2Proj(j){
   const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;if(v2G(base())!=='city')V2.pja=null;
   const xa=g==='city'?V2.pja:null,XA=xa&&xa!=='dxf'?ENG2X[xa]:null,xst=xa==='dxf'?ENG2F.st:XA?XA.st:0;
-  const A=v2PjItems(j),unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
+  const A=v2PjItems(j);v2PjPho(A,g,g==='city'?V2.pja:null);const unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
   const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
   if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
   else if(projs||blds||xa)A.sort((a,b)=>((sv(b)??-1e9)-(sv(a)??-1e9)));
@@ -855,7 +865,7 @@ function v2Proj(j){
   const cn=crumbs.length-1;
   const path=`<nav class="v2pp" aria-label="Where the list is">`+crumbs.map(([i,n],q)=>q===cn?`<span aria-current="location">${esc(n)}</span>`:`<button type="button" data-v2pgo="${i}">${esc(n)}</button>`).join('<i aria-hidden="true">›</i>')+`</nav>`;
   V2.pshot={};
-  const tot=A.length,cap=xa?(V2.pjn||30):1e9;if(tot>cap){const s=A.findIndex(x=>x.k===V2.psel);A.length=cap;if(s>=cap)V2.psel=null}
+  const phn=A.filter(x=>x.ph).length,tot=A.length,cap=xa?(V2.pjn||30):1e9;if(tot>cap){const s=A.findIndex(x=>x.k===V2.psel);A.length=cap;if(s>=cap)V2.psel=null}
   const li=A.map((x,i)=>{V2.pshot[x.k]=x;const sel=V2.psel===x.k,dv=x.demo&&!(A[i-1]||{}).demo&&i>0?'<li class="v2pd" aria-hidden="true">Scores DEMO until the engine scores them</li>':'',
       num=x.num||(unit?`<b class="v2pv pr">${x.price?fmAED(x.price):'—'}</b><small>${x.src}</small>`:
         `<b class="v2pv">${x.v!=null?x.v.toFixed(1):'—'}</b><small>${x.demo?'<em class="v2dm">DEMO</em>':''}</small>`),dr=x.go!=null||x.pjp||x.pja;
@@ -885,7 +895,8 @@ function v2Proj(j){
   const xat=XA?XA.atlas||{}:{},xf=xa==='dxf'?`Atlas Engine Forward list · ${ENG2F.st===2?fmI(ENG2F.rows.length)+' Dubai projects · ':''}data to ${eng2Date()}. No map positions yet: the pictures show each project's likely range against its area, and Timing is the engine's learned one. Rating, value and deals come with each area's map file.`:
     xa?`Atlas Engine ${esc(xat.engine_version||'')} · ${esc(XA.nm)} · data to ${eng2Date()}. ${esc(xat.disclaimer||'')} No film map here yet: each picture is the project's GPS point among the area's others.`:'';
   const ttl=xa?(xa==='dxf'?'Forward · Dubai':`Projects · ${esc(XA.nm)}`):projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
-  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}</p>`,'v2pj');
+  const pf=phn?` <span class="v2pc">${g==='city'&&!xa?'Area pictures: made by AI, not photographs.':'Pictures: the developers\' brochures and renders, and project photos, from the Drive project files.'}${xa&&xa!=='dxf'?` ${phn} of ${tot} in this list have one; the rest show their GPS point.`:''}</span>`:'';
+  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}${pf}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}
@@ -937,6 +948,8 @@ function v2PjShots(tries){
   const el=$('#v2R .v2pj');if(!el)return;const j=V2.j,v=V(active),still=!flying&&!scrubbing&&cur===j&&v.readyState>=2&&v.videoWidth>0;let wait=false;
   for(const cv of el.querySelectorAll('canvas[data-sk]')){const it=V2.pshot&&V2.pshot[cv.dataset.sk];if(!it)continue;
     const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=it.shot;x.setTransform(1,0,0,1,0,0);x.fillStyle='#07121d';x.fillRect(0,0,W,H);
+    if(s&&s.ph){const im=phoImg(s.ph.f);if(im){x.setTransform(1,0,0,1,0,0);const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;
+        x.drawImage(im,(W-w)/2,(H-h)/2,w,h);if(s.ph.src==='ai'){x.fillStyle='rgba(4,12,22,.78)';x.fillRect(W-26,H-17,24,15);x.fillStyle='#e8eef4';x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText('AI',W-14,H-6)}continue}}
     if(s&&s.k==='plan'){x.setTransform(2,0,0,2,0,0);v2PjPlan(x,W/2,H/2,s);continue}
     if(s&&s.k==='pts'){x.setTransform(2,0,0,2,0,0);v2PjPts(x,W/2,H/2,s);continue}
     if(s&&s.k==='rng'){x.setTransform(2,0,0,2,0,0);v2PjRng(x,W/2,H/2,s);continue}
@@ -950,7 +963,7 @@ function v2PjShots(tries){
 // the place under the finger or the pointer, on the map: a ring and its stem for a tower, the outline for an area
 function v2PjMark(C){
   let g=V2.pmg;const it=v2On()&&v2RP()==='proj'&&V2.pshot&&(V2.pshot[V2.phov]||V2.pshot[V2.psel]),s=it&&it.shot;
-  if(!s||s.k==='plan'||s.k==='pts'||s.k==='rng'){if(g)g.style.display='none';return}
+  if(!s||s.k==='plan'||s.k==='pts'||s.k==='rng'||s.k==='pho'){if(g)g.style.display='none';return}
   if(!g){const host=$('#grings');if(!host)return;g=V2.pmg=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','v2pmk');
     g.innerHTML='<path class="ar"/><line class="st"/><circle class="rg" r="13"/><circle class="dt" r="3.5"/><text class="tx"></text>';host.parentNode.appendChild(g)}
   const ar=g.firstChild,st=g.children[1],rg=g.children[2],dt=g.children[3],tx=g.children[4];

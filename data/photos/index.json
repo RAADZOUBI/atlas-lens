@@ -1,0 +1,627 @@
+{
+"note": "Projects and buildings: the developers' brochures and renders on Drive (Atlas folder); where a brochure was over the Drive connector's 10 MB limit, its render. Business Bay and JVC: brochure, else the exterior photo recorded in the area's Drive media sheet. Areas: AI pictures (Higgsfield), not photographs.",
+"areas": {
+"Creek Harbour": {
+"f": "area-creek-harbour.jpg",
+"src": "ai"
+},
+"Business Bay": {
+"f": "area-business-bay.jpg",
+"src": "ai"
+},
+"Jumeirah Village Circle": {
+"f": "area-jvc.jpg",
+"src": "ai"
+},
+"Downtown Dubai": {
+"f": "area-downtown-dubai.jpg",
+"src": "ai"
+},
+"Al Garhoud": {
+"f": "area-al-garhoud.jpg",
+"src": "ai"
+},
+"Port Saeed": {
+"f": "area-port-saeed.jpg",
+"src": "ai"
+},
+"Al Rashidiya": {
+"f": "area-al-rashidiya.jpg",
+"src": "ai"
+},
+"Nadd Al Hamar": {
+"f": "area-nadd-al-hamar.jpg",
+"src": "ai"
+},
+"Bukadra": {
+"f": "area-bukadra.jpg",
+"src": "ai"
+},
+"Oud Metha": {
+"f": "area-oud-metha.jpg",
+"src": "ai"
+},
+"Al Jaddaf": {
+"f": "area-al-jaddaf.jpg",
+"src": "ai"
+},
+"Umm Ramool": {
+"f": "area-umm-ramool.jpg",
+"src": "ai"
+}
+},
+"ci": {
+"Address Harbour Point": {
+"f": "ci-address-harbour-point.jpg",
+"src": "brochure"
+},
+"Creek Edge": {
+"f": "ci-creek-edge.jpg",
+"src": "brochure"
+},
+"The Cove": {
+"f": "ci-the-cove.jpg",
+"src": "brochure"
+},
+"Creek Palace Residences": {
+"f": "ci-creek-palace-residences.jpg",
+"src": "brochure"
+},
+"Palace Residences": {
+"f": "ci-palace-residences.jpg",
+"src": "brochure"
+},
+"Creek Horizon": {
+"f": "ci-creek-horizon.jpg",
+"src": "brochure"
+},
+"Harbour Gate": {
+"f": "ci-harbour-gate.jpg",
+"src": "brochure"
+},
+"Harbour Views": {
+"f": "ci-harbour-views.jpg",
+"src": "brochure"
+},
+"Dubai Creek Residences North": {
+"f": "ci-dubai-creek-residences-north.jpg",
+"src": "brochure"
+},
+"Dubai Creek Residences South": {
+"f": "ci-dubai-creek-residences-south.jpg",
+"src": "brochure"
+},
+"Creek Crescent": {
+"f": "ci-creek-crescent.jpg",
+"src": "brochure"
+},
+"Creek Rise": {
+"f": "ci-creek-rise.jpg",
+"src": "render"
+},
+"Creek Waters": {
+"f": "ci-creek-waters.jpg",
+"src": "render"
+},
+"Creek Waters 2": {
+"f": "ci-creek-waters-2.jpg",
+"src": "render"
+},
+"Creekside 18": {
+"f": "ci-creekside-18.jpg",
+"src": "render"
+},
+"Dubai Creek Gate": {
+"f": "ci-dubai-creek-gate.jpg",
+"src": "render"
+},
+"17 Icon Bay": {
+"f": "ci-17-icon-bay.jpg",
+"src": "render"
+},
+"Palace Residences North": {
+"f": "ci-palace-residences-north.jpg",
+"src": "render"
+}
+},
+"bb": {
+"2616": {
+"f": "bb-2616.jpg",
+"src": "brochure"
+},
+"2626": {
+"f": "bb-2626.jpg",
+"src": "brochure"
+},
+"2832": {
+"f": "bb-2832.jpg",
+"src": "brochure"
+},
+"2929": {
+"f": "bb-2929.jpg",
+"src": "brochure"
+},
+"2966": {
+"f": "bb-2966.jpg",
+"src": "brochure"
+},
+"3052": {
+"f": "bb-3052.jpg",
+"src": "brochure"
+},
+"3107": {
+"f": "bb-3107.jpg",
+"src": "brochure"
+},
+"3585": {
+"f": "bb-3585.jpg",
+"src": "brochure"
+},
+"4227": {
+"f": "bb-4227.jpg",
+"src": "brochure"
+},
+"2579": {
+"f": "bb-2579.jpg",
+"src": "brochure"
+},
+"2656": {
+"f": "bb-2656.jpg",
+"src": "exterior"
+},
+"2927": {
+"f": "bb-2927.jpg",
+"src": "exterior"
+},
+"3125": {
+"f": "bb-3125.jpg",
+"src": "exterior"
+},
+"3504": {
+"f": "bb-3504.jpg",
+"src": "exterior"
+},
+"3349": {
+"f": "bb-3349.jpg",
+"src": "exterior"
+},
+"2547": {
+"f": "bb-2547.jpg",
+"src": "exterior"
+},
+"2480": {
+"f": "bb-2480.jpg",
+"src": "exterior"
+},
+"266": {
+"f": "bb-266.jpg",
+"src": "exterior"
+},
+"2602": {
+"f": "bb-2602.jpg",
+"src": "exterior"
+},
+"2615": {
+"f": "bb-2615.jpg",
+"src": "exterior"
+},
+"2460": {
+"f": "bb-2460.jpg",
+"src": "exterior"
+},
+"2621": {
+"f": "bb-2621.jpg",
+"src": "exterior"
+},
+"2477": {
+"f": "bb-2477.jpg",
+"src": "exterior"
+},
+"3206": {
+"f": "bb-3206.jpg",
+"src": "exterior"
+},
+"2792": {
+"f": "bb-2792.jpg",
+"src": "exterior"
+},
+"2815": {
+"f": "bb-2815.jpg",
+"src": "exterior"
+},
+"3041": {
+"f": "bb-3041.jpg",
+"src": "exterior"
+},
+"2653": {
+"f": "bb-2653.jpg",
+"src": "exterior"
+},
+"2885": {
+"f": "bb-2885.jpg",
+"src": "exterior"
+},
+"2776": {
+"f": "bb-2776.jpg",
+"src": "exterior"
+},
+"1701": {
+"f": "bb-1701.jpg",
+"src": "exterior"
+}
+},
+"jvc": {
+"1901": {
+"f": "jvc-1901.jpg",
+"src": "brochure"
+},
+"2345": {
+"f": "jvc-2345.jpg",
+"src": "brochure"
+},
+"2837": {
+"f": "jvc-2837.jpg",
+"src": "brochure"
+},
+"2888": {
+"f": "jvc-2888.jpg",
+"src": "brochure"
+},
+"2968": {
+"f": "jvc-2968.jpg",
+"src": "brochure"
+},
+"2979": {
+"f": "jvc-2979.jpg",
+"src": "brochure"
+},
+"3290": {
+"f": "jvc-3290.jpg",
+"src": "brochure"
+},
+"3529": {
+"f": "jvc-3529.jpg",
+"src": "brochure"
+},
+"3550": {
+"f": "jvc-3550.jpg",
+"src": "brochure"
+},
+"3552": {
+"f": "jvc-3552.jpg",
+"src": "brochure"
+},
+"3624": {
+"f": "jvc-3624.jpg",
+"src": "brochure"
+},
+"3636": {
+"f": "jvc-3636.jpg",
+"src": "brochure"
+},
+"2537": {
+"f": "jvc-2537.jpg",
+"src": "brochure"
+},
+"2677": {
+"f": "jvc-2677.jpg",
+"src": "brochure"
+},
+"2823": {
+"f": "jvc-2823.jpg",
+"src": "brochure"
+},
+"2824": {
+"f": "jvc-2824.jpg",
+"src": "brochure"
+},
+"3310": {
+"f": "jvc-3310.jpg",
+"src": "exterior"
+},
+"2907": {
+"f": "jvc-2907.jpg",
+"src": "exterior"
+},
+"3320": {
+"f": "jvc-3320.jpg",
+"src": "exterior"
+},
+"4176": {
+"f": "jvc-4176.jpg",
+"src": "exterior"
+},
+"3289": {
+"f": "jvc-3289.jpg",
+"src": "exterior"
+},
+"3402": {
+"f": "jvc-3402.jpg",
+"src": "exterior"
+},
+"3842": {
+"f": "jvc-3842.jpg",
+"src": "exterior"
+},
+"3263": {
+"f": "jvc-3263.jpg",
+"src": "exterior"
+},
+"3734": {
+"f": "jvc-3734.jpg",
+"src": "exterior"
+},
+"3792": {
+"f": "jvc-3792.jpg",
+"src": "exterior"
+},
+"3027": {
+"f": "jvc-3027.jpg",
+"src": "exterior"
+},
+"3847": {
+"f": "jvc-3847.jpg",
+"src": "exterior"
+},
+"3819": {
+"f": "jvc-3819.jpg",
+"src": "exterior"
+},
+"4303": {
+"f": "jvc-4303.jpg",
+"src": "exterior"
+},
+"3533": {
+"f": "jvc-3533.jpg",
+"src": "exterior"
+},
+"3572": {
+"f": "jvc-3572.jpg",
+"src": "exterior"
+},
+"2843": {
+"f": "jvc-2843.jpg",
+"src": "exterior"
+},
+"2881": {
+"f": "jvc-2881.jpg",
+"src": "exterior"
+},
+"2693": {
+"f": "jvc-2693.jpg",
+"src": "exterior"
+},
+"2722": {
+"f": "jvc-2722.jpg",
+"src": "exterior"
+},
+"2533": {
+"f": "jvc-2533.jpg",
+"src": "exterior"
+},
+"2660": {
+"f": "jvc-2660.jpg",
+"src": "exterior"
+},
+"3717": {
+"f": "jvc-3717.jpg",
+"src": "exterior"
+},
+"3232": {
+"f": "jvc-3232.jpg",
+"src": "exterior"
+},
+"3135": {
+"f": "jvc-3135.jpg",
+"src": "exterior"
+},
+"3081": {
+"f": "jvc-3081.jpg",
+"src": "exterior"
+},
+"3763": {
+"f": "jvc-3763.jpg",
+"src": "exterior"
+},
+"3210": {
+"f": "jvc-3210.jpg",
+"src": "exterior"
+},
+"2517": {
+"f": "jvc-2517.jpg",
+"src": "exterior"
+},
+"3227": {
+"f": "jvc-3227.jpg",
+"src": "exterior"
+},
+"3764": {
+"f": "jvc-3764.jpg",
+"src": "exterior"
+},
+"2770": {
+"f": "jvc-2770.jpg",
+"src": "exterior"
+},
+"2353": {
+"f": "jvc-2353.jpg",
+"src": "exterior"
+},
+"2412": {
+"f": "jvc-2412.jpg",
+"src": "exterior"
+},
+"2905": {
+"f": "jvc-2905.jpg",
+"src": "exterior"
+},
+"2902": {
+"f": "jvc-2902.jpg",
+"src": "exterior"
+},
+"3281": {
+"f": "jvc-3281.jpg",
+"src": "exterior"
+},
+"3096": {
+"f": "jvc-3096.jpg",
+"src": "exterior"
+},
+"3647": {
+"f": "jvc-3647.jpg",
+"src": "exterior"
+},
+"3584": {
+"f": "jvc-3584.jpg",
+"src": "exterior"
+},
+"3754": {
+"f": "jvc-3754.jpg",
+"src": "exterior"
+},
+"3473": {
+"f": "jvc-3473.jpg",
+"src": "exterior"
+},
+"2969": {
+"f": "jvc-2969.jpg",
+"src": "exterior"
+},
+"3366": {
+"f": "jvc-3366.jpg",
+"src": "exterior"
+},
+"3179": {
+"f": "jvc-3179.jpg",
+"src": "exterior"
+},
+"2977": {
+"f": "jvc-2977.jpg",
+"src": "exterior"
+},
+"3065": {
+"f": "jvc-3065.jpg",
+"src": "exterior"
+},
+"3045": {
+"f": "jvc-3045.jpg",
+"src": "exterior"
+},
+"2764": {
+"f": "jvc-2764.jpg",
+"src": "exterior"
+},
+"4129": {
+"f": "jvc-4129.jpg",
+"src": "exterior"
+},
+"3681": {
+"f": "jvc-3681.jpg",
+"src": "exterior"
+},
+"2392": {
+"f": "jvc-2392.jpg",
+"src": "exterior"
+},
+"2737": {
+"f": "jvc-2737.jpg",
+"src": "exterior"
+},
+"2870": {
+"f": "jvc-2870.jpg",
+"src": "exterior"
+},
+"3677": {
+"f": "jvc-3677.jpg",
+"src": "exterior"
+},
+"2574": {
+"f": "jvc-2574.jpg",
+"src": "exterior"
+},
+"3682": {
+"f": "jvc-3682.jpg",
+"src": "exterior"
+},
+"2757": {
+"f": "jvc-2757.jpg",
+"src": "exterior"
+},
+"3078": {
+"f": "jvc-3078.jpg",
+"src": "exterior"
+},
+"4338": {
+"f": "jvc-4338.jpg",
+"src": "exterior"
+},
+"4147": {
+"f": "jvc-4147.jpg",
+"src": "exterior"
+},
+"3008": {
+"f": "jvc-3008.jpg",
+"src": "exterior"
+},
+"3057": {
+"f": "jvc-3057.jpg",
+"src": "exterior"
+},
+"3058": {
+"f": "jvc-3058.jpg",
+"src": "exterior"
+},
+"2919": {
+"f": "jvc-2919.jpg",
+"src": "exterior"
+},
+"2675": {
+"f": "jvc-2675.jpg",
+"src": "exterior"
+},
+"3187": {
+"f": "jvc-3187.jpg",
+"src": "exterior"
+},
+"3186": {
+"f": "jvc-3186.jpg",
+"src": "exterior"
+},
+"3048": {
+"f": "jvc-3048.jpg",
+"src": "exterior"
+},
+"2629": {
+"f": "jvc-2629.jpg",
+"src": "exterior"
+},
+"2953": {
+"f": "jvc-2953.jpg",
+"src": "exterior"
+},
+"3805": {
+"f": "jvc-3805.jpg",
+"src": "exterior"
+},
+"3850": {
+"f": "jvc-3850.jpg",
+"src": "exterior"
+},
+"3769": {
+"f": "jvc-3769.jpg",
+"src": "exterior"
+},
+"2714": {
+"f": "jvc-2714.jpg",
+"src": "exterior"
+},
+"3449": {
+"f": "jvc-3449.jpg",
+"src": "exterior"
+},
+"3090": {
+"f": "jvc-3090.jpg",
+"src": "exterior"
+}
+}
+}
