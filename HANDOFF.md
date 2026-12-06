@@ -658,7 +658,7 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
-**Gravity card and Customer Success layer (6 Dec), on `layers` (42bb485), not live.** Raed: "more numbers and gravity value big, the
+**Gravity card and Customer Success layer (6 Dec), live at a0e9124 (6 Dec, Raed "yes"; live test desktop + phone, no page errors).** Raed: "more numbers and gravity value big, the
 full engine details, and where is the customer success engine layer"; answers: Gravity score big, CS on film + city map.
 - gdxCard (2026): engine district gravity big (g2, "legacy evidence"); six tiles (share change, deals 2026/2025, AED/m², price change,
   probability); deals a year bars and median AED/m² against Dubai's (DXB dl/py, PY); rank among districts adding deals; permanence (pi),
