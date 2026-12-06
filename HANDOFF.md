@@ -658,7 +658,7 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 
 ## Where we stopped (5 Dec 2026)
 
-**Photos (6 Dec), on `layers` (80c2235), not live.** Raed: projects and buildings from the project PDFs on Drive, areas by AI.
+**Photos (6 Dec): live at 4535286** (Raed: "yes"), tested on the live site, phone, no page errors. Raed: projects and buildings from the project PDFs on Drive, areas by AI.
 - `data/photos/` (155 jpgs, 2.6 MB) + `index.json` {areas, ci, bb, jvc}; `phoLoad`/`phoImg` in eng2.js (GitHub fallback like
   the engine data); rows get `x.ph` in `v2PjPho`; drawn in `v2PjShots`; AI pictures carry an "AI" tag; footnote credits them.
 - Areas: 13 Higgsfield images (9.75 credits, approved), one per area in the Dubai list.
