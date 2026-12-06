@@ -661,7 +661,7 @@ Raed on the map in the lens window: "no this is totally wrong!! this should be a
 **Photos (6 Dec), on `layers` (80c2235), not live.** Raed: projects and buildings from the project PDFs on Drive, areas by AI.
 - `data/photos/` (155 jpgs, 2.6 MB) + `index.json` {areas, ci, bb, jvc}; `phoLoad`/`phoImg` in eng2.js (GitHub fallback like
   the engine data); rows get `x.ph` in `v2PjPho`; drawn in `v2PjShots`; AI pictures carry an "AI" tag; footnote credits them.
-- Areas: 12 Higgsfield images (9 credits, approved), Umm Hurair not done (0.75 more).
+- Areas: 13 Higgsfield images (9.75 credits, approved), one per area in the Dubai list.
 - Creek Island: 18 of 22 projects (brochure PDFs ≤10 MB; bigger ones via the Drive "Project renders"); buildings use their
   project's picture. No picture: The Grand, The Cove II, Island Park I and II (film crop stays).
 - Business Bay 31 of 106, JVC 93 of 232: brochure, else the exterior photo listed in the area's Drive media sheet (fetched from
