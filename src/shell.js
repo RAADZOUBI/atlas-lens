@@ -950,6 +950,7 @@ function v2PjShots(tries){
     const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=it.shot;x.setTransform(1,0,0,1,0,0);x.fillStyle='#07121d';x.fillRect(0,0,W,H);
     if(s&&s.ph){const im=phoImg(s.ph.f);if(im){x.setTransform(1,0,0,1,0,0);const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;
         x.drawImage(im,(W-w)/2,(H-h)/2,w,h);if(s.ph.src==='ai'){x.fillStyle='rgba(4,12,22,.78)';x.fillRect(W-26,H-17,24,15);x.fillStyle='#e8eef4';x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText('AI',W-14,H-6)}continue}}
+    if(s&&s.k==='pho')continue;   // a photo still loading; it redraws when it arrives
     if(s&&s.k==='plan'){x.setTransform(2,0,0,2,0,0);v2PjPlan(x,W/2,H/2,s);continue}
     if(s&&s.k==='pts'){x.setTransform(2,0,0,2,0,0);v2PjPts(x,W/2,H/2,s);continue}
     if(s&&s.k==='rng'){x.setTransform(2,0,0,2,0,0);v2PjRng(x,W/2,H/2,s);continue}
