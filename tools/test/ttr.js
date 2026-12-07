@@ -54,7 +54,7 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
     console.log(T(),'injected',ok);
     await pg.locator('.v2pj [data-v2ps="rat"]:visible').first().click();await pg.waitForTimeout(600);await pg.locator('.v2pj [data-v2ps="fwd"]:visible').first().click();await pg.waitForTimeout(1200);
     await pg.locator(`.v2pj [data-v2pi="e:${vk}"]:visible`).first().click();await pg.waitForTimeout(1500);
-    await pg.locator('.v2pj .e2vl').first().scrollIntoViewIfNeeded().catch(()=>{});await pg.evaluate(()=>window.scrollBy(0,-260));await pg.waitForTimeout(600);
+    await pg.evaluate(()=>{const r=document.querySelector('.v2pj .v2pi[aria-pressed="true"]');if(r)r.scrollIntoView({block:'start'})});await pg.waitForTimeout(800);
     console.log(T(),'row note',await txt('.v2pj .v2pi[aria-pressed="true"] .nt'));console.log(T(),'card verdict',await txt('.v2pj .e2vl'));
     console.log(T(),'card forward track',await txt('.v2pj .e2cd .e2tr'));await shot('e_verdict')}
   // 6. the Gravity card: the engine's test of Gravity

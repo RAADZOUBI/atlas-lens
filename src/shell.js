@@ -1188,7 +1188,7 @@ function v2KpL(L){
     const vs=p.forward_vs_area_pct,at=p.area_trend_12m_pct,c=Math.round(p.forward_conf_pct||0),sg=v=>v>0?'+':v<0?'−':'±';
     return k('Forward · 4503\'s tower',`${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}<small> / 10</small>`,`${c}%${c<40?' · '+eng2Lab(c):''}`,W('forward_score'),'gvk')+
       k('Expected vs its area',vs!=null?`${sg(vs)}${Math.abs(vs).toFixed(1)}<small> pts</small>`:'—',`likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)}`,W('forward_score'))+
-      k('Timing',esc(p.timing||'pending'),`${esc(p.timing_basis||'')} · Atlas Engine`,W('timing'))+
+      k('Timing',esc(p.timing||'pending'),`${p.forward_conf_pct!=null&&p.forward_conf_pct<40?(p.forward_conf_pct<20?'pending':'low confidence'):esc(p.timing_basis||'')} · Atlas Engine`,W('timing'))+
       k('Its area · 12 months',at!=null?`${sg(at)}${Math.abs(at)}<small>%</small>`:'—',`to ${eng2Date()} · DLD`,W('forward_score'))}
   if(L==='growth'){const T=v2Time(),U=FLREADY?flSu():null,u=U?U.filter(s=>s.yr===2027||s.yr===2028).reduce((a,s)=>a+s.u,0):null,ch=MKT.m_dch[1];
     return k('Creek Harbour',`${ch<0?'−':'+'}${Math.abs(ch)}<small>%</small>`,'since spring · resale','dchChange')+(ENG2.st!==0?(()=>{const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;return k('Timing',p?esc(p.timing||'pending'):'—',p?`${esc(p.timing_basis||'')} · Atlas Engine`:ENG2.st===1?'loading':'could not load',eng2Why(ENG2HOME,'timing'))})():T?k('Timing · DEMO',T.lab,`${T.s.toFixed(1)} / 10 · ${T.phase}`,'v2tim'):'')+
