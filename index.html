@@ -8873,7 +8873,7 @@ function eng2LoadX(a){
   eng2Get(A.url).then(g=>{
     A.atlas=g.atlas||{};A.keys=[];if(!ENG2.fields||!Object.keys(ENG2.fields).length)ENG2.fields=g.fields||{};
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-    for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],k={key:p.engine_building_key,p,n:p.name||p.engine_building_key,ll:c,area:a,scored:p.market_atlas!=null||!!p.rating};
+    for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],k={key:p.engine_building_key,p,n:p.name||(p.dld_project_no!=null?`Unnamed · DLD project ${Math.round(+p.dld_project_no)}`:p.engine_building_key),ll:c,area:a,scored:p.market_atlas!=null||!!p.rating};
       A.keys.push(k);ENG2.all[k.key]=k;x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])}
     A.bb=[x0,x1,y0,y1];
     // projects: the keys grouped by DLD project number (one key each, mostly)
@@ -8928,7 +8928,8 @@ function eng2CardWake(){if(typeof FL!=='undefined'&&FL.tap&&(FL.tap.t==='gdx'||F
 // colour: share of deals in profit (violet 75%+, lavender 50–75, slate 25–50, coral under 25); size: deals; ring: deal grades A–E
 const CSC=v=>v==null?'#64748b':v>=75?'#8b5cf6':v>=50?'#c4b5fd':v>=25?'#94a3b8':'#ff8a7a';
 // a list row's Customer Success chip: its share of deals in profit, coloured as on the map; under 30 deals it says so (and sorts last)
-const CSFEW=30,csChip=(v,d)=>v==null?'':`<span class="e2cs" style="--c:${CSC(v)}"><i aria-hidden="true"></i>${Math.round(v)}% in profit${d!=null&&d<CSFEW?' · few deals':''}</span>`;
+// sorted by In profit, the share is the row's number, so the chip gives its deals instead
+const CSFEW=30,csChip=(v,d)=>v==null?'':`<span class="e2cs" style="--c:${CSC(v)}"><i aria-hidden="true"></i>${V2.pjs==='cs'?(d!=null?fmI(d)+' deals':''):Math.round(v)+'% in profit'}${d!=null&&d<CSFEW?(V2.pjs==='cs'?' · few':' · few deals'):''}</span>`;
 const CSG=['A','B','C','D','E'],CSGC={A:'#ea580c',B:'#fb923c',C:'#e9dcc6',D:'#a2b0c2',E:'#7a8ba3'};
 function csAll(){const L=[];for(const k of ENG2.keys)if(k.p.cs_deals>0)L.push(k);
   for(const a of ['bb','jvc']){const X=ENG2X[a];if(X.st===2)for(const k of X.keys)if(k.p.cs_deals>0)L.push(k)}return L}
