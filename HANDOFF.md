@@ -928,9 +928,9 @@ Earlier the same day:
 
 Everything above is live and tested on desktop and phone with no errors. Nothing is pending. Ideas Raed has seen but not ordered: re-render the aerial time-lapse, Full HD clips, more stations or dates, a stitched showreel of the clips for social.
 
-**Forward and Success take turns; Success in Projects (7 Dec), on `layers` (193a6a8), not live.** Raed picked "Cleaner film" and "Success in Projects".
+**Forward and Success take turns; Success in Projects (7 Dec), live at 7dc372f (Raed "yes").** Raed picked "Cleaner film" and "Success in Projects".
 - filters.js flToggle: switching Success on turns Forward off, and Forward on turns Success off (one engine layer at a time on the film and city map).
 - Projects: each row (Creek Island projects, a project's buildings, Business Bay / JVC) carries a CS chip (`csChip` in eng2.js, coloured by CSC). Sorted by In profit, the right number becomes the % and the chip gives the deal count; rows under 30 deals (`CSFEW`) sort last and say "few". A project's buildings now have a Sort row too (Market Atlas, Rating, In profit). Island projects carry `csd` (deals).
 - 4 Business Bay/JVC keys have no name: they show "Unnamed · DLD project N" instead of the key.
 - Test: tools/test/tcs.js (desk + phone, no page errors).
-- No-photo thumbnails (Business Bay / JVC Projects rows) now read as small maps, not charts: water (blue), big roads, dashed community lines, dots for every scored building, the ring for this one, and the area's name. Geometry is the city map's OSM file clipped in the sandbox (tools/photos/pjgeo.json, embedded as `V2PJG` in shell.js); the frame drops stray points (one Business Bay key sits outside and its ring clamps to the edge). On `layers` (6c7c0eb), not live.
+- No-photo thumbnails (Business Bay / JVC Projects rows) now read as small maps, not charts: water (blue), big roads, dashed community lines, dots for every scored building, the ring for this one, and the area's name. Geometry is the city map's OSM file clipped in the sandbox (tools/photos/pjgeo.json, embedded as `V2PJG` in shell.js); the frame drops stray points (one Business Bay key sits outside and its ring clamps to the edge). Live at 7dc372f.
