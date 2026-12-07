@@ -728,10 +728,10 @@ function v2PjItems(j){
     const X=ENG2X[a];if(!X||X.st!==2)return A;
     for(const pr of X.proj)for(const k of pr.K){const p=k.p;
       if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(p.rating&&eng2Rk(p.rating)<=eng2Rk('BBB')))continue;if(q&&!k.n.toLowerCase().includes(q))continue;
-      A.push({k:'e:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}`,
+      A.push({k:'e:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}${csChip(p.cs_successful_pct,p.cs_deals)}`,
         note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}${pr.K.length>1?' · '+esc(pr.n):''}`,
         num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
-        sv:{fwd:p.forward_score,rat:p.rating?-eng2Rk(p.rating):null,cs:p.cs_successful_pct},eng:k,shot:{k:'pts',a,key:k.key}})}
+        sv:{fwd:p.forward_score,rat:p.rating?-eng2Rk(p.rating):null,cs:p.cs_successful_pct,csd:p.cs_deals},eng:k,shot:{k:'pts',a,key:k.key}})}
   }else if(g==='district'&&!V2.pjp){
     // Creek Island's projects from the engine: Forward Score, Timing, the Rating of its buildings (best–worst, as written), risk
     if(!eng2On())return A;
@@ -739,17 +739,17 @@ function v2PjItems(j){
     for(const pr of ENG2.proj){const p=pr.p,home=pr.n==='Creek Waters 2';
       if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(pr.best&&eng2Rk(pr.best)<=eng2Rk('BBB')))continue;
       const rg=pr.best?(pr.best===pr.worst?pr.best:`${pr.best}–${pr.worst}`):'';
-      A.push({k:'p:'+pr.n,n:CISN[pr.n]||pr.n,sub:`${rg?`<span class="e2r">${rg}</span>`:''}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}`,
+      A.push({k:'p:'+pr.n,n:CISN[pr.n]||pr.n,sub:`${rg?`<span class="e2r">${rg}</span>`:''}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}${csChip(pr.cs,pr.csd)}`,
         note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
         num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
-        sv:{fwd:p.forward_score,rat:pr.best?-eng2Rk(pr.best):null,cs:pr.cs},
+        sv:{fwd:p.forward_score,rat:pr.best?-eng2Rk(pr.best):null,cs:pr.cs,csd:pr.csd},
         home,go:home?2:null,pjp:home?null:pr.n,shot:{k:'v',P:pr.tall.P,h:pr.tall.h}})}
   }else if(g==='district'||g==='project'){
     // a project's buildings, each with its own Rating and Market Atlas (Forward, Timing and Risk are the project's)
     const pr=eng2On()&&ENG2.proj.find(x=>x.n===(V2.pjp||'Creek Waters 2'));if(!pr)return A;
     for(const k of pr.K){const p=k.p;
-      A.push({k:'b:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}`,note:p.basis==='project'?'project scores: no flat sales under its own name':p.cs_deals!=null?`${fmI(p.cs_deals)} deals · ${Math.round(p.cs_successful_pct||0)}% in profit`:'',
-        num:`<b class="v2pv">${p.market_atlas!=null?(+p.market_atlas).toFixed(1):'—'}</b><small>market atlas</small>`,sv:{fwd:p.market_atlas},
+      A.push({k:'b:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}${csChip(p.cs_successful_pct,p.cs_deals)}`,note:p.basis==='project'?'project scores: no flat sales under its own name':p.cs_deals!=null?`${fmI(p.cs_deals)} deals registered`:'',
+        num:`<b class="v2pv">${p.market_atlas!=null?(+p.market_atlas).toFixed(1):'—'}</b><small>market atlas</small>`,sv:{fwd:p.market_atlas,rat:p.rating?-eng2Rk(p.rating):null,cs:p.cs_successful_pct,csd:p.cs_deals},
         home:k.key===ENG2HOME,eng:k,shot:{k:'v',P:k.P,h:k.h}})}
   }else if(g==='tower'){
     const x=ciGet('Creek Waters 2');
@@ -854,9 +854,11 @@ function v2Proj(j){
   const g=v2G(j);if(v2G(base())!=='district')V2.pjp=null;if(v2G(base())!=='city')V2.pja=null;
   const xa=g==='city'?V2.pja:null,XA=xa&&xa!=='dxf'?ENG2X[xa]:null,xst=xa==='dxf'?ENG2F.st:XA?XA.st:0;
   const A=v2PjItems(j);v2PjPho(A,g,g==='city'?V2.pja:null);const unit=g==='tower'||g==='floor'||g==='home'||g==='view',jj=Math.min(j,4),projs=g==='district'&&!V2.pjp,blds=(g==='district'&&V2.pjp)||g==='project';
-  const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null;
+  const sk=V2.pjs||'fwd',sv=x=>x.sv&&x.sv[sk]!=null?x.sv[sk]:null,few=x=>sk==='cs'&&x.sv&&x.sv.csd!=null&&x.sv.csd<CSFEW;
   if(unit)A.sort((a,b)=>(a.price||9e9)-(b.price||9e9));
-  else if(projs||blds||xa)A.sort((a,b)=>((sv(b)??-1e9)-(sv(a)??-1e9)));
+  else if(projs||blds||xa)A.sort((a,b)=>(few(a)-few(b))||((sv(b)??-1e9)-(sv(a)??-1e9)));
+  // sorted by In profit, the number on the right is the share itself
+  if(sk==='cs'&&(projs||blds||(xa&&xa!=='dxf')))for(const x of A)if(x.sv)x.num=x.sv.cs!=null?`<b class="v2pv" style="color:${CSC(x.sv.cs)}">${Math.round(x.sv.cs)}%</b><small>in profit</small>`:`<b class="v2pv">—</b><small>${x.k.startsWith('p:')?'by building':'no deals yet'}</small>`;
   else A.sort((a,b)=>(!!a.demo-!!b.demo)||((b.v!=null?b.v:-1)-(a.v!=null?a.v:-1)));   // real first, then the DEMO ones
   const pr=blds&&eng2On()?ENG2.proj.find(x=>x.n===(V2.pjp||'Creek Waters 2')):null;
   const crumbs=[[0,'Dubai'],[1,'Creek Harbour'],[2,'Creek Waters 2'],[3,'Tower'],[4,'Level 45']].filter(([i])=>i<=jj);
@@ -875,16 +877,17 @@ function v2Proj(j){
       `<span class="v2pr">${num}</span>${dr?'<i class="v2pa" aria-hidden="true">›</i>':''}</button>${sel&&x.eng?eng2Card(x.eng):sel&&x.fw?eng2FwCard(x.fw):''}</li>`}).join('')+
     (tot>A.length?`<li><button type="button" class="v2pm" data-v2pm="1">Show ${Math.min(30,tot-A.length)} more · ${A.length} of ${fmI(tot)}</button></li>`:'');
   // sort and filter: the projects' list (brief: Forward, Rating, share of deals in profit; Timing = Buy, Rating BBB or better)
-  const SO=xa==='dxf'?[['fwd','Forward'],['cf','Confidence']]:[['fwd','Forward'],['rat','Rating'],['cs','In profit']],FO=xa==='dxf'?[['buy','Buy']]:[['buy','Buy'],['bbb','BBB or better']];
-  const ctl=(projs&&eng2On())||(xa&&xst===2)?`<div class="e2sf" role="group" aria-label="Sort and filter the projects"><span>Sort</span>`+
+  const SO=xa==='dxf'?[['fwd','Forward'],['cf','Confidence']]:blds?[['fwd','Market Atlas'],['rat','Rating'],['cs','In profit']]:[['fwd','Forward'],['rat','Rating'],['cs','In profit']],FO=blds?[]:xa==='dxf'?[['buy','Buy']]:[['buy','Buy'],['bbb','BBB or better']];
+  const ctl=(projs&&eng2On())||(blds&&pr)||(xa&&xst===2)?`<div class="e2sf" role="group" aria-label="Sort and filter the ${blds?'buildings':'projects'}"><span>Sort</span>`+
     SO.map(([k,l])=>`<button type="button" data-v2ps="${k}" aria-pressed="${sk===k}">${l}</button>`).join('')+
-    `<span>Only</span>`+FO.map(([k,l])=>`<button type="button" data-v2pf="${k}" aria-pressed="${!!(V2.pjf&&V2.pjf.has(k))}">${l}</button>`).join('')+`</div>`+
+    (FO.length?`<span>Only</span>`:'')+FO.map(([k,l])=>`<button type="button" data-v2pf="${k}" aria-pressed="${!!(V2.pjf&&V2.pjf.has(k))}">${l}</button>`).join('')+`</div>`+
     (xa?`<label class="e2q"><span class="v2sr">Search</span><input type="search" data-v2pq="1" value="${esc(V2.pq||'')}" placeholder="${xa==='dxf'?'Search a project or an area':'Search a project'}" autocomplete="off" spellcheck="false"></label>`:''):'';
   // a project's own line above its buildings: Forward, Timing and Risk are the project's
   const ph=pr?`<div class="e2ph"><button type="button" class="e2f" ${Mm(eng2Why(pr.tall.key,'forward_score'))}><span>Forward <b>${pr.p.forward_score!=null?(+pr.p.forward_score).toFixed(1):'pending'}</b></span>`+
     `<span>${eng2Pt(pr.p.forward_vs_area_pct)} vs its area · ${eng2Cf(pr.p.forward_conf_pct||0)}</span></button>${eng2Tm(pr.p)}<span class="e2k${pr.p.risk&&pr.p.risk!=='Low'?' hi':''}">risk ${esc(pr.p.risk||'—')}</span></div>`:'';
   const key=xa?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating',cs:'Share of deals in profit',cf:'Forward confidence'}[sk]||'Forward Score'} · best first · tap one for its card`:unit?'Price · lowest first':projs?`${{fwd:'Forward Score · how likely it beats its area over the next 12 months',rat:'Atlas Rating · its best building',cs:'Share of deals in profit'}[sk]} · best first`:
-    blds?'Market Atlas · each building, with its Rating and Timing · tap one for its card':'Atlas score · best first';
+    blds?`${{fwd:'Market Atlas · each building, with its Rating and Timing',rat:'Atlas Rating · each building',cs:'Share of deals in profit · each building'}[sk]||'Market Atlas'} · best first · tap one for its card`:'Atlas score · best first';
+  const keyx=sk==='cs'&&(projs||blds||(xa&&xa!=='dxf'))?` · under ${CSFEW} deals last`:'';
   const e2f=`Atlas Engine ${esc((ENG2.atlas||{}).engine_version||'')} · data to ${eng2Date()}. ${esc((ENG2.atlas||{}).disclaimer||'')}`;
   const wait=xa&&xst!==2?`<p class="v2pk">${xst===1||!xst?'Loading the engine\'s data…':`The engine's data could not load${(xa==='dxf'?ENG2F:XA).err?' ('+esc((xa==='dxf'?ENG2F:XA).err)+')':''}.`}</p>`:(projs||blds)&&!eng2On()?`<p class="v2pk">${ENG2.st===1?'Loading the engine\'s data…':`The engine's data could not load${ENG2.err?' ('+esc(ENG2.err)+')':''}.`}</p>`:'';
   const none=((projs||blds)&&eng2On()||xa&&xst===2)&&!A.length?`<p class="v2pk">No project matches${V2.pjf&&V2.pjf.size?': '+[...V2.pjf].map(f=>f==='buy'?'Timing Buy':'BBB or better').join(' and '):''}${xa&&V2.pq?`${V2.pjf&&V2.pjf.size?' and':':'} “${esc(V2.pq)}”`:''}.</p>`:'';
@@ -896,7 +899,7 @@ function v2Proj(j){
     xa?`Atlas Engine ${esc(xat.engine_version||'')} · ${esc(XA.nm)} · data to ${eng2Date()}. ${esc(xat.disclaimer||'')} No film map here yet: each picture is the project's GPS point among the area's others.`:'';
   const ttl=xa?(xa==='dxf'?'Forward · Dubai':`Projects · ${esc(XA.nm)}`):projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
   const pf=phn?` <span class="v2pc">${g==='city'&&!xa?'Area pictures: made by AI, not photographs.':'Pictures: the developers\' brochures and renders, and project photos, from the Drive project files.'}${xa&&xa!=='dxf'?` ${phn} of ${tot} in this list have one; the rest show their GPS point.`:''}</span>`:'';
-  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}${pf}</p>`,'v2pj');
+  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}${keyx}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}${pf}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}

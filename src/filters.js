@@ -1006,6 +1006,7 @@ function flToggle(id){
   else if(/^k\d$/.test(id)){const k=+id.slice(1);v['k'+k]=!P.lit.has(k)}
   else if(['walk','drive','price','chg','yld','blue','sup','view','grav','fwd','cs'].includes(id))v[id]=!P[id];
   if(id==='cs'&&!P.cs){eng2LoadX('bb');eng2LoadX('jvc')}   // the city map's dots need Business Bay and JVC
+  if(id==='cs'&&v.cs)v.fwd=false;else if(id==='fwd'&&v.fwd)v.cs=false;   // the engine's two layers take turns: Forward or Success, one at a time
   for(const x in v){const d=/^k\d$/.test(x)?P0.lit.has(+x.slice(1)):P0[x];if(v[x]===d)delete v[x]}
   FL.ov={k:P0.key,v};try{localStorage.setItem(FLOK,JSON.stringify(FL.ov))}catch(e){}
   const P2=flPlan();FL.loud=P2&&['price','chg','yld'].includes(id)&&P2[id]?id:null;   // a layer just switched on shows in full

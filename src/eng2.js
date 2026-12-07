@@ -76,7 +76,7 @@ function eng2Load(){
     // projects: the keys grouped by the 3D map's project (Dubai Creek Residences North and South are one DLD project, two on the map)
     const G={};for(const k of ENG2.keys){if(!k.proj||!k.scored)continue;(G[k.proj]=G[k.proj]||[]).push(k)}
     ENG2.proj=Object.entries(G).map(([n,K])=>{const p=K[0].p,tall=K.reduce((a,k)=>k.h>a.h?k:a,K[0]),pk=K.find(k=>k.p.basis==='project'),rs=K.map(k=>k.p.rating).filter(Boolean).sort((a,b)=>eng2Rk(a)-eng2Rk(b));
-      return {n,K,p,tall,best:rs[0]||null,worst:rs[rs.length-1]||null,cs:pk?pk.p.cs_successful_pct:K.length===1?K[0].p.cs_successful_pct:null,csBy:!pk&&K.length>1}});
+      return {n,K,p,tall,best:rs[0]||null,worst:rs[rs.length-1]||null,cs:pk?pk.p.cs_successful_pct:K.length===1?K[0].p.cs_successful_pct:null,csd:pk?pk.p.cs_deals:K.length===1?K[0].p.cs_deals:null,csBy:!pk&&K.length>1}});
     ENG2.st=2;ENG2.area=ENG2.atlas.area||'Creek Island';
     if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}
   }).catch(e=>{ENG2.st=-1;ENG2.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
@@ -189,6 +189,8 @@ function eng2CardWake(){if(typeof FL!=='undefined'&&FL.tap&&(FL.tap.t==='gdx'||F
 // ---------- Customer Success (6 Dec): how DLD buyers of each building did, from the engine's map files (cs_*) ----------
 // colour: share of deals in profit (violet 75%+, lavender 50–75, slate 25–50, coral under 25); size: deals; ring: deal grades A–E
 const CSC=v=>v==null?'#64748b':v>=75?'#8b5cf6':v>=50?'#c4b5fd':v>=25?'#94a3b8':'#ff8a7a';
+// a list row's Customer Success chip: its share of deals in profit, coloured as on the map; under 30 deals it says so (and sorts last)
+const CSFEW=30,csChip=(v,d)=>v==null?'':`<span class="e2cs" style="--c:${CSC(v)}"><i aria-hidden="true"></i>${Math.round(v)}% in profit${d!=null&&d<CSFEW?' · few deals':''}</span>`;
 const CSG=['A','B','C','D','E'],CSGC={A:'#ea580c',B:'#fb923c',C:'#e9dcc6',D:'#a2b0c2',E:'#7a8ba3'};
 function csAll(){const L=[];for(const k of ENG2.keys)if(k.p.cs_deals>0)L.push(k);
   for(const a of ['bb','jvc']){const X=ENG2X[a];if(X.st===2)for(const k of X.keys)if(k.p.cs_deals>0)L.push(k)}return L}
