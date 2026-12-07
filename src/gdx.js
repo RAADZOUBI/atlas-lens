@@ -427,7 +427,8 @@ function gdxCard(d){
     (d.fw!=null?kv('Formation windows',`${d.fw} · years it gained share before prices followed (engine)`):'')+
     (d.g2!=null?kv('Engine gravity',`${d.g2} / 100 · district gravity v2, legacy evidence, not a prediction`):'')+
     kv('Not in yet','infrastructure dates by district (RTA, Etihad Rail) · buyer inflow by nationality (DLD)',1)+
-    kv('Model','lens-gravity 0.1 · empirical, not back-tested')+kv('Evaluated','5 Dec 2026 · expires with the next DLD export')+`</div>`+gdxEng(d);
+    kv('Model','lens-gravity 0.1 · empirical, not back-tested')+
+    (ENG2ACC.a&&ENG2ACC.a.gravity?kv('Engine\'s test',`Gravity ${esc(ENG2ACC.a.gravity.status)}: it did not ${esc(ENG2ACC.a.gravity.measure.replace(/^beats/,'beat'))} · ${esc(ENG2ACC.a.gravity.note)}`):'')+kv('Evaluated','5 Dec 2026 · expires with the next DLD export')+`</div>`+gdxEng(d);
   return flShell(c,`GRAVITY · ${d.k==='g'?'MONEY MOVING IN':d.k==='l'?'MONEY MOVING OUT':'DUBAI DISTRICT'}`,d.nm,flGlyphGrav(),big,body,
     flNote(`DLD area ${d.en}. The share is its part of Dubai's registered deals (${fmI(DXB.T26)} from 1 Jan to ${DXB.asof}; ${fmI(DXB.T25)} in 2025). The probability is how often a district's price per m² beat Dubai's in the year after it ${d.k==='g'?'gained':d.k==='l'?'lost':'held'} share, its own years weighted with Dubai's (2008–2025). Engine v2 below: the engine's own project scores in this DLD area, as listed (the Lens does not average them).`))
 }
@@ -493,4 +494,5 @@ if(window.__lens){
   window.__lens.gdxView=o=>{if(GV.ph!=='on')return false;GV.tw=null;gvSet(o.s?gvAt(o.e,o.n,gvFoc()/(o.s*SCL)):Object.assign({e:GV.e,n:GV.n,d:GV.d},o));return true};
   window.__lens.gdxXY=(e,n)=>[gdxX(e),gdxY(n)];
   window.__lens.csp=()=>(GDX.csp||[]).map(q=>[+q.X.toFixed(1),+q.Y.toFixed(1),q.k.area||'isl',q.k.n]);
+  window.__lens.eng2All=()=>ENG2.all;window.__lens.eng2Acc=()=>ENG2ACC;
 }

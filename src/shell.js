@@ -538,7 +538,7 @@ function v2Timing(){
   if(ENG2.st!==0){const p=eng2On()&&ENG2.by[ENG2HOME]?ENG2.by[ENG2HOME].p:null;
     if(!p)return v2c('Timing · when to buy',`<p class="v2nd">${ENG2.st===1?'Loading the engine\'s data.':'The engine\'s data could not load.'}</p>`);
     const col={Buy:'#9ff0ff',Hold:'#94a3b8',Wait:'#ff8a7f'}[p.timing]||'#c7d6e2';
-    return v2c('Timing · when to buy <span class="v2calc e2">engine</span>',`<div class="v2tm ck" ${Mm(eng2Why(ENG2HOME,'timing'))} role="button" tabindex="0" aria-label="Timing: why" style="--vc:${col}"><b>${esc(p.timing||'pending')}</b><span>${esc(p.timing_basis||'')}</span>`+
+    return v2c('Timing · when to buy <span class="v2calc e2">engine</span>',`<div class="v2tm ck" ${Mm(eng2Why(ENG2HOME,'timing'))} role="button" tabindex="0" aria-label="Timing: why" style="--vc:${col}"><b>${esc(p.timing||'pending')}</b><span>${esc(p.timing_basis||'')}${p.forward_conf_pct!=null&&p.forward_conf_pct<40?` · ${p.forward_conf_pct<20?'pending':'low confidence'} (${Math.round(p.forward_conf_pct)}%)`:''}</span>`+
       `<em>Creek Waters 2 · the old rule says ${esc(p.timing_rule||'—')}<br>Forward ${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'} · ${eng2Pt(p.forward_vs_area_pct)} vs its area</em></div>`+
       `<p class="v2n">Learned from past dates: in its test, Buy beat Wait by 10.3 pts over the next 12 months against the area (the old rule: 2.3 pts). Data to ${eng2Date()}.</p>`)}
   const T=v2Time();if(!T)return '';
@@ -722,15 +722,15 @@ function v2PjItems(j){
     if(a==='dxf'){if(ENG2F.st!==2)return A;
       for(const k of ENG2F.keys){const p=k.p;if(F.has('buy')&&p.timing!=='Buy')continue;if(q&&!(`${p.name} ${p.area}`.toLowerCase().includes(q)))continue;
         A.push({k:'f:'+k.key,n:k.n,sub:`<span class="e2a">${esc(p.area||'—')}</span>${eng2Tm(p)}`,note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
-          num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,sv:{fwd:p.forward_score,cf:p.forward_conf_pct},fw:k,
+          num:`<b class="v2pv${(p.forward_conf_pct||0)<40?' lc':''}">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,sv:{fwd:p.forward_score,cf:p.forward_conf_pct},fw:k,
           shot:{k:'rng',lo:p.forward_low_pct,ex:p.forward_vs_area_pct,hi:p.forward_high_pct}})}
       return A}
     const X=ENG2X[a];if(!X||X.st!==2)return A;
     for(const pr of X.proj)for(const k of pr.K){const p=k.p;
       if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(p.rating&&eng2Rk(p.rating)<=eng2Rk('BBB')))continue;if(q&&!k.n.toLowerCase().includes(q))continue;
       A.push({k:'e:'+k.key,n:k.n,sub:`${eng2Badge(p)}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}${csChip(p.cs_successful_pct,p.cs_deals)}`,
-        note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}${pr.K.length>1?' · '+esc(pr.n):''}`,
-        num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
+        note:eng2Vd(p)||`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}${pr.K.length>1?' · '+esc(pr.n):''}`,
+        num:`<b class="v2pv${(p.forward_conf_pct||0)<40?' lc':''}">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
         sv:{fwd:p.forward_score,rat:p.rating?-eng2Rk(p.rating):null,cs:p.cs_successful_pct,csd:p.cs_deals},eng:k,shot:{k:'pts',a,key:k.key}})}
   }else if(g==='district'&&!V2.pjp){
     // Creek Island's projects from the engine: Forward Score, Timing, the Rating of its buildings (best–worst, as written), risk
@@ -740,8 +740,8 @@ function v2PjItems(j){
       if(F.has('buy')&&p.timing!=='Buy')continue;if(F.has('bbb')&&!(pr.best&&eng2Rk(pr.best)<=eng2Rk('BBB')))continue;
       const rg=pr.best?(pr.best===pr.worst?pr.best:`${pr.best}–${pr.worst}`):'';
       A.push({k:'p:'+pr.n,n:CISN[pr.n]||pr.n,sub:`${rg?`<span class="e2r">${rg}</span>`:''}${eng2Tm(p)}${p.risk&&p.risk!=='Low'?`<span class="e2k">risk ${p.risk}</span>`:''}${csChip(pr.cs,pr.csd)}`,
-        note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
-        num:`<b class="v2pv">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
+        note:eng2Vd(p)||`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
+        num:`<b class="v2pv${(p.forward_conf_pct||0)<40?' lc':''}">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,
         sv:{fwd:p.forward_score,rat:pr.best?-eng2Rk(pr.best):null,cs:pr.cs,csd:pr.csd},
         home,go:home?2:null,pjp:home?null:pr.n,shot:{k:'v',P:pr.tall.P,h:pr.tall.h}})}
   }else if(g==='district'||g==='project'){
@@ -789,7 +789,8 @@ function eng2FwdP(k,open){
   return e2pn('fwd','Forward',`Forward ${n('forward_score')} · ${eng2Pt(p.forward_vs_area_pct)}`,
     `<button type="button" class="e2f" ${W('forward_score')}><span>Forward Score <b>${n('forward_score')}</b> / 10</span><span>expected ${eng2Pt(p.forward_vs_area_pct)} vs its area over the next 12 months · ${eng2Cf(p.forward_conf_pct||0)}</span></button>`+
     eng2Range(p.forward_low_pct,p.forward_vs_area_pct,p.forward_high_pct)+
-    `<p class="e2s">Likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} against its area: in testing, the bands held 57% of the time. Its area's last 12 months: ${e2pc(p.area_trend_12m_pct)}. Not a price forecast.</p>`+
+    `<p class="e2s">Likely ${eng2Pt(p.forward_low_pct)} to ${eng2Pt(p.forward_high_pct)} against its area: in testing, the bands held ${ENG2ACC.a?ENG2ACC.a.forward.band_held_pct:57}% of the time. Its area's last 12 months: ${e2pc(p.area_trend_12m_pct)}. Not a price forecast.</p>`+
+    eng2Track('fwd')+
     (why.length?`<ul class="e2ul">${why.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),open);
 }
 // look-alike projects and the usual path for its stage (a look-alike on Creek Island opens in the list and on the map)
@@ -836,6 +837,7 @@ function eng2Card(k){
     `<div class="e2hd"><button type="button" class="e2b" ${W('rating')}>${eng2Badge(p)||'<span class="e2r nr">not rated</span>'}<small>${p.outlook?esc(p.outlook.toLowerCase())+' outlook':'rating'}</small></button>`+
     `<button type="button" class="e2b" ${W('market_atlas')}><b>${n('market_atlas')}</b><small>Market Atlas · ${eng2Cf(cf('market_atlas'))}</small></button>`+
     `<button type="button" class="e2b" ${W('timing')}>${eng2Tm(p)||'—'}<small>timing · ${esc(p.timing_basis||'')}</small></button></div>`+
+    (eng2Vd(p)?`<p class="e2vl">${eng2Vd(p)}</p>`:'')+
     (p.risk&&p.risk!=='Low'?`<button type="button" class="e2w" ${W('risk')}>Handover risk ${esc(p.risk)} · ${esc(p.risk_note||'')}</button>`:'')+
     (L==='value'?val+fwd+lka+rat+note:L==='home'?note+rat+fwd+lka+val:fwd+lka+val+rat+note)+
     `<p class="e2d">Data to ${eng2Date()} · ${esc(AT.disclaimer||'')}${k.key===ENG2HOME?` <button type="button" class="v2lnk" data-v2pgo="3">Go to the tower ›</button>`:''}</p></div>`;
@@ -899,7 +901,8 @@ function v2Proj(j){
     xa?`Atlas Engine ${esc(xat.engine_version||'')} · ${esc(XA.nm)} · data to ${eng2Date()}. ${esc(xat.disclaimer||'')} No film map here yet: each picture is the project's GPS point among the area's others.`:'';
   const ttl=xa?(xa==='dxf'?'Forward · Dubai':`Projects · ${esc(XA.nm)}`):projs?'Projects · Creek Island':blds?`Buildings · ${esc(CISN[pr?pr.n:'']||(pr?pr.n:'Creek Waters 2'))}`:V2PJL[g]||'Homes · level 45';
   const pf=phn?` <span class="v2pc">${g==='city'&&!xa?'Area pictures: made by AI, not photographs.':'Pictures: the developers\' brochures and renders, and project photos, from the Drive project files.'}${xa&&xa!=='dxf'?` ${phn} of ${tot} in this list have one; the rest show their GPS point.`:''}</span>`:'';
-  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}${keyx}</p>`+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}${pf}</p>`,'v2pj');
+  const trk=projs||(xa&&xst===2)||(blds&&pr)?eng2Track(blds&&sk==='fwd'?'rat':sk,xa&&xa!=='dxf'?(XA.atlas&&XA.atlas.area)||XA.nm:projs||blds?'Creek Island':''):'';
+  return v2c(ttl,path+ctl+ph+`<p class="v2pk">${key}${keyx}</p>`+trk+wait+none+`<ol class="v2pl">${li}</ol><p class="v2pf">${xf||foot}${pf}</p>`,'v2pj');
 }
 // the pictures: the film's frame at this stop, cut around the place; a plan of the floor for homes; the area's outline off the film
 function v2PjUV(C,P){const q=toCam(C,P);if(q[2]<NEAR)return null;const ky=.5/Math.tan(fovAt(C.p)*D2R/2),kx=ky*9/16;return [.5+q[0]/q[2]*kx,.5-q[1]/q[2]*ky]}

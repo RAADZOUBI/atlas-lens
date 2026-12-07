@@ -1270,6 +1270,13 @@ body:not(.lk2) #v2co,body:not(.lk2) #v2st{display:none}
 .e2t small{font-size:7.5px;letter-spacing:.08em;opacity:.8;text-transform:lowercase}
 .e2k{margin-left:6px;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--v2l)}.e2k.hi,.v2pn .e2k{color:#ffb4ac}
 .e2c{white-space:nowrap}.e2c.lo{color:#c7d6e2;text-decoration:underline dashed rgba(199,214,226,.45);text-underline-offset:3px}.e2c.pd{color:var(--v2l)}
+/* a call as loud as its confidence: outlined under 40%, dashed under 20% (the engine's display rule) */
+.e2t.lo{background:transparent!important}.e2t.buy.lo{color:#9ff0ff;border-color:rgba(159,240,255,.6)}.e2t.l2{border-style:dashed;opacity:.72}
+.e2t small{margin-left:4px;font-size:7.5px;letter-spacing:.06em;opacity:.85}.v2pv.lc{color:#a9bccb}
+/* the engine's track record under a list's key; its one-line verdict (when it writes one) */
+.e2tr{margin:2px 0 10px;padding:7px 9px;border-left:2px solid rgba(139,92,246,.7);background:rgba(139,92,246,.07);font:400 11.5px/1.45 "IBM Plex Sans",sans-serif;color:#c9d6e2}
+.e2tr b{font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-right:4px}.e2tr span{display:block;margin-top:2px;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.06em;color:#7f93a6}
+.e2vd{color:#e8eef4}.e2vl{margin:8px 0;padding:7px 9px;border-left:2px solid #9ff0ff;background:rgba(159,240,255,.06);font:500 12.5px/1.45 "IBM Plex Sans",sans-serif}
 .e2cs{display:inline-flex;align-items:center;gap:5px;margin-left:7px;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c);white-space:nowrap}
 .e2cs i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}.v2pn .sb>.e2cs:first-child{margin-left:0}
 .v2pn .sb{display:flex;flex-wrap:wrap;align-items:center;gap:0;min-height:20px}.v2pn .sb .e2r+.e2t{margin-left:5px}.v2pn .sb>.e2t:first-child{margin-left:0}
@@ -1836,6 +1843,7 @@ body.gvm #geo,body.gvm #marks,body.gvm #v2co,body.gvm #flwave,body.gvm #radar,bo
 #gflt .flfw.home .d{stroke:#f5b83d;stroke-width:2}
 #gflt .flfw .tm .tr{fill:rgba(4,12,22,.92);stroke:rgba(148,163,184,.7)}#gflt .flfw .tm .tt{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.08em;fill:#cbd5e1}
 #gflt .flfw .tm.buy .tr{fill:#9ff0ff;stroke:#9ff0ff}#gflt .flfw .tm.buy .tt{fill:#04121c}#gflt .flfw .tm.wait .tr{stroke:#ff8a7f}#gflt .flfw .tm.wait .tt{fill:#ffb4ac}
+#gflt .flfw .tm.buy.lo .tr{fill:rgba(4,18,28,.75);stroke:#9ff0ff;stroke-dasharray:3 2}#gflt .flfw .tm.buy.lo .tt{fill:#9ff0ff}
 #gflt .flfw .lb .lr{fill:rgba(4,12,22,.92);stroke:rgba(196,181,253,.55)}#gflt .flfw.home .lb .lr{stroke:#f5b83d}
 #gflt .flfw .lb .lt{font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.06em;fill:#ede9fe}
 /* Gravity card, more numbers (6 Dec) */

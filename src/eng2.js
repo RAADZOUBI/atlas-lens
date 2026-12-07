@@ -65,8 +65,18 @@ const eng2Rk=r=>{const i=ENG2RO.indexOf(r);return i<0?99:i};   // lower = better
 const eng2On=()=>ENG2.st===2;
 // a score with its confidence, as the engine gives it (null below 20%: pending)
 function eng2S(v,c){c=c==null?0:Math.round(c);return {v:v!=null&&c>=20?v:null,v0:v,conf:c,n:null,N:null,sig:[],eng:1}}
+// the engine's own test results, as its health report writes them (data/engine/engine-accuracy.json): the Lens shows them, never works them out
+const ENG2ACC={st:0,a:null};
+function eng2LoadAcc(){if(ENG2ACC.st)return;ENG2ACC.st=1;
+  eng2Get('data/engine/engine-accuracy.json').then(a=>{ENG2ACC.a=a;ENG2ACC.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);eng2CardWake()}).catch(()=>{ENG2ACC.st=-1})}
+// a list's track-record line, by what the list is sorted by ('fwd' Forward, 'rat' Rating or Market Atlas, 'cs' In profit); '' until the file is in
+function eng2Track(sk,area){const A=ENG2ACC.a;if(!A)return '';const F=A.forward||{},T=A.timing||{},R=A.rating||{},V=A.fair_price||{};
+  const t=sk==='rat'?`The Rating did not predict price in its test (${R.result} against a bar of ${R.bar}, May 2025 → May 2026): read it as quality, not timing.`:
+    sk==='cs'?(V.by_area_pct&&V.by_area_pct[area]!=null?`Value today is within ${V.by_area_pct[area]}% of the next real sale (median, ${esc(area)}); deals in profit are counted from each building's own DLD deals.`:`Deals in profit are counted from each building's own DLD deals.`):
+    `Tested ${esc(F.years||'')}: the top tenth beat the bottom tenth by ${F.top_vs_bottom_tenth_pts} pts against their areas, the right order ${F.positive_years} of ${F.years_tested} years${T.result_pts!=null?`; Buy beat Wait by ${T.result_pts} pts at ${T.dates} past dates`:''}. Ranges held ${F.band_held_pct}% of the time.`;
+  return `<p class="e2tr"><b>Track record</b> ${t} <span>Atlas Engine ${esc(A.engine||'')} · report ${esc(A.report||'')}</span></p>`}
 function eng2Load(){
-  if(ENG2.st)return;ENG2.st=1;
+  eng2LoadAcc();if(ENG2.st)return;ENG2.st=1;
   eng2Get(ENG2URL).then(g=>{
     ENG2.atlas=g.atlas||{};ENG2.fields=g.fields||{};
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],b=ENG2B[p.engine_building_key],tw=ENG2TW[p.engine_building_key]&&TWT.find(t=>t.id===ENG2TW[p.engine_building_key]);
@@ -90,7 +100,11 @@ const eng2Out=o=>o==='Positive'?'▲':o==='Negative'?'▼':o==='Stable'?'▶':''
 function eng2Badge(p){if(!p.rating)return '';const w=!!p.rating_watch,cp=!!p.rating_capped;
   return `<span class="e2r${cp?' cap':''}" title="Atlas Rating ${p.rating}${p.outlook?', '+p.outlook.toLowerCase()+' outlook':''}${cp?', capped by Risk':''}${w?', on watch':''}">${p.rating}${p.outlook?`<i>${eng2Out(p.outlook)}</i>`:''}${w?'<b aria-hidden="true"></b>':''}</span>`}
 function eng2Tm(p){if(!p.timing||p.timing==='pending')return p.timing==='pending'?'<span class="e2t pd">Timing pending</span>':'';
-  return `<span class="e2t ${p.timing.toLowerCase()}">${p.timing}${p.timing_basis==='rule'?'<small>rule</small>':''}</span>`}
+  // the call is only as loud as the engine's confidence in it: 40% and up solid; 20–40 outlined, 'low conf'; under 20 dashed, 'pending'
+  const c=p.forward_conf_pct,lo=c!=null&&c<40,l2=c!=null&&c<20;
+  return `<span class="e2t ${p.timing.toLowerCase()}${lo?' lo':''}${l2?' l2':''}"${lo?` title="${l2?'Confidence under 20%: pending':'Low confidence: '+Math.round(c)+'%'}"`:''}>${p.timing}${p.timing_basis==='rule'?'<small>rule</small>':''}${lo?`<small>${l2?'pending':'low conf'}</small>`:''}</span>`}
+// the engine's one-line verdict for a building, when it writes one (verdict_en / verdict_ar): the Lens shows it, never writes it
+const eng2Vd=p=>p&&(p.verdict_en||p.verdict_ar)?`<span class="e2vd"${p.verdict_ar&&!p.verdict_en?' lang="ar" dir="rtl"':''}>${esc(p.verdict_en||p.verdict_ar)}</span>`:'';
 // the engine's Atlas score for 4503 (its tower's key); Life and the Personal Atlas stay the Lens's until the engine scores Life
 function eng2Atlas(){
   const k=ENG2.by[ENG2HOME];if(!k)return null;const p=k.p,sc={asset:eng2S(p.asset,p.asset_conf_pct),pulse:eng2S(p.pulse,p.pulse_conf_pct),alpha:eng2S(p.alpha,p.alpha_conf_pct),life:engLife()};

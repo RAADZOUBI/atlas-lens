@@ -898,7 +898,7 @@ function flDrawFw(C,P,B,j){
       // the Timing chip beside the dot, where it has room (4503's project first); the dot's own box is taken
       let tm=p.timing&&p.timing!=='pending'?p.timing:'';const tt=tm?tm.toUpperCase()+(p.timing_basis==='rule'?' · R':''):'',tw=tt.length*6.1+8,tb={x:v.q.X+r+5,y:v.q.Y-6,w:tw,h:12};
       if(tm&&(!flFree(tb,B)||(ph&&v.pr.n!=='Creek Waters 2')))tm='';   // a phone's small film: 4503's project's chip onlyif(tm)B.push(tb);B.push({x:v.q.X-r,y:v.q.Y-r,w:2*r,h:2*r});g._t.style.display=tm?'':'none';
-      if(tm){g._t.setAttribute('class','tm '+tm.toLowerCase());g._tt.textContent=tt;g._tr.setAttribute('width',tw.toFixed(1));g._t.setAttribute('transform',`translate(${(r+5).toFixed(1)},-6)`)}
+      if(tm){g._t.setAttribute('class','tm '+tm.toLowerCase()+(lo?' lo':''));g._tt.textContent=tt;g._tr.setAttribute('width',tw.toFixed(1));g._t.setAttribute('transform',`translate(${(r+5).toFixed(1)},-6)`)}
       let shown=false;
       if(v.pr.n==='Creek Waters 2'||top.has(v.pr)){const tx=`${(CISN[v.pr.n]||v.pr.n).toUpperCase()} · ${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'} · ${eng2Pt(vs)}`,w=tx.length*6.3+14,bx={x:v.q.X-w/2,y:v.q.Y-r-30,w,h:18};
         if(flFree(bx,B)){B.push(bx);shown=true;g._lt.textContent=tx;g._lr.setAttribute('x',(-w/2).toFixed(1));g._lr.setAttribute('width',w.toFixed(1));g._l.setAttribute('transform',`translate(0,${(-r-21).toFixed(1)})`)}}
