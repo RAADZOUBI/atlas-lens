@@ -928,13 +928,23 @@ function v2PjShape(x,W,H,s){
   x.fillStyle='rgba(251,146,60,.22)';x.fill();x.strokeStyle='#fb923c';x.lineWidth=1.5;x.stroke();
 }
 // Business Bay and JVC have no film yet: the area's projects as GPS points, this one ringed (north up)
+// the small map behind a building with no photo: its area's water, big roads and community lines (OpenStreetMap, the city map's own
+// geometry, clipped by tools/photos/pjgeo.json), every scored building a dot, this one ringed, and the area's name: a map, not a chart
+const V2PJG={"bb":{"f":[-9646,-5282,-4446,-1172],"c":[[490,229,-23,9,-29,17,-24,6,-7,-1,-16,-7,-16,-12,-11,-15,0,-11,-5,-8,-12,-5,-10,2,-1,-15,-6,-15,-13,-13,-17,-12,-21,-8,-20,-2,-21,4,-21,9,-12,1,-12,-5,-18,-16,-19,-5,-85,15,-13,6,-25,21,-14,8,-45,0,-16,5],[-38,191,15,-5,33,1,17,-2,14,-7,34,-24,33,-9,5,0,18,21,0,8,3,0,1,-12,-15,-17,23,3,28,17,16,3,-8,16,-17,6,0,4,7,1,14,-2,42,-30,16,-9,25,-3,25,6,15,11,13,18,5,13,4,29,7,8,7,4,0,-4,-8,-5,-1,-6,14,1,6,8,-8,3,-1,3,13,-3,21,22,26,13,17,1,16,-7,21,-1,19,3]],"r":[[311,124,31,22],[419,187,-2,30],[337,132,41,14,36,3],[323,139,-16,-8],[362,283,37,-21,14,-36],[413,226,1,-4],[413,246,35,46],[446,294,-25,-31],[307,131,-27,-17],[29,185,22,26],[6,157,23,28],[119,291,21,27],[210,432,-67,-105,-46,-57],[52,211,28,34],[430,151,-7,0],[49,213,-42,-50],[95,268,-43,-52],[295,119,16,5],[377,281,-138,80],[220,366,14,-8],[359,284,3,-1],[311,313,48,-29],[405,234,2,4],[411,247,-18,-25],[471,315,-25,-21],[500,331,-29,-16],[234,358,77,-45],[414,222,3,-35],[362,147,-39,-8],[235,76,49,31,53,25],[448,292,41,30],[227,69,39,32,29,18],[106,-73,82,103,39,39],[-62,76,68,81],[96,264,23,27],[140,318,79,123],[342,146,63,88],[393,222,-60,-83,-53,-25],[280,114,-26,-18,-59,-54,-80,-94],[423,149,159,-23],[414,149,9,0],[423,151,-8,0],[415,151,-53,-4],[587,128,-157,23],[421,263,-10,-16],[407,238,6,8],[381,280,-4,1],[97,270,-2,-2],[95,263,1,1],[80,245,15,18],[7,163,-4,-5],[52,216,-3,-3],[51,211,1,0],[3,158,-232,-280]],"p":[[-224,-117,195,235,109,-84,32,-21,31,-12,14,-9,25,-41],[599,124,-180,26,-5,72,-6,26,-9,15,-195,116],[257,168,0,0],[-128,190,99,-72,-85,-101],[185,390,-52,-80,-162,-192,-99,72],[185,-53,-30,47,58,63,57,47,23,14,66,25,31,6,39,0,170,-25]]},"jvc":{"f":[-16121,-11955,-18344,-15219],"c":[],"r":[[-4,-39,221,56,113,57,49,20],[148,-54,-14,23],[115,-12,3,-6],[109,-3,6,-9],[124,-13,-1,3],[90,48,-13,37,-5,34],[129,-22,-5,9],[116,2,-26,46],[79,53,30,-56],[69,126,-1,-30],[73,67,6,-14],[68,96,5,-29],[123,-10,-7,12],[72,119,7,44,20,43,216,267],[450,114,-45,-9,-69,-25,-120,-61,-220,-55],[647,887,-546,-673,-22,-41,-10,-47],[134,-31,-5,9],[127,-34,14,-24],[118,-18,9,-16],[416,104,71,11],[379,94,37,10]],"p":[[458,272,-15,-6,-53,-53,-22,-8,-39,0,29,-117,77,22,182,23],[116,-6,-99,-24,-40,-17],[-198,-146,271,334,33,30,-26,-51,-8,-33,-1,-25,3,-27,12,-34,30,-54]]}};
 function v2PjPts(x,W,H,s){
-  const X=ENG2X[s.a];if(!X||X.st!==2)return;const [a,b,c,d]=X.bb,mx=(a+b)/2,cl=Math.cos(((c+d)/2)*D2R),w=(b-a)*cl||1e-4,h=(d-c)||1e-4,sc=Math.min((W-12)/w,(H-12)/h);
-  const P=ll=>[W/2+(ll[0]-mx)*cl*sc,H/2-(ll[1]-(c+d)/2)*sc];
-  x.strokeStyle='rgba(110,210,255,.07)';x.lineWidth=1;for(let i=8;i<W;i+=12){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
-  x.fillStyle='rgba(160,190,210,.42)';for(const k of X.keys){const [u,v]=P(k.ll);x.fillRect(u-.9,v-.9,1.8,1.8)}
-  const k=s.key&&ENG2.all[s.key];if(!k)return;const [u,v]=P(k.ll);
-  x.fillStyle='#9ff0ff';x.beginPath();x.arc(u,v,2.6,0,7);x.fill();x.strokeStyle='#38e1ff';x.lineWidth=1.4;x.beginPath();x.arc(u,v,6.5,0,7);x.stroke();
+  const X=ENG2X[s.a];if(!X||X.st!==2)return;const G=V2PJG[s.a];if(!G)return;
+  const [x0,x1,y0,y1]=G.f,sc=Math.min(W/(x1-x0),H/(y1-y0)),ox=Math.round(x0/10),oy=Math.round(y0/10);
+  const M=(e,n)=>[(e-x0)*sc,H-(n-y0)*sc],P=ll=>M((ll[0]-LON0)*MLON,(ll[1]-LAT0)*MLAT);
+  const ln=L=>{for(const a of L){let e=ox,n=oy;x.beginPath();for(let i=0;i+1<a.length;i+=2){e+=a[i];n+=a[i+1];const [u,v]=M(e*10,n*10);i?x.lineTo(u,v):x.moveTo(u,v)}x.stroke()}};
+  x.save();x.beginPath();x.rect(0,0,W,H);x.clip();x.lineJoin=x.lineCap='round';
+  x.setLineDash([2,2]);x.strokeStyle='rgba(110,210,255,.2)';x.lineWidth=.6;ln(G.p);x.setLineDash([]);
+  x.strokeStyle='rgba(200,215,230,.26)';x.lineWidth=.9;ln(G.r);
+  x.strokeStyle='rgba(56,140,214,.22)';x.lineWidth=4;ln(G.c);x.strokeStyle='rgba(96,170,235,.8)';x.lineWidth=1;ln(G.c);
+  x.fillStyle='rgba(160,190,210,.45)';for(const k of X.keys){const [u,v]=P(k.ll);x.fillRect(u-.8,v-.8,1.6,1.6)}
+  x.fillStyle='#9fb3c4';x.font='600 6.4px "IBM Plex Mono",monospace';x.textAlign='left';x.textBaseline='top';x.fillText((X.sn||X.nm).toUpperCase(),3,3);
+  const k=s.key&&ENG2.all[s.key];if(k){let [u,v]=P(k.ll);u=Math.max(5,Math.min(W-5,u));v=Math.max(5,Math.min(H-5,v));
+    x.fillStyle='#9ff0ff';x.beginPath();x.arc(u,v,2.4,0,7);x.fill();x.strokeStyle='#38e1ff';x.lineWidth=1.3;x.beginPath();x.arc(u,v,6,0,7);x.stroke()}
+  x.restore();
 }
 // the Dubai-wide list: the likely range against its area (violet above, slate below), its expected mark, the area at zero
 function v2PjRng(x,W,H,s){
