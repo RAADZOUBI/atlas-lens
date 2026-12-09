@@ -721,7 +721,7 @@ function v2PjItems(j){
     const a=V2.pja,F=V2.pjf||new Set(),q=(V2.pq||'').trim().toLowerCase();
     if(a==='dxf'){if(ENG2F.st!==2)return A;
       for(const k of ENG2F.keys){const p=k.p;if(F.has('buy')&&p.timing!=='Buy')continue;if(q&&!(`${p.name} ${p.area}`.toLowerCase().includes(q)))continue;
-        A.push({k:'f:'+k.key,n:k.n,sub:`<span class="e2a">${esc(p.area||'—')}</span>${eng2Tm(p)}`,note:`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
+        A.push({k:'f:'+k.key,n:k.n,sub:`<span class="e2a">${esc(p.area||'—')}</span>${eng2Tm(p)}`,note:eng2Vd(p)||`${eng2Pt(p.forward_vs_area_pct)} vs its area · ${eng2Cf(p.forward_conf_pct||0)}`,
           num:`<b class="v2pv${(p.forward_conf_pct||0)<40?' lc':''}">${p.forward_score!=null?(+p.forward_score).toFixed(1):'—'}</b><small>forward</small>`,sv:{fwd:p.forward_score,cf:p.forward_conf_pct},fw:k,
           shot:{k:'rng',lo:p.forward_low_pct,ex:p.forward_vs_area_pct,hi:p.forward_high_pct}})}
       return A}
@@ -809,7 +809,7 @@ function eng2FwCard(k){
   const p=k.p;
   return `<div class="e2cd"><div class="e2hd"><button type="button" class="e2b" ${Mm(eng2Why(k.key,'forward_score'))}><b>${p.forward_score!=null?(+p.forward_score).toFixed(1):'pending'}</b><small>Forward · ${Math.round(p.forward_conf_pct||0)}% conf.</small></button>`+
     `<span class="e2b">${eng2Tm(p)||'—'}<small>timing · learned</small></span><span class="e2b"><b class="sm">${esc(p.area||'—')}</b><small>its area · ${e2pc(p.area_trend_12m_pct)} in 12 months</small></span></div>`+
-    eng2FwdP(k,true)+eng2LkaP(k,false)+
+    (eng2Vd(p)?`<p class="e2vl">${eng2Vd(p)}</p>`:'')+eng2FwdP(k,true)+eng2LkaP(k,false)+
     `<p class="e2d">Atlas Engine Forward list · data to ${eng2Date()} · DLD project ${esc(p.pn||'—')}. Rating, value and deals come with the project's own map file.</p></div>`;
 }
 function eng2Card(k){
@@ -1443,7 +1443,8 @@ document.addEventListener('click',e=>{
   if(el=c('[data-v2pm]')){V2.pjn=(V2.pjn||30)+30;v2Render(shownL<0?cur:shownL,false);return}
   if(el=c('[data-e2nl]')){const w=el.closest('.e2nt'),ar=el.dataset.e2nl==='ar';V2.nl=ar?'ar':'en';if(!w)return;const t=w.querySelector('.e2tx'),cp=w.querySelector('[data-e2cp]');
     t.textContent=(ar?w.dataset.ar:w.dataset.en)||'';if(ar){t.lang='ar';t.dir='rtl'}else{t.removeAttribute('lang');t.removeAttribute('dir')}
-    for(const b of w.querySelectorAll('[data-e2nl]'))b.setAttribute('aria-pressed',String(b===el));if(cp)cp.dataset.e2cp=V2.nl;return}
+    for(const b of w.querySelectorAll('[data-e2nl]'))b.setAttribute('aria-pressed',String(b===el));if(cp)cp.dataset.e2cp=V2.nl;
+    for(const v of document.querySelectorAll('.e2vd[data-en]')){const t=ar&&v.dataset.ar?v.dataset.ar:v.dataset.en||v.dataset.ar;v.textContent=t;if(ar&&v.dataset.ar){v.lang='ar';v.dir='rtl'}else{v.removeAttribute('lang');v.removeAttribute('dir')}}return}
   if(el=c('[data-e2cp]')){const w=el.closest('.e2nt'),t=w?(el.dataset.e2cp==='ar'?w.dataset.ar:w.dataset.en)||'':'';
     const ok=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy'},1600)},old=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();
       try{document.execCommand('copy');ok()}catch(x){el.textContent='Select the text'}a.remove()};

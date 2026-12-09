@@ -1,0 +1,46 @@
+{
+ "engine": "2.0.0-beta.2",
+ "data_as_of": "2026-11-30",
+ "sales_source": "dec01_dubai",
+ "rents_as_of": "2026-12-08",
+ "developers_file": "developers_2026-12-01.json",
+ "published": "2026-12-09",
+ "note": "Written by the Atlas Engine. The app shows these files as written and computes nothing. Read dates and versions from here, not from text in the app.",
+ "files": [
+  {
+   "file": "creek-island-map.geojson",
+   "area": "Creek Island",
+   "rows": 79,
+   "bytes": 305884,
+   "sha256": "12a0462838be7264a09af91ba8d6fa221d4dc4ba699951f13f7967b90772a5b4"
+  },
+  {
+   "file": "business-bay-map.geojson",
+   "area": "Business Bay",
+   "rows": 142,
+   "bytes": 500118,
+   "sha256": "32afb0982a89a29a8d6c212c30e3481836e562887916d37276abf440bc873d4f"
+  },
+  {
+   "file": "jvc-map.geojson",
+   "area": "Jumeirah Village Circle",
+   "rows": 247,
+   "bytes": 910006,
+   "sha256": "67e6a8082c79426c6f17925d8a18eda175474df62566995dfc32dcac6d170778"
+  },
+  {
+   "file": "forward-scores-dubai.csv",
+   "area": null,
+   "rows": 979,
+   "bytes": 614172,
+   "sha256": "c6babfe92f2e6143bdc451475e3396ff87ab5e59268ead93abf118ae1451037d"
+  },
+  {
+   "file": "engine-accuracy.json",
+   "area": null,
+   "rows": null,
+   "bytes": 2983,
+   "sha256": "a21007fa53f04ea9fca3c7a892b2b2e979b0ccd9c9f809c21747573f2037bb7f"
+  }
+ ]
+}
