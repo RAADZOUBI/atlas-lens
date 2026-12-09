@@ -66,17 +66,24 @@ const eng2On=()=>ENG2.st===2;
 // a score with its confidence, as the engine gives it (null below 20%: pending)
 function eng2S(v,c){c=c==null?0:Math.round(c);return {v:v!=null&&c>=20?v:null,v0:v,conf:c,n:null,N:null,sig:[],eng:1}}
 // the engine's own test results, as its health report writes them (data/engine/engine-accuracy.json): the Lens shows them, never works them out
-const ENG2ACC={st:0,a:null};
+const ENG2ACC={st:0,a:null},ENG2MAN={st:0,m:null};
+function eng2LoadMan(){if(ENG2MAN.st)return;ENG2MAN.st=1;
+  eng2Get('data/engine/engine-manifest.json').then(m=>{ENG2MAN.m=m;ENG2MAN.st=2;
+    SRCS.eng2=[`Atlas Engine ${m.engine} · map files (Creek Island, Business Bay, JVC) and the Dubai Forward list, data to ${eng2Date()}, published ${m.published} · engine-manifest.json`,null];
+    if(v2On())v2Render(shownL<0?cur:shownL,false)}).catch(()=>{ENG2MAN.st=-1})}
 function eng2LoadAcc(){if(ENG2ACC.st)return;ENG2ACC.st=1;
-  eng2Get('data/engine/engine-accuracy.json').then(a=>{ENG2ACC.a=a;ENG2ACC.st=2;if(v2On())v2Render(shownL<0?cur:shownL,false);eng2CardWake()}).catch(()=>{ENG2ACC.st=-1})}
+  eng2Get('data/engine/engine-accuracy.json').then(a=>{ENG2ACC.a=a;ENG2ACC.st=2;const F=a.forward,T=a.timing,V=a.fair_price;
+    if(F)ENG2T.forward=[ENG2T.forward[0],`${F.result} (bar ${F.bar})`,F.status==='ok'?'passed':F.status,`positive in ${F.positive_years} of ${F.years_tested} years; each project's band held ${F.band_held_pct}% (aim ${F.band_aim_pct}%)`];
+    if(T)ENG2T.timing=[ENG2T.timing[0],`${T.result_pts} pts (bar ${T.bar_pts})`,T.status==='ok'?'passed':T.status,`${T.project_dates} project-dates`];if(v2On())v2Render(shownL<0?cur:shownL,false);eng2CardWake()}).catch(()=>{ENG2ACC.st=-1})}
 // a list's track-record line, by what the list is sorted by ('fwd' Forward, 'rat' Rating or Market Atlas, 'cs' In profit); '' until the file is in
 function eng2Track(sk,area){const A=ENG2ACC.a;if(!A)return '';const F=A.forward||{},T=A.timing||{},R=A.rating||{},V=A.fair_price||{};
   const t=sk==='rat'?`The Rating did not predict price in its test (${R.result} against a bar of ${R.bar}, May 2025 → May 2026): read it as quality, not timing.`:
-    sk==='cs'?(V.by_area_pct&&V.by_area_pct[area]!=null?`Value today is within ${V.by_area_pct[area]}% of the next real sale (median, ${esc(area)}); deals in profit are counted from each building's own DLD deals.`:`Deals in profit are counted from each building's own DLD deals.`):
-    `Tested ${esc(F.years||'')}: the top tenth beat the bottom tenth by ${F.top_vs_bottom_tenth_pts} pts against their areas, the right order ${F.positive_years} of ${F.years_tested} years${T.result_pts!=null?`; Buy beat Wait by ${T.result_pts} pts at ${T.dates} past dates`:''}. Ranges held ${F.band_held_pct}% of the time.`;
+    sk==='cs'?(V.by_area_pct&&V.by_area_pct[area]!=null?`Value today is within ${V.by_area_pct[area]}% of the next real sale (median, ${esc(area)}${V.by_area_window?', '+esc(V.by_area_window.replace(/,.*$/,'')):''}); deals in profit are counted from each building's own DLD deals.`:`Deals in profit are counted from each building's own DLD deals.`):
+    `Tested ${esc(F.years||'')}: the top tenth beat the bottom tenth by ${F.top_vs_bottom_tenth_pts} pts against their areas, the right order ${F.positive_years} of ${F.years_tested} years${T.result_pts!=null?`; Buy beat Wait by ${T.result_pts} pts at ${T.dates} past dates`:''}. Ranges held ${F.band_held_pct}% of the time.`+
+    (F.live?` Half-way live check (${eng2D(F.live.predicted_on)} → ${eng2D(F.live.checked_on)}, ${F.live.projects} projects): right order ${F.live.result}; Buy ${F.live.buy_vs_area_pts>=0?'+':'−'}${Math.abs(F.live.buy_vs_area_pts)} pts vs its area, Wait ${F.live.wait_vs_area_pts>=0?'+':'−'}${Math.abs(F.live.wait_vs_area_pts)}. The full test is at 12 months.`:'');
   return `<p class="e2tr"><b>Track record</b> ${t} <span>Atlas Engine ${esc(A.engine||'')} · report ${esc(A.report||'')}</span></p>`}
 function eng2Load(){
-  eng2LoadAcc();if(ENG2.st)return;ENG2.st=1;
+  eng2LoadAcc();eng2LoadMan();if(ENG2.st)return;ENG2.st=1;
   eng2Get(ENG2URL).then(g=>{
     ENG2.atlas=g.atlas||{};ENG2.fields=g.fields||{};
     for(const f of g.features||[]){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0],b=ENG2B[p.engine_building_key],tw=ENG2TW[p.engine_building_key]&&TWT.find(t=>t.id===ENG2TW[p.engine_building_key]);
@@ -91,7 +98,8 @@ function eng2Load(){
     if(v2On()){dirty=true;v2Render(shownL<0?cur:shownL,false)}
   }).catch(e=>{ENG2.st=-1;ENG2.err=String(e.message||e).slice(0,120);if(v2On())v2Render(shownL<0?cur:shownL,false)});
 }
-const eng2Date=()=>{const d=(ENG2.atlas&&ENG2.atlas.data_as_of)||'2026-05-20',[y,m,dd]=d.split('-').map(Number);return `${dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`};
+const eng2D=d=>{const [y,m,dd]=String(d||'').split('-').map(Number);return dd?`${dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]}`:''};
+const eng2Date=()=>{const d=(ENG2MAN.m&&ENG2MAN.m.data_as_of)||(ENG2.atlas&&ENG2.atlas.data_as_of)||'2026-05-20',[y,m,dd]=d.split('-').map(Number);return `${dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`};
 const eng2Lab=c=>c>=40?'':c>=20?'low confidence':'pending';
 const eng2Pt=v=>v==null?'—':`${v>0?'+':v<0?'−':'±'}${Math.abs(v).toFixed(1)} pts`;
 // a confidence the way the brief asks: low confidence reads normal and flagged, not broken
@@ -104,7 +112,8 @@ function eng2Tm(p){if(!p.timing||p.timing==='pending')return p.timing==='pending
   const c=p.forward_conf_pct,lo=c!=null&&c<40,l2=c!=null&&c<20;
   return `<span class="e2t ${p.timing.toLowerCase()}${lo?' lo':''}${l2?' l2':''}"${lo?` title="${l2?'Confidence under 20%: pending':'Low confidence: '+Math.round(c)+'%'}"`:''}>${p.timing}${p.timing_basis==='rule'?'<small>rule</small>':''}${lo?`<small>${l2?'pending':'low conf'}</small>`:''}</span>`}
 // the engine's one-line verdict for a building, when it writes one (verdict_en / verdict_ar): the Lens shows it, never writes it
-const eng2Vd=p=>p&&(p.verdict_en||p.verdict_ar)?`<span class="e2vd"${p.verdict_ar&&!p.verdict_en?' lang="ar" dir="rtl"':''}>${esc(p.verdict_en||p.verdict_ar)}</span>`:'';
+const eng2Vd=p=>{if(!p||!(p.verdict_en||p.verdict_ar))return '';const ar=(V2.nl==='ar'&&p.verdict_ar)||!p.verdict_en;
+  return `<span class="e2vd" data-en="${esc(p.verdict_en||'')}" data-ar="${esc(p.verdict_ar||'')}"${ar?' lang="ar" dir="rtl"':''}>${esc(ar?p.verdict_ar:p.verdict_en)}</span>`};
 // the engine's Atlas score for 4503 (its tower's key); Life and the Personal Atlas stay the Lens's until the engine scores Life
 function eng2Atlas(){
   const k=ENG2.by[ENG2HOME];if(!k)return null;const p=k.p,sc={asset:eng2S(p.asset,p.asset_conf_pct),pulse:eng2S(p.pulse,p.pulse_conf_pct),alpha:eng2S(p.alpha,p.alpha_conf_pct),life:engLife()};

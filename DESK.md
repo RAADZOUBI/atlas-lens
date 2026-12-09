@@ -24,7 +24,7 @@ Raed's rules for it (9 Dec 2026):
 | Code | `src/desk.js` (one file: data reading, Stockyard, the side panel, events, and its own CSS in `DKCSS`) |
 | Build | `build.py` lists `desk.js` last. That one line is the only change to the Lens's files |
 | Test | `tools/test/tdesk.js` (Playwright with the machine's own Chrome; no Higgsfield sandbox, no credits) |
-| Engine data | `data/engine/` on this branch = the 30 Nov 2026 run with `engine-manifest.json`, taken from the branch `engine-data-2026-11-30` |
+| Engine data | `data/engine/` = the engine's run of 9 Dec 2026 (sales to 30 Nov 2026) with `engine-manifest.json`. The same files are on `main` (live since 9 Dec); `desk` was merged with `main` at 3caeb3b |
 | Opening it | The **Desk** button at the end of the mood switch, or `?desk` in the address |
 
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
@@ -81,10 +81,11 @@ cannot reach.
 
 ## Going live (only on Raed's go)
 
-1. The engine data on this branch must reach `main` too (same files as `engine-data-2026-11-30`), or the Desk will find `main`'s older
-   files, see that they do not match the manifest, and fall back to the `desk` branch's copies.
-2. Merge `desk` into the Lens's working branch, run `python3 build.py` again (never hand-merge `index.html`: it is generated),
-   `node tools/check.js`, test, then publish as `HANDOFF.md` says.
+1. Merge `main` into `desk` first (the Lens chat keeps changing `main`), then run `python3 build.py` again. Never hand-merge
+   `index.html`: it is generated.
+2. `node tools/check.js`, run `tools/test/tdesk.js` on all three sizes, then test the Desk over the running Lens in the Higgsfield
+   sandbox as `HANDOFF.md` describes.
+3. Push `desk` to `main` and publish on Replit as `HANDOFF.md` says. The engine's files are already on `main`.
 
 ## Next steps (agreed order)
 
