@@ -52,10 +52,10 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
   if(vk){await pg.locator(`.v2pj [data-v2pi="e:${vk}"]:visible`).first().click();await pg.waitForTimeout(1500);
     await pg.evaluate(()=>{const r=document.querySelector('.v2pj .v2pi[aria-pressed="true"]');if(r)r.scrollIntoView({block:'start'})});await pg.waitForTimeout(800);
     console.log(T(),'card verdict',await txt('.v2pj .e2vl'));console.log(T(),'card forward track',await txt('.v2pj .e2cd .e2tr'));await shot('e_verdict');
-    const ar=pg.locator('.v2pj .e2cd [data-e2nl="ar"]');if(await ar.count()){await ar.first().click({force:true});await pg.waitForTimeout(600);
+    const ar=pg.locator('.v2pj .e2cd [data-e2nl="ar"]');if(await ar.count()){await pg.evaluate(()=>document.querySelector('.v2pj .e2cd [data-e2nl="ar"]').click());await pg.waitForTimeout(600);
       console.log(T(),'card verdict ar',await pg.evaluate(()=>{const v=document.querySelector('.v2pj .e2vl .e2vd');return v?v.lang+' '+v.textContent.slice(0,120):'none'}));
       await pg.evaluate(()=>{const r=document.querySelector('.v2pj .e2vl');if(r)r.scrollIntoView({block:'center'})});await pg.waitForTimeout(500);await shot('e2_verdict_ar');
-      await pg.locator('.v2pj .e2cd [data-e2nl="en"]').first().click({force:true}).catch(()=>{})}}
+      await pg.evaluate(()=>{const b=document.querySelector('.v2pj .e2cd [data-e2nl="en"]');if(b)b.click()})}}
   // the Dubai Forward list's verdicts
   console.log(T(),'data date',await pg.evaluate(()=>{const e=[...document.querySelectorAll('.v2pj .v2pf')].find(x=>x.offsetParent);return e?e.textContent.slice(0,200):'none'}));
   // 6. the Gravity card: the engine's test of Gravity
