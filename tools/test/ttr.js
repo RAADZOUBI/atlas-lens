@@ -46,17 +46,18 @@ const OUT='/home/user/prod/bn/shots';fs.mkdirSync(OUT,{recursive:true});
   await pg.locator('.v2pj [data-v2ps="cs"]:visible').first().click();await pg.waitForTimeout(1200);await top();
   console.log(T(),'bb track cs',await txt('.v2pj .e2tr'));
   await pg.locator('.v2pj [data-v2ps="fwd"]:visible').first().click();await pg.waitForTimeout(1200);
-  // 5. inject a verdict into the first Business Bay row's key, re-render, open its card
+  // 5. the engine's own verdicts: the first Business Bay row's line, its card, then Arabic
+  console.log(T(),'bb rows',await pg.evaluate(()=>[...document.querySelectorAll('.v2pj .v2pi .nt')].filter(e=>e.offsetParent).slice(0,4).map(e=>e.textContent.slice(0,140)).join(' || ')));
   const vk=await pg.evaluate(()=>{const b=[...document.querySelectorAll('.v2pj [data-v2pi^="e:"]')].find(e=>e.offsetParent);return b?b.dataset.v2pi.slice(2):null});
-  console.log(T(),'verdict key',vk);
-  if(vk){await pg.evaluate(k=>{window.__vk=k},vk);
-    const ok=await pg.evaluate(()=>{const k=window.__vk;const all=__lens.eng2All();const e=all&&all[k];if(!e)return false;e.p.verdict_en='TEST VERDICT · Buy as a catch-up, low confidence: 46% cheaper than its area and far behind its usual path, but only 20% of past deals are in profit.';return true});
-    console.log(T(),'injected',ok);
-    await pg.locator('.v2pj [data-v2ps="rat"]:visible').first().click();await pg.waitForTimeout(600);await pg.locator('.v2pj [data-v2ps="fwd"]:visible').first().click();await pg.waitForTimeout(1200);
-    await pg.locator(`.v2pj [data-v2pi="e:${vk}"]:visible`).first().click();await pg.waitForTimeout(1500);
+  if(vk){await pg.locator(`.v2pj [data-v2pi="e:${vk}"]:visible`).first().click();await pg.waitForTimeout(1500);
     await pg.evaluate(()=>{const r=document.querySelector('.v2pj .v2pi[aria-pressed="true"]');if(r)r.scrollIntoView({block:'start'})});await pg.waitForTimeout(800);
-    console.log(T(),'row note',await txt('.v2pj .v2pi[aria-pressed="true"] .nt'));console.log(T(),'card verdict',await txt('.v2pj .e2vl'));
-    console.log(T(),'card forward track',await txt('.v2pj .e2cd .e2tr'));await shot('e_verdict')}
+    console.log(T(),'card verdict',await txt('.v2pj .e2vl'));console.log(T(),'card forward track',await txt('.v2pj .e2cd .e2tr'));await shot('e_verdict');
+    const ar=pg.locator('.v2pj .e2cd [data-e2nl="ar"]');if(await ar.count()){await ar.first().click({force:true});await pg.waitForTimeout(600);
+      console.log(T(),'card verdict ar',await pg.evaluate(()=>{const v=document.querySelector('.v2pj .e2vl .e2vd');return v?v.lang+' '+v.textContent.slice(0,120):'none'}));
+      await pg.evaluate(()=>{const r=document.querySelector('.v2pj .e2vl');if(r)r.scrollIntoView({block:'center'})});await pg.waitForTimeout(500);await shot('e2_verdict_ar');
+      await pg.locator('.v2pj .e2cd [data-e2nl="en"]').first().click({force:true}).catch(()=>{})}}
+  // the Dubai Forward list's verdicts
+  console.log(T(),'data date',await pg.evaluate(()=>{const e=[...document.querySelectorAll('.v2pj .v2pf')].find(x=>x.offsetParent);return e?e.textContent.slice(0,200):'none'}));
   // 6. the Gravity card: the engine's test of Gravity
   await pg.locator('[data-v2mood="gravity"]:visible').first().click();
   await pg.waitForFunction(()=>{const g=__lens.gdx();return g.ph==='on'&&g.st===2},null,{timeout:60000}).catch(()=>console.log('gravity not on'));await pg.waitForTimeout(1500);
