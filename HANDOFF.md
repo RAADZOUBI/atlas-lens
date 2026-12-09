@@ -9,6 +9,7 @@ Last updated: 4 Dec 2026.
 |---|---|
 | Live site | https://atlas-lens.replit.app |
 | Code | GitHub `RAADZOUBI/atlas-lens` — `main` is what is live, `live3d` is the working branch (keep them level). **`one-look`** holds the one-app rebuild (see below), not live until Raed approves. **`xray`** held the X-ray (see below); live since 2 Dec 2026 (`main` = `live3d` = `film4503` = `xray`) |
+| Atlas Desk | Since 9 Dec 2026 on `main`, behind `?desk` only (without it the Lens is unchanged: no Desk button). Built on branch `desk`; read `DESK.md`. Its files: `src/desk*.js`, `data/engine/engine-today.json`, `data/desk/`. `build.py` lists the three desk files last |
 | Hosting | Replit app, replId `1b75fd9a-e840-4942-87e2-05cfe78745f0`. Its `serve.mjs` / `fetch-page.mjs` fetch `index.html` from GitHub `main`, put the Mapbox token in, and serve only `/` |
 | Mapbox token | Only in the Replit secret `MAPBOX_TOKEN`. Never in the repo: the page keeps the placeholder `%%MAPBOX_TOKEN%%` |
 | Photos and clips | Higgsfield CDN `https://d2ol7oe51mr4n9.cloudfront.net/user_39wvlc1C5jE8VjNzGYnopx5vE1b/<id>.jpg|.mp4` (CORS open, byte ranges) |

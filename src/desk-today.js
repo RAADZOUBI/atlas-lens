@@ -343,7 +343,7 @@ button.dkrl1:hover{background:rgba(56,225,255,.06)}
   .dktdc{width:100%}
   .dkday{flex:1}
   .dkday button{flex:1;min-height:44px;padding:0 6px;align-items:center;font-size:11px;letter-spacing:.08em}
-  .dkday button small{font-size:9.5px}
+  .dkday button small{font-size:10.5px;word-spacing:.06em}
   .dkpost,.dkbrief{padding:13px 13px}
   .dkbrief .tx{font-size:15px}
   .dkmc .v{visibility:hidden}.dkmc .col.on .v{visibility:visible;overflow:visible}
