@@ -4,7 +4,7 @@
  "sales_source": "dec01_dubai",
  "rents_as_of": "2026-12-08",
  "developers_file": "developers_2026-12-01.json",
- "published": "2026-12-09",
+ "published": "2026-12-10",
  "note": "Written by the Atlas Engine. The app shows these files as written and computes nothing. Read dates and versions from here, not from text in the app.",
  "files": [
   {
@@ -46,8 +46,8 @@
    "file": "engine-today.json",
    "area": null,
    "rows": null,
-   "bytes": 50432,
-   "sha256": "cdfcfd0e8601dfa3d3e2883bbd7c917152a4db5321dd3b6ddbad098d584ca6b6"
+   "bytes": 76893,
+   "sha256": "3dc6b9da381c2aa098754fd77d637a5d5420cd50690fedd44954c5b0c61a0a11"
   }
  ]
 }

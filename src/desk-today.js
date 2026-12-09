@@ -122,10 +122,36 @@ function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),
   const ag=!DK.tk||DK.tk.indexOf('a:')===0?dkAgFeed('today'):'';
   return brief+rings+dkAreaChips()+ag+tab+posts}
 
+// ---- the market phase (engine-today.json `phase`, engine 10 Dec 2026): the engine's phase rule and each area's phase reading ----
+// The file gives the phase, its numbers, the history and, per area, the readings and ranks; the Desk sorts the rows and shows them.
+const DKPHC={Rising:'ri',Peak:'pk',Falling:'fa',Bottom:'bo'};
+const DKPS=[['now','reading_now','Reading now'],['turn','reading_if_turns','If it turns'],['people','people','People'],['yield','yield_rank','Yield']];
+const DKPLB={held_up_in_last_fall:['Held in the 2015–20 fall','hold'],led_last_rise:['Led the 2021–23 rise','lead'],fell_most_in_last_fall:['Fell most 2015–20','fall']};
+const dkPhB=p=>p?`<span class="dkph ${DKPHC[p]||''}">${dkE(p)}</span>`:'';
+function dkPhLine(d){const P=d.phase;if(!P||!P.now)return '';const N=P.now;
+  return `By the engine's phase rule, Dubai is at <b>${dkE(N.phase)}</b> (${dkE(N.year)} to ${dkDate(N.to_date)}): prices ${dkPW(N.price_change_pct)} on last year, home sales ${dkPW(N.sales_change_pct)} on the same months. `}
+function dkPhase(d){const P=d.phase;if(!P||!P.now)return '';const N=P.now,L=N.last_3_months||{},A=P.areas||[],M=P.model||{};
+  const S=DKPS.find(x=>x[0]===DK.ps)||DKPS[0],k=S[1],rows=A.filter(a=>dkHas(a[k])).sort((a,b)=>b[k]-a[k]),shown=DK.pa?rows:rows.slice(0,12);
+  const side=N.side==='rising'?'a rising market':'a falling market',other=N.if_turns;
+  const hist=(P.history||[]).map(h=>`<span class="dkphy ${DKPHC[h.phase]||''}" title="${dkE(`${h.year}${h.to_date?' to '+dkDate(h.to_date):''}: ${h.phase} · price ${dkPW(h.price_change_pct)} · home sales ${dkPW(h.sales_change_pct)} · off-plan ${dkW(h.offplan_share_pct)}%`)}"><b>${dkE(h.year)}</b><i>${dkE(h.phase)}</i></span>`).join('');
+  const lb=a=>(a.labels||[]).map(l=>DKPLB[l]?`<span class="dkpl ${DKPLB[l][1]}">${DKPLB[l][0]}</span>`:'').join('');
+  const tab=`<div class="dktw"><table class="dktb dkpht"><thead><tr><th scope="col">Area · DLD</th><th scope="col">Reading now</th><th scope="col">If it turns</th><th scope="col">People</th><th scope="col">Yield</th><th scope="col">AED/m²</th><th scope="col">Last year</th><th scope="col">From the tests</th></tr></thead>
+    <tbody>${shown.map(a=>`<tr><th scope="row">${dkE(a.area)}<small>${dkInt(a.home_sales_ytd)} home sales</small></th><td><span class="dkrk2">${dkInt(a.reading_now)}</span></td><td><span class="dkrk2 o">${dkInt(a.reading_if_turns)}</span></td><td class="tn">${dkInt(a.people)}</td><td class="tn">${dkHas(a.yield_pct)?dkW(a.yield_pct)+'%':'—'}</td>
+      <td class="tn">${dkInt(a.price_aed_sqm)}</td><td class="tn ${dkUD(a.momentum_pct)}">${dkPW(a.momentum_pct)}</td><td>${lb(a)}</td></tr>`).join('')}</tbody></table></div>`;
+  return dkPost({ico:dkIco('fwd'),av:'ph',when:`Market phase · Dubai, ${dkE(N.year)} to ${dkDate(N.to_date)}`,title:`Dubai is at ${dkE(N.phase)}`,tag:dkPhB(N.phase),
+    body:`<div class="dkst">${dkStat('Phase',dkE(N.phase),`read as ${side}`)}${dkStat('Prices',dkPW(N.price_change_pct),'same buildings, against last year')}${dkStat('Home sales',dkInt(L.home_sales),'last 3 months',L.vs_last_year_pct,'on a year')}${dkStat('This year',dkPW(N.sales_change_pct),'home sales against the same months')}${dkStat('Off-plan share',dkW(N.offplan_share_pct)+'%','of home sales this year')}</div>
+      <div class="dkphs" role="img" aria-label="The phase each year">${hist}</div>${dkNoteP(P.rule)}
+      <h3 class="dkgh">Each area's phase reading<span>${dkInt(A.length)}</span></h3>
+      <p class="dknt">${dkE(P.reading)} “If it turns” is the same model for ${dkE(other)}.</p>
+      <div class="dkpills" role="group" aria-label="Order by">${DKPS.map(([id,,n])=>`<button type="button" data-dkps="${id}" aria-pressed="${S[0]===id}">${n}</button>`).join('')}</div>${tab}
+      ${dkNoteP(P.layers)}${Object.entries(P.labels||{}).map(([l,t])=>DKPLB[l]?`<p class="dknt"><span class="dkpl ${DKPLB[l][1]}">${DKPLB[l][0]}</span> ${dkE(t)}</p>`:'').join('')}
+      ${dkNoteP(`The model: ${M.name||''}. Tested on ${M.tested||''}. ${M.study||''}`)}${(P.notes||[]).map(dkNoteP).join('')}`,
+    foot:`<span>Showing ${dkInt(shown.length)} of ${dkInt(rows.length)}${rows.length<A.length?` · ${dkInt(A.length-rows.length)} without this measure`:''}</span>${rows.length>12?`<button type="button" class="dkbtn sm" data-dkpa="1">${DK.pa?'Show 12':'Show all'}</button>`:''}`})}
+
 // ---- Tomorrow: what is coming ----
 function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],HD=m.handovers_dubai||{},LA=m.launches||{};
   const hm=H.map(h=>h.filed_handover).filter(Boolean),hf=hm.length?dkMonL(hm[0]):'',hl=hm.length?dkMonL(hm[hm.length-1]):'';
-  const brief=dkBrief('Tomorrow',`The engine's Forward list covers <b>${dkInt(F.projects)}</b> projects across Dubai and shows <b>${dkInt(F.shown)}</b> of them. For the next 12 months it calls <b>${dkInt(F.buy)}</b> Buy and <b>${dkInt(F.wait)}</b> Wait. In its three areas, <b>${dkInt(H.length)}</b> projects have a filed handover${hf?` between ${hf} and ${hl}`:''}. ${dkInt(LA.projects)} projects launched in ${dkDSpan(LA.window)}, with ${dkInt(LA.sales)} off-plan flat sales.`,d,dkAgBrief('tomorrow'));
+  const brief=dkBrief('Tomorrow',`${dkPhLine(d)}The engine's Forward list covers <b>${dkInt(F.projects)}</b> projects across Dubai and shows <b>${dkInt(F.shown)}</b> of them. For the next 12 months it calls <b>${dkInt(F.buy)}</b> Buy and <b>${dkInt(F.wait)}</b> Wait. In its three areas, <b>${dkInt(H.length)}</b> projects have a filed handover${hf?` between ${hf} and ${hl}`:''}. ${dkInt(LA.projects)} projects launched in ${dkDSpan(LA.window)}, with ${dkInt(LA.sales)} off-plan flat sales.`,d,dkAgBrief('tomorrow'));
   const list=DK.fl==='lag'?(F.laggards||[]):(F.leaders||[]);
   const p1=dkPost({ico:dkIco('fwd'),av:'vi',when:'Forward · the next 12 months against each project\'s area',title:'Who is likely to beat their area',
     body:`<div class="dkst">${dkStat('Projects',dkInt(F.projects))}${dkStat('Shown',dkInt(F.shown),'20%+ confidence')}${dkStat('Buy',dkInt(F.buy))}${dkStat('Wait',dkInt(F.wait))}</div>
@@ -146,7 +172,7 @@ function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_area
       ${LT.length?`<div class="dkits">${LT.map(x=>`<div class="dkit la"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.dld_area||'')}${x.dld_project_no!=null?' · DLD '+dkE(x.dld_project_no):''}${x.engine_area?` · <span class="eg">${dkE(x.engine_area)}</span>`:''}</span></span>
         <span class="ch"><span class="dkna">First sale ${dkDate(x.first_sale)}</span></span><span class="ma"><span>${dkInt(x.sales)} sales</span><b>AED ${dkW(x.median_price_aed)}</b><em>median price</em></span></div>`).join('')}</div>`:''}
       <p class="dknt">${IE.length?`In the engine's three areas: ${IE.map(x=>dkE(x.name||x)).join(', ')}.`:'None of them is in the engine\'s three areas.'}</p>${dkNoteP(LA.basis)}`});
-  return brief+dkAgFeed('tomorrow')+p1+p2+p3+p4}
+  return brief+dkAgFeed('tomorrow')+dkPhase(d)+p1+p2+p3+p4}
 
 // ---- the rail beside the feed ----
 function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{}).counts||{},m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],E=DK.files['engine-today.json']||{};
@@ -170,7 +196,7 @@ function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{})
 function dkToday(main,full){const F=DK.files['engine-today.json']||{st:0},d=DK.td;
   // Today.ai's cases need the demo agency and the three map files: read them once the Today file is in
   if(F.st===2){dkLoadDemo();for(const m of dkMaps())dkLoadScope(m.file)}
-  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0())].join('|');
+  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.ps,DK.pa?1:0,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0())].join('|');
   if(!full&&main.dataset.v==='today'&&main.dataset.sig===sig)return;
   main.dataset.v='today';main.dataset.sig=sig;DK.cz=dkCases();
   const day=DKDAYS.find(x=>x[0]===DK.day)||DKDAYS[1];
@@ -337,6 +363,21 @@ button.dkrl1:hover{background:rgba(56,225,255,.06)}
 .dkrl.keys p{margin:0 0 6px;font-size:12.5px;color:var(--dkl)}
 .dkrl kbd{display:inline-block;min-width:22px;margin:0 4px 0 0;padding:2px 6px;border:1px solid var(--dke2);border-radius:3px;font:500 11px "IBM Plex Mono",monospace;color:#f2fbff;text-align:center}
 .dkrl kbd~kbd{margin-left:8px}
+.av.ph{--ac:#ffc861}
+.dkph{margin-left:auto;padding:3px 9px;border:1px solid currentColor;border-radius:12px;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.dkph.ri,.dkphy.ri i{color:var(--dkbuy)}.dkph.pk,.dkphy.pk i{color:#ffc861}.dkph.fa,.dkphy.fa i{color:var(--dkwait)}.dkph.bo,.dkphy.bo i{color:var(--dkv)}
+.dkphs{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px;margin:2px 0 0}
+.dkphy{flex:1 0 38px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid var(--dke);border-radius:5px;background:rgba(6,16,28,.6)}
+.dkphy b{font:600 10.5px "IBM Plex Mono",monospace;color:#f2fbff}.dkphy i{font:600 8.5px "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase}
+.dkphy.ri{border-color:rgba(159,240,255,.3)}.dkphy.pk{border-color:rgba(255,200,97,.55)}.dkphy.fa{border-color:rgba(255,138,127,.35)}.dkphy.bo{border-color:rgba(167,139,250,.35)}
+.dkpht tbody th small{display:block;margin-top:2px;font:500 10.5px "IBM Plex Sans",sans-serif;color:var(--dkn)}
+.dkpht th,.dkpht td{padding:9px 10px}.dkpht td:last-child{white-space:normal;min-width:150px}
+.dkpht td.tn{font:500 12.5px "IBM Plex Mono",monospace;color:var(--dkl)}
+.dkrk2{display:inline-block;min-width:34px;padding:2px 7px;border-radius:4px;background:rgba(255,200,97,.14);font:600 12.5px "IBM Plex Mono",monospace;color:#ffc861;text-align:center}
+.dkrk2.o{background:rgba(255,138,127,.1);color:var(--dkwait)}
+.dkpl{display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:10px;border:1px solid currentColor;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.04em;white-space:nowrap}
+.dkpl.hold{color:var(--dkbuy)}.dkpl.lead{color:#ffc861}.dkpl.fall{color:var(--dkwait)}
+@media (max-width:899px){.dkphy:nth-last-child(n+9){display:none}.dkphy{flex-basis:34px}.dkphy i{font-size:7.5px;letter-spacing:0}}
 @media (max-width:1023px){.dkrail{flex-basis:100%;max-width:none;position:static}}
 @media (max-width:899px){
   .dktdh h1{font-size:24px}

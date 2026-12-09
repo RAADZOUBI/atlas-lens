@@ -1,7 +1,7 @@
 # Atlas Desk — handoff
 
 Read this first when picking up the Desk in a new chat. The Lens's own notes are in `HANDOFF.md`; its look is in `LOOK.md`.
-Last updated: 9 Dec 2026.
+Last updated: 10 Dec 2026.
 
 ## What the Desk is
 
@@ -31,6 +31,20 @@ Raed's rules for it (9 Dec 2026):
 
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
 underneath does not hear the wheel, touches or keys. The Lens's files are not touched, so the two chats can work side by side.
+
+## The market phase (10 Dec 2026, from the engine chat)
+
+Raed, 10 Dec: "Ok" to the engine's market-phase switch on the engine and the Desk.
+
+- `engine-today.json` has a `phase` block (engine `atlas_engine/phase.py`): the Dubai phase this year (Rising, Peak, Falling,
+  Bottom) with its numbers, the phase of every year since 2008, the rule, the frozen model and, for 61 DLD areas, the phase
+  reading now and if the phase turns, People, holding and yield ranks, and labels from the tests.
+- **Tomorrow** opens with it: one line in the brief, then the post "Dubai is at Peak" (the numbers, the years strip, each
+  area's reading). Pills order the areas by Reading now, If it turns, People or Yield; "Show all" lists all 61. The Desk
+  only sorts and shows the file's values.
+- Code: `dkPhLine` and `dkPhase` in `src/desk-today.js` (its CSS in `DKTCSS`); two click lines in `src/desk.js`
+  (`data-dkps`, `data-dkpa`); `DK.ps` and `DK.pa` are in the Today view's repaint signature.
+- This branch also has the engine's `engine-today` branch merged (ratings hold, 8ed4165). Not on `main` yet.
 
 ## What is built (steps 1 to 3, 9 Dec 2026)
 

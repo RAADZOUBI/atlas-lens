@@ -273,6 +273,8 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
   if(el=c('[data-dkym]')){DK.ym=el.dataset.dkym;DK.fx=`[data-dkym="${DK.ym}"]`;dkPaint();return}
   if(el=c('[data-dkymo]')){DK.ymo=+el.dataset.dkymo;DK.fx=`[data-dkymo="${DK.ymo}"]`;dkPaint();return}
   if(el=c('[data-dkfl]')){DK.fl=el.dataset.dkfl;DK.fx=`[data-dkfl="${DK.fl}"]`;dkPaint();return}
+  if(el=c('[data-dkps]')){DK.ps=el.dataset.dkps;DK.fx=`[data-dkps="${DK.ps}"]`;dkPaint();return}
+  if(el=c('[data-dkpa]')){DK.pa=!DK.pa;DK.fx='[data-dkpa]';dkPaint();return}
   if(el=c('[data-dkgo]')){const f=el.dataset.dkgo;DK.view='stockyard';DK.scope=f;dkStore('scope',f);DK.sel='';DK.selF='';DK.pane='';DK.tim='';DK.q='';DK.n=60;dkRender();dkLoadScope(f);return}
   if(el=c('[data-dkcard]')){const i=el.dataset.dkcard.indexOf('|'),f=el.dataset.dkcard.slice(0,i),id=el.dataset.dkcard.slice(i+1);DK.pane='';
     if(DK.sel===id&&DK.selF===f)DK.sel='';else{DK.sel=id;DK.selF=f;dkLoadScope(f)}dkSide();return}
