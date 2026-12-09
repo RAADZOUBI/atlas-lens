@@ -2,7 +2,7 @@
 //   python3 -m http.server 8790 --bind 127.0.0.1        (in the repo root, after python3 build.py)
 //   node tools/test/tdesk.js http://127.0.0.1:8790/ /tmp/desk-shots desk|phone|ipad
 // It blocks every outside request (the Lens's film, Mapbox, GitHub), opens the Desk through the mood switch and through ?desk,
-// checks Stockyard's counts against counts made straight from data/engine/, and takes screenshots.
+// checks Today against engine-today.json and Stockyard's counts against counts made straight from data/engine/, and takes screenshots.
 // Fonts: set DK_FONTS to a folder of @fontsource packages (npm i @fontsource/ibm-plex-sans @fontsource/ibm-plex-mono
 // @fontsource/ibm-plex-sans-arabic @fontsource/rajdhani) to see the real type in the screenshots; without it they use fallbacks.
 // Chrome: CHROME=/path/to/chrome (default /usr/bin/google-chrome).
@@ -68,7 +68,7 @@ function truth() {
   const order = await page.$$eval('.v2mood', G => G.map(g => [...g.querySelectorAll('button')].map(b => b.textContent.trim()).join('|')));
   check('Desk comes after Gravity in the mood switch', order.every(o => /Gravity\|Desk/.test(o)), order.join(' ; '));
   await page.evaluate(() => { const b = [...document.querySelectorAll('.v2mood [data-desk="open"]')].find(x => x.offsetParent) || document.querySelector('.v2mood [data-desk="open"]'); b.click(); });
-  await page.waitForSelector('#desk:not([hidden]) #dkList .dkrow', { timeout: 20000 });
+  await page.waitForSelector('#desk:not([hidden]) #dkMain .dkbrief', { timeout: 20000 });
   check('the mood button opens the Desk', true);
   await page.click('#dkBack');
   check('Lens ▸ closes the Desk', await page.$eval('#desk', e => e.hidden));
@@ -76,12 +76,99 @@ function truth() {
   // 2. ?desk opens it directly
   await page.goto(URL0 + 'index.html?desk', { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: fontCss });
-  await page.waitForSelector('#desk:not([hidden]) #dkList .dkrow', { timeout: 20000 });
+  await page.waitForSelector('#desk:not([hidden]) #dkMain .dkbrief', { timeout: 20000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   const plate = await page.$eval('#dkEng', e => e.textContent);
   const d = new Date(man.data_as_of + 'T00:00:00Z'), want = `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   check('engine plate shows the manifest date and version', plate.includes(want) && plate.includes(man.engine), plate.replace(/\s+/g, ' '));
+
+  // 2b. Today, against engine-today.json itself
+  const TD = JSON.parse(fs.readFileSync(path.join(DATA, 'engine-today.json'), 'utf8')), C = TD.today.counts;
+  const W = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const KO = ['newly_severe', 'new_buy', 'buy_dropped', 'rating_down', 'rating_up', 'newly_scored'];
+  const spillX = async () => page.evaluate(() => { const m = document.querySelector('#dkMain'); return Math.max(m.scrollWidth - m.clientWidth, document.documentElement.scrollWidth - innerWidth); });
+  const sideH2 = async () => { await page.waitForSelector('#dkSide:not([hidden]) h2'); await page.waitForFunction(() => !/Reading the engine/.test(document.querySelector('#dkSide h2').textContent), null, { timeout: 20000 }); return page.$eval('#dkSide h2', e => e.textContent.trim()); };
+  check('the Desk opens on Today', await page.$eval('[data-dkday="today"]', e => e.getAttribute('aria-pressed') === 'true') && await page.$eval('#dkNav [data-dkview="today"]', e => e.getAttribute('aria-pressed') === 'true'));
+  const briefT = await page.$eval('.dkbrief .tx', e => e.textContent);
+  check('Today brief: the file\'s counts', KO.slice(0, 5).every(k => briefT.includes(W(C[k]))), briefT);
+  const rings = await page.$$eval('.dkrings [data-dktk]', E => Object.fromEntries(E.filter(e => e.dataset.dktk).map(e => [e.dataset.dktk, +e.querySelector('.rg').textContent.replace(/,/g, '')])));
+  check('rings carry the file\'s counts', Object.keys(C).every(k => rings[k] === C[k]), JSON.stringify(rings));
+  const byArea = await page.$$eval('.dktb tbody tr', R => R.map(r => r.innerText.replace(/\s+/g, ' ')));
+  check('area table: then → now as written', byArea.length === TD.today.by_area.length && TD.today.by_area.every((a, i) => byArea[i].includes(a.area) && byArea[i].includes(`${W(a.buy_then)} → ${W(a.buy_now)}`) && byArea[i].includes(`${W(a.wait_then)} → ${W(a.wait_now)}`) && byArea[i].includes(`${W(a.median_market_atlas_then)} → ${W(a.median_market_atlas_now)}`)), byArea.join(' | '));
+  const tnames = async () => page.$$eval('.dkfeed .dkit .nm > b', E => E.map(e => e.textContent));
+  const wantT = KO.flatMap(k => TD.today.items.filter(i => i.kind === k).map(i => i.name));
+  check('every project the file lists, each kind in the file\'s order', JSON.stringify(await tnames()) === JSON.stringify(wantT), `${(await tnames()).length} vs ${wantT.length}`);
+  const pk = await page.$$eval('.dkfeed .dkpost footer > span', E => E.map(e => e.textContent));
+  check('each kind says how many of the file\'s count it shows', KO.every((k, i) => pk[i + 0] && pk[i].includes(`of ${W(C[k])}`)), pk.join(' | '));
+  await shot('10-today');
+  await page.click('[data-dkta="Business Bay"]');
+  const bb = await page.$$eval('.dkfeed .dkit .sb', E => E.map(e => e.textContent));
+  check('area filter keeps only that area', bb.length === TD.today.items.filter(i => i.area === 'Business Bay').length && bb.every(t => t.startsWith('Business Bay')), `${bb.length}`);
+  await page.click('[data-dkta=""]');
+  await page.click('[data-dktk="new_buy"]');
+  check('a ring shows one kind', (await page.$$eval('.dkfeed .dkpost', E => E.length)) === 1 && (await tnames()).length === TD.today.items.filter(i => i.kind === 'new_buy').length);
+  await shot('11-today-ring');
+  await page.click('[data-dktk="new_buy"]');
+  const first = TD.today.items.find(i => i.kind === KO[0]);
+  await page.click('.dkfeed button.dkit');
+  check('a project opens its engine card', (await sideH2()) === first.name && /THE NEXT 12 MONTHS/i.test(await page.$eval('#dkSide', e => e.innerText)), first.name);
+  await shot('12-today-card');
+  await page.keyboard.press('Escape');
+  await page.click('.dktdh [data-dklang="ar"]');
+  check('Arabic verdicts on Today', (await page.$$eval('.dkfeed .dkvd[lang=ar]', E => E.length)) === wantT.length);
+  await page.click('.dktdh [data-dklang="en"]');
+  check('Today: no sideways scroll', (await spillX()) <= 1, String(await spillX()));
+
+  // Yesterday, by key
+  await page.keyboard.press('1');
+  await page.waitForSelector('[data-dkday="yesterday"][aria-pressed="true"]');
+  const Y = TD.yesterday, L3 = Y.last_3_months, lastM = Y.months[Y.months.length - 1];
+  check('key 1 opens Yesterday; one column a month', (await page.$$eval('.dkmc .col', E => E.length)) === Y.months.length);
+  check('the month detail is the file\'s last month', (await page.$eval('.dkmd', e => e.textContent)).includes(`${W(lastM.sales)} sales`) && (await page.$eval('.dkmd', e => e.textContent)).includes(`median ${W(lastM.median_aed_sqm)} AED/m²`));
+  const yb = await page.$eval('.dkbrief .tx', e => e.textContent);
+  check('Yesterday brief: last three months as written', yb.includes(W(L3.sales)) && yb.includes(W(Math.abs(L3.sales_vs_last_year_pct)) + '%') && yb.includes(W(L3.median_aed_sqm)), yb);
+  await page.click('[data-dkymo="0"]');
+  check('a month can be picked', (await page.$eval('.dkmd', e => e.textContent)).includes(`${W(Y.months[0].sales)} sales`));
+  await page.click('[data-dkym="median"]');
+  check('the price is drawn as a line', !!(await page.$('.dkmc.line polyline')));
+  await page.click('[data-dkym="sales"]');
+  const busy = await page.$$eval('.dkba1 .nm > b', E => E.map(e => e.textContent));
+  check('busiest areas in the file\'s order', JSON.stringify(busy) === JSON.stringify(Y.busiest_areas_3_months.map(a => a.dld_area)));
+  check('Yesterday: no sideways scroll', (await spillX()) <= 1, String(await spillX()));
+  await shot('13-yesterday');
+
+  // Tomorrow
+  await page.click('[data-dkday="tomorrow"]');
+  await page.waitForSelector('[data-dkday="tomorrow"][aria-pressed="true"]');
+  const M = TD.tomorrow, FW = M.forward;
+  const mb = await page.$eval('.dkbrief .tx', e => e.textContent);
+  check('Tomorrow brief: the file\'s counts', [FW.projects, FW.shown, FW.buy, FW.wait, M.handovers_engine_areas.length, M.launches.projects, M.launches.sales].every(v => mb.includes(W(v))), mb);
+  const fwn = async () => page.$$eval('.dkfeed .dkit.fw .nm > b', E => E.map(e => e.textContent));
+  check('Forward leaders in the file\'s order', JSON.stringify(await fwn()) === JSON.stringify(FW.leaders.map(x => x.name)));
+  await page.click('[data-dkfl="lag"]');
+  check('Forward laggards in the file\'s order', JSON.stringify(await fwn()) === JSON.stringify(FW.laggards.map(x => x.name)));
+  await page.click('.dkfeed .dkit.fw');
+  const fh = await sideH2();
+  check('a Forward row opens its card from the Forward list', fh.toLowerCase() === FW.laggards[0].name.toLowerCase() && /forward list/i.test(await page.$eval('#dkSide', e => e.innerText)), fh);
+  await page.keyboard.press('Escape');
+  await page.click('[data-dkfl="lead"]');
+  check('every filed handover in the three areas', (await page.$$eval('.dkfeed .dkit.ho', E => E.length)) === M.handovers_engine_areas.length);
+  await page.click('.dkpost [data-dkta="Jumeirah Village Circle"]');
+  check('handovers by area', (await page.$$eval('.dkfeed .dkit.ho', E => E.length)) === M.handovers_engine_areas.filter(h => h.area === 'Jumeirah Village Circle').length);
+  const nokey = await page.$$eval('.dkfeed .dkit.ho', E => E.filter(e => /no engine key/.test(e.textContent)).map(e => e.tagName));
+  check('a handover with no engine key says so and opens nothing', nokey.length === M.handovers_engine_areas.filter(h => h.area === 'Jumeirah Village Circle' && !h.engine_building_key).length && nokey.every(t => t === 'DIV'), nokey.join(','));
+  await page.click('.dkpost [data-dkta=""]');
+  check('Dubai handovers: one column a month', (await page.$$eval('.dkfeed .dkmc .col', E => E.length)) === Object.keys(M.handovers_dubai.by_month).length);
+  check('the register\'s date is shown', (await page.$eval('.dkfeed', e => e.textContent)).includes(M.handovers_dubai.source));
+  check('launches as listed', (await page.$$eval('.dkfeed .dkit.la', E => E.length)) === M.launches.top.length);
+  check('Tomorrow: no sideways scroll', (await spillX()) <= 1, String(await spillX()));
+  await shot('14-tomorrow');
+  await page.keyboard.press('2');
+  await page.waitForSelector('[data-dkday="today"][aria-pressed="true"]');
+
+  await page.click('#dkNav [data-dkview="stockyard"]');
+  await page.waitForSelector('#dkList .dkrow', { timeout: 20000 });
   await shot('01-stockyard');
 
   // 3. every area: counts equal the engine file's
@@ -154,8 +241,8 @@ function truth() {
   await page.keyboard.press('Escape');
 
   // 5. a part not built yet says so
-  await page.click('[data-dkview="today"]');
-  check('Today says it is the next step', /next step/i.test(await page.$eval('#dkMain', e => e.innerText)));
+  await page.click('#dkNav [data-dkview="hq"]');
+  check('HQ says it is the next step', /next step/i.test(await page.$eval('#dkMain', e => e.innerText)));
   await shot('07-next');
   await page.click('#dkMain [data-dkview="stockyard"]');
   await page.waitForSelector('#dkList .dkrow');
@@ -169,6 +256,14 @@ function truth() {
   await page.mouse.move(VP.width / 2, VP.height / 2); await page.mouse.wheel(0, 600);
   await page.waitForTimeout(300);
   check('the Lens underneath ignores keys and wheel', before === await page.evaluate(() => document.body.className));
+
+  // 8. a changed Today file is refused, with the reason
+  await page.route('**/data/engine/engine-today.json', async route => { const r = await route.fetch(); const t = (await r.text()).replace('"sales": 15406', '"sales": 15407'); route.fulfill({ body: t, contentType: 'application/json' }); });
+  await page.goto(URL0 + 'index.html?desk', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#dkMain .dkmsg h2', { timeout: 20000 });
+  const refused = await page.$eval('#dkMain', e => e.innerText);
+  check('a changed engine-today.json is refused', /could not be used/i.test(refused) && /checksum differs/.test(refused), refused.replace(/\s+/g, ' ').slice(0, 160));
+  await page.unroute('**/data/engine/engine-today.json');
 
   console.log(`\n[${DEV}] ${ok.length} passed, ${fails.length} failed, ${errors.length} page errors`);
   for (const f of fails) console.log('  FAIL ' + f);

@@ -4,9 +4,10 @@
 // What this file does with the engine's files: reads them as written, checks each against the manifest (size, checksum, data
 // date, engine version), then sorts, filters and counts rows and turns AED/m² into AED/ft². Nothing else: no average, no re-score,
 // no filled gap. A score under 20% confidence reads "pending", 20–40% "low confidence" (the Lens's rule, eng2.js).
-// Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell and Stockyard. See DESK.md.
+// Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell, Today (desk-today.js, from engine-today.json) and Stockyard. See DESK.md.
 // Everything here is prefixed dk / DK and lives under #desk; the Lens's own files are not changed.
-const DK={on:false,view:'stockyard',st:0,err:'',man:null,acc:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',lang:'en',pane:''};
+const DK={on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
+  day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:''};   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
 const DKDIR='data/engine/';
 // where the engine's files are looked for, in order: this site, then the repo on GitHub (the live server serves only the page)
 const DKSRC=['','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/main/','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/desk/'];
@@ -16,7 +17,7 @@ const DKVIEWS=[['today','Today','Yesterday, today and tomorrow on one screen, wi
   ['hq','HQ','Pipeline, team, targets and commissions. Runs on one demo agency until a real one is connected; every demo number is tagged DEMO.'],
   ['stockyard','Stockyard','Every project the engine has scored.'],
   ['market','Integration Market','Every system the agency plugs in, with a Dashroom for each. Built on demo connections first; the Atlas Engine\'s own Dashroom is real.']];
-const DKBUILT=new Set(['stockyard']);
+const DKBUILT=new Set(['today','stockyard']);
 
 // ---- small helpers ----
 const dkE=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,7 +66,7 @@ const DKNUMF=['forward_score','forward_vs_area_pct','forward_low_pct','forward_h
 function dkLoad(){if(DK.st)return;DK.st=1;DK.err='';
   dkManifest().then(m=>{DK.man=m;DK.st=2;
     const sc=dkScopes(),want=dkStore('scope');DK.scope=(sc.find(s=>s.id===want)||sc[0]||{}).id||'';
-    dkRender();if(DK.scope)dkLoadScope(DK.scope);
+    dkRender();if(DK.scope)dkLoadScope(DK.scope);dkLoadToday();
     dkFile('engine-accuracy.json').then(f=>{DK.acc=JSON.parse(f.text);DK.files['engine-accuracy.json']={st:2,sum:f.sum};dkPaint()}).catch(e=>{DK.files['engine-accuracy.json']={st:-1,err:String(e.message||e)}})
   }).catch(e=>{DK.st=-1;DK.err=String(e.message||e).slice(0,160);dkRender()})}
 function dkLoadScope(id){const F=DK.files[id]||(DK.files[id]={st:0});if(F.st===1||F.st===2)return;F.st=1;F.err='';
@@ -158,8 +159,9 @@ function dkPaint(full){const main=document.getElementById('dkMain');if(!main)ret
   if(DK.st<0){main.innerHTML=`<div class="dkmsg"><h1>The engine's files could not be read</h1><p>The Desk shows only what the Atlas Engine publishes to <code>data/engine/</code>, and it starts from <code>engine-manifest.json</code>. That file was not found (${dkE(DK.err)}).</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;return}
   if(DK.st<2){main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine</p></div>';return}
   if(!DKBUILT.has(DK.view)){const v=DKVIEWS.find(x=>x[0]===DK.view);
-    main.innerHTML=`<div class="dkmsg"><p class="k">Next step</p><h1>${dkE(v[1])}</h1><p>${dkE(v[2])}</p><p class="dim">Not built yet. Stockyard is the part that works today.</p><button type="button" class="dkbtn" data-dkview="stockyard">Open Stockyard</button></div>`;dkSide();return}
-  dkStock(main,full);dkSide()}
+    main.innerHTML=`<div class="dkmsg"><p class="k">Next step</p><h1>${dkE(v[1])}</h1><p>${dkE(v[2])}</p><p class="dim">Not built yet. Today and Stockyard work now.</p><button type="button" class="dkbtn" data-dkview="today">Open Today</button> <button type="button" class="dkbtn" data-dkview="stockyard">Open Stockyard</button></div>`;dkSide();return}
+  if(DK.view==='today'){dkToday(main,full);dkSide();return}
+  main.dataset.v='stockyard';dkStock(main,full);dkSide()}
 
 function dkStock(main,full){const m=DK.man,sc=dkScopes(),cur=sc.find(s=>s.id===DK.scope)||sc[0],V=dkView(),F=V.F,kind=cur?cur.kind:'area';
   // the frame (title, scopes, tools) is drawn once per scope, so typing in the search box keeps its place
@@ -238,8 +240,13 @@ function dkSide(){const side=document.getElementById('dkSide'),root=document.get
   let html='';
   if(DK.pane==='engine')html=dkEngPane();
   else if(DK.sel&&DK.view==='stockyard'){const F=DK.files[DK.scope],r=F&&F.st===2&&F.rows.find(x=>x.id===DK.sel);if(r)html=dkCard(r,F)}
+  else if(DK.sel&&DK.selF){const F=DK.files[DK.selF],hd=t=>`<header><div><p class="k">Atlas Engine</p><h2>${t}</h2><p class="sb"><code>${dkE(DK.selF)}</code></p></div><button type="button" class="x" data-dkx aria-label="Close">×</button></header>`;
+    // a card opened from Today: its map file (or the Forward list) is read, and checked, the first time it is needed
+    if(F&&F.st===2){const r=F.rows.find(x=>x.id===DK.sel);html=r?dkCard(r,F):hd('No engine card')+'<p class="dim">This project is not in that file, so the Desk has no card for it.</p>'}
+    else html=F&&F.st<0?hd('No engine card')+`<p class="dim">The file could not be used: ${dkE(F.err)}.</p>`:hd('Reading the engine')}
   side.hidden=!html;root.classList.toggle('side',!!html);if(html){const y=side.dataset.k===(DK.pane||DK.sel)?side.scrollTop:0;side.innerHTML=html;side.dataset.k=DK.pane||DK.sel;side.scrollTop=y}
-  for(const b of document.querySelectorAll('#dkList .dkrow')){const on=b.dataset.dkrow===DK.sel&&!DK.pane;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}}
+  for(const b of document.querySelectorAll('#dkList .dkrow')){const on=b.dataset.dkrow===DK.sel&&!DK.pane;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
+  for(const b of document.querySelectorAll('#dkMain [data-dkcard]')){const on=!DK.pane&&!!DK.sel&&b.dataset.dkcard===DK.selF+'|'+DK.sel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}}
 
 // ---- opening, closing, and the page's events ----
 function dkOpen(){const root=document.getElementById('desk');if(!root||DK.on)return;DK.on=true;root.hidden=false;document.body.classList.add('desk');
@@ -253,8 +260,18 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
   if(el=c('[data-dkcopy]')){const t=(document.getElementById('dkNote')||{}).textContent||'';const done=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy the note'},1600)};
     try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(x){}return}
   if(el=c('[data-dkpane]')){DK.pane=DK.pane===el.dataset.dkpane?'':el.dataset.dkpane;dkSide();return}
-  if(el=c('[data-dkview]')){DK.view=el.dataset.dkview;DK.pane='';DK.sel='';dkRender();return}
-  if(el=c('[data-dkretry]')){if(DK.st<0){DK.st=0;dkRender();dkLoad()}else{const F=DK.files[DK.scope];if(F)F.st=0;dkPaint();dkLoadScope(DK.scope)}return}
+  if(el=c('[data-dkview]')){DK.view=el.dataset.dkview;DK.pane='';DK.sel='';DK.selF='';dkRender();return}
+  if(el=c('[data-dkretry]')){if(DK.st<0){DK.st=0;dkRender();dkLoad()}else if(DK.view==='today'){const F=DK.files['engine-today.json'];if(F)F.st=0;dkPaint();dkLoadToday()}else{const F=DK.files[DK.scope];if(F)F.st=0;dkPaint();dkLoadScope(DK.scope)}return}
+  // Today: the day, the kind of change, the area, the measure and month of the sales chart, the Forward list
+  if(el=c('[data-dkday]')){DK.day=el.dataset.dkday;DK.tk='';DK.fx=`[data-dkday="${DK.day}"]`;if(DK.view!=='today'){DK.view='today';DK.sel='';DK.pane='';dkRender()}else dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0;return}
+  if(el=c('[data-dktk]')){DK.tk=DK.tk===el.dataset.dktk?'':el.dataset.dktk;DK.fx=`[data-dktk="${DK.tk}"]`;dkPaint();return}
+  if(el=c('[data-dkta]')){DK.ta=el.dataset.dkta;DK.fx=`[data-dkta="${DK.ta.replace(/["\\]/g,'\\$&')}"]`;dkPaint();return}
+  if(el=c('[data-dkym]')){DK.ym=el.dataset.dkym;DK.fx=`[data-dkym="${DK.ym}"]`;dkPaint();return}
+  if(el=c('[data-dkymo]')){DK.ymo=+el.dataset.dkymo;DK.fx=`[data-dkymo="${DK.ymo}"]`;dkPaint();return}
+  if(el=c('[data-dkfl]')){DK.fl=el.dataset.dkfl;DK.fx=`[data-dkfl="${DK.fl}"]`;dkPaint();return}
+  if(el=c('[data-dkgo]')){const f=el.dataset.dkgo;DK.view='stockyard';DK.scope=f;dkStore('scope',f);DK.sel='';DK.selF='';DK.pane='';DK.tim='';DK.q='';DK.n=60;dkRender();dkLoadScope(f);return}
+  if(el=c('[data-dkcard]')){const i=el.dataset.dkcard.indexOf('|'),f=el.dataset.dkcard.slice(0,i),id=el.dataset.dkcard.slice(i+1);DK.pane='';
+    if(DK.sel===id&&DK.selF===f)DK.sel='';else{DK.sel=id;DK.selF=f;dkLoadScope(f)}dkSide();return}
   if(el=c('[data-dkscope]')){DK.scope=el.dataset.dkscope;DK.sel='';DK.pane='';DK.tim='';DK.n=60;dkStore('scope',DK.scope);dkPaint(true);dkLoadScope(DK.scope);return}
   if(el=c('[data-dktim]')){DK.tim=DK.tim===el.dataset.dktim?'':el.dataset.dktim;DK.n=60;dkPaint();return}
   if(el=c('[data-dktg]')){DK[el.dataset.dktg]=!DK[el.dataset.dktg];DK.n=60;dkPaint();return}
@@ -265,7 +282,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS;document.head.append(st);
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS;document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
   // the mood switch gains a fifth button, after the Lens's four
@@ -278,7 +295,12 @@ function dkInit(){
   // while the Desk is open the Lens underneath must not hear the wheel, touches or keys
   for(const t of ['wheel','touchstart','touchmove','touchend','pointerdown','pointermove','pointerup','mousedown','dblclick','contextmenu','keyup'])root.addEventListener(t,e=>e.stopPropagation(),{passive:true});
   addEventListener('keydown',e=>{if(!DK.on)return;e.stopImmediatePropagation();
-    if(e.key==='Escape'){if(DK.pane||DK.sel){DK.pane='';DK.sel='';dkSide()}}},true);
+    if(e.key==='Escape'){if(DK.pane||DK.sel){DK.pane='';DK.sel='';dkSide()}}
+    // Today: 1, 2, 3 for Yesterday, Today, Tomorrow (not while typing)
+    else if(DK.view==='today'&&/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea'))){
+      DK.day=DKDAYS[+e.key-1][0];DK.tk='';dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0}},true);
+  // ?desk opens the Desk on Today; ?desk=stockyard (or another part) opens that part
+  const mv=/[?&]desk=([a-z]+)/.exec(location.search);if(mv&&DKVIEWS.some(v=>v[0]===mv[1]))DK.view=mv[1];
   if(/[?&]desk\b/.test(location.search))dkOpen();
 }
 
