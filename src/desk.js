@@ -4,10 +4,12 @@
 // What this file does with the engine's files: reads them as written, checks each against the manifest (size, checksum, data
 // date, engine version), then sorts, filters and counts rows and turns AED/m² into AED/ft². Nothing else: no average, no re-score,
 // no filled gap. A score under 20% confidence reads "pending", 20–40% "low confidence" (the Lens's rule, eng2.js).
-// Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell, Today (desk-today.js, from engine-today.json) and Stockyard. See DESK.md.
+// Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell, Today (desk-today.js, from engine-today.json, with Today.ai's
+// cases for a DEMO agency in desk-cases.js) and Stockyard. See DESK.md.
 // Everything here is prefixed dk / DK and lives under #desk; the Lens's own files are not changed.
 const DK={on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
-  day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:''};   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
+  day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:'',
+  dst:0,derr:'',demo:null,cs:null,cv:0,asg:'',cz:null};   // dst…cz: the demo agency and Today.ai's cases (desk-cases.js)   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
 const DKDIR='data/engine/';
 // where the engine's files are looked for, in order: this site, then the repo on GitHub (the live server serves only the page)
 const DKSRC=['','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/main/','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/desk/'];
@@ -239,6 +241,7 @@ function dkEngPane(){const m=DK.man;if(!m)return '';
 function dkSide(){const side=document.getElementById('dkSide'),root=document.getElementById('desk');if(!side)return;
   let html='';
   if(DK.pane==='engine')html=dkEngPane();
+  else if(DK.pane&&DK.pane.indexOf('cmp:')===0)html=dkCmpPane(DK.pane.slice(4));
   else if(DK.sel&&DK.view==='stockyard'){const F=DK.files[DK.scope],r=F&&F.st===2&&F.rows.find(x=>x.id===DK.sel);if(r)html=dkCard(r,F)}
   else if(DK.sel&&DK.selF){const F=DK.files[DK.selF],hd=t=>`<header><div><p class="k">Atlas Engine</p><h2>${t}</h2><p class="sb"><code>${dkE(DK.selF)}</code></p></div><button type="button" class="x" data-dkx aria-label="Close">×</button></header>`;
     // a card opened from Today: its map file (or the Forward list) is read, and checked, the first time it is needed
@@ -257,6 +260,7 @@ function dkClose(){const root=document.getElementById('desk');if(!root||!DK.on)r
 function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.closest(s);let el;
   if(c('[data-desk]')){dkClose();return}
   if(el=c('[data-dkx]')){DK.pane='';DK.sel='';dkSide();return}
+  if(dkCaseClick(c))return;
   if(el=c('[data-dkcopy]')){const t=(document.getElementById('dkNote')||{}).textContent||'';const done=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy the note'},1600)};
     try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(x){}return}
   if(el=c('[data-dkpane]')){DK.pane=DK.pane===el.dataset.dkpane?'':el.dataset.dkpane;dkSide();return}
@@ -282,7 +286,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS;document.head.append(st);
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS;document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
   // the mood switch gains a fifth button, after the Lens's four

@@ -43,7 +43,7 @@ const DKFWD='forward-scores-dubai.csv';
 
 // ---- small parts ----
 function dkPost(o){return `<article class="dkpost${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}><header class="ph"><span class="av ${o.av||''}">${o.ico}</span><div><b>${o.who||'Atlas Engine'}</b><span class="k">${o.when||''}</span></div>${o.tag||''}</header>${o.title?`<h2>${o.title}</h2>`:''}${o.body||''}${o.foot?`<footer>${o.foot}</footer>`:''}</article>`}
-function dkBrief(label,html,d){return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p><p class="tx">${html}</p>
+function dkBrief(label,html,d,ag){return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p>${ag?`<p class="tx ag">${dkDemoTag()}${ag}</p>`:''}<p class="tx mk">${html}</p>
   <p class="mt">Atlas Engine · <code>engine-today.json</code> · made ${dkDate(d.made)} · data to ${dkDate(DK.man.data_as_of)}</p></section>`}
 const dkStat=(l,v,u,ch,chl)=>`<div class="dkst1"><span>${l}</span><b>${v}</b>${u?`<small>${u}</small>`:''}${dkHas(ch)?`<em class="${dkUD(ch)}">${dkPW(ch)}${chl?` <i>${chl}</i>`:''}</em>`:''}</div>`;
 const dkNoteP=t=>t?`<p class="dknt">${dkE(t)}</p>`:'';
@@ -62,9 +62,10 @@ function dkCols(cols,o){o=o||{};const vs=cols.map(c=>c.v).filter(dkHas).map(Numb
 function dkAreaChips(){const A=dkAreas();return `<div class="dkchips" role="group" aria-label="Area"><button type="button" data-dkta="" aria-pressed="${!DK.ta}">All three areas</button>${A.map(a=>`<button type="button" data-dkta="${dkE(a)}" aria-pressed="${DK.ta===a}">${dkE(a)}</button>`).join('')}</div>`}
 
 // ---- one project that changed, a Forward row, a handover ----
+const dkNm=n=>n==null||n===''||String(n).toLowerCase()==='nan'?'No name in the file':n;
 function dkItem(i){const k=i.kind,f=dkAreaFile(i.area);
   const ch=k==='new_buy'||k==='buy_dropped'?`${dkTb(i.was)}<i class="ar">→</i>${dkTb(i.now)}`:k==='newly_severe'?`${dkKb(i.was)}<i class="ar">→</i>${dkKb(i.now)}`:`${dkRb(i.was)}<i class="ar">→</i>${dkRb(i.now)}`;
-  const inner=`<span class="nm"><b>${dkE(i.name)}</b><span class="sb">${dkE(i.area)}${i.dld_project_no?' · DLD '+dkE(i.dld_project_no):''}</span>${dkVerdict(i)}</span>
+  const inner=`<span class="nm"><b>${dkE(dkNm(i.name))}</b><span class="sb">${dkE(i.area)}${i.dld_project_no?' · DLD '+dkE(i.dld_project_no):''}</span>${dkVerdict(i)}</span>
     <span class="ch">${ch}</span><span class="ma"><span>Market Atlas</span><b>${dkHas(i.market_atlas_was)?dkNum(i.market_atlas_was,1):'—'} → ${dkNum(i.market_atlas_now,1)}</b></span>`;
   return f&&i.engine_building_key?`<button type="button" class="dkit" data-dkcard="${dkE(f+'|'+i.engine_building_key)}" aria-pressed="false">${inner}</button>`:`<div class="dkit">${inner}</div>`}
 function dkFrow(x){const p={...x,timing:x.timing_learned};const s=dkSc(x.forward_score,x.forward_conf_pct);
@@ -80,7 +81,7 @@ function dkHrow(h){const f=dkAreaFile(h.area),pc=dkHas(h.progress_pct)?Math.max(
 const DKYM=[['sales','Sales','sales',v=>dkW(v),{}],['median','Median price','median_aed_sqm',v=>dkW(v),{line:true}],['offplan','Off-plan share','offplan_share_pct',v=>dkW(v)+'%',{max:100}],['value','Value','value_aed_bn',v=>dkW(v),{}]];
 function dkY(d){const y=d.yesterday||{},L=y.last_3_months||{},ms=y.months||[],M=DKYM.find(x=>x[0]===DK.ym)||DKYM[0];
   const on=DK.ymo!=null&&ms[DK.ymo]?DK.ymo:ms.length-1,mo=ms[on]||{};
-  const brief=dkBrief('Yesterday',`In ${dkSpan(L.months)}, DLD registered <b>${dkW(L.sales)}</b> flat sales in Dubai, ${dkHas(L.sales_vs_last_year_pct)&&+L.sales_vs_last_year_pct!==0?`${dkW(Math.abs(L.sales_vs_last_year_pct))}% ${dkWay(L.sales_vs_last_year_pct,'more','fewer')} than`:'as many as'} in ${dkSpan(L.compared_with)}. The median price was <b>${dkW(L.median_aed_sqm)} AED/m²</b>, ${dkHas(L.price_vs_last_year_pct)&&+L.price_vs_last_year_pct!==0?`${dkW(Math.abs(L.price_vs_last_year_pct))}% ${dkWay(L.price_vs_last_year_pct,'higher','lower')} than`:'the same as'} a year earlier. Off-plan was ${dkW(L.offplan_share_pct)}% of sales.`,d);
+  const brief=dkBrief('Yesterday',`In ${dkSpan(L.months)}, DLD registered <b>${dkW(L.sales)}</b> flat sales in Dubai, ${dkHas(L.sales_vs_last_year_pct)&&+L.sales_vs_last_year_pct!==0?`${dkW(Math.abs(L.sales_vs_last_year_pct))}% ${dkWay(L.sales_vs_last_year_pct,'more','fewer')} than`:'as many as'} in ${dkSpan(L.compared_with)}. The median price was <b>${dkW(L.median_aed_sqm)} AED/m²</b>, ${dkHas(L.price_vs_last_year_pct)&&+L.price_vs_last_year_pct!==0?`${dkW(Math.abs(L.price_vs_last_year_pct))}% ${dkWay(L.price_vs_last_year_pct,'higher','lower')} than`:'the same as'} a year earlier. Off-plan was ${dkW(L.offplan_share_pct)}% of sales.`,d,dkAgBrief('yesterday'));
   const cols=ms.map((m,i)=>{const [yy,mm]=String(m.month||'').split('-');return {v:m[M[2]],vt:M[3](m[M[2]]),l:DKMON[+mm-1]||m.month,y:i===0||mm==='01'?yy:'',on:i===on,t:`${dkMonL(m.month)}: ${M[3](m[M[2]])}`}});
   const p1=dkPost({ico:dkIco('chart'),av:'cy',when:`DLD flat sales · ${dkMonL(ms[0]&&ms[0].month)} to ${dkMonL(ms[ms.length-1]&&ms[ms.length-1].month)}`,title:'Dubai flat sales, month by month',
     body:`<div class="dkpills" role="group" aria-label="Measure">${DKYM.map(([k,n])=>`<button type="button" data-dkym="${k}" aria-pressed="${M[0]===k}">${n}</button>`).join('')}</div>
@@ -100,12 +101,13 @@ function dkY(d){const y=d.yesterday||{},L=y.last_3_months||{},ms=y.months||[],M=
       <span class="br"><span class="bar"><i style="width:${(Math.max(0,+a.sales||0)/mx*100).toFixed(1)}%"></i></span><b>${dkW(a.sales)}</b><em class="${dkUD(a.sales_vs_last_year_pct)}">${dkPW(a.sales_vs_last_year_pct)}</em></span>
       <span class="pr"><b>${dkW(a.median_aed_sqm)}</b><em>AED/m² · <i class="${dkUD(a.price_vs_last_year_pct)}">${dkPW(a.price_vs_last_year_pct)}</i></em></span></div>`).join('')}</div>
       <p class="dknt">Sales and prices against the same months a year earlier.</p>`}):'';
-  return brief+p1+p2+p3+p4}
+  return brief+dkRecap()+p1+p2+p3+p4}
 
 // ---- Today: what changed since the earlier date ----
 function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),now=dkDate(DK.man.data_as_of),items=t.items||[];
-  const brief=dkBrief('Today',`In the engine's three areas, between ${then} and ${now}, <b>${dkInt(C.rating_up)}</b> ratings went up and <b>${dkInt(C.rating_down)}</b> went down. <b>${dkInt(C.new_buy)}</b> projects became Buy and <b>${dkInt(C.buy_dropped)}</b> lost their Buy call. ${dkInt(C.newly_severe)} moved to Severe risk${dkHas(C.newly_scored)?` and ${dkInt(C.newly_scored)} ${C.newly_scored===1?'was':'were'} rated for the first time`:''}.`,d);
-  const rings=`<div class="dkrings" role="group" aria-label="Show one kind of change"><button type="button" data-dktk="" aria-pressed="${!DK.tk}" class="all"><span class="rg">${dkIco('spark')}</span><span>All</span></button>${DKKINDS.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(C[k])}</span><span>${n}</span></button>`).join('')}</div>`;
+  const brief=dkBrief('Today',`In the engine's three areas, between ${then} and ${now}, <b>${dkInt(C.rating_up)}</b> ratings went up and <b>${dkInt(C.rating_down)}</b> went down. <b>${dkInt(C.new_buy)}</b> projects became Buy and <b>${dkInt(C.buy_dropped)}</b> lost their Buy call. ${dkInt(C.newly_severe)} moved to Severe risk${dkHas(C.newly_scored)?` and ${dkInt(C.newly_scored)} ${C.newly_scored===1?'was':'were'} rated for the first time`:''}.`,d,dkAgBrief('today'));
+  const AO=dkOpenC('today'),ar=DK.cz?DKRA.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(AO.filter(c=>c.ring===k).length)}<i class="dm" aria-hidden="true"></i></span><span>${n}</span></button>`).join('')+'<span class="sep" aria-hidden="true"></span>':'';
+  const rings=`<div class="dkrings" role="group" aria-label="Show one kind of case or change"><button type="button" data-dktk="" aria-pressed="${!DK.tk}" class="all"><span class="rg">${dkIco('spark')}</span><span>All</span></button>${ar}${DKKINDS.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(C[k])}</span><span>${n}</span></button>`).join('')}</div>`;
   const BA=t.by_area||[],tt=(a,b)=>`<span class="tn">${dkW(a)} <i>→</i> <b>${dkW(b)}</b></span>`;
   const tab=!DK.tk&&BA.length?dkPost({ico:dkIco('pin'),av:'cy',when:`${then} → ${now}`,title:'The three areas, then and now',
     body:`<div class="dktw"><table class="dktb"><thead><tr><th scope="col">Area</th><th scope="col">Scored</th><th scope="col">Ratings up / down</th><th scope="col">Buy</th><th scope="col">Wait</th><th scope="col">Severe risk</th><th scope="col">Median Market Atlas</th></tr></thead>
@@ -117,12 +119,13 @@ function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),
     return dkPost({ico:dkIco(cl),av:cl,when:`${n} · ${then} → ${now}`,title:head(+C[k]||0),
       body:rows.length?`<div class="dkits">${rows.map(dkItem).join('')}</div>`:`<p class="dknt">${all.length?`None of the projects the engine lists here is in ${dkE(DK.ta)}.`:'The engine lists no projects for this.'}</p>`,
       foot:`<span>Showing ${dkInt(rows.length)} of ${dkInt(C[k])}${t.items_note?` · ${dkE(t.items_note)}`:''}</span>${go?`<button type="button" class="dkbtn sm" data-dkgo="${dkE(go)}">Open Stockyard</button>`:''}`})}).join('');
-  return brief+rings+dkAreaChips()+tab+posts}
+  const ag=!DK.tk||DK.tk.indexOf('a:')===0?dkAgFeed('today'):'';
+  return brief+rings+dkAreaChips()+ag+tab+posts}
 
 // ---- Tomorrow: what is coming ----
 function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],HD=m.handovers_dubai||{},LA=m.launches||{};
   const hm=H.map(h=>h.filed_handover).filter(Boolean),hf=hm.length?dkMonL(hm[0]):'',hl=hm.length?dkMonL(hm[hm.length-1]):'';
-  const brief=dkBrief('Tomorrow',`The engine's Forward list covers <b>${dkInt(F.projects)}</b> projects across Dubai and shows <b>${dkInt(F.shown)}</b> of them. For the next 12 months it calls <b>${dkInt(F.buy)}</b> Buy and <b>${dkInt(F.wait)}</b> Wait. In its three areas, <b>${dkInt(H.length)}</b> projects have a filed handover${hf?` between ${hf} and ${hl}`:''}. ${dkInt(LA.projects)} projects launched in ${dkDSpan(LA.window)}, with ${dkInt(LA.sales)} off-plan flat sales.`,d);
+  const brief=dkBrief('Tomorrow',`The engine's Forward list covers <b>${dkInt(F.projects)}</b> projects across Dubai and shows <b>${dkInt(F.shown)}</b> of them. For the next 12 months it calls <b>${dkInt(F.buy)}</b> Buy and <b>${dkInt(F.wait)}</b> Wait. In its three areas, <b>${dkInt(H.length)}</b> projects have a filed handover${hf?` between ${hf} and ${hl}`:''}. ${dkInt(LA.projects)} projects launched in ${dkDSpan(LA.window)}, with ${dkInt(LA.sales)} off-plan flat sales.`,d,dkAgBrief('tomorrow'));
   const list=DK.fl==='lag'?(F.laggards||[]):(F.leaders||[]);
   const p1=dkPost({ico:dkIco('fwd'),av:'vi',when:'Forward · the next 12 months against each project\'s area',title:'Who is likely to beat their area',
     body:`<div class="dkst">${dkStat('Projects',dkInt(F.projects))}${dkStat('Shown',dkInt(F.shown),'20%+ confidence')}${dkStat('Buy',dkInt(F.buy))}${dkStat('Wait',dkInt(F.wait))}</div>
@@ -143,12 +146,12 @@ function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_area
       ${LT.length?`<div class="dkits">${LT.map(x=>`<div class="dkit la"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.dld_area||'')}${x.dld_project_no!=null?' · DLD '+dkE(x.dld_project_no):''}${x.engine_area?` · <span class="eg">${dkE(x.engine_area)}</span>`:''}</span></span>
         <span class="ch"><span class="dkna">First sale ${dkDate(x.first_sale)}</span></span><span class="ma"><span>${dkInt(x.sales)} sales</span><b>AED ${dkW(x.median_price_aed)}</b><em>median price</em></span></div>`).join('')}</div>`:''}
       <p class="dknt">${IE.length?`In the engine's three areas: ${IE.map(x=>dkE(x.name||x)).join(', ')}.`:'None of them is in the engine\'s three areas.'}</p>${dkNoteP(LA.basis)}`});
-  return brief+p1+p2+p3+p4}
+  return brief+dkAgFeed('tomorrow')+p1+p2+p3+p4}
 
 // ---- the rail beside the feed ----
 function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{}).counts||{},m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],E=DK.files['engine-today.json']||{};
   const ln=(day,l,v,em)=>`<button type="button" class="dkrl1" data-dkday="${day}"><span>${l}</span><b>${v}</b>${em||''}</button>`;
-  return `<section class="dkrl"><h3>The numbers</h3>
+  return `${dkAgRail()}<section class="dkrl"><h3>The numbers</h3>
       ${ln('yesterday',`Flat sales, ${dkSpan(L.months)}`,dkW(L.sales),`<em class="${dkUD(L.sales_vs_last_year_pct)}">${dkPW(L.sales_vs_last_year_pct)} on a year</em>`)}
       ${ln('yesterday','Median price',`${dkW(L.median_aed_sqm)} <small>AED/m²</small>`,`<em class="${dkUD(L.price_vs_last_year_pct)}">${dkPW(L.price_vs_last_year_pct)} on a year</em>`)}
       ${ln('today','Ratings up / down',`${dkInt(C.rating_up)} / ${dkInt(C.rating_down)}`,`<em>since ${dkDate((d.today||{}).compared_with)}</em>`)}
@@ -165,9 +168,11 @@ function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{})
 
 // ---- the view ----
 function dkToday(main,full){const F=DK.files['engine-today.json']||{st:0},d=DK.td;
-  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.lang,F.st,DK.acc?1:0].join('|');
+  // Today.ai's cases need the demo agency and the three map files: read them once the Today file is in
+  if(F.st===2){dkLoadDemo();for(const m of dkMaps())dkLoadScope(m.file)}
+  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0())].join('|');
   if(!full&&main.dataset.v==='today'&&main.dataset.sig===sig)return;
-  main.dataset.v='today';main.dataset.sig=sig;
+  main.dataset.v='today';main.dataset.sig=sig;DK.cz=dkCases();
   const day=DKDAYS.find(x=>x[0]===DK.day)||DKDAYS[1];
   const lead=!d?'':DK.day==='yesterday'?`Dubai flat sales registered with DLD, month by month, to ${dkMonLong(((d.yesterday||{}).months||[]).slice(-1).map(m=>m.month)[0]||'')}.`:
     DK.day==='tomorrow'?'What the engine expects next, and what is filed to happen.':`What the engine's scores did in its three areas between ${dkDate((d.today||{}).compared_with)} and ${dkDate(DK.man.data_as_of)}.`;
@@ -278,8 +283,8 @@ const DKTCSS=`
 #desk .bar i{display:block;height:100%;border-radius:2px;background:rgba(56,225,255,.6)}
 .dkrings{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .dkrings::-webkit-scrollbar{display:none}
-.dkrings button{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;font:500 11.5px "IBM Plex Sans",sans-serif;color:var(--dkl);text-align:center!important}
-.dkrings .rg{width:56px;height:56px;border-radius:50%;border:2px solid var(--rc,var(--dkc));display:flex;align-items:center;justify-content:center;background:rgba(6,16,28,.85);font:700 19px Rajdhani,"IBM Plex Mono",monospace;color:var(--rc,var(--dkc))}
+.dkrings button{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;font:500 11.5px "IBM Plex Sans",sans-serif;color:var(--dkl);text-align:center!important}
+.dkrings .rg{width:52px;height:52px;border-radius:50%;border:2px solid var(--rc,var(--dkc));display:flex;align-items:center;justify-content:center;background:rgba(6,16,28,.85);font:700 19px Rajdhani,"IBM Plex Mono",monospace;color:var(--rc,var(--dkc))}
 .dkrings .rg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 .dkrings button:hover{color:#fff}
 .dkrings button[aria-pressed="true"]{color:#f2fbff}

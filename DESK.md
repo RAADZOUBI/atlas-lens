@@ -21,8 +21,9 @@ Raed's rules for it (9 Dec 2026):
 
 | What | Where |
 |---|---|
-| Code | `src/desk.js` (data reading, Stockyard, the side panel, events, its CSS in `DKCSS`) and `src/desk-today.js` (the Today view and its CSS in `DKTCSS`) |
-| Build | `build.py` lists `desk-today.js` then `desk.js` last (desk-today.js must come first: `dkInit` at the end of desk.js uses its CSS). That line is the only change to the Lens's files |
+| Code | `src/desk.js` (data reading, Stockyard, the side panel, events, its CSS in `DKCSS`), `src/desk-today.js` (the Today view, `DKTCSS`) and `src/desk-cases.js` (Today.ai's cases for the demo agency, `DKCCSS`) |
+| Build | `build.py` lists `desk-cases.js`, `desk-today.js`, then `desk.js` last (the first two must come first: `dkInit` at the end of desk.js uses their CSS). That line is the only change to the Lens's files |
+| Demo data | `data/desk/demo-agency.json`: the made-up agency (DEMO). Not the engine's, so it is not in the manifest |
 | Test | `tools/test/tdesk.js` (Playwright with the machine's own Chrome; no Higgsfield sandbox, no credits) |
 | Engine data | `data/engine/` = the engine's run of 9 Dec 2026 (sales to 30 Nov 2026) with `engine-manifest.json`. `desk` was merged with `main` at 3caeb3b and with the engine's `engine-today` branch (5dacc76), which added `engine-today.json` and its manifest entry. `main` does not have `engine-today.json` yet |
 | Opening it | The **Desk** button at the end of the mood switch, or `?desk` in the address (opens on Today); `?desk=stockyard` opens Stockyard |
@@ -54,6 +55,28 @@ say "next step" until they are built. The Desk opens on Today.
 - Prices are shown per m², as the file writes them (Stockyard converts its own values to ft²). The Desk counts and orders rows and
   scales bars; it shows no difference, average or total that is not in the file. The brief is fixed wording around the file's
   numbers, not a live AI call.
+
+**Today.ai's cases for a demo agency (DEMO), in the same feed** (Raed, 9 Dec: "Go ahead").
+
+- `data/desk/demo-agency.json` is one made-up agency, "Demo Agency": 6 people, 8 buyers with briefs, 20 deals, 7 tasks, 7 meetings
+  and a log. Its dates are days from the day the Desk is opened (0 today, -1 yesterday, 1 tomorrow), so the demo never goes stale.
+  Every deal and meeting points at a real engine project. The file must say `"demo": true` or the Desk will not use it.
+- Today.ai is a set of rules in `dkCases` (desk-cases.js) that joins those records with the map files and `engine-today.json`:
+  1. a live deal on a project the engine just moved against it (Severe risk, Buy dropped, rating down);
+  2. a task past its day; 3. a buyer who is looking, and the engine's Buy calls that fit the brief, first when one is a new Buy call;
+  4. a meeting today or tomorrow, with a pack from the engine card; 5. a live deal with no contact for 7 days or more;
+  6. a task due today or tomorrow; 7. other buyer matches; 8. a client whose project has a filed handover ahead (engine progress,
+  risk and late-handover chance).
+- A buyer's matches are a filter, not a score: the engine's Buy calls in the brief's areas, at or under its AED/ft², at its rating
+  or better, ready or off-plan as asked, never at High or Severe risk, one per DLD project, in the engine's Forward order.
+- Rules compare dates and count records of the demo agency; every engine value in a case is the engine's, as written.
+- Each case has actions: done (and Undo), approve a draft ("DEMO: nothing was sent"), assign, snooze to tomorrow, compare (the
+  engine's values side by side in the side panel), open the engine card. They are kept in this browser only
+  (`localStorage` `atlasDesk.cases`); "Reset the demo" in the rail clears them.
+- Today: the agency's line in the brief, four DEMO rings (Deals, Matches, Follow-ups, Meetings) before the engine's, the cases in
+  the order a CEO needs them, and "Done today". Tomorrow: meetings, tasks, handovers and snoozed cases. Yesterday: a recap from the
+  demo records. The rail: reservations this month against the target, today's agenda, the pipeline by stage.
+- Every agency post carries a pink DEMO tag; engine posts never do.
 
 **Stockyard, on real engine data.**
 
@@ -91,7 +114,9 @@ node tools/test/tdesk.js http://127.0.0.1:8790/ /tmp/desk-shots desk     # then 
 `@fontsource` packages to get the real type in the screenshots. It blocks every outside request, so the Lens under the Desk stays on
 its loading screen there: that is expected (its film is on the Higgsfield CDN).
 
-Last run (9 Dec 2026, with Today): 68 checks passed on desktop, phone and iPad sizes, no page errors. For Today it compares the
+Last run (9 Dec 2026, with Today and the agency cases): 91 checks passed on desktop, phone and iPad sizes, no page errors. For the
+agency cases it re-reads the demo file and the engine files itself and checks the matches, the ring and brief counts, the pace,
+the handover values, the recap, the DEMO tags, the area and ring filters, compare, done, approve, assign, snooze, a reload and reset. For Today it compares the
 briefs, rings, area table, every listed project and its order, the month chart, the busiest areas, Forward leaders and laggards,
 handovers and launches with `engine-today.json` itself, opens cards from Today, and checks that a copy of the file with one digit
 changed is refused ("its checksum differs from the manifest"). For Stockyard it compares the tiles and filters with counts made
@@ -112,8 +137,8 @@ cannot reach.
 
 ## Next steps (agreed order)
 
-3. ~~Today, market side~~ built from `engine-today.json` (above). Still to add, on Raed's go: the agency's cases (DEMO) in the
-   same feed: pipeline attention, target pace, follow-ups, meeting preparation, buyer-to-project matching, with actions.
+3. ~~Today~~ built: the market from `engine-today.json`, the agency's cases (DEMO) by rules. Later: a live AI layer to write the
+   wording and answer questions (needs a small server and an API key: Raed's call), and real integrations in place of the demo file.
 4. **HQ** (DEMO): pipeline, team, targets, commissions. One fictional agency, used everywhere, its buyers matched to real projects.
 5. **Integration Market and Dashrooms** (DEMO), with one real Dashroom for the Atlas Engine.
 
@@ -126,6 +151,9 @@ The Desk cannot show these truthfully from today's files:
 - ~~What changed since the last run~~: now in `engine-today.json` (`today`), against an earlier date the engine scores itself.
 - **Handover dates** as a field. Today they sit inside `risk_note` as text.
 - **Payment plans and a unit's asking price** are not engine data; Studio's templates need them typed in for now.
+- **Every change, not 10 per kind.** `engine-today.json` lists up to 10 projects per kind of change, so Today.ai only sees a deal's
+  project change if it is among them. A full list (keys only would do) lets it catch every deal.
+- One change item has the name `nan` (Business Bay, new Buy); the Desk shows "No name in the file".
 
 ## Open items
 

@@ -1,0 +1,615 @@
+{
+ "demo": true,
+ "note": "DEMO: a fictional agency. Its team, buyers, clients, deals, tasks, meetings and log are made up; only the engine projects they point to are real. Days are counted from the day the Desk is opened: 0 is today, -1 yesterday, 1 tomorrow.",
+ "agency": {
+  "name": "Demo Agency",
+  "city": "Dubai",
+  "currency": "AED"
+ },
+ "target": {
+  "month_reservations": 20
+ },
+ "stages": [
+  "enquiry",
+  "viewing",
+  "offer",
+  "reservation",
+  "spa",
+  "closed"
+ ],
+ "team": [
+  {
+   "id": "omar",
+   "name": "Omar K.",
+   "role": "Senior broker"
+  },
+  {
+   "id": "sara",
+   "name": "Sara M.",
+   "role": "Broker"
+  },
+  {
+   "id": "dev",
+   "name": "Dev R.",
+   "role": "Broker"
+  },
+  {
+   "id": "lina",
+   "name": "Lina A.",
+   "role": "Off-plan specialist"
+  },
+  {
+   "id": "james",
+   "name": "James P.",
+   "role": "Broker"
+  },
+  {
+   "id": "noor",
+   "name": "Noor S.",
+   "role": "Client services"
+  }
+ ],
+ "buyers": [
+  {
+   "id": "layla",
+   "name": "Layla H.",
+   "kind": "End user",
+   "agent": "sara",
+   "looking": true,
+   "brief": {
+    "areas": [
+     "Creek Island"
+    ],
+    "stage": "ready",
+    "max_aed_ft2": 2400,
+    "min_rating": "BB",
+    "beds": "2 bed",
+    "note": "A ready waterfront home near the park"
+   }
+  },
+  {
+   "id": "ahmed",
+   "name": "Ahmed R.",
+   "kind": "Investor",
+   "agent": "omar",
+   "looking": true,
+   "brief": {
+    "areas": [
+     "Business Bay"
+    ],
+    "stage": "ready",
+    "max_aed_ft2": 1800,
+    "min_rating": "B",
+    "beds": "1 bed",
+    "note": "Ready units to rent out"
+   }
+  },
+  {
+   "id": "priya",
+   "name": "Priya N.",
+   "kind": "Investor",
+   "agent": "dev",
+   "looking": true,
+   "brief": {
+    "areas": [
+     "Jumeirah Village Circle"
+    ],
+    "stage": "off-plan",
+    "max_aed_ft2": 1700,
+    "min_rating": "BB",
+    "beds": "1 bed",
+    "note": "Off-plan on a payment plan"
+   }
+  },
+  {
+   "id": "khalid",
+   "name": "Khalid A.",
+   "kind": "Investor",
+   "agent": "lina",
+   "looking": false,
+   "brief": {
+    "areas": [
+     "Business Bay",
+     "Creek Island"
+    ],
+    "stage": "off-plan",
+    "max_aed_ft2": 2500,
+    "min_rating": "BB",
+    "beds": "2 bed",
+    "note": "Off-plan with a view"
+   }
+  },
+  {
+   "id": "chen",
+   "name": "Chen W.",
+   "kind": "Investor",
+   "agent": "omar",
+   "looking": false,
+   "brief": {
+    "areas": [
+     "Business Bay"
+    ],
+    "stage": "any",
+    "max_aed_ft2": 2100,
+    "min_rating": "BB",
+    "beds": "1 bed",
+    "note": "Close to the canal"
+   }
+  },
+  {
+   "id": "mei",
+   "name": "Mei L.",
+   "kind": "End user",
+   "agent": "james",
+   "looking": false,
+   "brief": {
+    "areas": [
+     "Jumeirah Village Circle"
+    ],
+    "stage": "ready",
+    "max_aed_ft2": 1300,
+    "min_rating": "B",
+    "beds": "Studio",
+    "note": "First home"
+   }
+  },
+  {
+   "id": "hassan",
+   "name": "Hassan T.",
+   "kind": "Investor",
+   "agent": "noor",
+   "looking": false,
+   "brief": {
+    "areas": [
+     "Jumeirah Village Circle"
+    ],
+    "stage": "any",
+    "max_aed_ft2": 1800,
+    "min_rating": "B",
+    "beds": "1 bed",
+    "note": "Owns at Zenith Tower J1"
+   }
+  },
+  {
+   "id": "fatima",
+   "name": "Fatima Z.",
+   "kind": "End user",
+   "agent": "noor",
+   "looking": false,
+   "brief": {
+    "areas": [
+     "Jumeirah Village Circle"
+    ],
+    "stage": "any",
+    "max_aed_ft2": 1300,
+    "min_rating": "B",
+    "beds": "1 bed",
+    "note": "Owns at Sapphire 32"
+   }
+  }
+ ],
+ "deals": [
+  {
+   "id": "d01",
+   "buyer": "khalid",
+   "agent": "lina",
+   "project": "ATL-B-thrr389ch",
+   "unit": "2 bed, 1,320 ft²",
+   "price_aed": 3100000,
+   "stage": "reservation",
+   "reserved_on": -6,
+   "last_activity": -2,
+   "next_step": "SPA signing",
+   "next_due": 3
+  },
+  {
+   "id": "d02",
+   "buyer": "chen",
+   "agent": "omar",
+   "project": "ATL-B-thrr38807",
+   "unit": "1 bed, 840 ft²",
+   "price_aed": 1650000,
+   "stage": "offer",
+   "last_activity": -3,
+   "next_step": "Answer the seller",
+   "next_due": 1
+  },
+  {
+   "id": "d03",
+   "buyer": "ahmed",
+   "agent": "omar",
+   "project": "ATL-B-thrr60z02",
+   "unit": "1 bed, 790 ft²",
+   "price_aed": 1420000,
+   "stage": "offer",
+   "last_activity": -1,
+   "next_step": "Second viewing",
+   "next_due": 1
+  },
+  {
+   "id": "d04",
+   "buyer": "layla",
+   "agent": "sara",
+   "project": "ATL-B-thrr77fbg",
+   "unit": "2 bed, 1,180 ft²",
+   "price_aed": 2750000,
+   "stage": "viewing",
+   "last_activity": -2,
+   "next_step": "Viewing",
+   "next_due": 0
+  },
+  {
+   "id": "d05",
+   "buyer": "mei",
+   "agent": "james",
+   "project": "ATL-P-thrq87dht",
+   "unit": "Studio, 410 ft²",
+   "price_aed": 560000,
+   "stage": "offer",
+   "last_activity": -9,
+   "next_step": "Hear back on the offer",
+   "next_due": -4
+  },
+  {
+   "id": "d06",
+   "buyer": "hassan",
+   "agent": "noor",
+   "project": "ATL-P-thrq84kgf",
+   "unit": "1 bed, 720 ft²",
+   "price_aed": 1180000,
+   "stage": "spa",
+   "reserved_on": -41,
+   "last_activity": -5,
+   "next_step": "Handover",
+   "next_due": null
+  },
+  {
+   "id": "d07",
+   "buyer": "fatima",
+   "agent": "noor",
+   "project": "ATL-P-thrq834vg",
+   "unit": "1 bed, 690 ft²",
+   "price_aed": 980000,
+   "stage": "spa",
+   "reserved_on": -63,
+   "last_activity": -1,
+   "next_step": "Handover",
+   "next_due": null
+  },
+  {
+   "id": "d08",
+   "buyer": null,
+   "client": "Rania S.",
+   "agent": "lina",
+   "project": "ATL-P-thrq85heu",
+   "unit": "1 bed, 640 ft²",
+   "price_aed": 890000,
+   "stage": "reservation",
+   "reserved_on": -1,
+   "last_activity": -1,
+   "next_step": "SPA signing",
+   "next_due": 6
+  },
+  {
+   "id": "d09",
+   "buyer": null,
+   "client": "Tom B.",
+   "agent": "sara",
+   "project": "ATL-B-thrr77eud",
+   "unit": "3 bed, 1,690 ft²",
+   "price_aed": 3900000,
+   "stage": "spa",
+   "reserved_on": -3,
+   "last_activity": -2,
+   "next_step": "Transfer at DLD",
+   "next_due": 9
+  },
+  {
+   "id": "d10",
+   "buyer": null,
+   "client": "Yousef M.",
+   "agent": "omar",
+   "project": "ATL-B-thrr60ynw",
+   "unit": "1 bed, 760 ft²",
+   "price_aed": 960000,
+   "stage": "reservation",
+   "reserved_on": -4,
+   "last_activity": -4,
+   "next_step": "SPA signing",
+   "next_due": 2
+  },
+  {
+   "id": "d11",
+   "buyer": null,
+   "client": "Elena V.",
+   "agent": "dev",
+   "project": "ATL-P-thrq85heu",
+   "unit": "2 bed, 1,050 ft²",
+   "price_aed": 1520000,
+   "stage": "spa",
+   "reserved_on": -5,
+   "last_activity": -3,
+   "next_step": "Transfer at DLD",
+   "next_due": 5
+  },
+  {
+   "id": "d12",
+   "buyer": null,
+   "client": "Omar F.",
+   "agent": "james",
+   "project": "ATL-P-thrq87w1u",
+   "unit": "1 bed, 700 ft²",
+   "price_aed": 760000,
+   "stage": "reservation",
+   "reserved_on": -2,
+   "last_activity": -2,
+   "next_step": "SPA signing",
+   "next_due": 4
+  },
+  {
+   "id": "d13",
+   "buyer": null,
+   "client": "Sana I.",
+   "agent": "lina",
+   "project": "ATL-B-thrr7kzmu",
+   "unit": "1 bed, 780 ft²",
+   "price_aed": 1890000,
+   "stage": "reservation",
+   "reserved_on": -7,
+   "last_activity": -7,
+   "next_step": "Second payment",
+   "next_due": 8
+  },
+  {
+   "id": "d14",
+   "buyer": null,
+   "client": "Marc D.",
+   "agent": "dev",
+   "project": "ATL-B-thrr3bvmu",
+   "unit": "Office, 1,200 ft²",
+   "price_aed": 1480000,
+   "stage": "closed",
+   "reserved_on": -8,
+   "last_activity": -1,
+   "next_step": null,
+   "next_due": null
+  },
+  {
+   "id": "d15",
+   "buyer": null,
+   "client": "Aisha K.",
+   "agent": "sara",
+   "project": "ATL-B-thrr77eud",
+   "unit": "2 bed, 1,210 ft²",
+   "price_aed": 2820000,
+   "stage": "reservation",
+   "reserved_on": 0,
+   "last_activity": 0,
+   "next_step": "SPA signing",
+   "next_due": 7
+  },
+  {
+   "id": "d16",
+   "buyer": null,
+   "client": "Ravi P.",
+   "agent": "omar",
+   "project": "ATL-B-thrr60tng",
+   "unit": "1 bed, 820 ft²",
+   "price_aed": 1190000,
+   "stage": "spa",
+   "reserved_on": -9,
+   "last_activity": -6,
+   "next_step": "Transfer at DLD",
+   "next_due": 3
+  },
+  {
+   "id": "d17",
+   "buyer": null,
+   "client": "Lucas G.",
+   "agent": "james",
+   "project": "ATL-B-thrr32z3u",
+   "unit": "1 bed, 780 ft²",
+   "price_aed": 1010000,
+   "stage": "viewing",
+   "last_activity": -8,
+   "next_step": "Book a second viewing",
+   "next_due": -2
+  },
+  {
+   "id": "d18",
+   "buyer": null,
+   "client": "Hana R.",
+   "agent": "dev",
+   "project": "ATL-P-thrq81nm7",
+   "unit": "Studio, 450 ft²",
+   "price_aed": 690000,
+   "stage": "spa",
+   "reserved_on": -80,
+   "last_activity": -12,
+   "next_step": "Handover",
+   "next_due": null
+  },
+  {
+   "id": "d19",
+   "buyer": null,
+   "client": "Zaid O.",
+   "agent": "lina",
+   "project": "ATL-P-thrq2r9yn",
+   "unit": "1 bed, 760 ft²",
+   "price_aed": 1240000,
+   "stage": "enquiry",
+   "last_activity": -1,
+   "next_step": "Send the brochure",
+   "next_due": 0
+  },
+  {
+   "id": "d20",
+   "buyer": null,
+   "client": "Nadia W.",
+   "agent": "sara",
+   "project": "ATL-B-thrr60wtx",
+   "unit": "1 bed, 900 ft²",
+   "price_aed": 1530000,
+   "stage": "enquiry",
+   "last_activity": -2,
+   "next_step": "First call",
+   "next_due": 1
+  }
+ ],
+ "tasks": [
+  {
+   "id": "t01",
+   "title": "Send the payment schedule to Fatima Z.",
+   "owner": "noor",
+   "due": -1,
+   "deal": "d07",
+   "kind": "follow-up",
+   "draft": "Good afternoon Fatima, as promised, here is the payment schedule for your one-bedroom at Sapphire 32, with the remaining instalment dates. I am happy to walk you through it on a call."
+  },
+  {
+   "id": "t02",
+   "title": "Collect a passport copy from Chen W.",
+   "owner": "omar",
+   "due": 0,
+   "deal": "d02",
+   "kind": "document"
+  },
+  {
+   "id": "t03",
+   "title": "Send the viewing pack to Layla H.",
+   "owner": "sara",
+   "due": 0,
+   "deal": "d04",
+   "kind": "follow-up",
+   "draft": "Hi Layla, ahead of this afternoon, here is the pack for The Cove II Building 10: the floor plan, recent sales in the building and the service charges. See you at 4:30."
+  },
+  {
+   "id": "t04",
+   "title": "Renew the advert permit for the Regalia listing",
+   "owner": "noor",
+   "due": 1,
+   "deal": null,
+   "kind": "admin"
+  },
+  {
+   "id": "t05",
+   "title": "Send Ahmed R. the offer letter",
+   "owner": "omar",
+   "due": 1,
+   "deal": "d03",
+   "kind": "document"
+  },
+  {
+   "id": "t06",
+   "title": "Send the DLD fee breakdown to Priya N.",
+   "owner": "dev",
+   "due": -1,
+   "done_on": -1,
+   "deal": null,
+   "kind": "follow-up"
+  },
+  {
+   "id": "t07",
+   "title": "Update the Creek Island price list",
+   "owner": "lina",
+   "due": -1,
+   "done_on": -1,
+   "deal": null,
+   "kind": "admin"
+  }
+ ],
+ "meetings": [
+  {
+   "id": "m01",
+   "day": 0,
+   "time": "11:00",
+   "kind": "Team",
+   "title": "Sales stand-up",
+   "agent": "omar",
+   "buyer": null,
+   "project": null
+  },
+  {
+   "id": "m02",
+   "day": 0,
+   "time": "14:00",
+   "kind": "Developer meeting",
+   "title": "Developer review",
+   "agent": "lina",
+   "buyer": null,
+   "project": "ATL-B-thrr7kzmu"
+  },
+  {
+   "id": "m03",
+   "day": 0,
+   "time": "16:30",
+   "kind": "Viewing",
+   "title": "Viewing",
+   "agent": "sara",
+   "buyer": "layla",
+   "project": "ATL-B-thrr77fbg"
+  },
+  {
+   "id": "m04",
+   "day": 1,
+   "time": "11:00",
+   "kind": "Viewing",
+   "title": "Second viewing",
+   "agent": "omar",
+   "buyer": "ahmed",
+   "project": "ATL-B-thrr60z02"
+  },
+  {
+   "id": "m05",
+   "day": 1,
+   "time": "15:00",
+   "kind": "Client call",
+   "title": "Handover call",
+   "agent": "noor",
+   "buyer": "hassan",
+   "project": "ATL-P-thrq84kgf"
+  },
+  {
+   "id": "m06",
+   "day": -1,
+   "time": "17:00",
+   "kind": "Viewing",
+   "title": "Viewing",
+   "agent": "dev",
+   "buyer": "priya",
+   "project": "ATL-P-thrq85heu"
+  },
+  {
+   "id": "m07",
+   "day": -1,
+   "time": "10:00",
+   "kind": "Viewing",
+   "title": "Viewing",
+   "agent": "omar",
+   "buyer": "ahmed",
+   "project": "ATL-B-thrr60z02"
+  }
+ ],
+ "log": [
+  {
+   "day": -1,
+   "who": "omar",
+   "text": "Moved Ahmed R. to offer at Regalia By Deyaar"
+  },
+  {
+   "day": -1,
+   "who": "noor",
+   "text": "Collected the signed SPA copy from Fatima Z."
+  },
+  {
+   "day": -1,
+   "who": "james",
+   "text": "Logged 2 new enquiries from the website"
+  },
+  {
+   "day": -1,
+   "who": "dev",
+   "text": "Closed the office sale at Bay Square 3 for Marc D."
+  }
+ ]
+}
