@@ -26,7 +26,8 @@ Raed's rules for it (9 Dec 2026):
 | Demo data | `data/desk/demo-agency.json`: the made-up agency (DEMO). Not the engine's, so it is not in the manifest |
 | Test | `tools/test/tdesk.js` (Playwright with the machine's own Chrome; no Higgsfield sandbox, no credits) |
 | Engine data | `data/engine/` = the engine's run of 9 Dec 2026 (sales to 30 Nov 2026) with `engine-manifest.json`. `desk` was merged with `main` at 3caeb3b and with the engine's `engine-today` branch (5dacc76), which added `engine-today.json` and its manifest entry. `main` does not have `engine-today.json` yet |
-| Opening it | The **Desk** button at the end of the mood switch, or `?desk` in the address (opens on Today); `?desk=stockyard` opens Stockyard |
+| Opening it | `?desk` in the address (opens on Today); `?desk=stockyard` opens Stockyard. Only with `?desk` does the mood switch get its **Desk** button: without it the Lens is unchanged |
+| Test over the Lens | `tools/test/tdesklens.js` in the Higgsfield sandbox (the film streams from the CDN; no credits): a checkout of the branch, or the live URL |
 
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
 underneath does not hear the wheel, touches or keys. The Lens's files are not touched, so the two chats can work side by side.

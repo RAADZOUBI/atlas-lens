@@ -59,9 +59,15 @@ function truth() {
   const rowsShown = async () => page.$$eval('#dkList .dkrow', E => E.length);
   const cnt = async () => page.$eval('.dkcnt b', e => +e.textContent.replace(/,/g, ''));
 
-  // 1. the mood switch has a fifth button and it opens the Desk
+  // 1. without ?desk the Lens is unchanged; with ?desk the mood switch has a fifth button and it opens the Desk
   await page.goto(URL0 + 'index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.v2mood [data-v2mood]', { state: 'attached', timeout: 15000 });
+  await page.waitForTimeout(500);
+  check('without ?desk: no Desk button, the Desk stays shut', (await page.$$eval('.v2mood [data-desk]', E => E.length)) === 0 && await page.$eval('#desk', e => e.hidden));
+  await page.goto(URL0 + 'index.html?desk', { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: fontCss });
+  await page.waitForSelector('#desk:not([hidden]) #dkMain .dkbrief', { timeout: 20000 });
+  await page.click('#dkBack');
   await page.waitForSelector('.v2mood [data-desk="open"]', { state: 'attached', timeout: 15000 });
   const nBtn = await page.$$eval('.v2mood [data-desk="open"]', E => E.length);
   check('mood switch has the Desk button', nBtn >= 1, `${nBtn} found`);

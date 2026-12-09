@@ -13295,8 +13295,9 @@ function dkInit(){
   const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS;document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
-  // the mood switch gains a fifth button, after the Lens's four
-  for(const g of document.querySelectorAll('.v2mood')){const ms=g.querySelectorAll('[data-v2mood]'),last=ms[ms.length-1];if(!last||g.querySelector('[data-desk]'))continue;
+  // the mood switch gains a fifth button, after the Lens's four, only with ?desk in the address (the Desk is behind ?desk on the
+  // live site, as Bones was behind ?bones): everyone else sees the Lens unchanged
+  if(/[?&]desk\b/.test(location.search))for(const g of document.querySelectorAll('.v2mood')){const ms=g.querySelectorAll('[data-v2mood]'),last=ms[ms.length-1];if(!last||g.querySelector('[data-desk]'))continue;
     const b=document.createElement('button');b.type='button';b.dataset.desk='open';b.setAttribute('aria-pressed','false');b.title='Desk: run the agency (Today, HQ, Stockyard, Integration Market)';b.textContent='Desk';last.after(b)}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-desk="open"]');if(b){if(DK.on)dkClose();else dkOpen()}});
   root.addEventListener('click',dkClick);
