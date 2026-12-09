@@ -124,10 +124,15 @@ changed is refused ("its checksum differs from the manifest"). For Stockyard it 
 straight from the files, checks the sort orders, the card, Arabic, the engine pane, and that the Lens ignores keys and wheel while
 the Desk is open. A missing manifest stops the Desk (checked by hand).
 
-**Not checked here:** the Desk over the running Lens (film playing), and the live site. Both need the film, which this workspace
-cannot reach.
+The Desk over the running Lens and on the live site is checked in the Higgsfield sandbox with `tools/test/tdesklens.js` (this
+workspace cannot reach the film or replit.app).
 
 ## Going live (only on Raed's go)
+
+**Live since 9 Dec 2026, behind `?desk`:** `main` = `desk` = a87e505, published on Replit the same day. Checked with
+`tools/test/tdesklens.js` in the Higgsfield sandbox over the running Lens (film playing) and on https://atlas-lens.replit.app,
+desktop and phone: 9 of 9 each, no page errors. Without `?desk` the Lens is unchanged. To update it later:
+
 
 1. Merge `main` into `desk` first (the Lens chat keeps changing `main`), then run `python3 build.py` again. Never hand-merge
    `index.html`: it is generated. Until `engine-today.json` is on `main`, the live site's Today says the file is not in the
