@@ -44,7 +44,8 @@ Raed, 10 Dec: "Ok" to the engine's market-phase switch on the engine and the Des
   only sorts and shows the file's values.
 - Code: `dkPhLine` and `dkPhase` in `src/desk-today.js` (its CSS in `DKTCSS`); two click lines in `src/desk.js`
   (`data-dkps`, `data-dkpa`); `DK.ps` and `DK.pa` are in the Today view's repaint signature.
-- This branch also has the engine's `engine-today` branch merged (ratings hold, 8ed4165). Not on `main` yet.
+- This branch also has the engine's `engine-today` branch merged (ratings hold, 8ed4165).
+- Merged into `main` on 10 Dec 2026 with Raed's go ("ok"), together with the clean accuracy figures; Lens map work from `main` merged in first.
 
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
