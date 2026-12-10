@@ -339,8 +339,9 @@ function truth() {
   await page.waitForTimeout(300);
   check('the Lens underneath ignores keys and wheel', before === await page.evaluate(() => document.body.className));
 
+  // a one-digit change keeps the size, so only the checksum can catch it
   // 8. a changed Today file is refused, with the reason
-  await page.route('**/data/engine/engine-today.json', async route => { const r = await route.fetch(); const t = (await r.text()).replace('"sales": 15406', '"sales": 15407'); route.fulfill({ body: t, contentType: 'application/json' }); });
+  await page.route('**/data/engine/engine-today.json', async route => { const r = await route.fetch(); const t = (await r.text()).replace(/"sales":\s?(\d)/, (m, d) => m.slice(0, -1) + (d === '9' ? '8' : String(+d + 1))); route.fulfill({ body: t, contentType: 'application/json' }); });
   await page.goto(URL0 + 'index.html?desk', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#dkMain .dkmsg h2', { timeout: 20000 });
   const refused = await page.$eval('#dkMain', e => e.innerText);

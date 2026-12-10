@@ -47,6 +47,23 @@ Raed, 10 Dec: "Ok" to the engine's market-phase switch on the engine and the Des
 - This branch also has the engine's `engine-today` branch merged (ratings hold, 8ed4165).
 - Merged into `main` on 10 Dec 2026 with Raed's go ("ok"), together with the clean accuracy figures; Lens map work from `main` merged in first.
 
+## Atlas Outlook, side by side (10 Dec 2026, from the engine chat)
+
+Raed decided (10 Dec): name **Atlas Outlook**; the rating means expected to beat its area; old and new side by side for a
+month, then the switch (ratings restart that day); the fair-value gap is shown and recorded, with no weight for 12 months.
+
+- `engine-today.json` has an `outlook` block; the full file is `data/engine/engine-outlook.json` (in the manifest).
+  Per engine area: the area layer, and per building `outlook` (0-100), `outlook_source`, `n6`, `odds_beat_area_1y_pct` /
+  `_3y_pct`, `outlook_dubai`, `odds_beat_dubai_3y_pct`, `rating_v3` (and `rating_v3_uncapped` before the Risk cap),
+  `timing_v3`, today's `rating` and `timing_today`, `quality`, `liquidity`, `value_signal`, `life_in_area`. Dubai:
+  `leaders` and `laggards` (60 each) with `outlook_dubai`, odds, `area_score`, `forward_score`.
+- **Tomorrow** shows it after the phase post: "Atlas Outlook · Trial month", pills Dubai / each area; Dubai lists leaders
+  and laggards; each area lists its buildings with Today (rating · timing) beside Atlas (rating · timing), Outlook,
+  odds, Quality, Liquidity, Life here. On a phone each building carries a one-line comparison.
+- Code: `dkOutlook` in `src/desk-today.js`; clicks `data-dkov`, `data-dkol`, `data-dkoa` in `src/desk.js`.
+- For the Lens chat: the same file can feed the building card (Atlas Outlook and odds beside today's rating).
+- `tools/test/tdesk.js` step 8 now changes one digit of the Today file (the file is written compactly).
+
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
 **The shell.** Top bar (Atlas Desk plate, the four parts, the engine plate, `Lens ▸` to go back). HQ and Integration Market
