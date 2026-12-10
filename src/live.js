@@ -288,19 +288,43 @@ function l3Pick(pt){
 }
 const islPick=pt=>{const h=l3Pick(pt);return h&&h.isl||null};
 function islSelect(id,pt){
-  const T=TW.T;ISL.sel=id;
-  if(ISL.box){L3.scene.remove(ISL.box);ISL.box=null}
-  if(id){const bx=new T.Box3().setFromObject(ISL.b[id].o);ISL.box=new T.Box3Helper(bx,0xf2bd55);ISL.box.material.depthTest=false;ISL.box.renderOrder=9;L3.scene.add(ISL.box)}
-  LIVE.map.triggerRepaint();
+  ISL.sel=id;l3Box(id&&ISL.b[id]?ISL.b[id].o:null);
   const c=$('#bchip');if(!c)return;if(!id){c.hidden=true;return}
-  const r=ISL.b[id].r,k=r.engine_key&&ENG2.all[r.engine_key],p=k&&k.p;
-  const eng=p?`${p.forward_score!=null?`Forward ${(+p.forward_score).toFixed(1)} · `:''}${p.timing||''}${p.cs_successful_pct!=null?` · ${Math.round(p.cs_successful_pct)}% of deals in profit`:''}`:'';
+  const r=ISL.b[id].r,k=r.engine_key&&ENG2.all[r.engine_key];
+  const eng=islEng(k&&k.p);
   c.innerHTML=`<b>${esc(r.name||id)}</b><span>${r.floors?r.floors+' floors · ':''}${r.height_m?r.height_m+' m':''}${r.project&&r.project!==r.name?' · '+esc(r.project):''}</span>${eng?`<span>${esc(eng)}</span>`:''}`+
     (k&&k.proj?`<button type="button" data-islk="${esc(k.key)}">Open its card</button>`:'');
+  chipAt(c,pt);
+}
+const islEng=p=>p?`${p.forward_score!=null?`Forward ${(+p.forward_score).toFixed(1)} · `:''}${p.timing||''}${p.cs_successful_pct!=null?` · ${Math.round(p.cs_successful_pct)}% of deals in profit`:''}`:'';
+function l3Box(o){   // the gold box round the picked building (drawn over everything)
+  if(ISL.box){L3.scene.remove(ISL.box);ISL.box=null}
+  if(o&&L3.ready){const T=TW.T,bx=new T.Box3().setFromObject(o);ISL.box=new T.Box3Helper(bx,0xf2bd55);ISL.box.material.depthTest=false;ISL.box.renderOrder=9;L3.scene.add(ISL.box)}
+  if(LIVE.map)LIVE.map.triggerRepaint();
+}
+function chipAt(c,pt){   // beside the tap, inside the lens window (clear of the panels)
   c.hidden=false;c.classList.add('isl');
   const w=c.offsetWidth,hh=c.offsetHeight;
   const x=clamp(pt.x+14>LW.r-w-6?pt.x-w-14:pt.x+14,LW.l+6,LW.r-w-6),y=clamp(pt.y-hh-12,LW.t+6,LW.b-hh-6);
   c.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+}
+// Creek Waters 1 and 2 on the map: picked like any island building (Raed, 10 Dec: tapping them stays on the new map).
+// Their card: CW2 is home 4503's tower, so its card is the 4503 tab; CW1's is its row in the Projects list.
+// The old 3D model (floors, homes, the view) opens only from the chip's own button.
+const TWEK={cw2:'ATL-B-thrr7kzmu',cw1:'ATL-B-thrr7mp9b'};   // the towers' engine keys (pack v1.0.0: CW2-T, CW1-T)
+function twSelect(id,pt){
+  const t=TWT.find(x=>x.id===id);if(!t)return;
+  ISL.sel='tw:'+id;l3Box(L3.cm[id]&&L3.cm[id].g);
+  const c=$('#bchip');if(!c)return;
+  const k=ENG2.all&&ENG2.all[TWEK[id]],eng=islEng(k&&k.p);
+  c.innerHTML=`<b>${esc(t.name)}</b><span>Emaar · ${t.floors} floors · ${progTxt(id,S.t)} · handover ${esc(t.hand)}</span>${eng?`<span>${esc(eng)}</span>`:''}`+
+    `<button type="button" data-twk="${id}">${id==='cw2'?'Open home 4503':'Open its card'}</button><button type="button" class="tw3" data-tw3d="${id}">Floors and homes · 3D model</button>`;
+  chipAt(c,pt);
+}
+function twCard(id){
+  if(id!=='cw2'){const k=ENG2.all&&ENG2.all[TWEK[id]];if(k&&k.proj)return islOpen(k.key)}
+  V2.rp='home';try{localStorage.setItem(V2RPK,'home')}catch(x){}V2.psel=V2.phov=null;
+  if(v2G(cur)!=='district'){stopTour();go(1)}else v2Render(shownL<0?cur:shownL,false);dirty=true;
 }
 // the card: the building in the Projects list of its project, at the district
 function islOpen(key){
@@ -357,7 +381,7 @@ function liveVisit(id){
   LIVE.off=true;LIVE.blend=null;liveUI();
   m.flyTo({center:[q.ll[1],q.ll[0]],zoom:z,pitch:p,bearing:m.getBearing(),duration:reduce?0:4200,essential:true});
 }
-// one click handler for the map: our towers first (they open in 3D), then any building of the base map
+// one click handler for the map: our towers and the island's buildings first (picked, with a chip), then any building of the base map
 function liveClick(m){
   m.on('click',e=>{
     if(!LIVE.act||!LIVE.hands||S.meas.on)return;
@@ -365,10 +389,11 @@ function liveClick(m){
       const h=l3Pick(e.point);
       if(h&&h.isl){bselClear();closeCard();islSelect(h.isl,e.point);return}
       if(ISL.sel)islSelect(null);
-      if(h&&h.tw){bselClear();closeCard();twinOpen(h.tw);return}
+      if(h&&h.tw){bselClear();closeCard();twSelect(h.tw,e.point);return}
     }else{
       let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
-      if(hit.length){bselClear();closeCard();twinOpen(hit[0].properties.tw);return}
+      if(ISL.sel)islSelect(null);
+      if(hit.length){bselClear();closeCard();twSelect(hit[0].properties.tw,e.point);return}
     }
     let f=null;
     if(MAPSAT){try{f=m.queryRenderedFeatures(e.point,{layers:['bld']})[0]||null}catch(x){}if(f)bselSet(f,e.point);else bselClear();return}
@@ -624,7 +649,7 @@ function liveUI(){
 function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get kase(){return CASE.on},isl:()=>({st:ISL.st,err:ISL.err,n:Object.keys(ISL.b).length,hid:ISL.hid.size,sel:ISL.sel,l3:!!L3.ready}),
-    islTint:()=>({mode:islTintMode(),n:ISL.tn,tk:ISL.tk}),islAt:id=>{const b=ISL.b[id];if(!b||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(b.o).getCenter(new T.Vector3()).project(L3.cam);
+    islTint:()=>({mode:islTintMode(),n:ISL.tn,tk:ISL.tk}),twAt:id=>{const g=L3.cm[id]&&L3.cm[id].g;if(!g||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(g).getCenter(new T.Vector3()).project(L3.cam);return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},get tw(){return TW.on},islAt:id=>{const b=ISL.b[id];if(!b||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(b.o).getCenter(new T.Vector3()).project(L3.cam);
       return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},islPickAt:(x,y)=>islPick({x,y}),islIds:()=>Object.keys(ISL.b),mz:()=>LIVE.map&&{z:+LIVE.map.getZoom().toFixed(2),p:+LIVE.map.getPitch().toFixed(1),b:+LIVE.map.getBearing().toFixed(1)},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
   xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},get xf(){return {on:!!XF.C,d:XF.d,az:XF.az,el:XF.el,T:XF.T.slice(),tool:XF.tool,spin:XF.spin,hd:S.cam&&S.cam.hd,meas:!!S.meas.on}},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}

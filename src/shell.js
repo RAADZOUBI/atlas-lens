@@ -1495,6 +1495,8 @@ document.addEventListener('click',e=>{
   if(v2On()&&(el=c('#marks .mk .rt'))){const lb=el.closest('.mk').querySelector('.lb');if(lb&&lb.dataset.id){V2.peek={id:lb.dataset.id,t:performance.now()};dirty=true;clearTimeout(V2.peekT);V2.peekT=setTimeout(()=>{dirty=true},8100)}return}
   if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el,m&&V2AKA[m])}catch(er){}}
   if(el=c('[data-islk]')){islOpen(el.dataset.islk);islSelect(null);return}
+  if(el=c('[data-twk]')){const id=el.dataset.twk;islSelect(null);twCard(id);return}
+  if(el=c('[data-tw3d]')){const id=el.dataset.tw3d;islSelect(null);twinOpen(id);return}
   if(el=c('[data-nvl]')){const j=+el.dataset.nvl;if(CASE.on)caseEnd();stopTour();go(j);return}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
