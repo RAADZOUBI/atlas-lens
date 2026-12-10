@@ -45,7 +45,9 @@ const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{
   const chip=()=>pg.evaluate(()=>{const c=document.querySelector('#bchip');return c&&!c.hidden?c.textContent:'no chip'});
   const tapTw=async id=>{const q=await pg.evaluate(i=>{const r=document.querySelector('#mapw').getBoundingClientRect(),p=__lens.twAt(i);if(!p)return null;
       // the tower's middle, or higher up its shaft if a tag covers the middle
-      for(const dy of [0,-30,-60,30,-90]){const x=r.left+p[0],y=r.top+p[1]+dy,e=document.elementFromPoint(x,y);if(e&&e.classList.contains('mapboxgl-canvas'))return [x,y]}return null},id);
+      // a point the finger can reach (the map is on top) where the 3D pick agrees (the other tower can stand in front)
+      for(const dy of [0,-30,-60,30,-90,-120])for(const dx of [0,-14,14,-28,28,-42,42]){const x=r.left+p[0]+dx,y=r.top+p[1]+dy,e=document.elementFromPoint(x,y);
+        if(!e||!e.classList.contains('mapboxgl-canvas'))continue;const h=__lens.pickAt(p[0]+dx,p[1]+dy);if(h&&h.tw===i)return [x,y]}return null},id);
     if(!q){console.log(T(),'tower not reachable',id);return false}
     await pg.mouse.click(q[0],q[1]);await pg.waitForTimeout(1500);
     console.log(T(),'tap',id,q.map(Math.round),'sel',await pg.evaluate(()=>__lens.isl().sel),'old model',await pg.evaluate(()=>__lens.tw),'|',await chip());return true};
