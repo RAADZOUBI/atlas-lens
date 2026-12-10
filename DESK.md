@@ -93,6 +93,14 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
     against the average Dubai project; Buy/Hold/Wait from its rule; the Dubai Outlook as half area, half project;
   - a project on the Dubai list: the same without the building's rating.
   The tests check that every Forward Score equals the sum of its parts and that the pages agree with engine-today.json.
+- **Gravity** (10 Dec 2026, on the `desk` branch until Raed's go): Money, People and Life sit together as one Gravity group (a
+  bracket on the map, their own row of cards). Money Gravity v1 (family transfers, family homes' share of the money, family
+  pull; land purchases and the price ripple watched) and Gravity (equal thirds, ranked again) come from `engine-today.json`
+  `phase.areas` (`money`, `gravity`, `gravity_strong`, `money_parts`, `watch`). The Gravity page shows where the three overlap
+  (the tested ladder: 0, 1, 2, 3 strong layers ended at the 42nd, 52nd, 61st, 68th percentile; the areas strong on all three
+  now). The Money page carries the money map from `engine-money.json`: Dubai's home sales value by type each year, this year's
+  movers (gaining family-home money, gaining investor-unit money, losing family-home money) and every area's split.
+  "Why this score" for an area now opens with Gravity and Money. Gravity is not in Atlas Outlook during the trial.
 - Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
   against what happened, as the registry fills).
 

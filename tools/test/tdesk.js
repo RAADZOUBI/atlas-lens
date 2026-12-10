@@ -348,6 +348,25 @@ function truth() {
   const spE = await page.evaluate(() => { const m = document.querySelector('#dkMain'); return m.scrollWidth - m.clientWidth; });
   check('Engine: the page does not spill sideways', spE <= 1, String(spE));
   await shot('08-engine-map');
+  // Gravity: the group on the map and in the cards; its page; Money's page with the money map
+  if (DEV !== 'phone') check('Gravity: the map draws the Gravity group', await page.$$eval('svg.dkeg .grp', E => E.length) === 1);
+  const gvCards = await page.$$eval('#dkMain .dkegcs.gv .dkegc', E => E.map(e => e.dataset.dkeng).sort());
+  check('Gravity: Money, People, Life and Gravity sit together', JSON.stringify(gvCards) === JSON.stringify(['gravity', 'life', 'money', 'people']), gvCards.join(','));
+  await page.click('#dkMain .dkegc[data-dkeng="gravity"]');
+  await page.waitForSelector('#dkMain .dkegt tbody tr', { timeout: 20000 });
+  const gTop = TD.phase.areas.filter(a => a.gravity != null).sort((a, b) => b.gravity - a.gravity || a.area.localeCompare(b.area))[0].area;
+  check('Gravity: the table leads with the top Gravity area', (await page.$eval('#dkMain .dkegt tbody tr th', e => e.textContent)) === gTop, gTop);
+  const nAll3 = TD.phase.areas.filter(a => (a.gravity_strong || []).length === 3 && a.gravity != null).length;
+  check('Gravity: the overlap lists the areas strong on all three', await page.$$eval('#dkMain .dkgva .dkegk', E => E.length) === nAll3 && await page.$$eval('#dkMain .dkgvl > div', E => E.length) === 4, String(nAll3));
+  await shot('13-gravity');
+  await page.click('#dkMain .dkegk[data-dkeng="money"]');
+  await page.waitForSelector('#dkMain .dkmm .c', { timeout: 20000 });
+  const MM = JSON.parse(fs.readFileSync(path.join(DATA, 'engine-money.json'), 'utf8'));
+  check('Money: the money map has a bar for every year', await page.$$eval('#dkMain .dkmm .c', E => E.length) === MM.dubai.length, String(MM.dubai.length));
+  check('Money: the movers lists show', await page.$$eval('#dkMain .dkmmv', E => E.length) === 3);
+  await shot('14-money');
+  await page.click('#dkMain .dkegb[data-dkeng]');
+  await page.waitForSelector('#dkMain .dkegcs .dkegc');
   await page.click('#dkMain .dkegc[data-dkeng="life"]');
   await page.waitForSelector('#dkMain .dkegt tbody tr', { timeout: 20000 });
   const life = G.nodes.find(n => n.id === 'life'), lp = await page.$eval('#dkMain', e => e.innerText);
@@ -380,6 +399,7 @@ function truth() {
   const hs = await page.$$eval('#dkMain .dkws h3', E => E.map(e => e.textContent));
   check('Why: the area page heads each layer with Today\'s figure', hs.some(h => h.startsWith(`Life Gravity${tdA.life}`)) && hs.some(h => h.startsWith(`People Gravity${tdA.people}`)), hs.join(' | ').slice(0, 160));
   check('Why: the area page agrees with Today on People and the reading', wa.people.value === tdA.people && (!wa.reading || wa.reading.value === tdA.reading_now));
+  check('Why: the area page agrees with Today on Money and Gravity', (!wa.money || wa.money.value === tdA.money) && (!wa.gravity || wa.gravity.value === tdA.gravity));
   const spW = await page.evaluate(() => { const m = document.querySelector('#dkMain'); return m.scrollWidth - m.clientWidth; });
   check('Why: the page does not spill sideways', spW <= 1, String(spW));
   await shot('11-why-area');

@@ -46,8 +46,8 @@
    "file": "engine-today.json",
    "area": null,
    "rows": null,
-   "bytes": 327698,
-   "sha256": "27ae043a375e831b2f766ba8a7a3d0883e050bfa47eaa02ea2f7bf7d017d27fb"
+   "bytes": 358067,
+   "sha256": "2c31f191ef01bc1092a18b858cf40935d74a8115f284c822aa729512c7666fa7"
   },
   {
    "file": "engine-outlook.json",
@@ -60,15 +60,22 @@
    "file": "engine-graph.json",
    "area": null,
    "rows": null,
-   "bytes": 14515,
-   "sha256": "7c91a83e4ad473879486da55e88c460c1baeef71270caa6b6d4977ec3d004f11"
+   "bytes": 16386,
+   "sha256": "97b4bd0af0a79cd52314ff7ed7532b06880e18255daf0c7693e7ac0da4860508"
+  },
+  {
+   "file": "engine-money.json",
+   "area": null,
+   "rows": null,
+   "bytes": 51200,
+   "sha256": "4e7517631189fb929e995ee332330a2540356691c51b4d313808a9348117397e"
   },
   {
    "file": "engine-why.json",
    "area": null,
    "rows": null,
-   "bytes": 728446,
-   "sha256": "32bfc508e94ec19ff00ce18ddbf70d3ea082239dbd4684377b40765b24279c5d"
+   "bytes": 760707,
+   "sha256": "3dac727c799e320f6d0e99c09a42737a23f988eb15b1e58c3df33e299e0d611a"
   }
  ]
 }
