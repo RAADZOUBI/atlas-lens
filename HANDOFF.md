@@ -964,7 +964,7 @@ Everything above is live and tested on desktop and phone with no errors. Nothing
 - Open item: names differ for Address Harbour Point's towers (pack v3 says the tapped tower is "Tower 2"; the Lens's key table and card say "Tower 1"), the swap the 3D chat flagged in creek-island-3d-map-v3.md §4 for the engine to check against DLD.
 - Tested desktop + phone (`tisl.js`), no page errors (layers 67b7381).
 
-**Map first, step 3 (10 Dec), on `layers` (1104fe6), NOT live yet.** Raed: "oky" to "the Lens layers (Forward, Success, Handover) sitting on the 3D buildings themselves".
+**Map first, step 3 (10 Dec), live at 7be9eba (Raed: "yes").** Raed: "oky" to "the Lens layers (Forward, Success, Handover) sitting on the 3D buildings themselves".
 - `islTint` (live.js), called from `liveTowerSync`: the active layer colours the island's buildings (`islTintMode` reads `flPlan()`: Success wins over Forward, as on the dots). Success: `CSC` of `cs_successful_pct`; Forward: `forward_vs_area_pct` > 0.5 violet #8b5cf6, < −0.5 slate #475569 (deeper than the dots' #94a3b8: the sunlit towers wash pale shades to white), else a lit white #f1f5f9. Strength: Success .9 (.7 under `CSFEW` deals); Forward 1 / .85 / .7 for confidence ≥ 40 / 20–40 / < 20. Buildings with nothing to say: dark #0f141a at .8.
 - How: one cloned material per (material, colour), mixed in sRGB (in linear light a slate or white wash vanishes), turned to clay (metalness 0, roughness ≥ .7, no transmission, env .35) so glass reflections don't drown the colour. Off: each mesh's own material back (`userData.m0`); old clones disposed.
 - The rings stand on the pack's measured roof heights (`k.h = height_m` in `islLoad`).
