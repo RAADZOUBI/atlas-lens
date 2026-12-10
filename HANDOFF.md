@@ -977,7 +977,7 @@ Everything above is live and tested on desktop and phone with no errors. Nothing
 - NB names: twin.js already has `twSelect`, `twCard`, and lens3d.js `l3Box`; function declarations share one scope, so the later one silently wins.
 - Test: `tools/test/ttw.js` (taps where `__lens.pickAt` agrees the tower is in front). Desktop and phone: chip, cards, old model only from its button, no page errors. On the phone at the district view CW1 stands behind CW2.
 
-**Map first in liquid glass (10 Dec), on `layers`, NOT live yet.** Raed (phone shot): "This need much enhance a better design! Bigger screen, slide bar for the data, better navigation tools! Transparent glass liquid style" → chose a bottom sheet you drag up, and all three screens.
+**Map first in liquid glass (10 Dec), live (Raed: "Yes").** Raed (phone shot): "This need much enhance a better design! Bigger screen, slide bar for the data, better navigation tools! Transparent glass liquid style" → chose a bottom sheet you drag up, and all three screens.
 - `body.lq` (shell.js `lqInit`, on unless `?classic`). Styles at the end of head.html.
 - Glass: lighter, rounder (18 px cards, pill buttons and chips), no corner ticks, a sheen at the top edge (`--lqs`); `--gl1/--gl2/--glf/--glbt` retuned (brightness .66 so text reads over bright desert); small print `--v2n` lighter.
 - Map tools: one glass capsule (`#v2nav`), round-cornered keys, the compass round.
