@@ -125,8 +125,8 @@ function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),
 // ---- the market phase (engine-today.json `phase`, engine 10 Dec 2026): the engine's phase rule and each area's phase reading ----
 // The file gives the phase, its numbers, the history and, per area, the readings and ranks; the Desk sorts the rows and shows them.
 const DKPHC={Rising:'ri',Peak:'pk',Falling:'fa',Bottom:'bo'};
-const DKPS=[['now','reading_now','Reading now'],['turn','reading_if_turns','If it turns'],['people','people','People'],['life','life','Life'],['arrivals','arrivals','Arrivals'],['yield','yield_rank','Yield']];
-const DKPLB={high_life:['High Life','life'],held_up_in_last_fall:['Held in the 2015–20 fall','hold'],led_last_rise:['Led the 2021–23 rise','lead'],fell_most_in_last_fall:['Fell most 2015–20','fall']};
+const DKPS=[['now','reading_now','Reading now'],['turn','reading_if_turns','If it turns'],['people','people','People'],['life','life','Life'],['arrivals','arrivals','Arrivals'],['supply','supply_rank','Supply ahead'],['yield','yield_rank','Yield']];
+const DKPLB={heavy_supply_ahead:['Heavy supply ahead','fall'],high_life:['High Life','life'],held_up_in_last_fall:['Held in the 2015–20 fall','hold'],led_last_rise:['Led the 2021–23 rise','lead'],fell_most_in_last_fall:['Fell most 2015–20','fall']};
 const dkPhB=p=>p?`<span class="dkph ${DKPHC[p]||''}">${dkE(p)}</span>`:'';
 function dkPhLine(d){const P=d.phase;if(!P||!P.now)return '';const N=P.now;
   return `By the engine's phase rule, Dubai is at <b>${dkE(N.phase)}</b> (${dkE(N.year)} to ${dkDate(N.to_date)}): prices ${dkPW(N.price_change_pct)} on last year, home sales ${dkPW(N.sales_change_pct)} on the same months. `}
@@ -135,8 +135,8 @@ function dkPhase(d){const P=d.phase;if(!P||!P.now)return '';const N=P.now,L=N.la
   const side=N.side==='rising'?'a rising market':'a falling market',other=N.if_turns;
   const hist=(P.history||[]).map(h=>`<span class="dkphy ${DKPHC[h.phase]||''}" title="${dkE(`${h.year}${h.to_date?' to '+dkDate(h.to_date):''}: ${h.phase} · price ${dkPW(h.price_change_pct)} · home sales ${dkPW(h.sales_change_pct)} · off-plan ${dkW(h.offplan_share_pct)}%`)}"><b>${dkE(h.year)}</b><i>${dkE(h.phase)}</i></span>`).join('');
   const lb=a=>(a.labels||[]).map(l=>DKPLB[l]?`<span class="dkpl ${DKPLB[l][1]}">${DKPLB[l][0]}</span>`:'').join('');
-  const tab=`<div class="dktw"><table class="dktb dkpht"><thead><tr><th scope="col">Area · DLD</th><th scope="col">Reading now</th><th scope="col">If it turns</th><th scope="col">People</th><th scope="col">Life</th><th scope="col">Arrivals</th><th scope="col">Yield</th><th scope="col">AED/m²</th><th scope="col">Last year</th><th scope="col">From the tests</th></tr></thead>
-    <tbody>${shown.map(a=>`<tr><th scope="row">${dkE(a.area)}<small>${dkInt(a.home_sales_ytd)} home sales</small>${(S[0]==='life'||S[0]==='arrivals')&&a.life_why?`<small class="dkwhy">${dkE(a.life_why)}</small>`:''}</th><td><span class="dkrk2">${dkInt(a.reading_now)}</span></td><td><span class="dkrk2 o">${dkInt(a.reading_if_turns)}</span></td><td class="tn">${dkInt(a.people)}</td><td class="tn"${a.life_why?` title="${dkE(a.life_why)}"`:''}>${dkHas(a.life)?dkInt(a.life):'—'}</td><td class="tn">${dkHas(a.arrivals)?dkInt(a.arrivals):'—'}</td><td class="tn">${dkHas(a.yield_pct)?dkW(a.yield_pct)+'%':'—'}</td>
+  const tab=`<div class="dktw"><table class="dktb dkpht"><thead><tr><th scope="col">Area · DLD</th><th scope="col">Reading now</th><th scope="col">If it turns</th><th scope="col">People</th><th scope="col">Life</th><th scope="col">Arrivals</th><th scope="col">Supply ahead</th><th scope="col">Yield</th><th scope="col">AED/m²</th><th scope="col">Last year</th><th scope="col">From the tests</th></tr></thead>
+    <tbody>${shown.map(a=>`<tr><th scope="row">${dkE(a.area)}<small>${dkInt(a.home_sales_ytd)} home sales</small>${(S[0]==='life'||S[0]==='arrivals')&&a.life_why?`<small class="dkwhy">${dkE(a.life_why)}</small>`:''}${S[0]==='supply'&&dkHas(a.units_due_5y)?`<small class="dkwhy">${dkInt(a.units_due_5y)} homes due within 5 years</small>`:''}</th><td><span class="dkrk2">${dkInt(a.reading_now)}</span></td><td><span class="dkrk2 o">${dkInt(a.reading_if_turns)}</span></td><td class="tn">${dkInt(a.people)}</td><td class="tn"${a.life_why?` title="${dkE(a.life_why)}"`:''}>${dkHas(a.life)?dkInt(a.life):'—'}</td><td class="tn">${dkHas(a.arrivals)?dkInt(a.arrivals):'—'}</td><td class="tn"${dkHas(a.units_due_5y)?` title="${dkE(dkInt(a.units_due_5y)+' homes due within 5 years')}"`:''}>${dkHas(a.supply_pct)?dkInt(a.supply_pct)+'%':'—'}</td><td class="tn">${dkHas(a.yield_pct)?dkW(a.yield_pct)+'%':'—'}</td>
       <td class="tn">${dkInt(a.price_aed_sqm)}</td><td class="tn ${dkUD(a.momentum_pct)}">${dkPW(a.momentum_pct)}</td><td>${lb(a)}</td></tr>`).join('')}</tbody></table></div>`;
   return dkPost({ico:dkIco('fwd'),av:'ph',when:`Market phase · Dubai, ${dkE(N.year)} to ${dkDate(N.to_date)}`,title:`Dubai is at ${dkE(N.phase)}`,tag:dkPhB(N.phase),
     body:`<div class="dkst">${dkStat('Phase',dkE(N.phase),`read as ${side}`)}${dkStat('Prices',dkPW(N.price_change_pct),'same buildings, against last year')}${dkStat('Home sales',dkInt(L.home_sales),'last 3 months',L.vs_last_year_pct,'on a year')}${dkStat('This year',dkPW(N.sales_change_pct),'home sales against the same months')}${dkStat('Off-plan share',dkW(N.offplan_share_pct)+'%','of home sales this year')}</div>
@@ -144,9 +144,37 @@ function dkPhase(d){const P=d.phase;if(!P||!P.now)return '';const N=P.now,L=N.la
       <h3 class="dkgh">Each area's phase reading<span>${dkInt(A.length)}</span></h3>
       <p class="dknt">${dkE(P.reading)} “If it turns” is the same model for ${dkE(other)}.</p>
       <div class="dkpills" role="group" aria-label="Order by">${DKPS.map(([id,,n])=>`<button type="button" data-dkps="${id}" aria-pressed="${S[0]===id}">${n}</button>`).join('')}</div>${tab}
-      ${dkNoteP(P.layers)}${dkNoteP(P.life)}${Object.entries(P.labels||{}).map(([l,t])=>DKPLB[l]?`<p class="dknt"><span class="dkpl ${DKPLB[l][1]}">${DKPLB[l][0]}</span> ${dkE(t)}</p>`:'').join('')}
+      ${dkNoteP(P.layers)}${dkNoteP(P.life)}${dkNoteP(P.supply)}${Object.entries(P.labels||{}).map(([l,t])=>DKPLB[l]?`<p class="dknt"><span class="dkpl ${DKPLB[l][1]}">${DKPLB[l][0]}</span> ${dkE(t)}</p>`:'').join('')}
       ${dkNoteP(`The model: ${M.name||''}. Tested on ${M.tested||''}. ${M.study||''}`)}${(P.notes||[]).map(dkNoteP).join('')}`,
     foot:`<span>Showing ${dkInt(shown.length)} of ${dkInt(rows.length)}${rows.length<A.length?` · ${dkInt(A.length-rows.length)} without this measure`:''}</span>${rows.length>12?`<button type="button" class="dkbtn sm" data-dkpa="1">${DK.pa?'Show 12':'Show all'}</button>`:''}`})}
+
+// ---- Atlas Outlook, side by side (engine-today.json `outlook`, decided by Raed 10 Dec 2026) ----
+// The file gives each building's Outlook, odds and new rating next to today's, and the Dubai list; the Desk sorts and shows.
+const dkRkV3=r=>['AAA','AA','A','BBB','BB','B','C'].indexOf(r);
+const dkRt=r=>r?`<span class="dkrt ${dkRkV3(r)<=2?'hi':dkRkV3(r)>=5?'lo':''}">${dkE(r)}</span>`:'<span class="dkmut">pending</span>';
+const dkTm=t=>t?`<span class="dktm ${t==='Buy'?'b':t==='Wait'?'w':''}">${dkE(t)}</span>`:'—';
+const dkSg=v=>dkHas(v)?`${v>0?'+':v<0?'−':''}${Math.abs(Number(v)).toFixed(2)}`:'—';
+const dkOdd=v=>dkHas(v)?`${dkInt(v)}%`:'—';
+function dkOutlook(d){const O=d.outlook;if(!O||!O.areas)return '';const TS=O.tested||{},DU=TS.dubai||{},IA=TS.inside_area||{};
+  const disp={};((d.phase||{}).areas||[]).forEach(a=>disp[String(a.area).toLowerCase()]=a.area);
+  const views=[['dubai','Dubai']].concat(O.areas.map(a=>[a.id,a.name]));const v=views.find(x=>x[0]===DK.ov)?DK.ov:'dubai';
+  let tab='',foot='';
+  if(v==='dubai'){const lag=DK.ol==='lag',L=(lag?O.dubai.laggards:O.dubai.leaders)||[],shown=DK.oa?L:L.slice(0,15);
+    tab=`<div class="dkpills" role="group" aria-label="List">${[['lead','Leaders'],['lag','Laggards']].map(([id,n])=>`<button type="button" data-dkol="${id}" aria-pressed="${(lag?'lag':'lead')===id}">${n}</button>`).join('')}</div>
+    <div class="dktw"><table class="dktb dkpht"><thead><tr><th scope="col">Project</th><th scope="col">Atlas Outlook</th><th scope="col">Beat Dubai, 3 yrs</th><th scope="col">1 yr</th><th scope="col">Area score</th><th scope="col">Forward today</th></tr></thead>
+    <tbody>${shown.map(r=>`<tr><th scope="row">${dkE(r.name||('Project '+r.pn))}<small>${dkE(disp[r.area_l]||r.area_l)}</small></th><td><span class="dkrk2">${dkInt(r.outlook_dubai)}</span></td><td class="tn">${dkOdd(r.odds_beat_dubai_3y_pct)}</td><td class="tn">${dkOdd(r.odds_beat_dubai_1y_pct)}</td><td class="tn">${dkInt(r.area_score)}</td><td class="tn">${dkHas(r.forward_score)?dkW(r.forward_score):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    foot=`<span>Showing ${dkInt(shown.length)} of the ${lag?'bottom':'top'} ${dkInt(L.length)} · ${dkInt(O.dubai.projects)} projects read</span>${L.length>15?`<button type="button" class="dkbtn sm" data-dkoa="1">${DK.oa?'Show 15':'Show all'}</button>`:''}`}
+  else{const A=O.areas.find(a=>a.id===v),Bs=(A.buildings||[]).slice().sort((a,b)=>(dkHas(b.outlook)?b.outlook:-1)-(dkHas(a.outlook)?a.outlook:-1)),shown=DK.oa?Bs:Bs.slice(0,20),Ly=A.area_layer||{};
+    tab=`<div class="dkst">${dkStat('Phase',dkE(Ly.area_phase||'—'),'Dubai')}${dkStat('Area reading',dkInt(Ly.area_reading_now),'now, 0–100')}${dkStat('People',dkInt(Ly.area_people),'rank')}${dkStat('Life',dkInt(Ly.area_life),'rank')}${dkStat('Supply ahead',dkHas(Ly.area_supply_pct)?dkInt(Ly.area_supply_pct)+'%':'—',`${dkInt(Ly.area_units_due_5y)} homes due in 5 yrs`)}</div>
+    <div class="dktw"><table class="dktb dkpht"><thead><tr><th scope="col">Building</th><th scope="col">Today</th><th scope="col">Atlas rating</th><th scope="col">Outlook</th><th scope="col">Beat area, 1 yr</th><th scope="col">3 yrs</th><th scope="col">Quality</th><th scope="col">Liquidity</th><th scope="col">Life here</th></tr></thead>
+    <tbody>${shown.map(b=>`<tr><th scope="row">${dkE(b.name||b.engine_building_key)}<small class="dkcmp">Today ${b.rating?dkE(b.rating):'—'} · ${dkE(b.timing_today||'—')} → Atlas ${b.rating_v3?dkE(b.rating_v3):'pending'} · ${dkE(b.timing_v3||'—')}${dkHas(b.odds_beat_area_1y_pct)?` · beats its area ${dkInt(b.odds_beat_area_1y_pct)}%`:''}</small>${b.outlook_source==='forward (5-9 sales)'?'<small>5–9 sales: weaker odds</small>':!dkHas(b.outlook)?`<small>under 5 sales${dkHas(b.value_signal)?` · value signal ${dkInt(b.value_signal)}`:''}</small>`:''}</th>
+      <td>${dkRt(b.rating)} ${dkTm(b.timing_today)}</td><td>${dkRt(b.rating_v3)} ${dkTm(b.timing_v3)}${b.rating_v3_uncapped&&b.rating_v3_uncapped!==b.rating_v3?`<small class="dkcap">${dkE(b.rating_v3_uncapped)} before the ${dkE(String(b.risk||'').toLowerCase())} risk cap</small>`:''}</td><td>${dkHas(b.outlook)?`<span class="dkrk2">${dkInt(b.outlook)}</span>`:'—'}</td>
+      <td class="tn">${dkOdd(b.odds_beat_area_1y_pct)}</td><td class="tn">${dkOdd(b.odds_beat_area_3y_pct)}</td><td class="tn">${dkHas(b.quality)?dkW(b.quality):'—'}</td><td class="tn">${dkHas(b.liquidity)?dkW(b.liquidity):'—'}</td><td class="tn">${dkHas(b.life_in_area)?dkInt(b.life_in_area):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    foot=`<span>Showing ${dkInt(shown.length)} of ${dkInt(Bs.length)} · ${dkInt(A.counts.with_outlook)} with an Outlook · ${dkInt(A.counts.rating_differs)} rated differently from today</span>${Bs.length>20?`<button type="button" class="dkbtn sm" data-dkoa="1">${DK.oa?'Show 20':'Show all'}</button>`:''}`}
+  return dkPost({ico:dkIco('fwd'),av:'ph',when:'Atlas Outlook · side by side with today’s scores',title:'Atlas Outlook',tag:'<span class="dkph pk">Trial month</span>',
+    body:`<div class="dkst">${dkStat('Across Dubai, 3 yrs',dkSg(DU.rank_3y),`right ${dkE(DU.right_3y)} years · Forward alone ${dkSg(DU.forward_alone_3y)}`)}${dkStat('Across Dubai, 1 yr',dkSg(DU.rank_1y),`right ${dkE(DU.right_1y)} years · Forward alone ${dkSg(DU.forward_alone_1y)}`)}${dkStat('Inside an area',`${dkSg(IA.rank_1y)} / ${dkSg(IA.rank_3y)}`,'1 yr / 3 yrs')}</div>
+      ${dkNoteP(O.what)}<div class="dkpills" role="group" aria-label="View">${views.map(([id,n])=>`<button type="button" data-dkov="${id}" aria-pressed="${v===id}">${dkE(n)}</button>`).join('')}</div>${tab}
+      ${dkNoteP('Numbers above are rank correlations on the clean back-test (0 = no edge). '+O.rating_bands)}${dkNoteP(O.decided)}${(O.notes||[]).map(dkNoteP).join('')}`,foot})}
 
 // ---- Tomorrow: what is coming ----
 function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],HD=m.handovers_dubai||{},LA=m.launches||{};
@@ -172,7 +200,7 @@ function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_area
       ${LT.length?`<div class="dkits">${LT.map(x=>`<div class="dkit la"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.dld_area||'')}${x.dld_project_no!=null?' · DLD '+dkE(x.dld_project_no):''}${x.engine_area?` · <span class="eg">${dkE(x.engine_area)}</span>`:''}</span></span>
         <span class="ch"><span class="dkna">First sale ${dkDate(x.first_sale)}</span></span><span class="ma"><span>${dkInt(x.sales)} sales</span><b>AED ${dkW(x.median_price_aed)}</b><em>median price</em></span></div>`).join('')}</div>`:''}
       <p class="dknt">${IE.length?`In the engine's three areas: ${IE.map(x=>dkE(x.name||x)).join(', ')}.`:'None of them is in the engine\'s three areas.'}</p>${dkNoteP(LA.basis)}`});
-  return brief+dkAgFeed('tomorrow')+dkPhase(d)+p1+p2+p3+p4}
+  return brief+dkAgFeed('tomorrow')+dkPhase(d)+dkOutlook(d)+p1+p2+p3+p4}
 
 // ---- the rail beside the feed ----
 function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{}).counts||{},m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],E=DK.files['engine-today.json']||{};
@@ -196,7 +224,7 @@ function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{})
 function dkToday(main,full){const F=DK.files['engine-today.json']||{st:0},d=DK.td;
   // Today.ai's cases need the demo agency and the three map files: read them once the Today file is in
   if(F.st===2){dkLoadDemo();for(const m of dkMaps())dkLoadScope(m.file)}
-  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.ps,DK.pa?1:0,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0())].join('|');
+  const sig=[DK.day,DK.tk,DK.ta,DK.ym,DK.ymo,DK.fl,DK.ps,DK.pa?1:0,DK.ov,DK.ol,DK.oa?1:0,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0())].join('|');
   if(!full&&main.dataset.v==='today'&&main.dataset.sig===sig)return;
   main.dataset.v='today';main.dataset.sig=sig;DK.cz=dkCases();
   const day=DKDAYS.find(x=>x[0]===DK.day)||DKDAYS[1];
@@ -378,7 +406,13 @@ button.dkrl1:hover{background:rgba(56,225,255,.06)}
 .dkrk2.o{background:rgba(255,138,127,.1);color:var(--dkwait)}
 .dkpl{display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:10px;border:1px solid currentColor;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.04em;white-space:nowrap}
 .dkpl.hold{color:var(--dkbuy)}.dkpl.life{color:var(--dkv)}.dkpl.lead{color:#ffc861}.dkpl.fall{color:var(--dkwait)}
-@media (max-width:899px){.dkphy:nth-last-child(n+9){display:none}.dkphy{flex-basis:34px}.dkphy i{font-size:7.5px;letter-spacing:0}}
+.dkrt{display:inline-block;min-width:34px;padding:2px 6px;border-radius:4px;border:1px solid var(--dke);font:600 11.5px "IBM Plex Mono",monospace;color:var(--dkl);text-align:center}
+.dkrt.hi{color:var(--dkbuy);border-color:rgba(159,240,255,.35)}.dkrt.lo{color:var(--dkwait);border-color:rgba(255,138,127,.35)}
+.dktm{font:600 10.5px "IBM Plex Mono",monospace;color:var(--dkn);margin-left:4px}.dktm.b{color:var(--dkbuy)}.dktm.w{color:var(--dkwait)}
+small.dkcap{display:block;margin-top:2px;font:500 10px "IBM Plex Sans",sans-serif;color:var(--dkwait)}
+small.dkcmp{display:none}
+.dkmut{font:500 11px "IBM Plex Sans",sans-serif;color:var(--dkn)}
+@media (max-width:899px){small.dkcmp{display:block;color:var(--dkl)}.dkphy:nth-last-child(n+9){display:none}.dkphy{flex-basis:34px}.dkphy i{font-size:7.5px;letter-spacing:0}}
 @media (max-width:1023px){.dkrail{flex-basis:100%;max-width:none;position:static}}
 @media (max-width:899px){
   .dktdh h1{font-size:24px}

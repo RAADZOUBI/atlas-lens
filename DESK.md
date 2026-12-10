@@ -47,6 +47,55 @@ Raed, 10 Dec: "Ok" to the engine's market-phase switch on the engine and the Des
 - This branch also has the engine's `engine-today` branch merged (ratings hold, 8ed4165).
 - Merged into `main` on 10 Dec 2026 with Raed's go ("ok"), together with the clean accuracy figures; Lens map work from `main` merged in first.
 
+## Atlas Outlook, side by side (10 Dec 2026, from the engine chat)
+
+Raed decided (10 Dec): name **Atlas Outlook**; the rating means expected to beat its area; old and new side by side for a
+month, then the switch (ratings restart that day); the fair-value gap is shown and recorded, with no weight for 12 months.
+
+- `engine-today.json` has an `outlook` block; the full file is `data/engine/engine-outlook.json` (in the manifest).
+  Per engine area: the area layer, and per building `outlook` (0-100), `outlook_source`, `n6`, `odds_beat_area_1y_pct` /
+  `_3y_pct`, `outlook_dubai`, `odds_beat_dubai_3y_pct`, `rating_v3` (and `rating_v3_uncapped` before the Risk cap),
+  `timing_v3`, today's `rating` and `timing_today`, `quality`, `liquidity`, `value_signal`, `life_in_area`. Dubai:
+  `leaders` and `laggards` (60 each) with `outlook_dubai`, odds, `area_score`, `forward_score`.
+- **Tomorrow** shows it after the phase post: "Atlas Outlook · Trial month", pills Dubai / each area; Dubai lists leaders
+  and laggards; each area lists its buildings with Today (rating · timing) beside Atlas (rating · timing), Outlook,
+  odds, Quality, Liquidity, Life here. On a phone each building carries a one-line comparison.
+- Code: `dkOutlook` in `src/desk-today.js`; clicks `data-dkov`, `data-dkol`, `data-dkoa` in `src/desk.js`.
+- For the Lens chat: the same file can feed the building card (Atlas Outlook and odds beside today's rating).
+- `tools/test/tdesk.js` step 8 now changes one digit of the Today file (the file is written compactly).
+
+## Engine: the engine without the map (10 Dec 2026, from the engine chat)
+
+The fifth part of the nav, between Stockyard and Integration Market (`?desk=engine`, `?desk=engine&eng=life` opens one box).
+It reads `engine-graph.json` (checked against the manifest like every engine file) and draws it; it computes nothing.
+
+- **The map**: 24 boxes (7 data sources, 13 layers, 4 outputs) in columns worked out from the arrows, ordered to cut crossings.
+  Colour is the box's status from the clean proof (Works, Works modestly, Partly, Describes, Weak, Fails, Warning, Data).
+  Dashed arrows are not carried into Atlas Outlook; dashed boxes are on trial. Pointing at a box lights its arrows.
+  Under the map, every box again as a card (the phone shows only the cards).
+- **A box's page**: its question, clean proof, level and status; what it does; what it takes in and what it feeds, with the
+  weight on each arrow (each chip opens that box); how it was measured; the proof year by year; and the values it gives.
+- **The values** come from files the Desk already reads: `engine-today.json` `phase.areas` (Phase, People, Life, Supply,
+  Area score, now published per area), `outlook.areas[].buildings` (Forward, Alpha, Quality, Liquidity, Risk, Atlas rating,
+  Buy/Hold/Wait, Market Atlas), `outlook.dubai` (the Outlook's Dubai list) and `engine-accuracy.json` (Value by area).
+  Sortable by any column (a second click turns the order), 25 rows, Show all.
+- Data contract: `engine-graph.json` = `{engine, data_as_of, what, nodes[{id, kind, name, short, question, level, status,
+  status_text, what, proof{figure, years_right, by_year, measure, bar}, facts, inputs, feeds, table, trial}], edges[{src, dst,
+  label, weak}], status, tables}`. Written by `python3 -m atlas_engine graph` (and by `today`), from proof.json, the study files
+  and the calibration; nothing is typed twice.
+- **Why this score** (10 Dec 2026): tap any area, building or project name in a layer's table (`?desk=engine&why=a:<area>`,
+  `b:<building key>`, `p:<project no>`). It reads `engine-why.json` (manifest-checked) and lays out the engine's own parts:
+  - an area: Area score (its phase reading, People and Life, each ranked across Dubai's projects, averaged); the phase
+    reading as constant + price rank × weight + momentum rank × weight, now and if it turns; People's three ranks; Life's six;
+    Supply ahead;
+  - a building: Atlas rating (Outlook band, then the Risk cap); Outlook in its area with the odds; the Forward Score as three
+    pushes (model, cheaper than its area, look-alikes) that add up to it; inside the model, each input's push in points
+    against the average Dubai project; Buy/Hold/Wait from its rule; the Dubai Outlook as half area, half project;
+  - a project on the Dubai list: the same without the building's rating.
+  The tests check that every Forward Score equals the sum of its parts and that the pages agree with engine-today.json.
+- Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
+  against what happened, as the registry fills).
+
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
 **The shell.** Top bar (Atlas Desk plate, the four parts, the engine plate, `Lens ▸` to go back). HQ and Integration Market
@@ -143,6 +192,12 @@ The Desk over the running Lens and on the live site is checked in the Higgsfield
 workspace cannot reach the film or replit.app).
 
 ## Going live (only on Raed's go)
+
+**10 Dec 2026, on Raed's go: `desk` merged into `main`; the trial month starts.** Atlas Outlook side by side with today's
+scores (both shown, readings recorded) from 10 Dec 2026 to 10 Jan 2027; then Raed decides the switch. With it: the Engine
+tab and "why this score". Desk tests on the merged `main`: 115 desk, 113 phone, 115 iPad; `tools/check.js` OK.
+Published on Replit the same evening (main 5151176) and checked on https://atlas-lens.replit.app: `?desk=engine&why=b:…`
+opens the building's breakdown, Tomorrow shows Atlas Outlook, no console errors; without `?desk` the Lens is unchanged.
 
 **Live since 9 Dec 2026, behind `?desk`:** `main` = `desk` = a87e505, published on Replit the same day. Checked with
 `tools/test/tdesklens.js` in the Higgsfield sandbox over the running Lens (film playing) and on https://atlas-lens.replit.app,
