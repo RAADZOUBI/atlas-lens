@@ -335,7 +335,7 @@ function liveMake(){
     const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
-      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true});
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB});   // MB_PDB: tests only, so screenshots catch the map
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
     LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
