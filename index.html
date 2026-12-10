@@ -1944,6 +1944,11 @@ body.lk2.lq{--gl1:rgba(34,48,66,.30);--gl2:rgba(10,18,30,.24);--glf:blur(22px) s
   .lk2.lq #v2sheet{display:block;position:absolute;left:0;right:0;top:calc(var(--sht) - 30px);bottom:0;z-index:-1;border-radius:28px 28px 0 0;
     background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 96px),linear-gradient(180deg,rgba(24,36,52,.46),rgba(10,16,26,.7) 300px,rgba(6,10,18,.9) 700px);
     -webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-top:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 -12px 40px rgba(0,0,0,.35)}
+  /* pulled up, the sheet slides under the top controls: a glass band keeps them readable */
+  #v2band{display:none}
+  .lk2.lq #v2band{display:block;position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 96px);z-index:29;pointer-events:none;opacity:0;transition:opacity .2s;
+    background:linear-gradient(180deg,rgba(6,12,20,.86),rgba(6,12,20,.6));-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-bottom:1px solid rgba(255,255,255,.12)}
+  .lk2.lq.sheetup #v2band{opacity:1}
   #v2grab{position:absolute;left:50%;top:0;transform:translateX(-50%);width:96px;height:28px;padding:0;margin:0;border:0;background:none;cursor:grab;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
   #v2grab i{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.5)}
   /* the top: place and mood, the lens chips, the level scale: all float on the map */
@@ -1959,13 +1964,13 @@ body.lk2.lq{--gl1:rgba(34,48,66,.30);--gl2:rgba(10,18,30,.24);--glf:blur(22px) s
   .lk2.lq #v2nav button{width:42px;height:42px}
   .lk2.lq.sheetup #v2nav{opacity:0;pointer-events:none;transform:translateX(14px)}
   /* the time rail: a glass bar at the foot */
-  .lk2.lq #depth{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(14,22,34,.55),rgba(6,10,18,.82));
+  .lk2.lq #depth{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;padding:6px 98px calc(6px + env(safe-area-inset-bottom)) 8px;background:linear-gradient(180deg,rgba(14,22,34,.55),rgba(6,10,18,.82));
     -webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border-top:1px solid rgba(255,255,255,.14)}
   .lk2.lq #depth .trow{height:44px;border-radius:14px}
   /* in the sheet: the plate is just the heading; the four numbers swipe sideways */
-  .lk2.lq #v2t{margin:0;padding:2px 6px 0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .lk2.lq #v2t{order:-2;margin:0;padding:2px 6px 0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .lk2.lq #v2tn{font-size:19px}
-  .lk2.lq #v2kp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -8px;padding:0 8px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .lk2.lq #v2kp{order:-1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -8px;padding:0 8px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
   .lk2.lq #v2kp::-webkit-scrollbar{display:none}
   .lk2.lq #v2kp>*{flex:0 0 62%;min-width:0;scroll-snap-align:start;scroll-margin-left:8px}
   /* inside the sheet the cards need no blur of their own (the sheet blurs the map once) */
@@ -11046,7 +11051,7 @@ const GLQ=!/[?&]classic\b/.test(location.search);
 function lqInit(){
   if(!GLQ)return;document.body.classList.add('lq');
   const sh=v2el('div','v2sheet','','<button type="button" id="v2grab" aria-label="Pull up the data"><i aria-hidden="true"></i></button>');
-  $('#app').prepend(sh);
+  $('#app').prepend(sh);sh.after(v2el('div','v2band'));
   const half=()=>Math.max(0,sh.offsetTop+30-Math.round(innerHeight*.42));
   sh.querySelector('#v2grab').addEventListener('click',()=>{const h=half();scrollTo({top:scrollY<h-24?h:0,behavior:reduce?'auto':'smooth'})});
   const up=()=>{const u=isPhone()&&scrollY>24;if(u!==document.body.classList.contains('sheetup')){document.body.classList.toggle('sheetup',u);sh.querySelector('#v2grab').setAttribute('aria-label',u?'Back to the map':'Pull up the data')}};

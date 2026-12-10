@@ -1446,7 +1446,7 @@ const GLQ=!/[?&]classic\b/.test(location.search);
 function lqInit(){
   if(!GLQ)return;document.body.classList.add('lq');
   const sh=v2el('div','v2sheet','','<button type="button" id="v2grab" aria-label="Pull up the data"><i aria-hidden="true"></i></button>');
-  $('#app').prepend(sh);
+  $('#app').prepend(sh);sh.after(v2el('div','v2band'));
   const half=()=>Math.max(0,sh.offsetTop+30-Math.round(innerHeight*.42));
   sh.querySelector('#v2grab').addEventListener('click',()=>{const h=half();scrollTo({top:scrollY<h-24?h:0,behavior:reduce?'auto':'smooth'})});
   const up=()=>{const u=isPhone()&&scrollY>24;if(u!==document.body.classList.contains('sheetup')){document.body.classList.toggle('sheetup',u);sh.querySelector('#v2grab').setAttribute('aria-label',u?'Back to the map':'Pull up the data')}};
