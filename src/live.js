@@ -254,7 +254,9 @@ function islTint(){
       if(!m.userData.m0)m.userData.m0=m.material;
       if(!mode){m.material=m.userData.m0;return}
       const tint=mt=>{const ck=mt.uuid+'|'+(t?t.join():'pale');let x=cache.get(ck);if(x)return x;
-        x=mt.clone();if(x.color){const c=x.color.clone().convertLinearToSRGB().lerp((t?new T.Color(t[0]):pale).convertLinearToSRGB(),t?t[1]:.65);x.color.copy(c.convertSRGBToLinear())}   // mixed as the eye sees it (sRGB): in linear light a slate or white wash vanishes on pale concrete
+        x=mt.clone();   // a layer turns the towers to painted clay: glass and its reflections otherwise drown a slate or white wash
+        if('metalness' in x)x.metalness=0;if('roughness' in x)x.roughness=Math.max(x.roughness,.7);if('transmission' in x)x.transmission=0;if('envMapIntensity' in x)x.envMapIntensity=.35;if(x.transparent)x.opacity=Math.max(x.opacity,.92);
+        if(x.color){const c=x.color.clone().convertLinearToSRGB().lerp((t?new T.Color(t[0]):pale).convertLinearToSRGB(),t?t[1]:.65);x.color.copy(c.convertSRGBToLinear())}   // mixed as the eye sees it (sRGB): in linear light a slate or white wash vanishes on pale concrete
         if(t&&x.emissive)x.emissive=new T.Color(t[0]).multiplyScalar((t[0]==='#f1f5f9'?.3:.14)*t[1]);cache.set(ck,x);ISL.tm.push(x);return x};
       m.material=Array.isArray(m.userData.m0)?m.userData.m0.map(tint):tint(m.userData.m0)})}
   ISL.tn=n;if(LIVE.map)LIVE.map.triggerRepaint();
