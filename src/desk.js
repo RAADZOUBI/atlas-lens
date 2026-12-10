@@ -9,7 +9,7 @@
 // Everything here is prefixed dk / DK and lives under #desk; the Lens's own files are not changed.
 const DK={on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
   day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:'',
-  eg:null,eng:'',es:'',ed:false,eta:false,ea:'',   // the Engine view (desk-engine.js): the map, the box open, its table's sort, all rows, area
+  eg:null,eng:'',es:'',ed:false,eta:false,ea:'',wy:null,ew:'',ewf:'',   // the Engine view (desk-engine.js): the map, the box open, its table's sort, all rows, area
   dst:0,derr:'',demo:null,cs:null,cv:0,asg:'',cz:null};   // dst…cz: the demo agency and Today.ai's cases (desk-cases.js)   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
 const DKDIR='data/engine/';
 // where the engine's files are looked for, in order: this site, then the repo on GitHub (the live server serves only the page)
@@ -312,13 +312,14 @@ function dkInit(){
   addEventListener('keydown',e=>{if(!DK.on)return;e.stopImmediatePropagation();
     const eg=(e.key==='Enter'||e.key===' ')&&e.target&&e.target.closest&&e.target.closest('g[data-dkeng]');
     if(eg){e.preventDefault();dkEgClick(s=>eg.closest(s))}
-    else if(e.key==='Escape'){if(DK.pane||DK.sel){DK.pane='';DK.sel='';dkSide()}else if(DK.view==='engine'&&DK.eng){DK.eng='';dkPaint(true)}}
+    else if(e.key==='Escape'){if(DK.pane||DK.sel){DK.pane='';DK.sel='';dkSide()}else if(DK.view==='engine'&&DK.ew){dkEgClick(s=>s==='[data-dkew]'?{dataset:{dkew:''}}:null)}else if(DK.view==='engine'&&DK.eng){DK.eng='';dkPaint(true)}}
     // Today: 1, 2, 3 for Yesterday, Today, Tomorrow (not while typing)
     else if(DK.view==='today'&&/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea'))){
       DK.day=DKDAYS[+e.key-1][0];DK.tk='';dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0}},true);
   // ?desk opens the Desk on Today; ?desk=stockyard (or another part) opens that part
   const mv=/[?&]desk=([a-z]+)/.exec(location.search);if(mv&&DKVIEWS.some(v=>v[0]===mv[1]))DK.view=mv[1];
   const me=/[?&]eng=([a-z_]+)/.exec(location.search);if(me)DK.eng=me[1];   // ?desk=engine&eng=life opens a layer's page
+  const mw=/[?&]why=([^&]+)/.exec(location.search),wv=mw?decodeURIComponent(mw[1].replace(/\+/g,' ')):'';if(/^[abp]:./.test(wv))DK.ew=wv;   // ?desk=engine&why=b:<key> opens why this score
   if(/[?&]desk\b/.test(location.search))dkOpen();
 }
 

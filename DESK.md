@@ -83,7 +83,18 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
   status_text, what, proof{figure, years_right, by_year, measure, bar}, facts, inputs, feeds, table, trial}], edges[{src, dst,
   label, weak}], status, tables}`. Written by `python3 -m atlas_engine graph` (and by `today`), from proof.json, the study files
   and the calibration; nothing is typed twice.
-- Next in this tab: a "why this score" page per area and building (each layer's part in its number), then data and track-record pages.
+- **Why this score** (10 Dec 2026): tap any area, building or project name in a layer's table (`?desk=engine&why=a:<area>`,
+  `b:<building key>`, `p:<project no>`). It reads `engine-why.json` (manifest-checked) and lays out the engine's own parts:
+  - an area: Area score (its phase reading, People and Life, each ranked across Dubai's projects, averaged); the phase
+    reading as constant + price rank × weight + momentum rank × weight, now and if it turns; People's three ranks; Life's six;
+    Supply ahead;
+  - a building: Atlas rating (Outlook band, then the Risk cap); Outlook in its area with the odds; the Forward Score as three
+    pushes (model, cheaper than its area, look-alikes) that add up to it; inside the model, each input's push in points
+    against the average Dubai project; Buy/Hold/Wait from its rule; the Dubai Outlook as half area, half project;
+  - a project on the Dubai list: the same without the building's rating.
+  The tests check that every Forward Score equals the sum of its parts and that the pages agree with engine-today.json.
+- Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
+  against what happened, as the registry fills).
 
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
