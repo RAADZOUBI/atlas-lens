@@ -985,7 +985,7 @@ Everything above is live and tested on desktop and phone with no errors. Nothing
 - Test: `tools/test/tlq.js <tag> desk|phone|ipadp|ipadl <file>` (peek, half, pulled up). Desktop, iPad and phone: no page errors.
 - Not tested on a real iPhone: Safari's blur under a stacking context (`isolation`) may differ; the sheet's fallback tint keeps text readable.
 
-**Map speed (10 Dec), on `layers`, NOT live yet.** Raed: "the map is so slow and keep glitching, and the rendering is ugly and not like the 3d chat map". His screenshot's flat pale and grey patches were map tiles that had not loaded yet (steep City view to the horizon). He chose: speed first, then District and Project in the 3D chat's own renderer (a viewer pack from the map chat, prompt given 10 Dec).
+**Map speed (10 Dec), live (Raed: "Yes"; merged main's Desk trial month first).** Raed: "the map is so slow and keep glitching, and the rendering is ugly and not like the 3d chat map". His screenshot's flat pale and grey patches were map tiles that had not loaded yet (steep City view to the horizon). He chose: speed first, then District and Project in the 3D chat's own renderer (a viewer pack from the map chat, prompt given 10 Dec).
 - Blur budget: only the big glass pieces blur (cards, numbers, sheet, tool capsule, time rail); buttons, chips, tags and notes take a tinted fill; blur 16 px. Visible blurred elements on desktop: 19 (it was 143 in the page, about 50 on screen).
 - `livePR()`: the map draws at most 1.5 px per CSS px on a big screen, 2 on a phone (Mapbox `pixelRatio`).
 - `liveShade()`: the city's buildings (`bld`) cast shadows and get ambient occlusion only from zoom 15.5.
