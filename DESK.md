@@ -64,6 +64,27 @@ month, then the switch (ratings restart that day); the fair-value gap is shown a
 - For the Lens chat: the same file can feed the building card (Atlas Outlook and odds beside today's rating).
 - `tools/test/tdesk.js` step 8 now changes one digit of the Today file (the file is written compactly).
 
+## Engine: the engine without the map (10 Dec 2026, from the engine chat)
+
+The fifth part of the nav, between Stockyard and Integration Market (`?desk=engine`, `?desk=engine&eng=life` opens one box).
+It reads `engine-graph.json` (checked against the manifest like every engine file) and draws it; it computes nothing.
+
+- **The map**: 24 boxes (7 data sources, 13 layers, 4 outputs) in columns worked out from the arrows, ordered to cut crossings.
+  Colour is the box's status from the clean proof (Works, Works modestly, Partly, Describes, Weak, Fails, Warning, Data).
+  Dashed arrows are not carried into Atlas Outlook; dashed boxes are on trial. Pointing at a box lights its arrows.
+  Under the map, every box again as a card (the phone shows only the cards).
+- **A box's page**: its question, clean proof, level and status; what it does; what it takes in and what it feeds, with the
+  weight on each arrow (each chip opens that box); how it was measured; the proof year by year; and the values it gives.
+- **The values** come from files the Desk already reads: `engine-today.json` `phase.areas` (Phase, People, Life, Supply,
+  Area score, now published per area), `outlook.areas[].buildings` (Forward, Alpha, Quality, Liquidity, Risk, Atlas rating,
+  Buy/Hold/Wait, Market Atlas), `outlook.dubai` (the Outlook's Dubai list) and `engine-accuracy.json` (Value by area).
+  Sortable by any column (a second click turns the order), 25 rows, Show all.
+- Data contract: `engine-graph.json` = `{engine, data_as_of, what, nodes[{id, kind, name, short, question, level, status,
+  status_text, what, proof{figure, years_right, by_year, measure, bar}, facts, inputs, feeds, table, trial}], edges[{src, dst,
+  label, weak}], status, tables}`. Written by `python3 -m atlas_engine graph` (and by `today`), from proof.json, the study files
+  and the calibration; nothing is typed twice.
+- Next in this tab: a "why this score" page per area and building (each layer's part in its number), then data and track-record pages.
+
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
 **The shell.** Top bar (Atlas Desk plate, the four parts, the engine plate, `Lens ▸` to go back). HQ and Integration Market
