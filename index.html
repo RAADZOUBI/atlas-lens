@@ -2912,7 +2912,8 @@ function islHideBld(){
 function islPick(pt){
   if(ISL.st!==2||!L3.cam)return null;const T=TW.T,c=LIVE.map.getCanvas(),w=c.clientWidth,h=c.clientHeight;
   ISL.ray.setFromCamera(new T.Vector2(pt.x/w*2-1,-(pt.y/h)*2+1),L3.cam);
-  const hit=ISL.ray.intersectObject(ISL.root,true).find(x=>x.object.visible);if(!hit)return null;
+  const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};   // the pack's hidden Creek Waters copies take no taps
+  const hit=ISL.ray.intersectObject(ISL.root,true).find(x=>shown(x.object));if(!hit)return null;
   let o=hit.object;while(o&&!(o.parent&&o.parent.name==='buildings'))o=o.parent;
   return o&&ISL.b[o.name]&&!ISLSKIP.includes(o.name)?o.name:null;
 }
