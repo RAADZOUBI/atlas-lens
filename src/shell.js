@@ -1284,16 +1284,28 @@ function v2NavInit(){
     b('rl','Turn left 15°','nvd')+b('rr','Turn right 15°','nvd')+b('d2','2D: look straight down','nvt','2D')+b('d3','3D: look across','nvt','3D')+b('dim','2D: look straight down','nvt nvp','2D')+
     b('hand','Hand: drag moves the map','nvd')+b('rot','Rotate: drag turns the camera','nvd')+b('home','Back to 4503')+b('back','Back to the stop','nvd')+
     b('meas','Measure a distance','nvd')+b('spin','Spin round the view','nvd')+
-    b('focus','Focus: fold both columns, the map takes the screen','nvf',`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI.focus}</svg><span>Focus</span>`));
+    b('focus','Focus: fold both columns, the map takes the screen','nvf',`<svg viewBox="0 0 24 24" aria-hidden="true">${NVI.focus}</svg><span>Focus</span>`)+
+    // the level scale: City, District, Project on the live map (the case study goes on down to the home)
+    `<div class="nvl" role="group" aria-label="Level">${[[0,'City','Dubai'],[1,'District','Creek Harbour'],[2,'Project','Creek Waters 2']].map(([j,t,n])=>`<button type="button" data-nvl="${j}" title="${t}: ${n}" aria-label="${t}: ${n}"><i aria-hidden="true"></i><span data-s="${t.slice(0,4)}">${t}</span></button>`).join('')}</div>`+
+    b('case','Case study tour: the film down to home 4503','nvf nvcs',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Case study</span>`));
   nv.setAttribute('role','toolbar');nv.setAttribute('aria-label','Map tools');app.append(nv);
-  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely in X-ray or Bones. Real is the film's own flight: zoom flies it in and out. Gravity stays flat: drag to move, pinch or + and − to zoom.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
+  const h=v2el('div','v2nvh','',`<p>Turn, tilt and move the camera freely on the live map, in X-ray or Bones. The case study is a film: its camera follows the flight, and zoom flies it in and out. Gravity stays flat: drag to move, pinch or + and − to zoom.</p><div>${v2btn('data-v2mood="xray"','X-ray')}${v2btn('data-v2mood="bones"','Bones')}</div>`);
   h.hidden=true;h.setAttribute('role','note');app.append(h);
+  // while the case study plays: what it is, and the way back to the map
+  const cs=v2el('div','v2case','',`<span><b>Case study</b> Creek Waters 2 · home 4503 · the film</span><button type="button" data-nv="case">Back to the map</button>`);
+  cs.hidden=true;cs.setAttribute('role','status');stage.append(cs);
+  // phone: the level scale and the case study sit on the map's top edge (the tool bar keeps the camera tools)
+  const lv=v2el('div','v2lvl','',[[0,'City'],[1,'District'],[2,'Project']].map(([j,t])=>`<button type="button" data-nvl="${j}" aria-label="${t}">${t}</button>`).join('')+
+    `<button type="button" data-nv="case" class="lvcs" aria-label="Case study tour: the film down to home 4503"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Case</button>`);
+  lv.setAttribute('role','group');lv.setAttribute('aria-label','Level');stage.append(lv);
   const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
 }
 const v2NavMode=()=>GV&&GV.ph?'gravity':bnOn()?'bones':XR.want?'xray':'real';   // Gravity's tools until the camera is back down
 function v2NavHint(on){const h=$('#v2nvh');if(!h)return;h.hidden=!on;V2.nvh=on;clearTimeout(V2.nvhT);if(on)V2.nvhT=setTimeout(()=>v2NavHint(false),6000)}
 function v2NavDo(k){
+  if(k==='case'){caseTour();V2.nvk='';v2Nav(S.cam);return}
   if(typeof gdxNav==='function'&&gdxNav(k))return;   // the Gravity map takes + / - / home while it is open
+  if(mapNav()&&k!=='focus'&&k!=='meas'&&liveNavDo(k)){V2.nvk='';v2Nav(S.cam);return}   // the live map: Mapbox's own camera
   const m=v2NavMode(),free=m!=='real',D=15*D2R;
   if(k==='in'||k==='out'){
     if(free){if(xfLive())xfTo(c=>({d:c.d*(k==='in'?.6:1/.6)}));}
@@ -1325,8 +1337,25 @@ function v2Nav(C){
   const m=v2NavMode(),gv=m==='gravity',free=m!=='real'&&!gv,lv=free&&xfLive(),j=base(),el=XF.C?XF.el:Math.asin(clamp(C.M[8],-1,1)),two=el>1.25;
   // Gravity: zoom, all of Dubai (the compass), 4503's island (the house), 2D held, focus; the camera's other tools stay with X-ray and Bones
   const g0=GV||{},gF=g0.fit,gin=gv&&(g0.ph!=='on'||!gF||g0.d<=gF.d/59.5),gout=gv&&(g0.ph!=='on'||!gF||g0.d>=gF.d/.705);
-  const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo,gin,gout,g0.ph].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  const mp=mapNav(),mz=mp?LIVE.map.getZoom():0,m2=mp&&LIVE.map.getPitch()<20;
+  const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo,gin,gout,g0.ph,mp,mp&&LIVE.off,mp&&Math.round(mz*2),m2,LIVE.spin,CASE.on,cur].join('|');if(V2.nvk===key)return;V2.nvk=key;
+  nv.dataset.mode=mp?'map':m;
+  for(const b of document.querySelectorAll('[data-nvl]')){const k=+b.dataset.nvl;b.setAttribute('aria-pressed',String(!CASE.on&&k===Math.min(j,LTOP)&&j<=LTOP));b.classList.toggle('off',gv)}
+  {const lv=$('#v2lvl');if(lv)lv.hidden=gv||CASE.on}
+  if(mp){   // the live map: every camera tool works (drag moves, right-drag or two fingers turn and tilt; Hand and Rotate stay with X-ray and Bones)
+    for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv;
+      bt.classList.toggle('nvx',k==='hand'||k==='rot');
+      const off=k==='in'?mz>=19.9:k==='out'?mz<=8.1:k==='back'?!LIVE.off:false;
+      bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',off?'true':'false');
+      if(k==='north'&&bt.title!=='Compass: turn north up'){bt.title='Compass: turn north up';bt.setAttribute('aria-label',bt.title)}
+      if(k==='home'){const t='Re-centre: back to this level';if(bt.title!==t){bt.title=t;bt.setAttribute('aria-label',t)}}
+      const pr=k==='d2'?m2:k==='d3'?!m2:k==='spin'?!!LIVE.spin:k==='meas'?!!S.meas.on:k==='focus'?fo:k==='case'?CASE.on:null;
+      if(pr==null)bt.removeAttribute('aria-pressed');else bt.setAttribute('aria-pressed',pr?'true':'false');
+      if(k==='dim'){const t=m2?'3D':'2D';if(bt.textContent!==t){const l=t==='2D'?'2D: look straight down':'3D: look across';bt.textContent=t;bt.title=l;bt.setAttribute('aria-label',l)}}}
+    const mr=$('#v2mr');if(mr)mr.hidden=!S.meas.on;return;
+  }
   nv.dataset.mode=m;
+  {const hb=nv.querySelector('[data-nv="home"]');if(hb&&hb.title!=='Back to 4503'){hb.title='Back to 4503';hb.setAttribute('aria-label',hb.title)}}
   for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv,cam=NVCAM.includes(k);
     // Real shows only what works there: zoom, 4503, measure, focus; the compass stays as a reading (a tap says where the camera tools are)
     bt.classList.toggle('nvx',gv?(cam&&k!=='north'&&k!=='d2'&&k!=='dim')||k==='meas':!free&&cam&&k!=='north');
@@ -1465,6 +1494,7 @@ document.addEventListener('click',e=>{
   // quiet map: a tap on a place's dot shows its tag for a while
   if(v2On()&&(el=c('#marks .mk .rt'))){const lb=el.closest('.mk').querySelector('.lb');if(lb&&lb.dataset.id){V2.peek={id:lb.dataset.id,t:performance.now()};dirty=true;clearTimeout(V2.peekT);V2.peekT=setTimeout(()=>{dirty=true},8100)}return}
   if(v2Desk()&&(el=c('#v2co [data-m],#v2co [data-p],#marks .lb[data-id],.flsl [data-m],.flsl [data-p]'))){const m=el.dataset.m,pp=el.dataset.p||el.dataset.id,q=window.CSS.escape;try{v2Reveal(m?`[data-m="${q(m)}"]`:`[data-p="${q(pp)}"]`,el,m&&V2AKA[m])}catch(er){}}
+  if(el=c('[data-nvl]')){const j=+el.dataset.nvl;if(CASE.on)caseEnd();stopTour();go(j);return}
   if(el=c('[data-nv]')){v2NavDo(el.dataset.nv);return}
   if(el=c('[data-v2lens]')){v2Lens(el.dataset.v2lens);return}
   if(el=c('[data-v2mood]')){v2SetMood(el.dataset.v2mood);return}

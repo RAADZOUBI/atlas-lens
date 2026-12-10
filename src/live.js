@@ -8,7 +8,28 @@ const MAPBOX_TOKEN='%%MAPBOX_TOKEN%%';
 const MBV='3.36.0',LTOP=2;
 const MB_JS=window.MB_JS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.js`;
 const MB_CSS=window.MB_CSS||`https://api.mapbox.com/mapbox-gl-js/v${MBV}/mapbox-gl.css`;
-const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0,hands:null};
+const LIVE={on:false,ok:false,loading:false,act:false,map:null,p:0,pend:-1,fly:null,blend:null,off:false,last:0,err:'',supp:0,hands:null,spin:false};
+// the case study tour: the 4503 film from Dubai to the view, played over the map's place; the map comes back after
+const CASE={on:false,live:false};
+function caseTour(){
+  if(!ready)return;if(CASE.on){caseEnd();return}
+  if(typeof v2SetMood==='function'&&v2NavMode()!=='real')v2SetMood('real');
+  CASE.on=true;CASE.live=LIVE.on;LIVE.on=false;LIVE.spin=false;bselClear();   // not saved: the map comes back after
+  jump(0);touring=true;tourLabel();clearTimeout(tourT);tourT=setTimeout(tourNext,900);
+  caseUI();dirty=true;
+}
+function caseEnd(){
+  if(!CASE.on)return;CASE.on=false;stopTour();LIVE.on=CASE.live;
+  if(LIVE.on&&!LIVE.map)liveLoad();
+  jump(Math.min(cur,LTOP));buf.hidden=true;   // straight back to the map at the nearest map level
+  caseUI();dirty=true;
+}
+function caseUI(){
+  const c=$('#v2case');if(c)c.hidden=!CASE.on;
+  document.body.classList.toggle('case',CASE.on);
+  for(const b of document.querySelectorAll('[data-nv="case"]'))b.setAttribute('aria-pressed',CASE.on?'true':'false');
+  if(typeof V2!=='undefined')V2.nvk='';
+}
 const HANDS=['dragPan','scrollZoom','dragRotate','touchZoomRotate','touchPitch','doubleClickZoom'];
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const LQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams('')}})();
@@ -314,12 +335,12 @@ function liveMake(){
     const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
-      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true});
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB});   // MB_PDB: tests only, so screenshots catch the map
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
     LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
     // the person took the camera: leave the flight path until they re-centre or pick a level
-    map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;stopTour();liveUI()}});
+    map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;LIVE.spin=false;stopTour();liveUI()}});
     map.on('error',e=>{
       const m=String(e&&e.error&&(e.error.message||e.error.status)||'');(window.__lensErr=window.__lensErr||[]).push(m.slice(0,200));
       // only a refusal before the map has loaded is fatal; a failed tile later just stays blank
@@ -404,6 +425,7 @@ function liveStep(now){
     if(LIVE.blend){const k=clamp((now-LIVE.blend.t0)/LIVE.blend.dur,0,1);P=mixPose(LIVE.blend.from,P,ease(k));if(k>=1)LIVE.blend=null}
     setPose(P);
   }
+  if(LIVE.spin){if(F||LIVE.blend||!LIVE.act)LIVE.spin=false;else try{LIVE.map.setBearing(LIVE.map.getBearing()+dt*7)}catch(e){}}
   if(F&&LIVE.p===R[F.j]&&!LIVE.blend){LIVE.fly=null;liveArrive(F.j)}
   liveHands(!LIVE.fly&&!LIVE.blend&&!flying&&!scrubbing);
 }
@@ -426,6 +448,27 @@ function liveHands(on){
   if(!on)try{m.stop()}catch(e){}
   for(const h of HANDS)try{m[h][on?'enable':'disable']()}catch(e){}
   document.body.classList.toggle('lnav',on);liveUI();
+}
+// ---- the tool bar on the live map: every move is Mapbox's own camera, eased; the person has the camera after it (Re-centre brings the level back) ----
+const mapNav=()=>!!(LIVE.act&&LIVE.ok&&LIVE.map&&!CASE.on);
+function liveNavDo(k){
+  const m=LIVE.map;if(!m)return false;
+  if(k==='back'||k==='home'){if(LIVE.off)liveRecentre();else if(!LIVE.fly&&!flying)liveFly(Math.min(cur,LTOP));return true}
+  if(LIVE.fly||LIVE.blend||flying)return true;   // a flight is driving the camera
+  const z=m.getZoom(),p=m.getPitch(),b=m.getBearing();
+  const ease=o=>{stopTour();bselClear();LIVE.spin=false;LIVE.off=true;LIVE.blend=null;liveHands(true);m.easeTo({duration:reduce?0:650,essential:true,...o});liveUI();dirty=true};
+  if(k==='in')ease({zoom:Math.min(20,z+1)});
+  else if(k==='out')ease({zoom:Math.max(8,z-1)});
+  else if(k==='tup')ease({pitch:Math.min(85,p+12)});
+  else if(k==='tdn')ease({pitch:Math.max(0,p-12)});
+  else if(k==='rl')ease({bearing:b-15});
+  else if(k==='rr')ease({bearing:b+15});
+  else if(k==='north')ease({bearing:0});
+  else if(k==='d2'||(k==='dim'&&p>=20))ease({pitch:0});
+  else if(k==='d3'||k==='dim')ease({pitch:60});
+  else if(k==='spin'){const on=!LIVE.spin;stopTour();LIVE.off=true;LIVE.blend=null;liveHands(true);LIVE.spin=on;liveUI()}
+  else return false;
+  return true;
 }
 // a scroll over a label or box still zooms the map
 function liveWheel(e){
@@ -459,11 +502,11 @@ function liveUI(){
 }
 function liveInit(){
   liveBind();
-  window.__lens={get live(){return LIVE},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
+  window.__lens={get live(){return LIVE},get kase(){return CASE.on},mz:()=>LIVE.map&&{z:+LIVE.map.getZoom().toFixed(2),p:+LIVE.map.getPitch().toFixed(1),b:+LIVE.map.getBearing().toFixed(1)},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
   xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},get xf(){return {on:!!XF.C,d:XF.d,az:XF.az,el:XF.el,T:XF.T.slice(),tool:XF.tool,spin:XF.spin,hd:S.cam&&S.cam.hd,meas:!!S.meas.on}},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
     return {o,rd:XM.rd.length,po:XM.po.length,sts:XM.sts.length,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XM.po[0],rd0:XM.rd[0]&&XM.rd[0].P.slice(0,2),home:[XR.U.uHome.value.x,XR.U.uHome.value.y],cam:S.cam&&[S.cam.x,S.cam.y,S.cam.z]}}};
-  try{LIVE.on=!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
+  try{LIVE.on=MAP3D?!liveWhyNot():!ONE&&localStorage.getItem('atlas.live')==='1'&&!liveWhyNot()}catch(e){}
   liveUI();
   if(LIVE.on)liveLoad();
 }
