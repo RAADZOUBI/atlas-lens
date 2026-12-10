@@ -196,6 +196,8 @@ workspace cannot reach the film or replit.app).
 **10 Dec 2026, on Raed's go: `desk` merged into `main`; the trial month starts.** Atlas Outlook side by side with today's
 scores (both shown, readings recorded) from 10 Dec 2026 to 10 Jan 2027; then Raed decides the switch. With it: the Engine
 tab and "why this score". Desk tests on the merged `main`: 115 desk, 113 phone, 115 iPad; `tools/check.js` OK.
+Published on Replit the same evening (main 5151176) and checked on https://atlas-lens.replit.app: `?desk=engine&why=b:…`
+opens the building's breakdown, Tomorrow shows Atlas Outlook, no console errors; without `?desk` the Lens is unchanged.
 
 **Live since 9 Dec 2026, behind `?desk`:** `main` = `desk` = a87e505, published on Replit the same day. Checked with
 `tools/test/tdesklens.js` in the Higgsfield sandbox over the running Lens (film playing) and on https://atlas-lens.replit.app,
