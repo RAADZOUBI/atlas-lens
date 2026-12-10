@@ -960,3 +960,6 @@ Everything above is live and tested on desktop and phone with no errors. Nothing
 - The map's own buildings on the island are flattened: `islHideBld` tests each streets `building` feature's centre against the pack outline and sets feature state `hide` (the `bld` layer's height and base read it).
 - Tap: `islPick` raycasts the model with the layer's camera; `islSelect` draws a gold box and fills `#bchip` (name, floors, height, Forward, Timing, % in profit, "Open its card" → `islOpen`: the building in its project's Projects list).
 - Test: `tools/test/tisl.js` (keyless style with a `streets` source = OpenFreeMap and a `bld` layer; `window.MB_TEST` runs the three.js layer without the token).
+- Taps (fix): the map's tap layers can't tell depth (the Creek Waters `cw-proxy` extrusions caught taps meant for island buildings in front), so with the island up `l3Pick` raycasts the whole towers' scene and the nearest hit decides: an island building → chip; the Lens's Creek Waters → `twinOpen` as before.
+- Open item: names differ for Address Harbour Point's towers (pack v3 says the tapped tower is "Tower 2"; the Lens's key table and card say "Tower 1"), the swap the 3D chat flagged in creek-island-3d-map-v3.md §4 for the engine to check against DLD.
+- Tested desktop + phone (`tisl.js`), no page errors (layers 67b7381).
