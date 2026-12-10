@@ -288,7 +288,7 @@ function l3Pick(pt){
 }
 const islPick=pt=>{const h=l3Pick(pt);return h&&h.isl||null};
 function islSelect(id,pt){
-  ISL.sel=id;l3Box(id&&ISL.b[id]?ISL.b[id].o:null);
+  ISL.sel=id;selBox(id&&ISL.b[id]?ISL.b[id].o:null);
   const c=$('#bchip');if(!c)return;if(!id){c.hidden=true;return}
   const r=ISL.b[id].r,k=r.engine_key&&ENG2.all[r.engine_key];
   const eng=islEng(k&&k.p);
@@ -297,7 +297,7 @@ function islSelect(id,pt){
   chipAt(c,pt);
 }
 const islEng=p=>p?`${p.forward_score!=null?`Forward ${(+p.forward_score).toFixed(1)} · `:''}${p.timing||''}${p.cs_successful_pct!=null?` · ${Math.round(p.cs_successful_pct)}% of deals in profit`:''}`:'';
-function l3Box(o){   // the gold box round the picked building (drawn over everything)
+function selBox(o){   // the gold box round the picked building (drawn over everything)
   if(ISL.box){L3.scene.remove(ISL.box);ISL.box=null}
   if(o&&L3.ready){const T=TW.T,bx=new T.Box3().setFromObject(o);ISL.box=new T.Box3Helper(bx,0xf2bd55);ISL.box.material.depthTest=false;ISL.box.renderOrder=9;L3.scene.add(ISL.box)}
   if(LIVE.map)LIVE.map.triggerRepaint();
@@ -312,16 +312,16 @@ function chipAt(c,pt){   // beside the tap, inside the lens window (clear of the
 // Their card: CW2 is home 4503's tower, so its card is the 4503 tab; CW1's is its row in the Projects list.
 // The old 3D model (floors, homes, the view) opens only from the chip's own button.
 const TWEK={cw2:'ATL-B-thrr7kzmu',cw1:'ATL-B-thrr7mp9b'};   // the towers' engine keys (pack v1.0.0: CW2-T, CW1-T)
-function twSelect(id,pt){
+function mapTwSel(id,pt){
   const t=TWT.find(x=>x.id===id);if(!t)return;
-  ISL.sel='tw:'+id;l3Box(L3.cm[id]&&L3.cm[id].g);
+  ISL.sel='tw:'+id;selBox(L3.cm[id]&&L3.cm[id].g);
   const c=$('#bchip');if(!c)return;
   const k=ENG2.all&&ENG2.all[TWEK[id]],eng=islEng(k&&k.p);
   c.innerHTML=`<b>${esc(t.name)}</b><span>Emaar · ${t.floors} floors · ${progTxt(id,S.t)} · handover ${esc(t.hand)}</span>${eng?`<span>${esc(eng)}</span>`:''}`+
     `<button type="button" data-twk="${id}">${id==='cw2'?'Open home 4503':'Open its card'}</button><button type="button" class="tw3" data-tw3d="${id}">Floors and homes · 3D model</button>`;
   chipAt(c,pt);
 }
-function twCard(id){
+function mapTwCard(id){
   if(id!=='cw2'){const k=ENG2.all&&ENG2.all[TWEK[id]];if(k&&k.proj)return islOpen(k.key)}
   V2.rp='home';try{localStorage.setItem(V2RPK,'home')}catch(x){}V2.psel=V2.phov=null;
   if(v2G(cur)!=='district'){stopTour();go(1)}else v2Render(shownL<0?cur:shownL,false);dirty=true;
@@ -389,11 +389,11 @@ function liveClick(m){
       const h=l3Pick(e.point);
       if(h&&h.isl){bselClear();closeCard();islSelect(h.isl,e.point);return}
       if(ISL.sel)islSelect(null);
-      if(h&&h.tw){bselClear();closeCard();twSelect(h.tw,e.point);return}
+      if(h&&h.tw){bselClear();closeCard();mapTwSel(h.tw,e.point);return}
     }else{
       let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
       if(ISL.sel)islSelect(null);
-      if(hit.length){bselClear();closeCard();twSelect(hit[0].properties.tw,e.point);return}
+      if(hit.length){bselClear();closeCard();mapTwSel(hit[0].properties.tw,e.point);return}
     }
     let f=null;
     if(MAPSAT){try{f=m.queryRenderedFeatures(e.point,{layers:['bld']})[0]||null}catch(x){}if(f)bselSet(f,e.point);else bselClear();return}
