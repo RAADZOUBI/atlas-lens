@@ -104,6 +104,7 @@ function towerData(){
 function liveTowerSync(){
   const m=LIVE.map;if(!m||!LIVE.act||!m.getSource('cw'))return;
   if(!ISL.st&&islWant())islLoad();
+  if(ISL.st===2)islTint();
   if(towerKey()!==TWKEY){try{m.getSource('cw').setData(towerData())}catch(e){}}
   live3dSync();
 }
@@ -205,7 +206,7 @@ function live3dSync(force){
 // its anchor. The Lens's own Creek Waters 1 and 2 stay (they grow on the time rail), so the pack's copies are hidden.
 // The map's own buildings on the island are flattened (feature state 'hide', found by the pack's outline).
 const ISLDIR='data/3d/creek-island/',ISLSKIP=['CW1-T','CW2-T','CW1-POD','CW2-POD'];
-const ISL={st:0,err:'',root:null,pack:null,ring:null,b:{},hid:new Set(),sel:null,box:null,ray:null};
+const ISL={st:0,err:'',root:null,pack:null,ring:null,b:{},hid:new Set(),sel:null,box:null,ray:null,tk:'',tn:0};
 async function islUrl(f){   // a host that serves the repo's files, else GitHub (the Replit server serves only the page)
   try{const r=await fetch(ISLDIR+f,{method:'HEAD'});if(r.ok&&!/text\/html/.test(r.headers.get('content-type')||''))return ISLDIR+f}catch(e){}
   return ENG2GH+ISLDIR+f;
@@ -228,8 +229,35 @@ async function islLoad(){
       if(o.isMesh){o.frustumCulled=true;o.matrixAutoUpdate=false;o.updateMatrix()}});
     root.updateMatrixWorld(true);
     ISL.root=root;L3.scene.add(root);ISL.ray=new T.Raycaster();
+    // the Lens's rings stand on the pack's roofs (its heights are the measured ones, v3)
+    for(const id in ISL.b){const r=ISL.b[id].r,k=r.engine_key&&ENG2.all[r.engine_key];if(k&&r.height_m>0&&!ISLSKIP.includes(id))k.h=r.height_m}
     ISL.st=2;if(LIVE.map)LIVE.map.triggerRepaint();dirty=true;
   }catch(e){ISL.st=-1;ISL.err=String(e).slice(0,200);(window.__lensErr=window.__lensErr||[]).push('island '+ISL.err)}
+}
+// ---- step 3: the active layer on the buildings themselves: Success by the share of deals in profit (its own colours), Forward by
+// the expected move against the area (violet above, white near, slate below); a call with low confidence, or a history of few
+// deals, is a lighter wash; buildings with nothing to say go pale. Off: the model's own look again ----
+function islTintMode(){if(typeof flPlan!=='function'||!eng2On())return '';const P=flPlan();return P.cs?'cs':P.fwd?'fwd':''}
+function islTintOf(mode,p){
+  if(!p)return null;
+  if(mode==='cs'){const v=p.cs_successful_pct;if(v==null||!(p.cs_deals>0))return null;return [CSC(v),p.cs_deals<CSFEW?.42:.72]}
+  const vs=p.forward_vs_area_pct;if(vs==null)return null;const c=p.forward_conf_pct;
+  return [vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',c!=null&&c<20?.25:c!=null&&c<40?.45:.72];
+}
+function islTint(){
+  if(ISL.st!==2)return;const mode=islTintMode(),key=mode+'|'+ENG2.st+'|'+ENG2.keys.length;if(key===ISL.tk)return;ISL.tk=key;
+  const T=TW.T,pale=new T.Color('#aab4be');let n=0;
+  for(const x of ISL.tm||[])x.dispose();ISL.tm=[];const cache=new Map();   // one tinted copy per material and colour
+  for(const id in ISL.b){const {o,r}=ISL.b[id];if(ISLSKIP.includes(id))continue;
+    const k=r.engine_key&&ENG2.all[r.engine_key],t=mode?islTintOf(mode,k&&k.p):null;if(t)n++;
+    o.traverse(m=>{if(!m.isMesh)return;
+      if(!m.userData.m0)m.userData.m0=m.material;
+      if(!mode){m.material=m.userData.m0;return}
+      const tint=mt=>{const ck=mt.uuid+'|'+(t?t.join():'pale');let x=cache.get(ck);if(x)return x;
+        x=mt.clone();if(x.color){if(t)x.color.lerp(new T.Color(t[0]),t[1]);else x.color.lerp(pale,.55)}
+        if(t&&x.emissive)x.emissive=new T.Color(t[0]).multiplyScalar(.14*t[1]);cache.set(ck,x);ISL.tm.push(x);return x};
+      m.material=Array.isArray(m.userData.m0)?m.userData.m0.map(tint):tint(m.userData.m0)})}
+  ISL.tn=n;if(LIVE.map)LIVE.map.triggerRepaint();
 }
 function islInside(x,y){const R=ISL.ring;let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const [xi,yi]=R[i],[xj,yj]=R[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 // flatten the map's buildings that stand on the island (each tile's piece is tested; a building keeps one id across tiles)
@@ -594,7 +622,7 @@ function liveUI(){
 function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get kase(){return CASE.on},isl:()=>({st:ISL.st,err:ISL.err,n:Object.keys(ISL.b).length,hid:ISL.hid.size,sel:ISL.sel,l3:!!L3.ready}),
-    islAt:id=>{const b=ISL.b[id];if(!b||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(b.o).getCenter(new T.Vector3()).project(L3.cam);
+    islTint:()=>({mode:islTintMode(),n:ISL.tn,tk:ISL.tk}),islAt:id=>{const b=ISL.b[id];if(!b||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(b.o).getCenter(new T.Vector3()).project(L3.cam);
       return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},islPickAt:(x,y)=>islPick({x,y}),islIds:()=>Object.keys(ISL.b),mz:()=>LIVE.map&&{z:+LIVE.map.getZoom().toFixed(2),p:+LIVE.map.getPitch().toFixed(1),b:+LIVE.map.getBearing().toFixed(1)},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
   xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},get xf(){return {on:!!XF.C,d:XF.d,az:XF.az,el:XF.el,T:XF.T.slice(),tool:XF.tool,spin:XF.spin,hd:S.cam&&S.cam.hd,meas:!!S.meas.on}},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
