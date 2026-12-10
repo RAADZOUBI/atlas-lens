@@ -240,13 +240,13 @@ async function islLoad(){
 function islTintMode(){if(typeof flPlan!=='function'||!eng2On())return '';const P=flPlan();return P.cs?'cs':P.fwd?'fwd':''}
 function islTintOf(mode,p){
   if(!p)return null;
-  if(mode==='cs'){const v=p.cs_successful_pct;if(v==null||!(p.cs_deals>0))return null;return [CSC(v),p.cs_deals<CSFEW?.42:.72]}
+  if(mode==='cs'){const v=p.cs_successful_pct;if(v==null||!(p.cs_deals>0))return null;return [CSC(v),p.cs_deals<CSFEW?.7:.9]}
   const vs=p.forward_vs_area_pct;if(vs==null)return null;const c=p.forward_conf_pct;
-  return [vs>.5?'#8b5cf6':vs<-.5?'#5b6b80':'#f1f5f9',c!=null&&c<20?.35:c!=null&&c<40?.6:.8];   // slate a shade deeper than the dots': it has to read on light concrete
+  return [vs>.5?'#8b5cf6':vs<-.5?'#475569':'#f1f5f9',c!=null&&c<20?.7:c!=null&&c<40?.85:1];   // the slate is deeper than the dots': the sunlit towers wash a pale shade out to white
 }
 function islTint(){
   if(ISL.st!==2)return;const mode=islTintMode(),key=mode+'|'+ENG2.st+'|'+ENG2.keys.length;if(key===ISL.tk)return;ISL.tk=key;
-  const T=TW.T,pale=new T.Color('#262d36');let n=0;   // nothing to say: darker, so it reads apart from the slate of 'below'
+  const T=TW.T,pale=new T.Color('#0f141a');let n=0;   // nothing to say: darker, so it reads apart from the slate of 'below'
   for(const x of ISL.tm||[])x.dispose();ISL.tm=[];const cache=new Map();   // one tinted copy per material and colour
   for(const id in ISL.b){const {o,r}=ISL.b[id];if(ISLSKIP.includes(id))continue;
     const k=r.engine_key&&ENG2.all[r.engine_key],t=mode?islTintOf(mode,k&&k.p):null;if(t)n++;
@@ -256,7 +256,7 @@ function islTint(){
       const tint=mt=>{const ck=mt.uuid+'|'+(t?t.join():'pale');let x=cache.get(ck);if(x)return x;
         x=mt.clone();   // a layer turns the towers to painted clay: glass and its reflections otherwise drown a slate or white wash
         if('metalness' in x)x.metalness=0;if('roughness' in x)x.roughness=Math.max(x.roughness,.7);if('transmission' in x)x.transmission=0;if('envMapIntensity' in x)x.envMapIntensity=.35;if(x.transparent)x.opacity=Math.max(x.opacity,.92);
-        if(x.color){const c=x.color.clone().convertLinearToSRGB().lerp((t?new T.Color(t[0]):pale).convertLinearToSRGB(),t?t[1]:.65);x.color.copy(c.convertSRGBToLinear())}   // mixed as the eye sees it (sRGB): in linear light a slate or white wash vanishes on pale concrete
+        if(x.color){const c=x.color.clone().convertLinearToSRGB().lerp((t?new T.Color(t[0]):pale).convertLinearToSRGB(),t?t[1]:.8);x.color.copy(c.convertSRGBToLinear())}   // mixed as the eye sees it (sRGB): in linear light a slate or white wash vanishes on pale concrete
         if(t&&x.emissive)x.emissive=new T.Color(t[0]).multiplyScalar((t[0]==='#f1f5f9'?.3:.14)*t[1]);cache.set(ck,x);ISL.tm.push(x);return x};
       m.material=Array.isArray(m.userData.m0)?m.userData.m0.map(tint):tint(m.userData.m0)})}
   ISL.tn=n;if(LIVE.map)LIVE.map.triggerRepaint();
