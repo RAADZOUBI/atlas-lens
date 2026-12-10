@@ -31,7 +31,10 @@ const SRC={
   label:'film 1080p · Dubai to home 4503'
 };
 const FPS=24,LAST=732;
-const ONE=true;   // one mode: the film, top to bottom, is the only world (no live map, no 3D-world switch)
+const ONE=true;   // one mode: no 3D-world switch, no 'Open in 3D' badges
+// the map first (Raed, 10 Dec 2026: "use the mapbox 3d map"): Dubai, Creek Harbour and Creek Waters 2 are the live Mapbox 3D map,
+// free to zoom, turn and tilt; the photographic film is the optional case study tour down to home 4503. ?film keeps the film first
+const MAP3D=!/[?&]film\b/.test(location.search);
 // the second take is warped onto the end of the first to hide the seam; projected overlays get the same correction
 const JOIN={f:240,s:1.0782,dx:-1.08,dy:-2.9,pre:40,post:0};   // after 240 the 4503 descent begins: new frames, no warp
 

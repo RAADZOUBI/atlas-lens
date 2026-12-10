@@ -1814,6 +1814,24 @@ body.lk2{--fl:352px;--fr:372px}
 #v2nav .nvf{grid-column:1/-1;width:auto;display:flex;align-items:center;justify-content:center;gap:7px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 #v2nav .nvf svg{width:16px;height:16px}
 @media (max-width:899px),(max-aspect-ratio:1/1){#v2nav .nvf{display:none}}
+/* the live map (10 Dec 2026): the level scale, the case study button, and the case study's note with the way back */
+#v2nav .nvl{grid-column:1/-1;display:grid;gap:2px;margin:3px 0 1px}
+#v2nav .nvl button{width:auto;height:26px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 9px;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+#v2nav .nvl i{flex:none;width:7px;height:7px;border:1.4px solid currentColor;border-radius:50%;opacity:.8}
+#v2nav .nvl button[aria-pressed="true"]{color:#fff}#v2nav .nvl button[aria-pressed="true"] i{background:var(--v2c);border-color:var(--v2c);opacity:1}
+#v2nav .nvcs svg{fill:currentColor;stroke:none}
+#v2nav[data-mode="map"] .nvx{display:none}
+#v2case{position:absolute;z-index:12;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;white-space:nowrap;
+  background:var(--gl1,rgba(16,36,58,.6));-webkit-backdrop-filter:var(--glf,blur(18px));backdrop-filter:var(--glf,blur(18px));border:1px solid var(--gle,rgba(170,225,255,.26));color:var(--v2t);font:500 12px "IBM Plex Sans",sans-serif}
+#v2case b{margin-right:6px;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v2c)}
+#v2case button{padding:6px 10px;border:1px solid var(--v2c);background:rgba(56,225,255,.16);color:#fff;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#v2case[hidden]{display:none}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  #v2nav .nvcs{display:grid;grid-column:1;width:36px}#v2nav .nvcs span{display:none}
+  #v2nav .nvl{grid-column:1}#v2nav .nvl button{width:36px;height:28px;justify-content:center;padding:0;font-size:8.5px;letter-spacing:.04em}
+  #v2nav .nvl i{display:none}#v2nav .nvl span{font-size:0}#v2nav .nvl span::after{content:attr(data-s);font-size:8.5px}
+  #v2case{top:62px;max-width:calc(100vw - 24px);font-size:11px;gap:8px}#v2case span{overflow:hidden;text-overflow:ellipsis}
+}
 /* quiet map: a place's dot can be tapped in Real to show its tag (a bigger, invisible hit area round the dot) */
 .lk2:not(.xr) .mk.on:not(.e) .rt{pointer-events:auto;cursor:pointer}
 .lk2:not(.xr) .mk.on:not(.e) .rt::before{content:"";position:absolute;inset:-12px}
