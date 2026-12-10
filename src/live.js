@@ -236,17 +236,17 @@ async function islLoad(){
 }
 // ---- step 3: the active layer on the buildings themselves: Success by the share of deals in profit (its own colours), Forward by
 // the expected move against the area (violet above, white near, slate below); a call with low confidence, or a history of few
-// deals, is a lighter wash; buildings with nothing to say go pale. Off: the model's own look again ----
+// deals, is a lighter wash; buildings with nothing to say go dim. Off: the model's own look again ----
 function islTintMode(){if(typeof flPlan!=='function'||!eng2On())return '';const P=flPlan();return P.cs?'cs':P.fwd?'fwd':''}
 function islTintOf(mode,p){
   if(!p)return null;
   if(mode==='cs'){const v=p.cs_successful_pct;if(v==null||!(p.cs_deals>0))return null;return [CSC(v),p.cs_deals<CSFEW?.42:.72]}
   const vs=p.forward_vs_area_pct;if(vs==null)return null;const c=p.forward_conf_pct;
-  return [vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',c!=null&&c<20?.25:c!=null&&c<40?.45:.72];
+  return [vs>.5?'#8b5cf6':vs<-.5?'#94a3b8':'#e2e8f0',c!=null&&c<20?.35:c!=null&&c<40?.6:.8];
 }
 function islTint(){
   if(ISL.st!==2)return;const mode=islTintMode(),key=mode+'|'+ENG2.st+'|'+ENG2.keys.length;if(key===ISL.tk)return;ISL.tk=key;
-  const T=TW.T,pale=new T.Color('#aab4be');let n=0;
+  const T=TW.T,pale=new T.Color('#3b4652');let n=0;   // nothing to say: darker, so it reads apart from the slate of 'below'
   for(const x of ISL.tm||[])x.dispose();ISL.tm=[];const cache=new Map();   // one tinted copy per material and colour
   for(const id in ISL.b){const {o,r}=ISL.b[id];if(ISLSKIP.includes(id))continue;
     const k=r.engine_key&&ENG2.all[r.engine_key],t=mode?islTintOf(mode,k&&k.p):null;if(t)n++;
@@ -254,7 +254,7 @@ function islTint(){
       if(!m.userData.m0)m.userData.m0=m.material;
       if(!mode){m.material=m.userData.m0;return}
       const tint=mt=>{const ck=mt.uuid+'|'+(t?t.join():'pale');let x=cache.get(ck);if(x)return x;
-        x=mt.clone();if(x.color){if(t)x.color.lerp(new T.Color(t[0]),t[1]);else x.color.lerp(pale,.55)}
+        x=mt.clone();if(x.color){if(t)x.color.lerp(new T.Color(t[0]),t[1]);else x.color.lerp(pale,.5)}
         if(t&&x.emissive)x.emissive=new T.Color(t[0]).multiplyScalar(.14*t[1]);cache.set(ck,x);ISL.tm.push(x);return x};
       m.material=Array.isArray(m.userData.m0)?m.userData.m0.map(tint):tint(m.userData.m0)})}
   ISL.tn=n;if(LIVE.map)LIVE.map.triggerRepaint();
