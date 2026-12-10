@@ -33,15 +33,17 @@ const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{
   const tap=async sel=>{const l=pg.locator(sel+':visible').first();if(await l.count())await l.click();else console.log(T(),'no button',sel)};
   const rest=()=>pg.waitForFunction(()=>!__lens.flying&&!__lens.live.fly&&!__lens.live.blend,null,{timeout:60000}).catch(()=>console.log(T(),'still moving'));
   const tn=()=>pg.evaluate(()=>JSON.stringify({...__lens.islTint(),isl:__lens.isl().st}));
+  // swiftshader draws the island slowly: wait for the map to settle (idle) and a little more before each shot
+  const settle=async()=>{await pg.evaluate(()=>new Promise(res=>{const m=__lens.live.map;if(!m)return res();m.once('idle',res);m.triggerRepaint();setTimeout(res,60000)}));await pg.waitForTimeout(6000)};
   await pg.goto((LIVE?file:'http://lens.local/index.html')+'?lens=growth#creek-harbour');
   await pg.waitForFunction("document.querySelector('#load').hidden",null,{timeout:150000}).catch(()=>console.log(T(),'load still showing'));
   await pg.waitForTimeout(2500);if(await pg.locator('#v2hi').count())await pg.locator('#v2hi .v2hif [data-v2hi="x"]').click().catch(()=>{});
   await pg.waitForFunction(()=>__lens.live.act,null,{timeout:60000}).catch(()=>console.log(T(),'map not active'));
   await pg.waitForFunction(()=>Math.abs(__lens.isl().st)===2||__lens.isl().st<0,null,{timeout:150000}).catch(()=>console.log(T(),'island not loaded'));
-  await rest();await tap('[data-nv="in"]');await pg.waitForTimeout(6000);
+  await rest();await tap('[data-nv="in"]');await settle();
   console.log(T(),'forward',await tn(),await st());await pg.evaluate(()=>window.scrollTo(0,0));await shot('a_fwd');
-  await tap('[data-flsw="cs"]');await pg.waitForTimeout(5000);console.log(T(),'success',await tn());await pg.evaluate(()=>window.scrollTo(0,0));await shot('b_cs');
-  await tap('[data-flsw="cs"]');await pg.waitForTimeout(5000);console.log(T(),'off',await tn());await pg.evaluate(()=>window.scrollTo(0,0));await shot('c_off');
+  await tap('[data-flsw="cs"]');await settle();console.log(T(),'success',await tn());await pg.evaluate(()=>window.scrollTo(0,0));await shot('b_cs');
+  await tap('[data-flsw="cs"]');await settle();console.log(T(),'off',await tn());await pg.evaluate(()=>window.scrollTo(0,0));await shot('c_off');
   console.log(errs.slice(0,10).join('\n')||'no page errors');
   await b.close();
 })();
