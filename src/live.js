@@ -239,15 +239,24 @@ function islHideBld(){
   for(const f of fs){if(f.id==null||ISL.hid.has(f.id))continue;const c=geoMid(f.geometry);
     if(c&&islInside(c[0],c[1])){ISL.hid.add(f.id);try{m.setFeatureState({source:'streets',sourceLayer:'building',id:f.id},{hide:true})}catch(e){}}}
 }
-// a tap on the island: the building under the finger, from the model itself
-function islPick(pt){
+// a tap: the nearest thing under the finger in the 3D scene, the island's buildings and the Lens's own Creek Waters towers alike
+// (the map's tap layers cannot say what is in front, so the scene decides): {isl:model_id} or {tw:'cw2'|'cw1'}
+function l3Pick(pt){
   if(ISL.st!==2||!L3.cam)return null;const T=TW.T,c=LIVE.map.getCanvas(),w=c.clientWidth,h=c.clientHeight;
   ISL.ray.setFromCamera(new T.Vector2(pt.x/w*2-1,-(pt.y/h)*2+1),L3.cam);
   const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};   // the pack's hidden Creek Waters copies take no taps
-  const hit=ISL.ray.intersectObject(ISL.root,true).find(x=>shown(x.object));if(!hit)return null;
-  let o=hit.object;while(o&&!(o.parent&&o.parent.name==='buildings'))o=o.parent;
-  return o&&ISL.b[o.name]&&!ISLSKIP.includes(o.name)?o.name:null;
+  for(const x of ISL.ray.intersectObjects(L3.scene.children,true)){
+    if(!shown(x.object))continue;let top=x.object;while(top.parent&&top.parent!==L3.scene)top=top.parent;
+    if(top===ISL.box)continue;
+    if(top===ISL.root){let o=x.object;while(o&&!(o.parent&&o.parent.name==='buildings'))o=o.parent;
+      if(o&&ISL.b[o.name]&&!ISLSKIP.includes(o.name))return {isl:o.name};continue}   // ground, park: look further
+    // one of the Lens's towers (its frame, glass, crane or site): the nearer tower to the hit
+    const P=x.point;let best=null,bd=1e9;for(const t of TWT){const d=Math.hypot(P.x-t.e,P.z+t.n);if(d<bd){bd=d;best=t}}
+    return best&&bd<160?{tw:best.id}:null;
+  }
+  return null;
 }
+const islPick=pt=>{const h=l3Pick(pt);return h&&h.isl||null};
 function islSelect(id,pt){
   const T=TW.T;ISL.sel=id;
   if(ISL.box){L3.scene.remove(ISL.box);ISL.box=null}
@@ -322,10 +331,15 @@ function liveVisit(id){
 function liveClick(m){
   m.on('click',e=>{
     if(!LIVE.act||!LIVE.hands||S.meas.on)return;
-    let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
-    if(hit.length){bselClear();if(ISL.sel)islSelect(null);closeCard();twinOpen(hit[0].properties.tw);return}
-    const ib=islPick(e.point);if(ib){bselClear();closeCard();islSelect(ib,e.point);return}
-    if(ISL.sel)islSelect(null);
+    if(ISL.st===2){   // the 3D scene decides what is in front
+      const h=l3Pick(e.point);
+      if(h&&h.isl){bselClear();closeCard();islSelect(h.isl,e.point);return}
+      if(ISL.sel)islSelect(null);
+      if(h&&h.tw){bselClear();closeCard();twinOpen(h.tw);return}
+    }else{
+      let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
+      if(hit.length){bselClear();closeCard();twinOpen(hit[0].properties.tw);return}
+    }
     let f=null;
     if(MAPSAT){try{f=m.queryRenderedFeatures(e.point,{layers:['bld']})[0]||null}catch(x){}if(f)bselSet(f,e.point);else bselClear();return}
     try{f=m.queryRenderedFeatures(e.point,{target:BTARGET})[0]||null}catch(x){}
