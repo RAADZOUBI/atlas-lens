@@ -20,14 +20,13 @@ const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{
   if(!LIVE)await pg.route('http://lens.local/**',r=>{const u=r.request().url().split('?')[0].split('#')[0];if(u.includes('/data/'))return r.fulfill({path:'/home/user/prod/bn/data/'+u.split('/data/')[1],contentType:u.endsWith('.csv')?'text/csv':u.endsWith('.jpg')?'image/jpeg':'application/json'});r.fulfill({path:file,contentType:'text/html'})});
   const errs=[];pg.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,600)));pg.on('console',m=>{if(m.type()==='error'&&!/tiles\.openfreemap|arcgisonline|events\.mapbox|Failed to load resource/.test(m.text()))errs.push('CE '+m.text().slice(0,200))});
   const t0=Date.now(),T=()=>Math.round((Date.now()-t0)/1000)+'s';
-  // headless Chromium leaves a narrow (phone) layout's WebGL canvas black in screenshots, though the canvas draws the map
-  // (checked with toDataURL); so on phone each shot lays the map canvas's own frame over it, then takes it away
-  const snap=async on=>{if(!ph)return;
-    if(!on)return pg.evaluate(()=>{const i=document.querySelector('#__snap');if(i)i.remove()});
-    const du=await pg.evaluate(()=>new Promise(res=>{const m=__lens.live.map;if(!m||!__lens.live.act)return res(null);m.once('render',()=>{try{res(m.getCanvas().toDataURL('image/jpeg',.85))}catch(e){res(null)}});m.triggerRepaint();setTimeout(()=>res(null),8000)}));
-    if(du)await pg.evaluate(d=>{const i=document.createElement('img');i.id='__snap';i.src=d;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';document.querySelector('#mapw').appendChild(i)},du);
-    await pg.waitForTimeout(300)};
-  const shot=async n=>{await snap(true);await pg.screenshot({path:`${OUT}/${tag}_${mode}_${n}.jpg`,type:'jpeg',quality:84,timeout:180000});await snap(false);console.log(T(),'shot',n)};
+  // headless Chromium paints a narrow (phone) layout's map container without its canvas in screenshots, though the canvas
+  // draws the map (checked with toDataURL); so on phone each shot also saves the map's own frame and its place on the page,
+  // and tools/test/tmapcomp.py lays the frame under the shot's dark map area (the overlays stay on top)
+  const frame=async n=>{if(!ph)return;
+    const du=await pg.evaluate(()=>new Promise(res=>{const m=__lens.live.map;if(!m||!__lens.live.act)return res(null);m.once('render',()=>{try{const r=document.querySelector('#mapw').getBoundingClientRect();res(JSON.stringify({d:m.getCanvas().toDataURL('image/jpeg',.88),r:[r.x,r.y,r.width,r.height]}))}catch(e){res(null)}});m.triggerRepaint();setTimeout(()=>res(null),8000)}));
+    if(du){const o=JSON.parse(du);fs.writeFileSync(`${OUT}/${tag}_${mode}_${n}_map.jpg`,Buffer.from(o.d.split(',')[1],'base64'));fs.writeFileSync(`${OUT}/${tag}_${mode}_${n}_map.json`,JSON.stringify(o.r))}};
+  const shot=async n=>{await frame(n);await pg.screenshot({path:`${OUT}/${tag}_${mode}_${n}.jpg`,type:'jpeg',quality:84,timeout:180000});console.log(T(),'shot',n)};
   const st=()=>pg.evaluate(()=>{const L=__lens.live,nv=document.querySelector('#v2nav');return JSON.stringify({act:L.act,ok:L.ok,off:L.off,err:L.err,cur:__lens.cur,fly:__lens.flying,kase:__lens.kase,mz:__lens.mz(),mode:nv&&nv.dataset.mode,
     lvl:[...document.querySelectorAll('[data-nvl]')].filter(b=>b.offsetParent).map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(' ')})});
   const tap=async sel=>{const l=pg.locator(sel+':visible').first();if(await l.count())await l.click();else console.log(T(),'no button',sel)};
