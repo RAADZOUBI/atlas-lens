@@ -329,6 +329,93 @@ function truth() {
   await page.click('#dkMain [data-dkview="stockyard"]');
   await page.waitForSelector('#dkList .dkrow');
 
+  // 5b. Engine: the map and its cards against engine-graph.json; a layer's page and table against engine-today.json
+  const G = JSON.parse(fs.readFileSync(path.join(DATA, 'engine-graph.json'), 'utf8'));
+  const nameOf = id => G.nodes.find(n => n.id === id).name;
+  await page.click('#dkNav [data-dkview="engine"]');
+  await page.waitForSelector('#dkMain .dkegcs .dkegc', { timeout: 20000 });
+  const cards = await page.$$eval('#dkMain .dkegc', E => E.map(e => e.dataset.dkeng));
+  check('Engine: a card for every box in engine-graph.json', cards.length === G.nodes.length && G.nodes.every(n => cards.includes(n.id)), `${cards.length} of ${G.nodes.length}`);
+  if (DEV !== 'phone') {
+    const nb = await page.$$eval('svg.dkeg g.en', E => E.length), na = await page.$$eval('svg.dkeg path.eg', E => E.length);
+    check('Engine: the map draws every box and arrow', nb === G.nodes.length && na === G.edges.length, `${nb} boxes, ${na} arrows`);
+    await page.hover('svg.dkeg g.en[data-dkegn="life"]');
+    const lit = await page.$$eval('svg.dkeg path.eg.on', E => E.map(e => e.dataset.s + '>' + e.dataset.d).sort());
+    const want = G.edges.filter(e => e.src === 'life' || e.dst === 'life').map(e => e.src + '>' + e.dst).sort();
+    check('Engine: pointing at Life lights its arrows', JSON.stringify(lit) === JSON.stringify(want), lit.join(' '));
+    await page.mouse.move(2, VP.height - 2);
+  }
+  const spE = await page.evaluate(() => { const m = document.querySelector('#dkMain'); return m.scrollWidth - m.clientWidth; });
+  check('Engine: the page does not spill sideways', spE <= 1, String(spE));
+  await shot('08-engine-map');
+  await page.click('#dkMain .dkegc[data-dkeng="life"]');
+  await page.waitForSelector('#dkMain .dkegt tbody tr', { timeout: 20000 });
+  const life = G.nodes.find(n => n.id === 'life'), lp = await page.$eval('#dkMain', e => e.innerText);
+  check('Engine: the Life page has its question, proof, inputs and outputs', lp.includes(life.question) && lp.includes(life.proof.figure) && [...life.inputs, ...life.feeds].every(id => lp.includes(nameOf(id))));
+  const bars = await page.$$eval('#dkMain .dkegy span', E => E.length);
+  check('Engine: a bar for each year of the Life proof', bars === Object.keys(life.proof.by_year).length, `${bars}`);
+  const byL = (k, A) => A.filter(a => a[k] != null).sort((a, b) => b[k] - a[k] || a.area.localeCompare(b.area));
+  const firstRow = async () => page.$eval('#dkMain .dkegt tbody tr th', e => e.childNodes[0].textContent);
+  let fr = await firstRow(), top = byL('life', TD.phase.areas)[0].area;
+  check('Engine: the Life table leads with the top Life area', fr === top, `${fr} vs ${top}`);
+  await page.click('#dkMain .dkegt [data-dkes="arrivals"]');
+  fr = await firstRow(); top = byL('arrivals', TD.phase.areas)[0].area;
+  check('Engine: sorting by Arrivals puts the top Arrivals area first', fr === top, `${fr} vs ${top}`);
+  await page.click('#dkMain .dkegt [data-dkes="arrivals"]');
+  fr = await firstRow(); top = TD.phase.areas.filter(a => a.arrivals != null).sort((a, b) => a.arrivals - b.arrivals || b.area.localeCompare(a.area))[0].area;
+  check('Engine: a second click turns the order', fr === top, `${fr} vs ${top}`);
+  await shot('09-engine-life');
+  // why this score: the parts add up, and the pages show the engine's own numbers
+  const WY = JSON.parse(fs.readFileSync(path.join(DATA, 'engine-why.json'), 'utf8'));
+  const badF = Object.values(WY.projects).filter(p => Math.abs(p.forward.parts.reduce((a, x) => a + x[2], 0) - p.forward.total) > 0.003);
+  check('Why: each Forward Score is the sum of its parts', badF.length === 0, `${badF.length} of ${Object.keys(WY.projects).length} off`);
+  const badM = Object.values(WY.projects).filter(p => Math.abs(p.model.inputs.reduce((a, x) => a + x[2], 0) + p.model.other.pts - (p.model.pred_pts - p.model.avg_pts)) > 0.15);
+  check('Why: the model inputs add up to the model figure', badM.length === 0, `${badM.length} off`);
+  const ewA = await page.$eval('#dkMain .dkegt tbody .dkewl', e => e.dataset.dkew);
+  await page.click('#dkMain .dkegt tbody .dkewl');
+  await page.waitForSelector('#dkMain .dkws', { timeout: 20000 });
+  const wa = WY.areas[ewA.slice(2)], wt = await page.$eval('#dkMain', e => e.innerText);
+  check('Why: an area name opens its page', (await page.$eval('#dkMain h1', e => e.textContent)) === wa.area, ewA);
+  const tdA = TD.phase.areas.find(a => a.area === wa.area);
+  const hs = await page.$$eval('#dkMain .dkws h3', E => E.map(e => e.textContent));
+  check('Why: the area page heads each layer with Today\'s figure', hs.some(h => h.startsWith(`Life Gravity${tdA.life}`)) && hs.some(h => h.startsWith(`People Gravity${tdA.people}`)), hs.join(' | ').slice(0, 160));
+  check('Why: the area page agrees with Today on People and the reading', wa.people.value === tdA.people && (!wa.reading || wa.reading.value === tdA.reading_now));
+  const spW = await page.evaluate(() => { const m = document.querySelector('#dkMain'); return m.scrollWidth - m.clientWidth; });
+  check('Why: the page does not spill sideways', spW <= 1, String(spW));
+  await shot('11-why-area');
+  await page.click('#dkMain .dkegb[data-dkew]');
+  await page.waitForSelector('#dkMain .dkegt tbody tr');
+  check('Why: Back returns to the layer page', (await page.$eval('#dkMain h1', e => e.textContent)) === life.name);
+  await page.click('#dkMain .dkegk[data-dkeng="area_score"]');
+  await page.waitForSelector('#dkMain .dkegt tbody tr');
+  check('Engine: an arrow chip opens that box', (await page.$eval('#dkMain h1', e => e.textContent)) === nameOf('area_score'));
+  await page.click('#dkMain .dkegk[data-dkeng="outlook"]');
+  await page.waitForSelector('#dkMain [data-dkea]');
+  const nOut = await page.$$eval('#dkMain .dkegt tbody tr', E => E.length), nL = TD.outlook.dubai.leaders.length + TD.outlook.dubai.laggards.length;
+  check('Engine: the Outlook page opens on the Dubai list', nOut === Math.min(25, nL), `${nOut}`);
+  const A0 = TD.outlook.areas[0];
+  await page.click(`#dkMain [data-dkea="${A0.id}"]`);
+  await page.click('#dkMain [data-dketa]');
+  const nB = await page.$$eval('#dkMain .dkegt tbody tr', E => E.length);
+  check(`Engine: ${A0.name} lists every building with Show all`, nB === A0.buildings.length, `${nB} of ${A0.buildings.length}`);
+  await shot('10-engine-outlook');
+  const ewB = await page.$eval('#dkMain .dkegt tbody .dkewl', e => e.dataset.dkew), wb = WY.buildings[ewB.slice(2)];
+  await page.click('#dkMain .dkegt tbody .dkewl');
+  await page.waitForSelector('#dkMain .dkws', { timeout: 20000 });
+  const tdB = A0.buildings.find(b => b.engine_building_key === ewB.slice(2));
+  const rt = await page.$eval('#dkMain .dkst1 b', e => e.textContent.trim());
+  check('Why: a building opens with the rating Today shows', rt === (tdB.rating_v3 || 'pending') && (wb.rating.value || null) === (tdB.rating_v3 || null), `${rt} / ${tdB.rating_v3}`);
+  const wp = WY.projects[String(wb.pn)];
+  if (wp) { const fs_ = await page.$$eval('#dkMain .dkwd', E => E.length);
+    check('Why: the building shows the Forward parts and the model inputs', fs_ >= 2); }
+  await shot('12-why-building');
+  await page.keyboard.press('Escape');
+  check('Why: Escape returns to the layer page', (await page.$eval('#dkMain h1', e => e.textContent)) === nameOf('outlook'));
+  await page.keyboard.press('Escape');
+  check('Engine: Escape goes back to the map', (await page.$eval('#dkMain h1', e => e.textContent)) === 'Engine');
+  await page.click('#dkNav [data-dkview="stockyard"]');
+  await page.waitForSelector('#dkList .dkrow');
+
   // 6. nothing spills sideways
   const spill = await page.evaluate(() => { const m = document.querySelector('#dkMain'); return [m.scrollWidth - m.clientWidth, document.documentElement.scrollWidth - innerWidth]; });
   check('no sideways scroll', spill[0] <= 1 && spill[1] <= 1, spill.join(','));
@@ -339,8 +426,9 @@ function truth() {
   await page.waitForTimeout(300);
   check('the Lens underneath ignores keys and wheel', before === await page.evaluate(() => document.body.className));
 
+  // a one-digit change keeps the size, so only the checksum can catch it
   // 8. a changed Today file is refused, with the reason
-  await page.route('**/data/engine/engine-today.json', async route => { const r = await route.fetch(); const t = (await r.text()).replace('"sales": 15406', '"sales": 15407'); route.fulfill({ body: t, contentType: 'application/json' }); });
+  await page.route('**/data/engine/engine-today.json', async route => { const r = await route.fetch(); const t = (await r.text()).replace(/"sales":\s?(\d)/, (m, d) => m.slice(0, -1) + (d === '9' ? '8' : String(+d + 1))); route.fulfill({ body: t, contentType: 'application/json' }); });
   await page.goto(URL0 + 'index.html?desk', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#dkMain .dkmsg h2', { timeout: 20000 });
   const refused = await page.$eval('#dkMain', e => e.innerText);
