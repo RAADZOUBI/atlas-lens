@@ -665,13 +665,17 @@ function render(p){
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
+// the lens's own drawing (tags, callouts, the window): from the frame loop, and on the live map from the map's own frame
+function lensFrame(){
+  const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
+  if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
+}
 function main(ts){
   requestAnimationFrame(main);
   timeTick(ts);
   if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
-  const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
-  if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
+  lensFrame();
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)

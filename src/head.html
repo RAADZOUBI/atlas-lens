@@ -1933,6 +1933,13 @@ body.lk2.lq{--gl1:rgba(30,44,62,.36);--gl2:rgba(8,16,28,.3);--glf:blur(22px) sat
 .lq #v2nav button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.38),rgba(56,225,255,.14));border-color:rgba(56,225,255,.45)}
 .lq #v2nav .nvc{border-radius:50%}
 #v2sheet{display:none}
+/* the blur budget (Raed, 10 Dec: "the map is so slow and keep glitching"): a blur re-reads and blurs the moving map under it every frame,
+   so only the big glass pieces blur (cards, numbers, sheet, tool capsule, time rail); buttons, chips, tags and notes take a tinted fill */
+.lk2.lq button,.lk2.lq input,.lk2.lq .lb,.lk2.lq .v2cx,.lk2.lq #livenote,.lk2.lq .brand,.lk2.lq .crumbs,.lk2.lq #v2pl,.lk2.lq #roadB,.lk2.lq #live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lk2.lq #v2lens button,.lk2.lq #v2tools button,.lk2.lq .v2mood button,.lk2.lq #v2pl,.lk2.lq #v2srch .srch input,.lk2.lq .brand,.lk2.lq .crumbs,.lk2.lq #roadB,.lk2.lq #live{background-color:rgba(12,22,36,.62)}
+.lk2.lq .mk .lb,.lk2.lq .v2cx{background:rgba(8,16,28,.74)}
+.lk2.lq #livenote{background:rgba(8,16,28,.74)}
+body.lk2.lq{--glf:blur(16px) saturate(170%) brightness(.66)}
 /* phone and portrait: the map fills the screen; the data rides a glass sheet that peeks above the time rail and drags up (it is the page's own scroll) */
 @media (max-width:899px),(max-aspect-ratio:1/1){
   body.lk2.lq{--peek:176px;--dph:calc(58px + env(safe-area-inset-bottom));--sht:calc(100svh - var(--dph) - var(--peek));--sat:env(safe-area-inset-top)}
@@ -1957,7 +1964,7 @@ body.lk2.lq{--gl1:rgba(30,44,62,.36);--gl2:rgba(8,16,28,.3);--glf:blur(22px) sat
   .lk2.lq #v2lens{position:fixed;top:calc(var(--sat) + 52px);left:10px;right:0;z-index:30;gap:6px}
   .lk2.lq #v2lens button{height:34px;padding:0 14px;font-size:10.5px}
   .lk2.lq #v2lvl{top:calc(var(--sat) + 94px);left:10px;gap:5px}
-  .lk2.lq #v2lvl button{height:30px;padding:0 12px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border:1px solid var(--gle);box-shadow:var(--glh)}
+  .lk2.lq #v2lvl button{height:30px;padding:0 12px;background:rgba(12,22,36,.62);border:1px solid var(--gle);box-shadow:var(--glh)}
   .lk2.lq #v2lvl button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.4),rgba(56,225,255,.16));border-color:rgba(56,225,255,.55)}
   /* the map tools: a capsule on the right, out of the way of the sheet */
   .lk2.lq #v2nav{position:fixed;top:calc(var(--sat) + 136px);right:10px;left:auto;bottom:auto;z-index:25;transition:opacity .2s,transform .2s}

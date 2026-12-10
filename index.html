@@ -1933,6 +1933,13 @@ body.lk2.lq{--gl1:rgba(30,44,62,.36);--gl2:rgba(8,16,28,.3);--glf:blur(22px) sat
 .lq #v2nav button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.38),rgba(56,225,255,.14));border-color:rgba(56,225,255,.45)}
 .lq #v2nav .nvc{border-radius:50%}
 #v2sheet{display:none}
+/* the blur budget (Raed, 10 Dec: "the map is so slow and keep glitching"): a blur re-reads and blurs the moving map under it every frame,
+   so only the big glass pieces blur (cards, numbers, sheet, tool capsule, time rail); buttons, chips, tags and notes take a tinted fill */
+.lk2.lq button,.lk2.lq input,.lk2.lq .lb,.lk2.lq .v2cx,.lk2.lq #livenote,.lk2.lq .brand,.lk2.lq .crumbs,.lk2.lq #v2pl,.lk2.lq #roadB,.lk2.lq #live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lk2.lq #v2lens button,.lk2.lq #v2tools button,.lk2.lq .v2mood button,.lk2.lq #v2pl,.lk2.lq #v2srch .srch input,.lk2.lq .brand,.lk2.lq .crumbs,.lk2.lq #roadB,.lk2.lq #live{background-color:rgba(12,22,36,.62)}
+.lk2.lq .mk .lb,.lk2.lq .v2cx{background:rgba(8,16,28,.74)}
+.lk2.lq #livenote{background:rgba(8,16,28,.74)}
+body.lk2.lq{--glf:blur(16px) saturate(170%) brightness(.66)}
 /* phone and portrait: the map fills the screen; the data rides a glass sheet that peeks above the time rail and drags up (it is the page's own scroll) */
 @media (max-width:899px),(max-aspect-ratio:1/1){
   body.lk2.lq{--peek:176px;--dph:calc(58px + env(safe-area-inset-bottom));--sht:calc(100svh - var(--dph) - var(--peek));--sat:env(safe-area-inset-top)}
@@ -1957,7 +1964,7 @@ body.lk2.lq{--gl1:rgba(30,44,62,.36);--gl2:rgba(8,16,28,.3);--glf:blur(22px) sat
   .lk2.lq #v2lens{position:fixed;top:calc(var(--sat) + 52px);left:10px;right:0;z-index:30;gap:6px}
   .lk2.lq #v2lens button{height:34px;padding:0 14px;font-size:10.5px}
   .lk2.lq #v2lvl{top:calc(var(--sat) + 94px);left:10px;gap:5px}
-  .lk2.lq #v2lvl button{height:30px;padding:0 12px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);border:1px solid var(--gle);box-shadow:var(--glh)}
+  .lk2.lq #v2lvl button{height:30px;padding:0 12px;background:rgba(12,22,36,.62);border:1px solid var(--gle);box-shadow:var(--glh)}
   .lk2.lq #v2lvl button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.4),rgba(56,225,255,.16));border-color:rgba(56,225,255,.55)}
   /* the map tools: a capsule on the right, out of the way of the sheet */
   .lk2.lq #v2nav{position:fixed;top:calc(var(--sat) + 136px);right:10px;left:auto;bottom:auto;z-index:25;transition:opacity .2s,transform .2s}
@@ -3164,8 +3171,24 @@ function camPose(C){
 }
 const livePose=p=>camPose(camAt(p));
 const poseLL=P=>[LON0+P.e/MLON,LAT0+P.n/MLAT];
+// The map draws at most 1.5 pixels per CSS pixel on a big screen (2 on a phone): a full Retina canvas is 4x the pixels for little gain
+// with the labels off (Raed, 10 Dec: "the map is so slow")
+function livePR(){const d=devicePixelRatio||1;return Math.min(d,innerWidth>=900?1.5:2)}
+// The city's own buildings cast shadows only close in (from zoom 15.5): thousands of them in a shadow pass cost every frame
+function liveShade(m){
+  let on=null;const f=()=>{const v=m.getZoom()>=15.5;if(v===on)return;on=v;try{m.setPaintProperty('bld','fill-extrusion-cast-shadows',v);m.setPaintProperty('bld','fill-extrusion-ambient-occlusion-intensity',v?.35:0)}catch(e){}};
+  m.on('zoomend',f);f();
+}
+// High up, the camera tilts less, so the view does not run to the horizon: far tiles are what showed as flat pale and grey patches
+// while they loaded. The ground point it looks at stays where it was; the camera swings up round it.
+const PCAP=alt=>alt>=3200?60:alt>=1400?60+(3200-alt)/1800*14:85;
+function poseCap(P){
+  const pc=PCAP(P.alt);if(!(P.pit>pc))return P;
+  const a=P.pit*D2R,L=P.alt/Math.cos(a),d=P.alt*Math.tan(a),br=P.brg*D2R,te=P.e+d*Math.sin(br),tn=P.n+d*Math.cos(br),b=pc*D2R,h=L*Math.sin(b);
+  return {...P,e:te-h*Math.sin(br),n:tn-h*Math.cos(br),alt:L*Math.cos(b),pit:pc};
+}
 function setPose(P){
-  const m=LIVE.map;if(!m)return;
+  const m=LIVE.map;if(!m)return;P=poseCap(P);
   const fc=m.getFreeCameraOptions();
   fc.position=mapboxgl.MercatorCoordinate.fromLngLat(poseLL(P),Math.max(1.5,P.alt));
   fc.setPitchBearing(clamp(P.pit,0,85),P.brg);
@@ -3219,10 +3242,14 @@ function liveMake(){
     const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
-      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB});   // MB_PDB: tests only, so screenshots catch the map
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB,pixelRatio:livePR()});   // MB_PDB: tests only, so screenshots catch the map
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
     LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
+    // free hands keep the same low horizon high up
+    map.on('zoom',()=>{if(LIVE.fly||LIVE.blend)return;let c=85;try{c=Math.min(85,Math.round(PCAP(readPose().alt))+3)}catch(e){}if(map.getMaxPitch()!==c)try{map.setMaxPitch(c)}catch(e){}});
+    // the lens's tags and callouts move in the map's own frame, so they never trail the map by a frame (the "glitching" when it moves)
+    map.on('render',()=>{if(dirty&&typeof lensFrame==='function')lensFrame()});
     // the person took the camera: leave the flight path until they re-centre or pick a level
     map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;LIVE.spin=false;stopTour();liveUI()}});
     map.on('error',e=>{
@@ -3241,7 +3268,8 @@ function liveMake(){
             paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#f2bd55',
                 ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['case',['boolean',['feature-state','hide'],false],0,['get','height']],'fill-extrusion-base':['case',['boolean',['feature-state','hide'],false],0,['get','min_height']],'fill-extrusion-opacity':1,
-              'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+              'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+          liveShade(map);
         }
         const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
         try{liveTowers(map)}catch(e){fail('towers',e)}
@@ -5557,13 +5585,17 @@ function render(p){
   mk.style.left=(x/TOP*100)+'%';
   const n=Math.round(x);[...stopsEl.children].forEach((li,i)=>li.classList.toggle('near',(flying||scrubbing)&&i===n&&i!==cur));
 }
+// the lens's own drawing (tags, callouts, the window): from the frame loop, and on the live map from the map's own frame
+function lensFrame(){
+  const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
+  if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
+}
 function main(ts){
   requestAnimationFrame(main);
   timeTick(ts);
   if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
-  const p=window.__pinP!=null?window.__pinP:ready&&(flying||scrubbing||LIVE.act)?pos():R[cur];   // __pinP: tests pin the lens on the film
-  if(!TW.on&&(dirty||Math.abs(p-lastP)>.002)){render(p);lastP=p;dirty=false}
+  lensFrame();
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)

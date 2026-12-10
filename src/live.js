@@ -426,8 +426,24 @@ function camPose(C){
 }
 const livePose=p=>camPose(camAt(p));
 const poseLL=P=>[LON0+P.e/MLON,LAT0+P.n/MLAT];
+// The map draws at most 1.5 pixels per CSS pixel on a big screen (2 on a phone): a full Retina canvas is 4x the pixels for little gain
+// with the labels off (Raed, 10 Dec: "the map is so slow")
+function livePR(){const d=devicePixelRatio||1;return Math.min(d,innerWidth>=900?1.5:2)}
+// The city's own buildings cast shadows only close in (from zoom 15.5): thousands of them in a shadow pass cost every frame
+function liveShade(m){
+  let on=null;const f=()=>{const v=m.getZoom()>=15.5;if(v===on)return;on=v;try{m.setPaintProperty('bld','fill-extrusion-cast-shadows',v);m.setPaintProperty('bld','fill-extrusion-ambient-occlusion-intensity',v?.35:0)}catch(e){}};
+  m.on('zoomend',f);f();
+}
+// High up, the camera tilts less, so the view does not run to the horizon: far tiles are what showed as flat pale and grey patches
+// while they loaded. The ground point it looks at stays where it was; the camera swings up round it.
+const PCAP=alt=>alt>=3200?60:alt>=1400?60+(3200-alt)/1800*14:85;
+function poseCap(P){
+  const pc=PCAP(P.alt);if(!(P.pit>pc))return P;
+  const a=P.pit*D2R,L=P.alt/Math.cos(a),d=P.alt*Math.tan(a),br=P.brg*D2R,te=P.e+d*Math.sin(br),tn=P.n+d*Math.cos(br),b=pc*D2R,h=L*Math.sin(b);
+  return {...P,e:te-h*Math.sin(br),n:tn-h*Math.cos(br),alt:L*Math.cos(b),pit:pc};
+}
 function setPose(P){
-  const m=LIVE.map;if(!m)return;
+  const m=LIVE.map;if(!m)return;P=poseCap(P);
   const fc=m.getFreeCameraOptions();
   fc.position=mapboxgl.MercatorCoordinate.fromLngLat(poseLL(P),Math.max(1.5,P.alt));
   fc.setPitchBearing(clamp(P.pit,0,85),P.brg);
@@ -481,10 +497,14 @@ function liveMake(){
     const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
-      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB});   // MB_PDB: tests only, so screenshots catch the map
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB,pixelRatio:livePR()});   // MB_PDB: tests only, so screenshots catch the map
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
     LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
+    // free hands keep the same low horizon high up
+    map.on('zoom',()=>{if(LIVE.fly||LIVE.blend)return;let c=85;try{c=Math.min(85,Math.round(PCAP(readPose().alt))+3)}catch(e){}if(map.getMaxPitch()!==c)try{map.setMaxPitch(c)}catch(e){}});
+    // the lens's tags and callouts move in the map's own frame, so they never trail the map by a frame (the "glitching" when it moves)
+    map.on('render',()=>{if(dirty&&typeof lensFrame==='function')lensFrame()});
     // the person took the camera: leave the flight path until they re-centre or pick a level
     map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;LIVE.spin=false;stopTour();liveUI()}});
     map.on('error',e=>{
@@ -503,7 +523,8 @@ function liveMake(){
             paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#f2bd55',
                 ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['case',['boolean',['feature-state','hide'],false],0,['get','height']],'fill-extrusion-base':['case',['boolean',['feature-state','hide'],false],0,['get','min_height']],'fill-extrusion-opacity':1,
-              'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+              'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+          liveShade(map);
         }
         const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
         try{liveTowers(map)}catch(e){fail('towers',e)}
