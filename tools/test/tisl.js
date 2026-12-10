@@ -46,7 +46,8 @@ const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{
   // tap a tall tower on the island, then open its card
   for(const id of ['TG-T','AHP-T1','HV-T1','CG-T2','DCRN-T1']){
     const p=await pg.evaluate(id=>{const q=__lens.islAt(id),r=document.querySelector('#mapw').getBoundingClientRect();return q&&q[0]>40&&q[1]>40&&q[0]<r.width-40&&q[1]<r.height-40?[r.left+q[0],r.top+q[1]]:null},id);
-    if(!p)continue;await pg.mouse.click(p[0],p[1]);await pg.waitForTimeout(1500);
+    if(!p)continue;console.log(T(),'pick at',id,await pg.evaluate(([id])=>{const q=__lens.islAt(id);return q&&__lens.islPickAt(q[0],q[1])},[id]),'top element',await pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?e.tagName+'#'+e.id+'.'+String(e.className).slice(0,30):'none'},p));
+    await pg.mouse.click(p[0],p[1]);await pg.waitForTimeout(1500);
     const sel=await pg.evaluate(()=>__lens.isl().sel);console.log(T(),'tap',id,p.map(Math.round),'→',sel,await pg.evaluate(()=>{const c=document.querySelector('#bchip');return c&&!c.hidden?c.textContent:'no chip'}));
     if(sel)break;}
   await shot('c_tap');
