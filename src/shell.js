@@ -71,6 +71,7 @@ function v2Init(){
     else if(!tw&&V2.off){V2.off=false;document.body.classList.add('lk2');v2Path(base());v2Render(shownL>=0?shownL:cur,false);v2Mood();try{measure()}catch(e){}}
   }).observe(document.body,{attributes:true,attributeFilter:['class']});
   v2NavInit();
+  lqInit();
   for(const sd of ['L','R']){const e=v2el('button','v2e'+sd,'v2edge',`<i aria-hidden="true"></i><span>${sd==='L'?'The area':'4503'}</span>`);e.type='button';e.setAttribute('aria-expanded','true');e.setAttribute('aria-controls','v2'+sd);e.title=`Fold ${sd==='L'?'the area column':'the 4503 column'}`;e.setAttribute('aria-label',e.title);app.append(e)}
   try{const cs=localStorage.getItem('atlasLens.cols');
     if(cs==null){if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>=700)v2Col('R',true)}   // an iPad starts with the film wide: the 4503 column waits on its tab
@@ -1438,12 +1439,26 @@ function v2DblInit(){
     if(t0&&now-t0<330&&Math.hypot(t.clientX-x0,t.clientY-y0)<44){t0=0;if(ok(e)){e.preventDefault();hit(e)}return}
     t0=now;x0=t.clientX;y0=t.clientY},{passive:false});
 }
+// ---- map first in liquid glass (Raed, 10 Dec): the map takes the screen; on a phone the data rides a bottom sheet ----
+// The sheet is the page's own scroll: #app starts a peek above the time rail, so a drag on the sheet scrolls the page up over
+// the fixed map, and a drag on the map moves the map. The grabber flips between the peek and half the screen.
+const GLQ=!/[?&]classic\b/.test(location.search);
+function lqInit(){
+  if(!GLQ)return;document.body.classList.add('lq');
+  const sh=v2el('div','v2sheet','','<button type="button" id="v2grab" aria-label="Pull up the data"><i aria-hidden="true"></i></button>');
+  $('#app').prepend(sh);
+  const half=()=>Math.max(0,sh.offsetTop+30-Math.round(innerHeight*.42));
+  sh.querySelector('#v2grab').addEventListener('click',()=>{const h=half();scrollTo({top:scrollY<h-24?h:0,behavior:reduce?'auto':'smooth'})});
+  const up=()=>{const u=isPhone()&&scrollY>24;if(u!==document.body.classList.contains('sheetup')){document.body.classList.toggle('sheetup',u);sh.querySelector('#v2grab').setAttribute('aria-label',u?'Back to the map':'Pull up the data')}};
+  addEventListener('scroll',up,{passive:true});up();
+}
+function lqPhone(){const B=document.body.classList;return B.contains('lq')&&B.contains('lk2')&&isPhone()}   // a declaration: measure() may ask before this line runs
 function v2Touch(){
   // a swipe on the four numbers changes the lens
   const swipe=(el,fn)=>{let o=null;
     el.addEventListener('touchstart',e=>{const t=e.touches[0];o=e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{passive:true});
     el.addEventListener('touchend',e=>{if(!o)return;const t=e.changedTouches[0],dx=t.clientX-o.x,dy=t.clientY-o.y;o=null;if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4)fn(dx)},{passive:true})};
-  swipe($('#v2kp'),dx=>{const i=V2LENS.findIndex(l=>l[0]===V2.lens),n=V2LENS.length;v2Lens(V2LENS[(i+(dx<0?1:-1)+n)%n][0])});
+  swipe($('#v2kp'),dx=>{if(lqPhone())return;const i=V2LENS.findIndex(l=>l[0]===V2.lens),n=V2LENS.length;v2Lens(V2LENS[(i+(dx<0?1:-1)+n)%n][0])});
   // a column swiped toward its edge folds away
   swipe($('#v2L'),dx=>{if(v2Desk()&&dx<0)v2Col('L',true)});
   swipe($('#v2R'),dx=>{if(v2Desk()&&dx>0)v2Col('R',true)});

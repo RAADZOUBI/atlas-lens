@@ -239,7 +239,10 @@ let cur=Math.max(0,hashIdx());
 function measure(){
   const r=stage.getBoundingClientRect(),W=r.width,H=r.height,sc=Math.max(W/16,H/9);
   G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
-  if(isPhone())LW={l:8,t:104,r:W-8,b:H-10};
+  if(isPhone()){LW={l:8,t:104,r:W-8,b:H-10};
+    // map first (liquid glass): the map fills the screen; the lens window runs from under the level scale to the sheet's peek
+    if(lqPhone()){const lv=$('#v2lvl'),sh=$('#v2sheet'),t=lv&&lv.offsetParent?Math.round(lv.getBoundingClientRect().bottom)+8:104,b=sh?sh.offsetTop-12:H-10;
+      LW={l:8,t,r:W-8,b:Math.max(t+140,Math.min(H-10,b))}}}
   else{
     const B=document.body.classList,lk=B.contains('lk2');
     if(lk){ // layout edges, not the sliding transform, so a column that is folding counts as folded at once
