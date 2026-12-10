@@ -970,3 +970,9 @@ Everything above is live and tested on desktop and phone with no errors. Nothing
 - The rings stand on the pack's measured roof heights (`k.h = height_m` in `islLoad`).
 - Handover is not on the buildings: the island's towers are handed over; Handover shows sites off the island.
 - Test: `tools/test/tlay.js` (Growth lens: Forward → Success → off; shots after the map is idle + 6 s). All the map tests now abort `api.mapbox.com/map-sessions|events` and `events.mapbox.com`: Mapbox's sign-in check answered 401 to the placeholder token at random and then the map drew black (not a Lens bug; the live site has the real token). Desktop: Forward 48 buildings, Success 54, off 0, no page errors.
+
+**Creek Waters taps stay on the map (10 Dec), on `layers`, NOT live yet.** Raed (screenshot of the old model): "this is the old lens !!" → chose "Stay on the new map".
+- Cause: tapping Creek Waters 1 / 2 on the live map called `twinOpen` (the 1 Dec 3D model, `twin.js` + `lens3d.js`, with its own rail and panels).
+- Now `mapTwSel(id,pt)` (live.js): gold box (`selBox`) round the tower's model and the chip (`chipAt`): name, floors, built (`progTxt`), handover, Forward / Timing / % in profit (engine keys `TWEK`: CW2 = home 4503's ATL-B-thrr7kzmu, CW1 ATL-B-thrr7mp9b). Buttons: "Open home 4503" (CW2: the 4503 tab) or "Open its card" (CW1: its Projects row, `islOpen`) via `mapTwCard`; "Floors and homes · 3D model" opens the old model (its only door now; `#world` and `#twinB` stay hidden in ONE mode).
+- NB names: twin.js already has `twSelect`, `twCard`, and lens3d.js `l3Box`; function declarations share one scope, so the later one silently wins.
+- Test: `tools/test/ttw.js` (taps where `__lens.pickAt` agrees the tower is in front). Desktop and phone: chip, cards, old model only from its button, no page errors. On the phone at the district view CW1 stands behind CW2.
