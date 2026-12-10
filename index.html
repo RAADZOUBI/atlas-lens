@@ -2991,10 +2991,10 @@ function liveVisit(id){
 function liveClick(m){
   m.on('click',e=>{
     if(!LIVE.act||!LIVE.hands||S.meas.on)return;
+    let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
+    if(hit.length){bselClear();if(ISL.sel)islSelect(null);closeCard();twinOpen(hit[0].properties.tw);return}
     const ib=islPick(e.point);if(ib){bselClear();closeCard();islSelect(ib,e.point);return}
     if(ISL.sel)islSelect(null);
-    let hit=[];try{hit=m.queryRenderedFeatures(e.point,{layers:CWL})}catch(x){}
-    if(hit.length){bselClear();closeCard();twinOpen(hit[0].properties.tw);return}
     let f=null;
     if(MAPSAT){try{f=m.queryRenderedFeatures(e.point,{layers:['bld']})[0]||null}catch(x){}if(f)bselSet(f,e.point);else bselClear();return}
     try{f=m.queryRenderedFeatures(e.point,{target:BTARGET})[0]||null}catch(x){}
