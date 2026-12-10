@@ -1293,7 +1293,11 @@ function v2NavInit(){
   h.hidden=true;h.setAttribute('role','note');app.append(h);
   // while the case study plays: what it is, and the way back to the map
   const cs=v2el('div','v2case','',`<span><b>Case study</b> Creek Waters 2 · home 4503 · the film</span><button type="button" data-nv="case">Back to the map</button>`);
-  cs.hidden=true;cs.setAttribute('role','status');app.append(cs);
+  cs.hidden=true;cs.setAttribute('role','status');stage.append(cs);
+  // phone: the level scale and the case study sit on the map's top edge (the tool bar keeps the camera tools)
+  const lv=v2el('div','v2lvl','',[[0,'City'],[1,'District'],[2,'Project']].map(([j,t])=>`<button type="button" data-nvl="${j}" aria-label="${t}">${t}</button>`).join('')+
+    `<button type="button" data-nv="case" class="lvcs" aria-label="Case study tour: the film down to home 4503"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Case</button>`);
+  lv.setAttribute('role','group');lv.setAttribute('aria-label','Level');stage.append(lv);
   const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
 }
 const v2NavMode=()=>GV&&GV.ph?'gravity':bnOn()?'bones':XR.want?'xray':'real';   // Gravity's tools until the camera is back down
@@ -1336,7 +1340,8 @@ function v2Nav(C){
   const mp=mapNav(),mz=mp?LIVE.map.getZoom():0,m2=mp&&LIVE.map.getPitch()<20;
   const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo,gin,gout,g0.ph,mp,mp&&LIVE.off,mp&&Math.round(mz*2),m2,LIVE.spin,CASE.on,cur].join('|');if(V2.nvk===key)return;V2.nvk=key;
   nv.dataset.mode=mp?'map':m;
-  for(const b of nv.querySelectorAll('[data-nvl]')){const k=+b.dataset.nvl;b.setAttribute('aria-pressed',String(!CASE.on&&k===Math.min(j,LTOP)&&j<=LTOP));b.classList.toggle('off',gv)}
+  for(const b of document.querySelectorAll('[data-nvl]')){const k=+b.dataset.nvl;b.setAttribute('aria-pressed',String(!CASE.on&&k===Math.min(j,LTOP)&&j<=LTOP));b.classList.toggle('off',gv)}
+  {const lv=$('#v2lvl');if(lv)lv.hidden=gv||CASE.on}
   if(mp){   // the live map: every camera tool works (drag moves, right-drag or two fingers turn and tilt; Hand and Rotate stay with X-ray and Bones)
     for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv;
       bt.classList.toggle('nvx',k==='hand'||k==='rot');

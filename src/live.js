@@ -21,7 +21,7 @@ function caseTour(){
 function caseEnd(){
   if(!CASE.on)return;CASE.on=false;stopTour();LIVE.on=CASE.live;
   if(LIVE.on&&!LIVE.map)liveLoad();
-  jump(Math.min(cur,LTOP));   // straight back to the map at the nearest map level
+  jump(Math.min(cur,LTOP));buf.hidden=true;   // straight back to the map at the nearest map level
   caseUI();dirty=true;
 }
 function caseUI(){

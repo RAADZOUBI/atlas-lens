@@ -1821,16 +1821,21 @@ body.lk2{--fl:352px;--fr:372px}
 #v2nav .nvl button[aria-pressed="true"]{color:#fff}#v2nav .nvl button[aria-pressed="true"] i{background:var(--v2c);border-color:var(--v2c);opacity:1}
 #v2nav .nvcs svg{fill:currentColor;stroke:none}
 #v2nav[data-mode="map"] .nvx{display:none}
-#v2case{position:absolute;z-index:12;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;white-space:nowrap;
+#v2case{position:absolute;z-index:12;left:50%;bottom:118px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;white-space:nowrap;
   background:var(--gl1,rgba(16,36,58,.6));-webkit-backdrop-filter:var(--glf,blur(18px));backdrop-filter:var(--glf,blur(18px));border:1px solid var(--gle,rgba(170,225,255,.26));color:var(--v2t);font:500 12px "IBM Plex Sans",sans-serif}
 #v2case b{margin-right:6px;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v2c)}
 #v2case button{padding:6px 10px;border:1px solid var(--v2c);background:rgba(56,225,255,.16);color:#fff;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 #v2case[hidden]{display:none}
+#v2lvl{display:none}
 @media (max-width:899px),(max-aspect-ratio:1/1){
-  #v2nav .nvcs{display:grid;grid-column:1;width:36px}#v2nav .nvcs span{display:none}
-  #v2nav .nvl{grid-column:1}#v2nav .nvl button{width:36px;height:28px;justify-content:center;padding:0;font-size:8.5px;letter-spacing:.04em}
-  #v2nav .nvl i{display:none}#v2nav .nvl span{font-size:0}#v2nav .nvl span::after{content:attr(data-s);font-size:8.5px}
-  #v2case{top:62px;max-width:calc(100vw - 24px);font-size:11px;gap:8px}#v2case span{overflow:hidden;text-overflow:ellipsis}
+  #v2nav .nvl,#v2nav .nvcs{display:none}
+  #v2lvl{display:flex;position:absolute;z-index:8;top:8px;left:8px;gap:3px}#v2lvl[hidden]{display:none}
+  #v2lvl button{height:28px;display:flex;align-items:center;gap:5px;padding:0 8px;border:1px solid var(--gle,rgba(170,225,255,.26));background:var(--glbt,rgba(12,28,46,.6));
+    -webkit-backdrop-filter:var(--glf,blur(14px));backdrop-filter:var(--glf,blur(14px));color:var(--v2t);font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+  #v2lvl button[aria-pressed="true"]{border-color:var(--v2c);background:rgba(56,225,255,.24);color:#fff}#v2lvl button.off{opacity:.36}
+  #v2lvl svg{width:10px;height:10px;fill:currentColor}#v2lvl .lvcs{margin-left:4px;color:#fff;border-color:rgba(56,225,255,.55)}
+  #v2case{top:8px;left:8px;right:52px;bottom:auto;transform:none;font-size:11px;gap:8px;padding:5px 5px 5px 10px}#v2case span{overflow:hidden;text-overflow:ellipsis}
+  body.live #livenote:not(.err){display:none}
 }
 /* quiet map: a place's dot can be tapped in Real to show its tag (a bigger, invisible hit area round the dot) */
 .lk2:not(.xr) .mk.on:not(.e) .rt{pointer-events:auto;cursor:pointer}
@@ -2683,7 +2688,7 @@ function caseTour(){
 function caseEnd(){
   if(!CASE.on)return;CASE.on=false;stopTour();LIVE.on=CASE.live;
   if(LIVE.on&&!LIVE.map)liveLoad();
-  jump(Math.min(cur,LTOP));   // straight back to the map at the nearest map level
+  jump(Math.min(cur,LTOP));buf.hidden=true;   // straight back to the map at the nearest map level
   caseUI();dirty=true;
 }
 function caseUI(){
@@ -10672,7 +10677,11 @@ function v2NavInit(){
   h.hidden=true;h.setAttribute('role','note');app.append(h);
   // while the case study plays: what it is, and the way back to the map
   const cs=v2el('div','v2case','',`<span><b>Case study</b> Creek Waters 2 · home 4503 · the film</span><button type="button" data-nv="case">Back to the map</button>`);
-  cs.hidden=true;cs.setAttribute('role','status');app.append(cs);
+  cs.hidden=true;cs.setAttribute('role','status');stage.append(cs);
+  // phone: the level scale and the case study sit on the map's top edge (the tool bar keeps the camera tools)
+  const lv=v2el('div','v2lvl','',[[0,'City'],[1,'District'],[2,'Project']].map(([j,t])=>`<button type="button" data-nvl="${j}" aria-label="${t}">${t}</button>`).join('')+
+    `<button type="button" data-nv="case" class="lvcs" aria-label="Case study tour: the film down to home 4503"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Case</button>`);
+  lv.setAttribute('role','group');lv.setAttribute('aria-label','Level');stage.append(lv);
   const mr=v2el('div','v2mr');mr.hidden=true;mr.setAttribute('aria-live','polite');mr.append(measR);app.append(mr);   // the measure readout, out of the old layers panel
 }
 const v2NavMode=()=>GV&&GV.ph?'gravity':bnOn()?'bones':XR.want?'xray':'real';   // Gravity's tools until the camera is back down
@@ -10715,7 +10724,8 @@ function v2Nav(C){
   const mp=mapNav(),mz=mp?LIVE.map.getZoom():0,m2=mp&&LIVE.map.getPitch()<20;
   const fo=v2Focused(),key=[m,lv,j,!!XF.C,XF.tool,!!XF.spin,two,!!S.meas.on,fo,gin,gout,g0.ph,mp,mp&&LIVE.off,mp&&Math.round(mz*2),m2,LIVE.spin,CASE.on,cur].join('|');if(V2.nvk===key)return;V2.nvk=key;
   nv.dataset.mode=mp?'map':m;
-  for(const b of nv.querySelectorAll('[data-nvl]')){const k=+b.dataset.nvl;b.setAttribute('aria-pressed',String(!CASE.on&&k===Math.min(j,LTOP)&&j<=LTOP));b.classList.toggle('off',gv)}
+  for(const b of document.querySelectorAll('[data-nvl]')){const k=+b.dataset.nvl;b.setAttribute('aria-pressed',String(!CASE.on&&k===Math.min(j,LTOP)&&j<=LTOP));b.classList.toggle('off',gv)}
+  {const lv=$('#v2lvl');if(lv)lv.hidden=gv||CASE.on}
   if(mp){   // the live map: every camera tool works (drag moves, right-drag or two fingers turn and tilt; Hand and Rotate stay with X-ray and Bones)
     for(const bt of nv.querySelectorAll('[data-nv]')){const k=bt.dataset.nv;
       bt.classList.toggle('nvx',k==='hand'||k==='rot');
