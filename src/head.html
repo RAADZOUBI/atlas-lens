@@ -1915,8 +1915,8 @@ body.gvm #geo,body.gvm #marks,body.gvm #v2co,body.gvm #flwave,body.gvm #radar,bo
 
 /* ---------- map first in liquid glass (Raed, 10 Dec: "bigger screen, slide bar for the data, better navigation tools,
    transparent glass liquid style"; chose a bottom sheet on the phone, and all three screens). body.lq (off with ?classic) ---------- */
-body.lk2.lq{--gl1:rgba(34,48,66,.30);--gl2:rgba(10,18,30,.24);--glf:blur(22px) saturate(185%) brightness(.74);--gle:rgba(255,255,255,.2);
-  --glh:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.035),0 14px 40px rgba(0,0,0,.30);--glbt:rgba(255,255,255,.07);
+body.lk2.lq{--gl1:rgba(30,44,62,.36);--gl2:rgba(8,16,28,.3);--glf:blur(22px) saturate(180%) brightness(.66);--gle:rgba(255,255,255,.2);--v2n:#9fb4c7;
+  --glh:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.035),0 14px 40px rgba(0,0,0,.30);--glbt:rgba(14,24,38,.34);
   --lqs:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.035) 40%,rgba(255,255,255,0) 62%)}
 /* glass without the corner ticks: rounded, a light sheen at the top edge */
 .lk2.lq .v2c,.lk2.lq .v2k,.lk2.lq #depth .trow,.lk2.lq #radar,.lq #v2nav,.lq #v2nvh,.lq #v2mr,.lk2.lq #flwave{
@@ -1973,6 +1973,7 @@ body.lk2.lq{--gl1:rgba(34,48,66,.30);--gl2:rgba(10,18,30,.24);--glf:blur(22px) s
   .lk2.lq #v2kp{order:-1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -8px;padding:0 8px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
   .lk2.lq #v2kp::-webkit-scrollbar{display:none}
   .lk2.lq #v2kp>*{flex:0 0 62%;min-width:0;scroll-snap-align:start;scroll-margin-left:8px}
+  @media (min-width:600px){.lk2.lq #v2kp>*{flex-basis:calc(33.3% - 6px)}}   /* an iPad upright: three numbers in view */
   /* inside the sheet the cards need no blur of their own (the sheet blurs the map once) */
   .lk2.lq #app .v2c,.lk2.lq #app .v2k,.lk2.lq #radar{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border-color:rgba(255,255,255,.12)}
   .lk2.lq #v2st>div{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);border-radius:14px}
