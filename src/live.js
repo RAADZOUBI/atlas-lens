@@ -529,7 +529,7 @@ function liveMake(){
                 ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['case',['boolean',['feature-state','hide'],false],0,['get','height']],'fill-extrusion-base':['case',['boolean',['feature-state','hide'],false],0,['get','min_height']],'fill-extrusion-opacity':1,
               'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
-          liveShade(map);lmStyle(LM.m);
+          liveShade(map);lmStyle(LMD.m);
         }
         const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
         try{liveTowers(map)}catch(e){fail('towers',e)}
