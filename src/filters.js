@@ -185,14 +185,14 @@ function flFocusList(){
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
       const fp=P.use==='flipper',n6=flWin();
-      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#C4B5FD',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
+      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#a78bfa',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
         h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · sand tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
       const sh=P.blue?{dx:19,dy:-19,hb:[-19,19,26]}:{};
-      return {at:v2FestP,...sh,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
+      return {at:v2FestP,...sh,col:'#22d3ee',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
     const SF=(isPhone()?FLSTP:FLST).fx,o=Math.round(SF.R*.74);   // not S: that is the lens's state, read above for the metro
@@ -207,12 +207,12 @@ const FLX={
   gx1:()=>gdxStory('gx1'),gx2:()=>gdxStory('gx2'),gx3:()=>gdxStory('gx3'),
   hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#60a5fa',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
     h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
-  ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
+  ap:()=>({at:()=>PI.dxb.p,col:'#22d3ee',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
     h:'DXB airport, by car',v:'10–18 min',s2:`${fmD(PI.dxb.d)} away · Emaar, Bayut, Engel & Völkers`}),
-  dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
+  dt:()=>({at:()=>PI.burj.p,col:'#22d3ee',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
     h:'Downtown, by car',v:'15–20 min',s2:`Burj Khalifa ${fmD(PI.burj.d)} away · published drive times`}),
   sn:()=>{const me=v2Units().find(u=>u.no==='03'),lv=me.h21>=4?'high':me.h21>=3?'medium':'enough';
-    return {at:()=>PI.unit.p,col:'#FDE047',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
+    return {at:()=>PI.unit.p,col:'#facc15',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
       h:'Sun on the glass',v:`${me.h21.toFixed(1)} h`,s2:`21 March · a summer afternoon ${me.E.toFixed(1)} kWh/m²`}},
   vw:()=>({at:()=>PI.burj.p,col:'#f5c96b',t:'In the view · Burj Khalifa',s:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} · from level 45`,m:'p:burj',skip:'burj',
     h:'In the view',v:'Burj Khalifa',s2:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} from level 45`}),

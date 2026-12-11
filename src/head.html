@@ -2064,16 +2064,16 @@ body.lk2.v3 #v3dock{display:block;position:absolute;z-index:8;left:16px;right:16
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);pointer-events:none}
 body.lk2.v3 #v2kp{top:auto;bottom:32px;left:32px;transform:none;width:712px;grid-template-columns:repeat(4,172px);gap:8px}
 body.lk2.v3 #v2kp .v2k{background:var(--raised)!important;border:1px solid var(--glass-line);border-radius:12px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:12px}
-body.lk2.v3 #v2kp .v2k>p{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);padding-right:12px}
+body.lk2.v3 #v2kp .v2k>p{font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3);padding-right:12px}
 body.lk2.v3 #v2kp .v2k>b{font:600 24px/28px var(--font-sans);letter-spacing:-.01em;color:var(--ink);text-shadow:none}
-body.lk2.v3 #v2kp .v2k>span{font:400 11px/14px var(--font-mono);letter-spacing:.02em;color:var(--ink-3)}
+body.lk2.v3 #v2kp .v2k>span{font:400 11px/14px var(--font-mono);letter-spacing:0;color:var(--ink-3)}
 body.lk2.v3 #depth{left:768px;right:32px;bottom:32px;height:104px;display:flex;flex-direction:column;justify-content:center;background:none;border:0;box-shadow:none}
 body.lk2.v3 #depth>*{width:100%}
 body.lk2.v3 #depth .trow{background:none!important;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* the story on the map: numbered discs in the lens colour, tags in glass (the design system's StoryMarker) */
 body.lk2.v3 .v2cb{width:28px;height:28px;background:var(--v3lc,#fb923c);color:#0b1017;font:700 14px/1 var(--font-sans);box-shadow:0 0 0 5px color-mix(in srgb,var(--v3lc,#fb923c) 30%,transparent)}
 body.lk2.v3 .v2cl.gold .v2cb{background:var(--lens-home);box-shadow:0 0 0 5px rgba(96,165,250,.3)}
-body.lk2.v3 .v2cl.cc .v2cb{background:var(--cc);box-shadow:0 0 0 5px color-mix(in srgb,var(--cc) 30%,transparent)}
+body.lk2.v3 .v2cl.cc .v2cb{background:var(--v3lc,var(--cc));box-shadow:0 0 0 5px color-mix(in srgb,var(--v3lc,var(--cc)) 30%,transparent)}
 body.lk2.v3 .v2cl.fl .v2cb{width:22px;height:22px;font-size:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc,#fb923c) 30%,transparent)}
 body.lk2.v3 .v2cx,body.lk2.v3 .v2cl.cc .v2cx{background:var(--glass)!important;border:1px solid var(--glass-line)!important;border-radius:12px;padding:6px 12px 7px 10px;box-shadow:var(--shadow-tag)}
 body.lk2.v3 .v2cx b,body.lk2.v3 .v2cl.cc .v2cx b{font:600 14px/18px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
@@ -2124,9 +2124,11 @@ body.lk2.v3 #v3ans .v3st b,body.lk2.v3 #v3ans .v3st small{white-space:nowrap;ove
 }
 /* the phone (and iPad upright): the answer card leads the sheet, under the place; lens chips as the design system draws them */
 @media (max-width:999px),(max-aspect-ratio:1/1){
-  body.lk2.lq #v3ans{display:block;order:1;grid-column:1/-1;margin:2px 0 4px;padding:16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);--lc:#fb923c}
+  body.lk2.lq #v3ans{display:block;order:-2;grid-column:1/-1;margin:2px 0 4px;padding:16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);--lc:#fb923c}
   body.lk2.lq #v3ans .v3a{font-size:26px;line-height:32px}
   body.lk2.lq #v3ans .v3st b{font-size:14px}
+  body.lk2.lq #v3ans .v3rl,body.lk2.lq #v3ans .v3sh,body.lk2.lq #v3ans .v3st{display:none}   /* the story follows in the sheet (#v2st) */
+  body.lk2.lq{--peek:236px}
 }
 body.lk2.lq #v2lens button{font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:7px}
 body.lk2.lq #v2lens button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lc);flex:none}
