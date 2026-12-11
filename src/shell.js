@@ -83,7 +83,7 @@ function v2Init(){
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
   if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
-  if(typeof v3Init==='function')try{v3Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3Init '+String(e).slice(0,160))}
+  setTimeout(()=>{try{v3Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3Init '+String(e).slice(0,160))}});   // after every file has run (v3.js is the last)
   if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:{v:f(E.atlas.v),v0:f(E.atlas.v0),conf:E.atlas.conf,n:E.atlas.n,N:E.atlas.N},asset:eo(E.sc.asset),life:eo(E.sc.life),pulse:eo(E.sc.pulse),alpha:eo(E.sc.alpha),gravity:eo(E.gravity)},
     grav:engGravity().map(x=>[x.n,f(x.g.v0),x.g.conf,x.rk]),
