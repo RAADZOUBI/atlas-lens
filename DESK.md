@@ -104,6 +104,25 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
 - Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
   against what happened, as the registry fills).
 
+## Engine v4 preview (11 Dec 2026, from the engine chat; `desk` branch only)
+
+Raed, 11 Dec: "Yes" to putting v4 on the Desk's test branch to see it before anything goes live. v3 and its Atlas Outlook
+trial stay live; nothing of v4 goes to `main` without his go.
+
+- A sixth part of the nav, **Engine v4** (`?desk=v4`), after Engine. It reads `engine-v4.json` (in the manifest, checked by
+  size and checksum like every engine file, and its `data_as_of` must equal the manifest's). The engine writes it with
+  `python3 -m atlas_engine.v4.publish4 <lens>/data/engine` (atlas-engine `atlas_engine/v4/publish4.py`), which also adds
+  its manifest entry and leaves the other entries as they were.
+- The page: the six answer cards (Return, Value, Liquidity, Risk, Unit types, Rating) with each test's status, proof and
+  limit as the file writes them; v4 against v3 year by year (the higher of the two in each pair is lit); every project v4
+  scored (All / Ready / Off-plan, search, sort by Return score, Rating, Value below fair first, Liquidity, Net yield or
+  Name, a Late handover switch). A row opens the card: Rating (and the cap), Return, Value, Liquidity, Risk facts,
+  the unit types table and v3 today for comparison.
+- The Desk writes fractions as percentages and AED/m² as AED/ft² (m² as ft² for sizes); everything else is as written.
+- Code: `src/desk-v4.js` (`dk4…`, CSS `DK4CSS`), listed before `desk.js` in `build.py`; hook lines in `desk.js` (the view,
+  the side card, clicks, retry, search and sort events, CSS). The `?desk=` check now accepts digits (`v4`).
+- Test: `tools/test/tdesk4.js` (16 checks against the file itself, desktop and phone; a changed file is refused).
+
 ## What is built (steps 1 to 3, 9 Dec 2026)
 
 **The shell.** Top bar (Atlas Desk plate, the four parts, the engine plate, `Lens ▸` to go back). HQ and Integration Market
