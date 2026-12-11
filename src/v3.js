@@ -55,7 +55,7 @@ function v3Fill(){
   const html=`<div class="v3eb"><i aria-hidden="true"></i>${esc(nm)} · ${V3G[g]||esc(g)} · ${esc(V2LQ[k][1])}</div><h1 class="v3a">${A.a}</h1>${A.s?`<p class="v3s">${A.s}</p>`:''}`+
     (P.length?`<div class="v3rl"></div><div class="v3sh"><span>The story · ${P.length} point${P.length>1?'s':''}</span></div><ol class="v3st">${P.slice(0,3).map((p,i)=>
       `<li><button type="button" class="ck"${i===0?' aria-current="true"':''} ${v2a(p.m)}><span class="v3n" aria-hidden="true">${i+1}</span><span><b>${p.t}</b><small>${p.s}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ol>`:'');
-  a.style.setProperty('--lc',V2LQ[k][0]);
+  a.style.setProperty('--lc',V2LQ[k][0]);document.body.style.setProperty('--v3lc',V2LQ[k][0]);
   if(a._h!==html){a._h=html;a.innerHTML=html}
   v3Lay();
 }
