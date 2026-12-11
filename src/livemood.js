@@ -86,8 +86,8 @@ function lxBuild(D){
   if(!m.getSource('lx-traffic'))m.addSource('lx-traffic',{type:'vector',url:'mapbox://mapbox.mapbox-traffic-v1'});
   const V={visibility:'none'},E={'line-emissive-strength':1};
   // the data grid: one hexagon a cell (220 m to the corner), its height and colour the metric (quality of life by default)
-  m.addLayer({id:'lx-grid',type:'fill-extrusion',source:'lx-grid',layout:V,paint:{'fill-extrusion-base':0,'fill-extrusion-height':['*',['get','v'],140],
-    'fill-extrusion-color':['interpolate',['linear'],['get','v'],0,'#0b3b2c',.5,'#17a06f',1,'#7cf2c2'],'fill-extrusion-opacity':.55,'fill-extrusion-emissive-strength':.9,
+  m.addLayer({id:'lx-grid',type:'fill-extrusion',source:'lx-grid',layout:V,paint:{'fill-extrusion-base':0,'fill-extrusion-height':['*',['get','v'],90],
+    'fill-extrusion-color':['interpolate',['linear'],['get','v'],0,'#0b3b2c',.5,'#17a06f',1,'#7cf2c2'],'fill-extrusion-opacity':.42,'fill-extrusion-emissive-strength':.9,
     'fill-extrusion-vertical-gradient':false,'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':0}});
   m.addLayer({id:'lx-road',type:'line',source:'lx-rd',layout:{...V,'line-cap':'round'},paint:{...E,'line-color':'#3b6bd8','line-opacity':.42,
     'line-width':['interpolate',['exponential',1.6],['zoom'],11,['match',['get','c'],0,1.6,1,1.3,2,1,.5],16,['match',['get','c'],0,9,1,7,2,5,3,4,2.5]]}});
