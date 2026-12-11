@@ -3,6 +3,15 @@
 Read this first in a new chat. It says what is built, how to work on it, and where we stopped.
 Last updated: 4 Dec 2026.
 
+## Layout v2 from the design system (branch `layers`, 11 Dec 2026) — NOT live
+Raed approved rebuilding the Lens from the design system: https://claude.ai/artifact/PsuNJ4eyc57ojVZNuUarTn (tokens, lenses, moods, 39 layers, 13 switches, guidelines). The layout design it came from: https://claude.ai/artifact/EtZYr8s4kQEFoSxztPhfqN. Step 1 is on `layers`; main is untouched (ask Raed before pushing to main).
+- **Tokens** in `head.html` between `/* ===== Atlas Lens design system: tokens` and `end of the design system tokens` — generated from the system's `tokens.json` (regenerate, don't hand-edit). `body[data-theme]` follows the mood (set in `lmStyle`). In the app, Bones changes only the map tokens: its light glass waits until every panel takes its colours from tokens. The old `--glass` is now `--glass-old`.
+- **Lens colours** (`V2LQ`): Value #fb923c, Access #22d3ee, Living #34d399, Light & Air #facc15, Growth #a78bfa, Home #60a5fa. The old Home gold (#f5b83d, #f2bd55) is Home blue everywhere: 4503 is always Home blue.
+- **Real at dusk by default** (`lightPreset()` → dusk; `?light=day` keeps day). Base map colours per mood: `LMCOL` / `lmCols()` in livemood.js (the system's map tokens); city buildings `LMBLD.dusk`; our island's lights ×0.5 and environment ×0.45 at dusk (`l3Light`); `mlight` (lighter glass tint) only for Real by day and Bones. Not testable in the sandbox (the keyless test map is satellite): check on the live site.
+- **Layout** (`src/v3.js`, CSS block `the layout, version 2` in head.html; `body.v3`, desktop and iPad landscape ≥ 1000 px wide; `?v2` keeps the old layout): one header row (brand · place · search · mood · For · All data · Layers · clock), lens tabs under it, the **answer card** (`#v3ans`: eyebrow, one sentence with its number from `v3Answer()`, a supporting line, the story's three points from `v2CoList`), the area column (`#v2L`) under it or, when the screen is short, behind the key "On the map and more" (`#v3more`, opens beside the answer), the **inspector** (`#v2R`) folded until a tower or 4503 is picked (`islSelect` / `mapTwSel` wrapped; ✕, Esc and the 4503 tab), the map tools top right, the minimap under them, one **dock** (`#v3dock`) with the four numbers (`#v2kp`) and the years (`#depth`). Story discs take the lens colour (`--v3lc`); tags are glass with sans names.
+- **Phone**: the answer card leads the sheet (under the place), peek 236 px; lens chips in the system's style.
+- **Still to do**: the time chart (price line, supply columns) in the dock; the heat field and yield rings for Value; the "On the map" chips row; Bones' light glass; the phone story markers' colour; restyling the inner cards (they still use the old mono look).
+
 ## Where things live
 
 | What | Where |
