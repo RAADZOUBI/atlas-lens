@@ -8,10 +8,18 @@
 const LMD={m:'real',lx:0,lxk:'',tw:null,back:null,wm:new Map()};
 const lmLive=()=>!!(LIVE.act&&LIVE.map);
 // the base map per mood (Mapbox Standard's config; the satellite style takes only the light)
+// the base map's colours per mood: the design system's map tokens (map-land, map-water, map-green, map-road, map-motorway, map-trunk);
+// Real by day (?light=day) keeps the sand and blue it had
+const LMCOL={dusk:['#1b2431','#0d2c42','#1c3328','#2c3747','#4a4330','#36404f'],day:['#ebe4d6','#6fb5d6','#b3c792','#f6f1e7','#f0d9ae','#f3e3c4'],
+  xray:['#111a26','#0a2033','#12261d','#1f2a3a','#2e3a52','#263347'],bones:['#ecebe7','#dfe5ea','#e3e8df','#ffffff','#f4f3f0','#f7f6f3'],
+  gravity:['#0b1220','#06101c','#0b1a14','#141d2b','#1a2436','#162030']};
+function lmCols(m){const c=LMCOL[m==='real'?(typeof darkLight==='function'&&darkLight()?'dusk':'day'):m]||LMCOL.dusk;
+  return {colorLand:c[0],colorWater:c[1],colorGreenspace:c[2],colorRoads:c[3],colorMotorways:c[4],colorTrunks:c[5]}}
 const LMCFG={real:{lightPreset:'day',theme:'default'},bones:{lightPreset:'day',theme:'monochrome'},xray:{lightPreset:'night',theme:'monochrome'},gravity:{lightPreset:'night',theme:'monochrome'}};
 // the city's own buildings (our 'bld' layer) per mood
 const LMBLD={
   real:{c:['interpolate',['linear'],['get','height'],0,'#dcd6cc',80,'#e6e1d8',250,'#f0ece5'],e:0},
+  dusk:{c:['interpolate',['linear'],['get','height'],0,'#25303d',120,'#2c3846',300,'#34424f'],e:.08},   // bld-low, bld-mid, bld-high
   bones:{c:['interpolate',['linear'],['get','height'],0,'#ecebe7',120,'#f4f3f0',300,'#fafaf8'],e:.05},
   xray:{c:['interpolate',['linear'],['get','height'],0,'#1c2a3e',120,'#24364f',300,'#2e4562'],e:.35},
   gravity:{c:'#1c2a3e',e:.2}};
@@ -26,12 +34,14 @@ function lmSet(m){
 function lmStyle(m){
   LMD.m=m;const map=LIVE.map;
   document.body.classList.toggle('lm-xray',m==='xray');document.body.classList.toggle('lm-bones',m==='bones');
-  const C=LMCFG[m]||LMCFG.real,th=LQ.get('theme');document.body.classList.toggle('mlight',MAPSTD&&(m==='real'||m==='bones'));
+  const C=LMCFG[m]||LMCFG.real,th=LQ.get('theme');document.body.classList.toggle('mlight',MAPSTD&&((m==='real'&&!darkLight())||m==='bones'));
   try{map.setConfigProperty('basemap','lightPreset',m==='real'?lightPreset():C.lightPreset)}catch(e){}   // Real: the light asked for (?light=)
   if(MAPSTD)try{map.setConfigProperty('basemap','theme',m==='real'&&['faded','monochrome'].includes(th)?th:C.theme)}catch(e){}
-  const B=LMBLD[m]||LMBLD.real;
+  if(MAPSTD)for(const [k,v] of Object.entries(lmCols(m)))try{map.setConfigProperty('basemap',k,v)}catch(e){}
+  document.body.dataset.theme=m;   // the design system's theme follows the mood
+  const B=(m==='real'&&darkLight()?LMBLD.dusk:LMBLD[m])||LMBLD.real;
   if(map.getLayer('bld'))try{
-    map.setPaintProperty('bld','fill-extrusion-color',['case',['boolean',['feature-state','select'],false],'#f2bd55',B.c]);
+    map.setPaintProperty('bld','fill-extrusion-color',['case',['boolean',['feature-state','select'],false],'#60a5fa',B.c]);
     map.setPaintProperty('bld','fill-extrusion-emissive-strength',B.e);
   }catch(e){}
   l3Light(m);ISL.tk='';if(ISL.st===2)islTint();lmWhite(m==='bones');
@@ -42,7 +52,8 @@ function lmStyle(m){
 function l3Light(m){
   if(!L3.ready)return;const S3=L3.scene;
   if(!L3.lt){L3.lt=[];S3.traverse(o=>{if(o.isLight)L3.lt.push([o,o.intensity])});L3.ei=S3.environmentIntensity}
-  const k=m==='xray'?.28:m==='bones'?1.12:1;for(const [o,i] of L3.lt)o.intensity=i*k;S3.environmentIntensity=(L3.ei||.7)*(m==='xray'?.35:1);
+  // Real at dusk: the island lit for dusk too, so it does not look cut out of a day scene
+  const dk=m==='real'&&darkLight(),k=m==='xray'?.28:m==='bones'?1.12:dk?.5:1;for(const [o,i] of L3.lt)o.intensity=i*k;S3.environmentIntensity=(L3.ei||.7)*(m==='xray'?.35:dk?.45:1);
 }
 // Bones: every mesh of our scene (the towers, their works and sites, the island) in white clay; the layers still tint the island
 const LMW='#f2f1ec';

@@ -8,8 +8,8 @@ const V2={menu:'',j:-1,off:false,box:[],skip:new Set(),fold:new Set((()=>{try{co
 const V2LENS=[['value','Value'],['access','Access'],['living','Living'],['light','Light & air'],['growth','Growth'],['home','Home']];
 // the six lenses (Raed, 4 Dec: "build them all"; the plan: each lens sets the layers, the map's three points, the key and the cards;
 // the buyer's answers choose what comes first): the lens colour and its question
-const V2LQ={value:['#FB923C','What is it worth?'],access:['#6f9cf0','How do I get around?'],living:['#22c58b','What is daily life like here?'],
-  light:['#FDE047','How much sun, view and air?'],growth:['#8B5CF6','Where is the area going?'],home:['#f5b83d','Is 4503 right for this buyer?']};
+const V2LQ={value:['#fb923c','What is it worth?'],access:['#22d3ee','How do I get around?'],living:['#34d399','What is daily life like here?'],
+  light:['#facc15','How much sun, view and air?'],growth:['#a78bfa','Where is the area going?'],home:['#60a5fa','Is 4503 right for this buyer?']};   // the design system's lens colours (lens-*)
 // the layers each lens turns on, everything else off: the photo's marks, X-ray's and Bones' own (the Layers drawer still changes any of them)
 // the old G labels and flows (gravGeo) are in no lens: Gravity is its own view (gdx.js), opened from Growth (UX review, 5 Dec)
 const V2LL={
@@ -83,6 +83,7 @@ function v2Init(){
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
   if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
+  if(typeof v3Init==='function')try{v3Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3Init '+String(e).slice(0,160))}
   if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:{v:f(E.atlas.v),v0:f(E.atlas.v0),conf:E.atlas.conf,n:E.atlas.n,N:E.atlas.N},asset:eo(E.sc.asset),life:eo(E.sc.life),pulse:eo(E.sc.pulse),alpha:eo(E.sc.alpha),gravity:eo(E.gravity)},
     grav:engGravity().map(x=>[x.n,f(x.g.v0),x.g.conf,x.rk]),
@@ -640,8 +641,8 @@ MET.v2match={t:'Buyer match · 4503',g:'ctx',v:()=>{const M=v2Match();return M?`
 function v2Home(){
   const p=S.t>=HANDOVER?100:cw2Prog(S.t),r=35,cf=2*Math.PI*r,ab=BN.above&&BN.above.length?` · ${BN.above.length} towers above`:'';
   const row=(m,a,b)=>`<div class="ck" ${v2a(m)}>${a}${b?`<small>${b}</small>`:''}</div>`;
-  return v2c('Home 4503 · Creek Waters 2',`<div class="v2home"><div class="v2ring ck" ${v2a('cw2Prog','Construction progress')}><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(245,184,61,.18)" stroke-width="6"/>`+
-    `<circle id="v2hr" cx="42" cy="42" r="${r}" fill="none" stroke="#f5b83d" stroke-width="6" stroke-dasharray="${(p/100*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="27" fill="none" stroke="rgba(245,184,61,.25)" stroke-width="1" stroke-dasharray="2 3"/></svg>`+
+  return v2c('Home 4503 · Creek Waters 2',`<div class="v2home"><div class="v2ring ck" ${v2a('cw2Prog','Construction progress')}><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(96,165,250,.18)" stroke-width="6"/>`+
+    `<circle id="v2hr" cx="42" cy="42" r="${r}" fill="none" stroke="#60a5fa" stroke-width="6" stroke-dasharray="${(p/100*cf).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="27" fill="none" stroke="rgba(96,165,250,.25)" stroke-width="1" stroke-dasharray="2 3"/></svg>`+
     `<div><b data-tv="cw2Prog">${TV.cw2Prog(S.t)}</b><span>BUILT</span></div></div><div class="v2rows">${row('h45Home','3 bed · 1,552 ft² · west corner')}${row('h45Pos',`Level 45 · ${H45Y} m${ab}`)}${row('cw2Time','Handover Dec 2027',`<span data-tv="hand">${TV.hand(S.t)}</span>`)}${row('cw2Prog','DLD 82% · 31 Jul 2026','Emaar 95% · Sep 2026')}</div></div>`+
     `<div class="v2ask ck" ${v2a('cw2Ask')}><span>2 BR asking in the tower</span><b>AED 2,432–2,802<small>/ft²</small></b></div>`,'gold',`${TV.cw2Prog(S.t)} built · handover ${TV.hand(S.t)}`);
 }
@@ -920,7 +921,7 @@ function v2PjPlan(x,W,H,s){
   const sc=Math.min(W/52,H/30),ox=W/2,oy=H/2;x.lineWidth=1;
   x.fillStyle='rgba(56,225,255,.06)';x.fillRect(ox-24*sc,oy-13*sc,48*sc,26*sc);
   for(const u of TWU){const [a,b,c,d]=u.r,on=s.u.includes(u.no),me=u.no==='03';
-    x.fillStyle=on?(me?'rgba(245,184,61,.85)':'rgba(56,225,255,.6)'):'rgba(160,190,210,.08)';x.strokeStyle=on?(me?'#f5b83d':'#9ff0ff'):'rgba(160,190,210,.35)';
+    x.fillStyle=on?(me?'rgba(96,165,250,.85)':'rgba(56,225,255,.6)'):'rgba(160,190,210,.08)';x.strokeStyle=on?(me?'#60a5fa':'#9ff0ff'):'rgba(160,190,210,.35)';
     x.fillRect(ox+a*sc,oy+c*sc,(b-a)*sc,(d-c)*sc);x.strokeRect(ox+a*sc+.5,oy+c*sc+.5,(b-a)*sc-1,(d-c)*sc-1)}
   x.fillStyle='rgba(4,12,22,.9)';x.fillRect(ox-9*sc,oy-4*sc,18*sc,8*sc);
   if(s.t){x.fillStyle='#c7d6e2';x.font='600 9px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(s.t.toUpperCase(),ox,oy+3)}

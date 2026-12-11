@@ -40,7 +40,8 @@ const LQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return n
 const MAPSTD=LQ.get('map')!=='sat',MAPSAT=!MAPSTD;   // the full 3D city by default (Raed, 11 Dec 2026: "yes do the full 3d city"); ?map=sat: the satellite photo
 if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
-const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'day'};
+const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'dusk'};   // dusk by default: the city dark, the data light on it (design system v2)
+const darkLight=()=>['dusk','night'].includes(lightPreset());
 const BASEMAP=()=>{
   const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
     showAdminBoundaries:false,showPedestrianRoads:false};
@@ -49,8 +50,8 @@ const BASEMAP=()=>{
   // desert-sand land and a deeper creek, close to the 3D world's ground and water; facade detail has no Dubai tiles
   // the city's buildings are ours (the 'bld' layer: they take the moods' colours and step aside for the island); landmarks and trees are the map's
   return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:false,show3dLandmarks:true,
-    show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,colorLand:'#ebe4d6',colorWater:'#6fb5d6',
-    colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
+    show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,...lmCols('real'),
+    colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#60a5fa'};
 };
 
 // ---- Creek Waters 1 and 2 on the map: the 3D world's own tower models, at their build state on the time rail ----
@@ -525,7 +526,7 @@ function liveMake(){
           map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
           map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
             filter:['==',['get','extrude'],'true'],
-            paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#f2bd55',
+            paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#60a5fa',
                 ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['case',['boolean',['feature-state','hide'],false],0,['get','height']],'fill-extrusion-base':['case',['boolean',['feature-state','hide'],false],0,['get','min_height']],'fill-extrusion-opacity':1,
               'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});

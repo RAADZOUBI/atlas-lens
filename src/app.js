@@ -245,7 +245,10 @@ function measure(){
       LW={l:8,t,r:W-8,b:Math.max(t+140,Math.min(H-10,b))}}}
   else{
     const B=document.body.classList,lk=B.contains('lk2');
-    if(lk){ // layout edges, not the sliding transform, so a column that is folding counts as folded at once
+    if(lk&&B.contains('v3')){ // version 2: the map's window runs from the answer column to the tools (or the open inspector), above the dock
+      const cL=$('#v2L'),cR=$('#v2R'),nv=$('#v2nav'),dk=$('#v3dock');
+      LW={l:B.contains('v2fL')||!cL.offsetWidth?36:cL.offsetLeft+cL.offsetWidth+20,t:132,r:!B.contains('v2fR')&&cR.offsetWidth?cR.offsetLeft-20:nv&&nv.offsetWidth?nv.offsetLeft-16:W-36,b:(dk&&dk.offsetTop?dk.offsetTop:H-196)-12};
+    }else if(lk){ // layout edges, not the sliding transform, so a column that is folding counts as folded at once
       const cL=$('#v2L'),cR=$('#v2R'),kp=$('#v2kp'); // the film starts under the four numbers (two-line labels on an iPad)
       LW={l:B.contains('v2fL')||!cL.offsetWidth?36:cL.offsetLeft+cL.offsetWidth+20,t:Math.max(178,kp&&kp.offsetHeight?kp.offsetTop+kp.offsetHeight+10:0),r:B.contains('v2fR')||!cR.offsetWidth?W-36:cR.offsetLeft-20,b:H-96};
     }else{
