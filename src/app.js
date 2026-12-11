@@ -676,6 +676,7 @@ function main(ts){
   if(LIVE.act)liveStep(performance.now());else if(flying)flightStep();
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
   lensFrame();
+  if(!LIVE.act&&(GV.lv||LMD.m!=='real'))lmReset();   // off the live map: its moods end
   if(XR.want||XR.P>0)xrFrame(ts);
   drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
@@ -1091,8 +1092,8 @@ const roadEl=$('#road');let roadFrom=null;
 function road(on){if(on===!roadEl.hidden)return;roadEl.hidden=!on;if(on){roadFrom=document.activeElement;stopTour();$('#roadX').focus()}else if(roadFrom&&roadFrom.focus)roadFrom.focus()}
 document.addEventListener('click',e=>{
   const T=e.target,c=s=>T.closest(s);let el;
-  if(c('#xrB')){if(bnOn())bnMood(false);else xrToggle();return}
-  if(c('#bnB')){if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
+  if(c('#xrB')){if(LIVE.act){lmSet(LMD.m==='xray'?'real':'xray');return}if(bnOn())bnMood(false);else xrToggle();return}
+  if(c('#bnB')){if(LIVE.act){lmSet(LMD.m==='bones'?'real':'bones');return}if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
   if(c('#roadB')||c('[data-act="road"]')){road(true);return}
   if(c('#roadX')||T===roadEl){road(false);return}
   if(el=c('[data-act]')){const a=el.dataset.act;if(a==='cardx')closeCard();else if(a==='recentre')liveRecentre();else if(a==='visit')liveVisit(el.dataset.id);else if(a==='sunnow'){S.sunMin=null;sunRefresh();renderIntel(shownL,false)}return}
@@ -1182,8 +1183,8 @@ addEventListener('keydown',e=>{
   else if(k==='i'){panel(document.body.classList.contains('nopanel'));return}
   else if(k==='Escape'){if(XF.C){xfBack(cur);return}if(!dcard.hidden)closeCard();else if(S.meas.on)measToggle(false);else qres.hidden=true;return}
   else if(k==='r'){measToggle();return}
-  else if(k==='x'){if(bnOn())bnMood(false);else xrToggle();return}
-  else if(k==='b'){if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
+  else if(k==='x'){if(LIVE.act){lmSet(LMD.m==='xray'?'real':'xray');return}if(bnOn())bnMood(false);else xrToggle();return}
+  else if(k==='b'){if(LIVE.act){lmSet(LMD.m==='bones'?'real':'bones');return}if(XR.want&&!BN.want)bnMood(true);else bnToggle();return}
   else if(k==='c'&&LIVE.act){liveRecentre();return}
   else if(k==='l'){liveSet(!LIVE.on);return}
   else if(k==='['){S.play=false;setT(S.t-1);return}
