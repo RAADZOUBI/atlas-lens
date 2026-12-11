@@ -2044,22 +2044,6 @@ body.lk2.v3 #v2lens button[aria-current]{background:color-mix(in srgb,var(--lc) 
 body.lk2.v3 #v3ans{display:block;position:absolute;z-index:9;top:128px;left:var(--v3e);width:var(--v3c);box-sizing:border-box;padding:22px;border-radius:18px;
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);color:var(--ink);transition:transform .28s ease,opacity .28s ease}
 body.lk2.v3.v2fL #v3ans{transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none}
-#v3ans .v3eb{display:flex;align-items:center;gap:8px;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--lc) 62%,#fff)}
-#v3ans .v3eb i{width:7px;height:7px;border-radius:50%;background:var(--lc)}
-#v3ans .v3a{margin:12px 0 0;font:600 34px/40px var(--font-sans);letter-spacing:-.015em;color:var(--ink)}
-#v3ans .v3a em{font-style:normal;color:color-mix(in srgb,var(--lc) 62%,#fff)}
-#v3ans .v3s{margin:12px 0 0;font:400 14px/21px var(--font-sans);color:var(--ink-2)}
-#v3ans .v3rl{height:1px;background:var(--glass-line);margin:18px 0 14px}
-#v3ans .v3sh{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-#v3ans .v3st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
-#v3ans .v3st button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 10px;gap:10px;align-items:center;padding:8px 10px;border:0;border-radius:12px;background:none;text-align:left;color:var(--ink);cursor:pointer}
-#v3ans .v3st button:hover{background:var(--raised-hover)}
-#v3ans .v3st button[aria-current]{background:color-mix(in srgb,var(--lc) 18%,transparent);box-shadow:inset 2px 0 0 var(--lc)}
-#v3ans .v3n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;border:1.5px solid var(--lc);font:700 14px var(--font-sans);color:color-mix(in srgb,var(--lc) 62%,#fff)}
-#v3ans .v3st button[aria-current] .v3n{background:var(--lc);border:0;color:#0b1017}
-#v3ans .v3st b{display:block;font:600 14px/20px var(--font-sans)}
-#v3ans .v3st small{display:block;font:400 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
-#v3ans .v3st i{font-style:normal;color:var(--ink-3)}
 /* the area column, under the answer (its top and height set by v3Lay) */
 body.lk2.v3 #v2L{left:var(--v3e);width:var(--v3c);top:420px;bottom:auto}
 body.lk2.v3 #v2R{right:var(--v3e);width:var(--v3i);top:76px;bottom:calc(var(--v3d) + 28px)}
@@ -2100,7 +2084,32 @@ body.lk2.v3 .mk .lb b{font:600 13px/1.3 var(--font-sans);letter-spacing:0;text-t
 body.lk2.v3 .mk .lb span{font:400 11px/1.3 var(--font-mono);color:var(--ink-3)}
 body.lk2.v3 #v2srch .srch svg{top:50%;transform:translateY(-50%)}
 body.lk2.v3 #v2R>:first-child{margin-right:44px}
+#v3more{display:none}
+body.lk2.v3.v3nol #v3more{display:flex;align-items:center;justify-content:space-between;position:absolute;z-index:9;left:var(--v3e);width:var(--v3c);height:44px;padding:0 16px;box-sizing:border-box;border-radius:14px;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);font:600 14px var(--font-sans);color:var(--ink);cursor:pointer;-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf)}
+body.lk2.v3.v3nol #v3more i{font-style:normal;color:var(--ink-3);transition:transform .2s}
+body.lk2.v3.v3Lo #v3more i{transform:rotate(180deg)}
+body.lk2.v3.v3nol:not(.v3Lo) #v2L{display:none}
+body.lk2.v3.v3nol.v3Lo #v2L{left:calc(var(--v3e) + var(--v3c) + 12px);z-index:12}
+body.lk2.v3 #v3ans .v3st b,body.lk2.v3 #v3ans .v3st small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* the answer card inside, on every screen */
+#v3ans .v3eb{display:flex;align-items:center;gap:8px;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--lc) 62%,#fff)}
+#v3ans .v3eb i{width:7px;height:7px;border-radius:50%;background:var(--lc)}
+#v3ans .v3a{margin:12px 0 0;font:600 34px/40px var(--font-sans);letter-spacing:-.015em;color:var(--ink)}
+#v3ans .v3a em{font-style:normal;color:color-mix(in srgb,var(--lc) 62%,#fff)}
+#v3ans .v3s{margin:12px 0 0;font:400 14px/21px var(--font-sans);color:var(--ink-2)}
+#v3ans .v3rl{height:1px;background:var(--glass-line);margin:18px 0 14px}
+#v3ans .v3sh{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+#v3ans .v3st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+#v3ans .v3st button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 10px;gap:10px;align-items:center;padding:8px 10px;border:0;border-radius:12px;background:none;text-align:left;color:var(--ink);cursor:pointer}
+#v3ans .v3st button:hover{background:var(--raised-hover)}
+#v3ans .v3st button[aria-current]{background:color-mix(in srgb,var(--lc) 18%,transparent);box-shadow:inset 2px 0 0 var(--lc)}
+#v3ans .v3n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;border:1.5px solid var(--lc);font:700 14px var(--font-sans);color:color-mix(in srgb,var(--lc) 62%,#fff)}
+#v3ans .v3st button[aria-current] .v3n{background:var(--lc);border:0;color:#0b1017}
+#v3ans .v3st b{display:block;font:600 14px/20px var(--font-sans)}
+#v3ans .v3st small{display:block;font:400 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
+#v3ans .v3st i{font-style:normal;color:var(--ink-3)}
 @media (min-width:1000px) and (max-width:1279px) and (min-aspect-ratio:1/1){
   body.lk2.v3{--v3c:300px;--v3i:320px;--v3e:16px}
   body.lk2.v3 #v3ans{padding:18px}
@@ -2109,7 +2118,19 @@ body.lk2.v3 #v2R>:first-child{margin-right:44px}
   body.lk2.v3 #depth{left:620px}
   body.lk2.v3 #v2moodp button{padding:0 9px}
   body.lk2.v3 #roadB{display:none}
+  body.lk2.v3 #live{display:none!important}
+  body.lk2.v3 #v3ans .v3a{font-size:30px;line-height:36px}
+  body.lk2.v3 #radar{right:calc(var(--fr) + 100px)}
 }
+/* the phone (and iPad upright): the answer card leads the sheet, under the place; lens chips as the design system draws them */
+@media (max-width:999px),(max-aspect-ratio:1/1){
+  body.lk2.lq #v3ans{display:block;order:1;grid-column:1/-1;margin:2px 0 4px;padding:16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);--lc:#fb923c}
+  body.lk2.lq #v3ans .v3a{font-size:26px;line-height:32px}
+  body.lk2.lq #v3ans .v3st b{font-size:14px}
+}
+body.lk2.lq #v2lens button{font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:7px}
+body.lk2.lq #v2lens button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lc);flex:none}
+body.lk2.lq #v2lens button[aria-current]{background:color-mix(in srgb,var(--lc) 22%,var(--glass))!important;color:var(--ink);box-shadow:inset 0 -2px 0 var(--lc)}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
@@ -14665,25 +14686,32 @@ try{dkInit()}catch(e){try{console.warn('Atlas Desk did not start',e)}catch(x){}}
 // then the story's three points), the inspector (the 4503 column) only once something is picked, the numbers and the years in one dock.
 const V3={on:false,j:-1};
 const V3G={city:'City',district:'District',project:'Project',tower:'Tower',floor:'Floor',home:'Home 4503',room:'Room'};
-const v3Ok=()=>!LQ.has('v2')&&!isPhone()&&innerWidth>=1000&&innerWidth>=innerHeight;
+const v3Desk=()=>!isPhone()&&innerWidth>=1000&&innerWidth>=innerHeight;
 function v3Init(){
-  if(V3.on||!v3Ok())return;V3.on=true;const B=document.body;B.classList.add('v3');
+  if(V3.on||LQ.has('v2')||!v2On())return;V3.on=true;const B=document.body;
+  // the answer card: on the phone it leads the sheet, under the place
+  const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');
+  const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
+  if(!v3Desk()){$('#v2t').after(a);v3Fill();return}
+  V3.desk=true;B.classList.add('v3');$('#v2L').before(a);
   // the header row: brand · place · search · … · mood · film or live · who it is for, layers, all data · the hour
   const cr=$('#crumbs'),pl=$('#v2pl'),sr=$('#v2srch'),md=$('#v2moodp'),wd=$('#world'),tl=$('#v2tools'),lv=$('#live');
   if(cr&&pl)cr.after(pl);if(sr)(pl||cr).after(sr);
   const sp=document.createElement('span');sp.className='v3sp';(sr||pl||cr).after(sp);
   if(lv){if(md)lv.before(md);if(wd)lv.before(wd);if(tl)lv.before(tl)}
-  // the answer card, and the dock behind the four numbers and the years
-  const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');$('#v2L').before(a);
+  // the dock behind the four numbers and the years
   const d=document.createElement('div');d.id='v3dock';d.setAttribute('aria-hidden','true');$('#v2kp').before(d);
+  // the area column: under the answer when there is room, else on a key at the answer's foot
+  const mo=document.createElement('button');mo.id='v3more';mo.type='button';mo.setAttribute('aria-controls','v2L');mo.setAttribute('aria-expanded','false');
+  mo.innerHTML='On the map and more <i aria-hidden="true">›</i>';mo.addEventListener('click',()=>{const o=!B.classList.contains('v3Lo');B.classList.toggle('v3Lo',o);mo.setAttribute('aria-expanded',o?'true':'false');v3Lay()});
+  a.after(mo);
   // the inspector closes back to the map: a close key on it; picking a tower or 4503 opens it
   const x=document.createElement('button');x.id='v3x';x.type='button';x.title='Close';x.setAttribute('aria-label','Close the inspector');x.textContent='✕';
   x.addEventListener('click',()=>v3Insp(false));$('#v2R').before(x);
   v2Col('R',true);
-  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.on&&id)v3Insp(true);return r};
-  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.on&&id)v3Insp(true);return r};
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&V3.on&&!B.classList.contains('v2fR'))v3Insp(false)});
-  const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
+  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
+  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.classList.contains('v2fR'))v3Insp(false)});
   if(window.ResizeObserver)new ResizeObserver(()=>v3Lay()).observe(a);
   addEventListener('resize',()=>v3Lay());
   v3Fill();
@@ -14720,11 +14748,14 @@ function v3Fill(){
   if(a._h!==html){a._h=html;a.innerHTML=html}
   v3Lay();
 }
-// the area column sits under the answer; both end above the dock
+// the area column sits under the answer and ends above the dock; with too little room it waits on a key (v3more) and opens beside the answer
 function v3Lay(){
-  if(!V3.on)return;const a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock');if(!a||!cL)return;
-  const t=a.offsetTop+a.offsetHeight+10,b=dk?dk.offsetTop-12:innerHeight-196;
-  cL.style.top=t+'px';cL.style.height=Math.max(60,b-t)+'px';cL.style.bottom='auto';
+  if(!V3.desk)return;const B=document.body,a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock'),mo=$('#v3more');if(!a||!cL)return;
+  const t=a.offsetTop+a.offsetHeight+10,b=dk?dk.offsetTop-12:innerHeight-196,room=b-t>=150;
+  B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
+  if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
+  if(mo)mo.style.top=t+'px';
+  cL.style.bottom='auto';try{measure()}catch(e){}
 }
 
 

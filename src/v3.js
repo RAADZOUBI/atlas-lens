@@ -4,25 +4,32 @@
 // then the story's three points), the inspector (the 4503 column) only once something is picked, the numbers and the years in one dock.
 const V3={on:false,j:-1};
 const V3G={city:'City',district:'District',project:'Project',tower:'Tower',floor:'Floor',home:'Home 4503',room:'Room'};
-const v3Ok=()=>!LQ.has('v2')&&!isPhone()&&innerWidth>=1000&&innerWidth>=innerHeight;
+const v3Desk=()=>!isPhone()&&innerWidth>=1000&&innerWidth>=innerHeight;
 function v3Init(){
-  if(V3.on||!v3Ok())return;V3.on=true;const B=document.body;B.classList.add('v3');
+  if(V3.on||LQ.has('v2')||!v2On())return;V3.on=true;const B=document.body;
+  // the answer card: on the phone it leads the sheet, under the place
+  const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');
+  const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
+  if(!v3Desk()){$('#v2t').after(a);v3Fill();return}
+  V3.desk=true;B.classList.add('v3');$('#v2L').before(a);
   // the header row: brand · place · search · … · mood · film or live · who it is for, layers, all data · the hour
   const cr=$('#crumbs'),pl=$('#v2pl'),sr=$('#v2srch'),md=$('#v2moodp'),wd=$('#world'),tl=$('#v2tools'),lv=$('#live');
   if(cr&&pl)cr.after(pl);if(sr)(pl||cr).after(sr);
   const sp=document.createElement('span');sp.className='v3sp';(sr||pl||cr).after(sp);
   if(lv){if(md)lv.before(md);if(wd)lv.before(wd);if(tl)lv.before(tl)}
-  // the answer card, and the dock behind the four numbers and the years
-  const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');$('#v2L').before(a);
+  // the dock behind the four numbers and the years
   const d=document.createElement('div');d.id='v3dock';d.setAttribute('aria-hidden','true');$('#v2kp').before(d);
+  // the area column: under the answer when there is room, else on a key at the answer's foot
+  const mo=document.createElement('button');mo.id='v3more';mo.type='button';mo.setAttribute('aria-controls','v2L');mo.setAttribute('aria-expanded','false');
+  mo.innerHTML='On the map and more <i aria-hidden="true">›</i>';mo.addEventListener('click',()=>{const o=!B.classList.contains('v3Lo');B.classList.toggle('v3Lo',o);mo.setAttribute('aria-expanded',o?'true':'false');v3Lay()});
+  a.after(mo);
   // the inspector closes back to the map: a close key on it; picking a tower or 4503 opens it
   const x=document.createElement('button');x.id='v3x';x.type='button';x.title='Close';x.setAttribute('aria-label','Close the inspector');x.textContent='✕';
   x.addEventListener('click',()=>v3Insp(false));$('#v2R').before(x);
   v2Col('R',true);
-  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.on&&id)v3Insp(true);return r};
-  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.on&&id)v3Insp(true);return r};
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&V3.on&&!B.classList.contains('v2fR'))v3Insp(false)});
-  const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
+  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
+  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.classList.contains('v2fR'))v3Insp(false)});
   if(window.ResizeObserver)new ResizeObserver(()=>v3Lay()).observe(a);
   addEventListener('resize',()=>v3Lay());
   v3Fill();
@@ -59,9 +66,12 @@ function v3Fill(){
   if(a._h!==html){a._h=html;a.innerHTML=html}
   v3Lay();
 }
-// the area column sits under the answer; both end above the dock
+// the area column sits under the answer and ends above the dock; with too little room it waits on a key (v3more) and opens beside the answer
 function v3Lay(){
-  if(!V3.on)return;const a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock');if(!a||!cL)return;
-  const t=a.offsetTop+a.offsetHeight+10,b=dk?dk.offsetTop-12:innerHeight-196;
-  cL.style.top=t+'px';cL.style.height=Math.max(60,b-t)+'px';cL.style.bottom='auto';
+  if(!V3.desk)return;const B=document.body,a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock'),mo=$('#v3more');if(!a||!cL)return;
+  const t=a.offsetTop+a.offsetHeight+10,b=dk?dk.offsetTop-12:innerHeight-196,room=b-t>=150;
+  B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
+  if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
+  if(mo)mo.style.top=t+'px';
+  cL.style.bottom='auto';try{measure()}catch(e){}
 }
