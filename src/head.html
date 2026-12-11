@@ -2003,7 +2003,7 @@ body.lk2.lq{--glf:blur(16px) saturate(170%) brightness(.66)}
    Answer column left, inspector right only when something is picked, one dock for the numbers and the years. ===== */
 @media (min-width:1000px) and (min-aspect-ratio:1/1){
 body.lk2.v3{--gl1:var(--glass);--gl2:var(--glass);--gle:var(--glass-line);--glh:var(--shadow-glass);--lqs:none;--glf:blur(18px) saturate(150%);--glbt:var(--glass);
-  --v2n:var(--ink-3);--v3c:400px;--v3i:340px;--v3e:24px;--v3d:168px;--fl:calc(var(--v3c) + var(--v3e) + 16px);--fr:calc(var(--v3e) + 16px)}
+  --v2n:var(--ink-3);--v3c:400px;--v3i:340px;--v3e:24px;--v3d:140px;--fl:calc(var(--v3c) + var(--v3e) + 16px);--fr:calc(var(--v3e) + 16px)}
 body.lk2.v3.v2fL{--fl:36px}
 body.lk2.v3:not(.v2fR){--fr:calc(var(--v3i) + 32px)}
 body.lk2.v3 .v2c,body.lk2.v3 .v2k,body.lk2.v3 #radar,body.lk2.v3 #v2nav,body.lk2.v3 #v3ans,body.lk2.v3 #v3dock{border-color:var(--glass-line)}
@@ -2012,15 +2012,18 @@ body.lk2.v3 #top{top:16px;left:var(--v3e);right:var(--v3e);height:48px;gap:8px}
 body.lk2.v3 #top>*{pointer-events:auto}
 body.lk2.v3 #top .v3sp{flex:1;pointer-events:none}
 body.lk2.v3 #v2t{display:none}
+body.lk2.v3 #top>*{flex:none;white-space:nowrap}
 body.lk2.v3 #top .brand,body.lk2.v3 #crumbs,body.lk2.v3 #v2pl,body.lk2.v3 #roadB,body.lk2.v3 #live,body.lk2.v3 #world,body.lk2.v3 #v2moodp,body.lk2.v3 #v2tools button{height:48px;border-radius:999px;background-color:var(--glass)!important;border:1px solid var(--glass-line);box-shadow:var(--shadow-glass)}
-body.lk2.v3 #crumbs{border-radius:999px 0 0 999px;padding:0 6px 0 18px;max-width:300px}
+body.lk2.v3 #crumbs{border-radius:999px 0 0 999px;padding:0 6px 0 18px;max-width:300px;font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+body.lk2.v3 #crumbs button,body.lk2.v3 #crumbs span{font:inherit;letter-spacing:0;text-transform:none}
+body.lk2.v3 #crumbs button{color:var(--ink-2)}
 body.lk2.v3 #v2pl{border-radius:0 999px 999px 0;margin-left:-8px;padding:0 14px}
-body.lk2.v3 #v2srch{position:static;width:260px;z-index:auto}
+body.lk2.v3 #v2srch{position:static;flex:0 1 240px!important;min-width:150px;z-index:auto}
 body.lk2.v3 #v2srch .srch{margin:0}
 body.lk2.v3 #v2srch .srch input{height:48px;border-radius:999px;background-color:var(--glass)!important;border:1px solid var(--glass-line);font:400 14px var(--font-sans);color:var(--ink)}
 body.lk2.v3 #v2moodp{display:flex!important;align-items:center;gap:2px;padding:5px;margin:0}
 body.lk2.v3 #v2moodp .v2ml{display:none}
-body.lk2.v3 #v2moodp button{height:38px;padding:0 14px;border-radius:999px;border:0;background:none!important;font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+body.lk2.v3 #v2moodp button{height:38px;padding:0 12px;white-space:nowrap;border-radius:999px;border:0;background:none!important;font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
 body.lk2.v3 #v2moodp button[aria-pressed="true"]{background:var(--selected)!important;color:var(--ink);font-weight:600}
 body.lk2.v3 #depth .v2mood{display:none}
 body.lk2.v3:not(.v2real) #top #world{display:none}
@@ -2069,26 +2072,29 @@ body.lk2.v3:not(.v2fR) #v3x{display:grid;place-items:center;position:absolute;z-
   background:var(--raised-hover);color:var(--ink-2);font-size:14px;cursor:pointer}
 /* the map tools, top right; left of the inspector when it is open */
 body.lk2.v3 #v2nav{top:76px;transform:none;right:var(--fr)}
-body.lk2.v3 #radar{left:var(--fl);bottom:calc(var(--v3d) + 28px)}
+body.lk2.v3 #radar{left:auto;right:var(--fr);bottom:calc(var(--v3d) + 28px)}
 body.lk2.v3 #livenote{bottom:calc(var(--v3d) + 28px)}
 /* the dock: the four numbers on the left, the years on the right */
 #v3dock{display:none}
 body.lk2.v3 #v3dock{display:block;position:absolute;z-index:8;left:16px;right:16px;bottom:16px;height:var(--v3d);border-radius:18px;
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);pointer-events:none}
-body.lk2.v3 #v2kp{top:auto;bottom:30px;left:32px;transform:none;width:680px;grid-template-columns:repeat(4,164px);gap:8px}
+body.lk2.v3 #v2kp{top:auto;bottom:32px;left:32px;transform:none;width:712px;grid-template-columns:repeat(4,172px);gap:8px}
 body.lk2.v3 #v2kp .v2k{background:var(--raised)!important;border:1px solid var(--glass-line);border-radius:12px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:12px 14px}
-body.lk2.v3 #v2kp .v2k>p{font:500 11px/14px var(--font-mono);letter-spacing:.1em;color:var(--ink-3)}
+body.lk2.v3 #v2kp .v2k>p{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);padding-right:14px}
 body.lk2.v3 #v2kp .v2k>b{font:600 24px/28px var(--font-sans);letter-spacing:-.01em;color:var(--ink);text-shadow:none}
 body.lk2.v3 #v2kp .v2k>span{font:400 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
-body.lk2.v3 #depth{left:728px;right:32px;bottom:30px;height:104px;align-content:center;background:none;border:0;box-shadow:none}
+body.lk2.v3 #depth{left:768px;right:32px;bottom:32px;height:104px;display:flex;flex-direction:column;justify-content:center;background:none;border:0;box-shadow:none}
+body.lk2.v3 #depth>*{width:100%}
 body.lk2.v3 #depth .trow{background:none!important;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media (min-width:1000px) and (max-width:1279px) and (min-aspect-ratio:1/1){
   body.lk2.v3{--v3c:300px;--v3i:320px;--v3e:16px}
   body.lk2.v3 #v3ans{padding:18px}
   body.lk2.v3 #v2srch{width:200px}
-  body.lk2.v3 #v2kp{width:560px;grid-template-columns:repeat(4,134px)}
-  body.lk2.v3 #depth{left:600px}
+  body.lk2.v3 #v2kp{width:568px;grid-template-columns:repeat(4,136px)}
+  body.lk2.v3 #depth{left:620px}
+  body.lk2.v3 #v2moodp button{padding:0 9px}
+  body.lk2.v3 #roadB{display:none}
 }
 /* ===== end of the layout, version 2 ===== */
 </style>
