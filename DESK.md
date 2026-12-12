@@ -104,20 +104,19 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
 - Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
   against what happened, as the registry fills).
 
-## The Lens Visual Kit on the Desk (12 Dec 2026, `desk` branch only)
+## The Desk in the Lens's liquid glass (12 Dec 2026, `desk` branch only)
 
-Raed, 12 Dec: "We need to apply the latest design system from the lens chat for the desk and the engine". The system is the Kit
-board of "Atlas Lens: the new screen design" (https://claude.ai/artifact/8EEigUpkGmAM7CVTJYfwDe#artboard-Kit), which the Lens
-shell is built from. `src/desk-kit.js` (`DKKCSS`, added last in `dkInit`, after every part's CSS; listed before `desk.js` in
-`build.py`) restyles every part, Engine and Engine v4 included, without moving anything:
-- ground #040B14 with a faint 40 px grid (no blur); panels #081626 at 92% with 10 px cyan corner brackets, square corners;
-- titles in Plex Mono caps with a rule that fades right; numbers in Rajdhani 700 (row figures, tiles, card numbers; names stay
-  Plex Sans); labels #9FB6C8, notes #6F8AA0, figures #F2FBFF;
-- controls square in Plex Mono caps; the active one cyan with a soft glow; the selected row gold (#F5B83D) with a full glow;
-- fall #FF8A7F, rise #3DDC97 (below/above fair in v4), DEMO #FF6FAE, bars in the kit's cyan gradient;
-- the Desk loads Rajdhani itself; the Engine graph's boxes are square (`rx="0"`).
-The side card keeps a solid base colour under its gradient (a gradient alone let the page show through on phones).
-`main` was merged into `desk` first (moods, full 3D city). All Desk tests pass (tdesk desk 122, phone 119; tdesk4 16 each).
+Raed, 12 Dec: "We need to apply the latest design system from the lens chat for the desk and the engine", then, on the first
+try in the older Kit board's dark bracket cards: "The look is not right! That was glass liquid modern style". The Lens's live look
+since 10 Dec is liquid glass (`head.html`, `body.lk2.lq`). `src/desk-kit.js` (`DKKCSS`, added last in `dkInit`, listed before
+`desk.js` in `build.py`) restyles every part, Engine and Engine v4 included, without moving anything:
+- the Desk blurs the city behind it once (blur 30 px, saturate 170%, brightness .52) over soft cyan, violet and gold glows;
+  the panes inside take a light glass fill with a sheen at the top edge and no blur of their own (the Lens's blur budget);
+- panes rounded (18 px; number tiles 16 px), white hairline edges, an inset light along the top; lists are one glass pane with
+  hairline rows; the side card is a floating glass sheet (24 px), full screen on a phone;
+- the parts in one glass capsule; every control a pill; the active one cyan glass; the selected row gold;
+- numbers in Rajdhani 700 (names stay Plex Sans), labels in Plex Mono caps, titles with a rule that fades right;
+- fall #FF8A7F, rise #3DDC97, DEMO #FF6FAE; the Desk loads Rajdhani itself; the Engine graph's boxes round (10 px, groups 16 px).
 
 ## Engine v4 preview (11 Dec 2026, from the engine chat; `desk` branch only)
 

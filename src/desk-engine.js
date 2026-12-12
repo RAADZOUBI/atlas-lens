@@ -50,10 +50,10 @@ function dkEgMap(g){const L=dkEgLayout(g),by=Object.fromEntries(g.nodes.map(n=>[
     return `<path class="eg${e.weak?' wk':''}" data-s="${dkE(e.src)}" data-d="${dkE(e.dst)}" d="${d}" marker-end="url(#dkEgA)"><title>${dkE(by[e.src].name)} → ${dkE(by[e.dst].name)}${e.label?': '+dkE(e.label):''}</title></path>`}).join('');
   const boxes=g.nodes.map(n=>{const p=L.xy[n.id],st=DKEST[n.status]||['',''];
     return `<g class="en ${st[1]}${n.trial?' tr':''}" data-dkeng="${dkE(n.id)}" data-dkegn="${dkE(n.id)}" tabindex="0" role="button" aria-label="${dkE(n.name)}: ${dkE(n.status_text)}" transform="translate(${p.x+P},${p.y+P})">
-      <rect width="${L.W}" height="${L.H}" rx="0"/><circle cx="12" cy="15" r="3.5"/><text class="t" x="22" y="19">${dkE(n.short||n.name)}</text>
+      <rect width="${L.W}" height="${L.H}" rx="10"/><circle cx="12" cy="15" r="3.5"/><text class="t" x="22" y="19">${dkE(n.short||n.name)}</text>
       <text class="s" x="12" y="34">${dkE(dkEgShort(n))}${n.trial?' · trial':''}</text></g>`}).join('');
   const grp=L.cols.map((c,ci)=>{const m=c.filter(id=>by[id].group);if(m.length<2)return '';const ys=m.map(id=>L.xy[id].y),x=L.xy[m[0]].x;
-    return `<g class="grp"><rect x="${x+P-7}" y="${Math.min(...ys)+P-20}" width="${L.W+14}" height="${Math.max(...ys)-Math.min(...ys)+L.H+27}" rx="0"/><text x="${x+P}" y="${Math.min(...ys)+P-7}">${dkE(String(by[m[0]].group).toUpperCase())}</text></g>`}).join('');
+    return `<g class="grp"><rect x="${x+P-7}" y="${Math.min(...ys)+P-20}" width="${L.W+14}" height="${Math.max(...ys)-Math.min(...ys)+L.H+27}" rx="16"/><text x="${x+P}" y="${Math.min(...ys)+P-7}">${dkE(String(by[m[0]].group).toUpperCase())}</text></g>`}).join('');
   const allOut=c=>c.every(id=>by[id].kind==='output'),firstOut=L.cols.findIndex(allOut);
   const heads=L.cols.map((c,i)=>{const lab=i===0?'Data':i===1?'Layers':allOut(c)?(i===firstOut?'What agents see':''):'Built from layers';
     return lab?`<text class="ch" x="${i*(L.W+64)+P}" y="12">${dkE(lab.toUpperCase())}</text>`:''}).join('');
