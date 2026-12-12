@@ -104,6 +104,22 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
 - Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
   against what happened, as the registry fills).
 
+## Photos, logos and portraits (12 Dec 2026, `desk` branch only)
+
+Raed, 12 Dec: "add photos for people and developers, projects, buildings, units". His choices (asked): AI portraits for the
+demo agency's people; each developer's logo from its own site; developer brochure photos for projects and buildings; units later.
+- People: `data/desk/people/<id>.jpg` (256 px), Higgsfield Soul 2 portraits of the 14 made-up people (6 team, 8 buyers), made
+  12 Dec 2026 (about 2 credits). `demo-agency.json` gives each person a `photo`; the Desk reads it from wherever the demo file was
+  found (`DK.demo._base`). Shown on deal and brief lines and in the agenda; hover says "AI portrait · DEMO".
+- Projects, buildings, developers: `engine-media.json`, written by the engine (`python3 -m atlas_engine.v4.media4 <lens>/data/engine`,
+  atlas-engine `atlas_engine/v4/media4.py`), in the manifest and checked like every engine file. Per DLD project number its
+  photos and their source (Oliva, Bayut, DXB Interact / FAM Properties, broker sites; 515 projects, 2,604 photos, matched by name),
+  per DLD developer number its name, site and logo (the site's icon through Google's site icon service; 298 of 828 have a site),
+  and `pdev`, each project's developer. Photos are linked where they are hosted: a preview only, licence before selling.
+- On the Desk (`src/desk-media.js`, `dkM…`, CSS `DKMCSS`; listed before `desk.js` in `build.py`): a thumbnail at the start of every
+  Stockyard and Engine v4 row and on case cards; a photo, a strip of up to five and a caption on the building's card; the
+  developer's logo before its name. A photo or logo that fails gives way to initials.
+
 ## The Desk in the Lens's liquid glass (12 Dec 2026, `desk` branch only)
 
 Raed, 12 Dec: "We need to apply the latest design system from the lens chat for the desk and the engine", then, on the first

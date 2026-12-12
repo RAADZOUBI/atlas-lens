@@ -1,6 +1,6 @@
 {
  "demo": true,
- "note": "DEMO: a fictional agency. Its team, buyers, clients, deals, tasks, meetings and log are made up; only the engine projects they point to are real. Days are counted from the day the Desk is opened: 0 is today, -1 yesterday, 1 tomorrow.",
+ "note": "DEMO: a fictional agency. Its team, buyers, clients, deals, tasks, meetings and log are made up; only the engine projects they point to are real. Days are counted from the day the Desk is opened: 0 is today, -1 yesterday, 1 tomorrow. Their photos are AI portraits (Higgsfield Soul 2, 12 Dec 2026), not real people.",
  "agency": {
   "name": "Demo Agency",
   "city": "Dubai",
@@ -21,32 +21,38 @@
   {
    "id": "omar",
    "name": "Omar K.",
-   "role": "Senior broker"
+   "role": "Senior broker",
+   "photo": "data/desk/people/omar.jpg"
   },
   {
    "id": "sara",
    "name": "Sara M.",
-   "role": "Broker"
+   "role": "Broker",
+   "photo": "data/desk/people/sara.jpg"
   },
   {
    "id": "dev",
    "name": "Dev R.",
-   "role": "Broker"
+   "role": "Broker",
+   "photo": "data/desk/people/dev.jpg"
   },
   {
    "id": "lina",
    "name": "Lina A.",
-   "role": "Off-plan specialist"
+   "role": "Off-plan specialist",
+   "photo": "data/desk/people/lina.jpg"
   },
   {
    "id": "james",
    "name": "James P.",
-   "role": "Broker"
+   "role": "Broker",
+   "photo": "data/desk/people/james.jpg"
   },
   {
    "id": "noor",
    "name": "Noor S.",
-   "role": "Client services"
+   "role": "Client services",
+   "photo": "data/desk/people/noor.jpg"
   }
  ],
  "buyers": [
@@ -65,7 +71,8 @@
     "min_rating": "BB",
     "beds": "2 bed",
     "note": "A ready waterfront home near the park"
-   }
+   },
+   "photo": "data/desk/people/layla.jpg"
   },
   {
    "id": "ahmed",
@@ -82,7 +89,8 @@
     "min_rating": "B",
     "beds": "1 bed",
     "note": "Ready units to rent out"
-   }
+   },
+   "photo": "data/desk/people/ahmed.jpg"
   },
   {
    "id": "priya",
@@ -99,7 +107,8 @@
     "min_rating": "BB",
     "beds": "1 bed",
     "note": "Off-plan on a payment plan"
-   }
+   },
+   "photo": "data/desk/people/priya.jpg"
   },
   {
    "id": "khalid",
@@ -117,7 +126,8 @@
     "min_rating": "BB",
     "beds": "2 bed",
     "note": "Off-plan with a view"
-   }
+   },
+   "photo": "data/desk/people/khalid.jpg"
   },
   {
    "id": "chen",
@@ -134,7 +144,8 @@
     "min_rating": "BB",
     "beds": "1 bed",
     "note": "Close to the canal"
-   }
+   },
+   "photo": "data/desk/people/chen.jpg"
   },
   {
    "id": "mei",
@@ -151,7 +162,8 @@
     "min_rating": "B",
     "beds": "Studio",
     "note": "First home"
-   }
+   },
+   "photo": "data/desk/people/mei.jpg"
   },
   {
    "id": "hassan",
@@ -168,7 +180,8 @@
     "min_rating": "B",
     "beds": "1 bed",
     "note": "Owns at Zenith Tower J1"
-   }
+   },
+   "photo": "data/desk/people/hassan.jpg"
   },
   {
    "id": "fatima",
@@ -185,7 +198,8 @@
     "min_rating": "B",
     "beds": "1 bed",
     "note": "Owns at Sapphire 32"
-   }
+   },
+   "photo": "data/desk/people/fatima.jpg"
   }
  ],
  "deals": [

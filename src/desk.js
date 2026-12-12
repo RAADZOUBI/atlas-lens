@@ -125,10 +125,10 @@ const dkRiskCl=r=>r==='Low'?'low':r==='Medium'?'med':r==='High'?'high':r==='Seve
 function dkVerdict(p){const ar=DK.lang==='ar'&&p.verdict_ar,t=ar?p.verdict_ar:p.verdict_en||p.verdict_ar;
   return t?`<span class="dkvd"${ar||!p.verdict_en?' lang="ar" dir="rtl"':''}>${dkE(t)}</span>`:''}
 function dkRow(r,kind){const p=r.p,sel=DK.sel===r.id;
-  const sub=kind==='area'?[p.developer_name,p.dld_project_no?'DLD '+p.dld_project_no:'',p.key_kind==='pin'?'project pin':''].filter(Boolean).map(dkE).join(' · '):
+  const sub=kind==='area'?[p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):'',p.key_kind==='pin'?'project pin':''].filter(Boolean).join(' · '):
     [p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ');
   const why=!p.rating&&!dkTim(p)&&p.notes?`<span class="dkwhy">${dkE(p.notes)}</span>`:'';
-  const name=`<span class="c nm"><b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
+  const name=`<span class="c nm">${dkThumb(p.dld_project_no,r.name)}<b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
   const fw=`<span class="c fw" data-l="Forward">${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkSc(p.forward_score,p.forward_conf_pct).v!=null?`<em>${dkPts(p.forward_vs_area_pct)} vs area</em>${dkCf(p.forward_conf_pct)}`:''}</span>`;
   const cells=kind==='area'?[
     `<span class="c rt" data-l="Rating">${dkBadge(p)}</span>`,
@@ -160,7 +160,7 @@ function dkRender(){const root=document.getElementById('desk');if(!root)return;
     <button type="button" id="dkBack" data-desk="close" title="Back to the Lens">Lens ▸</button></header>
     <main id="dkMain" tabindex="-1"></main><aside id="dkSide" hidden aria-label="Details"></aside>`;
   dkPaint(true)}
-function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;
+function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;if(DK.st===2&&!DK.mst)dkMLoad();
   const eng=document.getElementById('dkEng');if(eng)eng.innerHTML=dkPlate();
   if(DK.st<0){main.innerHTML=`<div class="dkmsg"><h1>The engine's files could not be read</h1><p>The Desk shows only what the Atlas Engine publishes to <code>data/engine/</code>, and it starts from <code>engine-manifest.json</code>. That file was not found (${dkE(DK.err)}).</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;return}
   if(DK.st<2){main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine</p></div>';return}
@@ -231,9 +231,9 @@ function dkCard(r,F){const p=r.p,kind=F.kind,ar=DK.lang==='ar',fd=F.fields||{},t
   const nt=ar&&p.note_ar?p.note_ar:p.note_en||p.note_ar,nar=(ar&&p.note_ar)||!p.note_en;
   const note=nt?`<p class="dknote"${nar?' lang="ar" dir="rtl"':''} id="dkNote">${dkE(nt)}</p><button type="button" class="dkbtn sm" data-dkcopy>Copy the note</button>`:'';
   return `<header><div><p class="k">${kind==='area'?dkE((F.atlas&&F.atlas.area)||''):'Dubai · Forward list'}</p><h2>${dkE(r.name)}</h2>
-      <p class="sb">${[kind==='area'&&p.developer_name?dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
+      <p class="sb">${[kind==='area'&&p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
       <div class="hx">${p.verdict_ar||p.note_ar?`<span class="dklang" role="group" aria-label="Language of the engine's verdict and note"><button type="button" data-dklang="en" aria-pressed="${!ar}">EN</button><button type="button" data-dklang="ar" aria-pressed="${ar}" lang="ar">ع</button></span>`:''}<button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
-    <div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
+    ${dkGallery(p.dld_project_no)}<div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
     ${vd?`<p class="dkvl">${vd}</p>`:!p.rating&&p.notes?`<p class="dkvl no">${dkE(p.notes)}</p>`:''}
     ${sec('The next 12 months',fwd)}${sec('Value and deals',val)}${sec('Market Atlas and its parts',atl)}${sec('Risk',rsk)}${sec('Developer',dev)}${sec('The engine\'s note',note)}
     <footer><p>${[kind==='area'?'Key '+dkE(r.id):'',p.basis?'Basis: '+dkE(p.basis):'','Data to '+dkDate(p.data_as_of||DK.man.data_as_of),'Engine '+dkE(p.engine_version||DK.man.engine)].filter(Boolean).join(' · ')}</p>
@@ -271,6 +271,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
   if(dkCaseClick(c))return;
   if(dkEgClick(c))return;
   if(dk4Click(c))return;
+  if(dkMClick(c))return;
   if(el=c('[data-dkcopy]')){const t=(document.getElementById('dkNote')||{}).textContent||'';const done=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy the note'},1600)};
     try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(x){}return}
   if(el=c('[data-dkpane]')){DK.pane=DK.pane===el.dataset.dkpane?'':el.dataset.dkpane;dkSide();return}
@@ -301,7 +302,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS+DKMCSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
   if(!document.querySelector('link[data-dkfont]')){const fl=document.createElement('link');fl.rel='stylesheet';fl.dataset.dkfont='1';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap';document.head.append(fl)}document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;

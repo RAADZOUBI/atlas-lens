@@ -34,7 +34,7 @@ function dkLoadDemo(){if(DK.dst===1||DK.dst===2)return;DK.dst=1;DK.derr='';
     for(const base of DKSRC){try{const r=await fetch(base+DKDEMOF,{cache:'no-cache'});if(!r.ok){last=`not found (${r.status})`;continue}
         const t=await r.text();if(/^\s*</.test(t)){last='the server answered with a page, not the file';continue}
         const d=JSON.parse(t);if(d.demo!==true||!Array.isArray(d.deals)||!Array.isArray(d.team))throw new Error('it is not marked as demo data');
-        DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
+        d._base=base;DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
     DK.dst=-1;DK.derr=last.slice(0,160);dkPaint()})()}
 // the three map files: the cases need all of them (a buyer's brief can cover any area)
 const dkMaps=()=>DK.man?DK.man.files.filter(f=>/-map\.geojson$/.test(f.file)):[];
@@ -99,15 +99,15 @@ function dkPace(){const A=DK.demo,t=dkT0();if(!A)return null;const n=A.deals.fil
 
 // ---- parts of a case ----
 function dkEng(x,o){o=o||{};if(!x)return '<div class="dkeng"><p class="lb">Atlas Engine</p><p class="dknt">This project is not in the engine\'s map files.</p></div>';const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
+  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
     <div class="cp">${dkBadge(p)}${dkChip(p)}<span class="fx">Forward ${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}</span>${ft!=null?`<span class="fx">${dkInt(ft)} AED/ft²</span>`:''}${dkHas(p.cs_successful_pct)?`<span class="fx">${dkW(p.cs_successful_pct)}% of ${dkInt(p.cs_deals)} deals in profit</span>`:''}${p.risk?`<span class="dkrk ${dkRiskCl(p.risk)}">${dkE(p.risk)} risk</span>`:''}</div>
     ${dkVerdict(p)}${o.note&&p.risk_note?`<p class="dknt">${dkE(p.risk_note)}</p>`:''}</div>`}
 function dkDealL(d,Z){if(!d)return '';const a=Z.team[d.agent];
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv((DK.cz&&DK.cz.buy[d.buyer])||null,'lg')}${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkAv(a)}${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
 function dkBriefL(b){if(!b)return '';const r=b.brief||{};
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv(b,'lg')}${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
 function dkMrow(x,isNew){const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
+  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
     <span class="ch">${dkBadge(p)}${dkChip(p)}${isNew?'<span class="dknew">New Buy</span>':''}</span><span class="ma"><span>${ft!=null?dkInt(ft)+' AED/ft²':'Forward'}</span>${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkCf(p.forward_conf_pct)}</span></button>`}
 function dkDraft(t){return t?`<div class="dkdraft"><p class="lb">Draft · not sent</p><p>${dkE(t)}</p></div>`:''}
 function dkActs(c,prim){const s=dkSt(c.id),Z=DK.cz,to=s.to&&Z.team[s.to];
@@ -192,7 +192,7 @@ function dkAgRail(){const A=DK.demo;if(!A||!DK.cz)return '';const P=dkPace(),T=D
   const st=['enquiry','viewing','offer','reservation','spa'].map(s=>[s,A.deals.filter(d=>d.stage===s).length]);
   return `<section class="dkrl ag"><h3>${dkE(A.agency.name)} ${dkDemoTag()}</h3>
     ${P&&dkHas(P.of)?`<div class="dkpace"><span>Reservations in ${P.month}</span><b>${dkInt(P.n)} <small>of ${dkInt(P.of)}</small></b><span class="bar"><i style="width:${Math.min(100,P.n/P.of*100).toFixed(1)}%"></i></span><em>${dkPl(P.left,'day','days')} left in ${P.month}</em></div>`:''}
-    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
+    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${T[m.agent]?dkAv(T[m.agent]):''}${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
     <h4>Pipeline</h4><div class="dkstg">${st.map(([s,n])=>`<span><b>${dkInt(n)}</b>${dkE(DKSTG[s])}</span>`).join('')}</div>
     <p class="dknt">Made-up agency: its people, buyers, deals and tasks are not real. The projects and every engine value are. What you do to a case is kept in this browser only.</p>
     <button type="button" class="dkbtn sm gh" data-dkreset>Reset the demo</button></section>`}

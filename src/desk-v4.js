@@ -29,12 +29,12 @@ function dk4Badge(p){if(!p.rating)return '<span class="dkr nr">Not rated</span>'
   return `<span class="dkr${p.rating_capped?' cap':''}" title="${dkE(p.rating_capped||'Atlas Rating '+p.rating)}">${dkE(p.rating)}</span>`}
 function dk4Late(p){return p.late_flag?`<span class="dkrk ${p.late_flag==='Severe'?'sev':'high'}">Late · ${dkE(p.late_flag)}</span>`:'<span class="dkna">—</span>'}
 function dk4Row(p){const id=String(p.project_number),sel=DK.sel===id;
-  const sub=[`<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>`,dkE(p.area_name),p.developer?dkE(p.developer):'','DLD '+dkE(id)].filter(Boolean).join(' · ');
+  const sub=[`<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>`,dkE(p.area_name),p.developer?dkLogo(p.dld_developer_no,p.developer)+dkE(p.developer):'','DLD '+dkE(id)].filter(Boolean).join(' · ');
   const liq=p.liquidity_level?`<b>${dkE(p.liquidity_level)}</b><em>${dkNum(p.resale_rate_36m,1)} / 100 homes a yr</em>`:dkHas(p.area_resale_rate_12m)?`<b class="lo">Area</b><em>${dkNum(p.area_resale_rate_12m,1)} / 100 homes a yr</em>`:'<span class="dkna">—</span>';
   const val=p.value_reading?`<b class="${p.value_reading==='below fair'?'gd':p.value_reading==='above fair'?'bd':''}">${dkE(p.value_reading)}</b><em>paid ${dk4S(p.value_gap,1)} vs fair</em>`:'<span class="dkna">—</span>';
   const v3=[p.v3_rating?`<span class="dkr sm">${dkE(p.v3_rating)}</span>`:'',dkHas(p.v3_forward)?`<em>Fwd ${dkNum(p.v3_forward,1)}</em>`:''].filter(Boolean).join('')||'<span class="dkna">—</span>';
   return `<button type="button" class="dkrow v4${sel?' sel':''}" data-dk4row="${id}" aria-pressed="${sel}">
-    <span class="c nm"><b dir="auto">${dkE(p.name)}</b><span class="sb">${sub}</span></span>
+    <span class="c nm">${dkThumb(p.project_number,p.name)}<b dir="auto">${dkE(p.name)}</b><span class="sb">${sub}</span></span>
     <span class="c rt" data-l="Rating">${dk4Badge(p)}${p.rating_note?'<em class="lo">low conf.</em>':''}</span>
     <span class="c rs" data-l="Return">${dkHas(p.return_score)?`<b>${dkInt(p.return_score)}</b><em>${dk4S(p.edge_3y)} vs middle · ${dkE(p.confidence||'')}</em>`:'<span class="dkna">—</span>'}</span>
     <span class="c vl" data-l="Value">${val}</span>
@@ -94,9 +94,9 @@ function dk4Card(id){const F=DK.files['engine-v4.json'];if(!F||F.st!==2)return '
     <p class="dim sm">Every type carries the building's Return and rating: inside a building the types moved together in price in the test. Est: fewer than 3 sales in 12 months, borrowed from the building's last 3 years, then the area, then Dubai.</p>`:'';
   const v3=p.v3_rating||dkHas(p.v3_forward)?`${p.v3_rating?L('v3 Atlas Rating',`<span class="dkr sm">${dkE(p.v3_rating)}</span>`):''}${dkHas(p.v3_forward)?L('v3 Forward Score',dkNum(p.v3_forward,1)+' / 10'):''}`:'';
   return `<header><div><p class="k">${dkE(p.area_name)} · engine v4 preview</p><h2 dir="auto">${dkE(p.name)}</h2>
-      <p class="sb">${[p.developer?dkE(p.developer):'','DLD project '+dkE(p.project_number),dk4Kind(p.model),p.status?dkE(String(p.status).toLowerCase()):'',p.handover?'handover '+dkDate(p.handover):''].filter(Boolean).join(' · ')}</p></div>
+      <p class="sb">${[p.developer?dkLogo(p.dld_developer_no,p.developer)+dkE(p.developer):'','DLD project '+dkE(p.project_number),dk4Kind(p.model),p.status?dkE(String(p.status).toLowerCase()):'',p.handover?'handover '+dkDate(p.handover):''].filter(Boolean).join(' · ')}</p></div>
       <div class="hx"><button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
-    <div class="chips">${dk4Badge(p)}<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>${p.late_flag?dk4Late(p):''}</div>
+    ${dkGallery(p.project_number)}<div class="chips">${dk4Badge(p)}<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>${p.late_flag?dk4Late(p):''}</div>
     ${sec('Rating',rat)}${sec('Return',ret)}${sec('Value',val)}${sec('Liquidity',liq)}${sec('Risk: the facts',rsk)}${sec('By unit type',ut)}${sec('v3 today, for comparison',v3)}
     <footer><p>Sales to ${dkDate(F.d.data_as_of)} · project register ${dkDate(F.d.register_date)} · ${dkE(F.d.engine)}</p><p>${dkE(F.d.status)}</p></footer>`}
 

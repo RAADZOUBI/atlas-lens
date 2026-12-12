@@ -12960,7 +12960,7 @@ function dkLoadDemo(){if(DK.dst===1||DK.dst===2)return;DK.dst=1;DK.derr='';
     for(const base of DKSRC){try{const r=await fetch(base+DKDEMOF,{cache:'no-cache'});if(!r.ok){last=`not found (${r.status})`;continue}
         const t=await r.text();if(/^\s*</.test(t)){last='the server answered with a page, not the file';continue}
         const d=JSON.parse(t);if(d.demo!==true||!Array.isArray(d.deals)||!Array.isArray(d.team))throw new Error('it is not marked as demo data');
-        DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
+        d._base=base;DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
     DK.dst=-1;DK.derr=last.slice(0,160);dkPaint()})()}
 // the three map files: the cases need all of them (a buyer's brief can cover any area)
 const dkMaps=()=>DK.man?DK.man.files.filter(f=>/-map\.geojson$/.test(f.file)):[];
@@ -13025,15 +13025,15 @@ function dkPace(){const A=DK.demo,t=dkT0();if(!A)return null;const n=A.deals.fil
 
 // ---- parts of a case ----
 function dkEng(x,o){o=o||{};if(!x)return '<div class="dkeng"><p class="lb">Atlas Engine</p><p class="dknt">This project is not in the engine\'s map files.</p></div>';const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
+  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
     <div class="cp">${dkBadge(p)}${dkChip(p)}<span class="fx">Forward ${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}</span>${ft!=null?`<span class="fx">${dkInt(ft)} AED/ft²</span>`:''}${dkHas(p.cs_successful_pct)?`<span class="fx">${dkW(p.cs_successful_pct)}% of ${dkInt(p.cs_deals)} deals in profit</span>`:''}${p.risk?`<span class="dkrk ${dkRiskCl(p.risk)}">${dkE(p.risk)} risk</span>`:''}</div>
     ${dkVerdict(p)}${o.note&&p.risk_note?`<p class="dknt">${dkE(p.risk_note)}</p>`:''}</div>`}
 function dkDealL(d,Z){if(!d)return '';const a=Z.team[d.agent];
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv((DK.cz&&DK.cz.buy[d.buyer])||null,'lg')}${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkAv(a)}${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
 function dkBriefL(b){if(!b)return '';const r=b.brief||{};
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv(b,'lg')}${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
 function dkMrow(x,isNew){const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
+  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
     <span class="ch">${dkBadge(p)}${dkChip(p)}${isNew?'<span class="dknew">New Buy</span>':''}</span><span class="ma"><span>${ft!=null?dkInt(ft)+' AED/ft²':'Forward'}</span>${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkCf(p.forward_conf_pct)}</span></button>`}
 function dkDraft(t){return t?`<div class="dkdraft"><p class="lb">Draft · not sent</p><p>${dkE(t)}</p></div>`:''}
 function dkActs(c,prim){const s=dkSt(c.id),Z=DK.cz,to=s.to&&Z.team[s.to];
@@ -13118,7 +13118,7 @@ function dkAgRail(){const A=DK.demo;if(!A||!DK.cz)return '';const P=dkPace(),T=D
   const st=['enquiry','viewing','offer','reservation','spa'].map(s=>[s,A.deals.filter(d=>d.stage===s).length]);
   return `<section class="dkrl ag"><h3>${dkE(A.agency.name)} ${dkDemoTag()}</h3>
     ${P&&dkHas(P.of)?`<div class="dkpace"><span>Reservations in ${P.month}</span><b>${dkInt(P.n)} <small>of ${dkInt(P.of)}</small></b><span class="bar"><i style="width:${Math.min(100,P.n/P.of*100).toFixed(1)}%"></i></span><em>${dkPl(P.left,'day','days')} left in ${P.month}</em></div>`:''}
-    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
+    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${T[m.agent]?dkAv(T[m.agent]):''}${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
     <h4>Pipeline</h4><div class="dkstg">${st.map(([s,n])=>`<span><b>${dkInt(n)}</b>${dkE(DKSTG[s])}</span>`).join('')}</div>
     <p class="dknt">Made-up agency: its people, buyers, deals and tasks are not real. The projects and every engine value are. What you do to a case is kept in this browser only.</p>
     <button type="button" class="dkbtn sm gh" data-dkreset>Reset the demo</button></section>`}
@@ -14103,12 +14103,12 @@ function dk4Badge(p){if(!p.rating)return '<span class="dkr nr">Not rated</span>'
   return `<span class="dkr${p.rating_capped?' cap':''}" title="${dkE(p.rating_capped||'Atlas Rating '+p.rating)}">${dkE(p.rating)}</span>`}
 function dk4Late(p){return p.late_flag?`<span class="dkrk ${p.late_flag==='Severe'?'sev':'high'}">Late · ${dkE(p.late_flag)}</span>`:'<span class="dkna">—</span>'}
 function dk4Row(p){const id=String(p.project_number),sel=DK.sel===id;
-  const sub=[`<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>`,dkE(p.area_name),p.developer?dkE(p.developer):'','DLD '+dkE(id)].filter(Boolean).join(' · ');
+  const sub=[`<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>`,dkE(p.area_name),p.developer?dkLogo(p.dld_developer_no,p.developer)+dkE(p.developer):'','DLD '+dkE(id)].filter(Boolean).join(' · ');
   const liq=p.liquidity_level?`<b>${dkE(p.liquidity_level)}</b><em>${dkNum(p.resale_rate_36m,1)} / 100 homes a yr</em>`:dkHas(p.area_resale_rate_12m)?`<b class="lo">Area</b><em>${dkNum(p.area_resale_rate_12m,1)} / 100 homes a yr</em>`:'<span class="dkna">—</span>';
   const val=p.value_reading?`<b class="${p.value_reading==='below fair'?'gd':p.value_reading==='above fair'?'bd':''}">${dkE(p.value_reading)}</b><em>paid ${dk4S(p.value_gap,1)} vs fair</em>`:'<span class="dkna">—</span>';
   const v3=[p.v3_rating?`<span class="dkr sm">${dkE(p.v3_rating)}</span>`:'',dkHas(p.v3_forward)?`<em>Fwd ${dkNum(p.v3_forward,1)}</em>`:''].filter(Boolean).join('')||'<span class="dkna">—</span>';
   return `<button type="button" class="dkrow v4${sel?' sel':''}" data-dk4row="${id}" aria-pressed="${sel}">
-    <span class="c nm"><b dir="auto">${dkE(p.name)}</b><span class="sb">${sub}</span></span>
+    <span class="c nm">${dkThumb(p.project_number,p.name)}<b dir="auto">${dkE(p.name)}</b><span class="sb">${sub}</span></span>
     <span class="c rt" data-l="Rating">${dk4Badge(p)}${p.rating_note?'<em class="lo">low conf.</em>':''}</span>
     <span class="c rs" data-l="Return">${dkHas(p.return_score)?`<b>${dkInt(p.return_score)}</b><em>${dk4S(p.edge_3y)} vs middle · ${dkE(p.confidence||'')}</em>`:'<span class="dkna">—</span>'}</span>
     <span class="c vl" data-l="Value">${val}</span>
@@ -14168,9 +14168,9 @@ function dk4Card(id){const F=DK.files['engine-v4.json'];if(!F||F.st!==2)return '
     <p class="dim sm">Every type carries the building's Return and rating: inside a building the types moved together in price in the test. Est: fewer than 3 sales in 12 months, borrowed from the building's last 3 years, then the area, then Dubai.</p>`:'';
   const v3=p.v3_rating||dkHas(p.v3_forward)?`${p.v3_rating?L('v3 Atlas Rating',`<span class="dkr sm">${dkE(p.v3_rating)}</span>`):''}${dkHas(p.v3_forward)?L('v3 Forward Score',dkNum(p.v3_forward,1)+' / 10'):''}`:'';
   return `<header><div><p class="k">${dkE(p.area_name)} · engine v4 preview</p><h2 dir="auto">${dkE(p.name)}</h2>
-      <p class="sb">${[p.developer?dkE(p.developer):'','DLD project '+dkE(p.project_number),dk4Kind(p.model),p.status?dkE(String(p.status).toLowerCase()):'',p.handover?'handover '+dkDate(p.handover):''].filter(Boolean).join(' · ')}</p></div>
+      <p class="sb">${[p.developer?dkLogo(p.dld_developer_no,p.developer)+dkE(p.developer):'','DLD project '+dkE(p.project_number),dk4Kind(p.model),p.status?dkE(String(p.status).toLowerCase()):'',p.handover?'handover '+dkDate(p.handover):''].filter(Boolean).join(' · ')}</p></div>
       <div class="hx"><button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
-    <div class="chips">${dk4Badge(p)}<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>${p.late_flag?dk4Late(p):''}</div>
+    ${dkGallery(p.project_number)}<div class="chips">${dk4Badge(p)}<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>${p.late_flag?dk4Late(p):''}</div>
     ${sec('Rating',rat)}${sec('Return',ret)}${sec('Value',val)}${sec('Liquidity',liq)}${sec('Risk: the facts',rsk)}${sec('By unit type',ut)}${sec('v3 today, for comparison',v3)}
     <footer><p>Sales to ${dkDate(F.d.data_as_of)} · project register ${dkDate(F.d.register_date)} · ${dkE(F.d.engine)}</p><p>${dkE(F.d.status)}</p></footer>`}
 
@@ -14312,6 +14312,69 @@ ${DKKOFF.map(s=>s+'[aria-pressed="true"]').join(',')}{background:linear-gradient
 }
 `;
 
+// ---- Photos, logos and portraits on the Desk (Raed, 12 Dec 2026: "add photos for people and developers, projects, buildings") ----
+// His choices: AI portraits for the demo agency's made-up people; each developer's logo from its own site; the developers'
+// brochure photos for projects and buildings; units later.
+// - People: data/desk/demo-agency.json gives each person a photo (data/desk/people/<id>.jpg, Higgsfield Soul 2, 12 Dec 2026),
+//   read from wherever the demo file was found. Every portrait says "AI portrait · DEMO" on hover.
+// - Projects, buildings, developers: engine-media.json, written by the engine (atlas_engine/v4/media4.py) and checked against
+//   the manifest like every engine file: per DLD project number its photos and their source, per DLD developer number its
+//   name, site and logo, and the developer of each project. The engine's first photo is the cover; the Desk picks nothing.
+//   Photos are linked where they are hosted; the caption says whose image it is and that it is a preview.
+// A photo or logo that fails to load gives way to initials.
+function dkMLoad(){if(DK.mst||!DK.man)return;if(!DK.man.files.some(f=>f.file==='engine-media.json')){DK.mst=-1;return}DK.mst=1;
+  dkFile('engine-media.json').then(({text})=>{const d=JSON.parse(text);if(d.data_as_of!==DK.man.data_as_of)throw new Error('data date');DK.media=d;DK.mst=2;dkPaint();dkSide()})
+    .catch(()=>{DK.mst=-1})}
+const dkIni=s=>String(s||'').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const dkPn=v=>v==null||v===''?null:String(parseInt(v,10));
+function dkPh(pn){const m=DK.media,k=dkPn(pn);return m&&k?(m.projects[k]||null):null}
+function dkDevOf(pn){const m=DK.media,k=dkPn(pn);return m&&m.pdev&&k?m.pdev[k]:null}
+const DKIMG='loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""';
+const DKIMGX=`onerror="var p=this.parentNode;p.classList.add('no');this.remove()"`;
+function dkThumb(pn,name){const L=dkPh(pn);
+  return `<span class="dkph${L?'':' no'}" aria-hidden="true" data-i="${dkE(dkIni(name))}">${L?`<img ${DKIMG} src="${dkE(L[0][0])}" ${DKIMGX}>`:''}</span>`}
+function dkLogo(no,name){const m=DK.media,d=m&&no!=null?m.developers[dkPn(no)]:null,u=d&&d[2];
+  return `<span class="dklg${u?'':' no'}" aria-hidden="true" data-i="${dkE(dkIni(name||(d&&d[0])))}"${d&&d[1]?` title="${dkE(d[1])}"`:''}>${u?`<img ${DKIMG} src="${dkE(u)}" ${DKIMGX}>`:''}</span>`}
+function dkGallery(pn){const L=dkPh(pn);if(!L)return '';
+  return `<figure class="dkgal"><div class="hero"><img ${DKIMG} src="${dkE(L[0][0])}" onerror="var f=this.closest('figure');if(f)f.remove()"></div>
+    ${L.length>1?`<div class="strip">${L.slice(0,5).map((x,i)=>`<button type="button" data-dkph="${dkE(x[0])}" aria-label="Photo ${i+1}" aria-pressed="${i===0}"><img ${DKIMG} src="${dkE(x[0])}" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:''}
+    <figcaption>The developer's image, via ${dkE(L[0][1])} · preview only</figcaption></figure>`}
+function dkAv(p,cls){if(!p)return '';const base=(DK.demo&&DK.demo._base)||'';
+  return p.photo?`<img class="dkav${cls?' '+cls:''}" src="${dkE(base+p.photo)}" ${DKIMG} title="${dkE(p.name)} · AI portrait · DEMO" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'dkav no${cls?' '+cls:''}',title:this.title}))">`
+    :`<span class="dkav no${cls?' '+cls:''}" data-i="${dkE(dkIni(p.name))}"></span>`}
+function dkMClick(c){const el=c('[data-dkph]');if(!el)return false;const f=el.closest('.dkgal'),h=f&&f.querySelector('.hero img');
+  if(h)h.src=el.dataset.dkph;for(const b of f.querySelectorAll('[data-dkph]'))b.setAttribute('aria-pressed',String(b===el));return true}
+
+const DKMCSS=`
+#desk .dkrow .c.nm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:center}
+#desk .dkrow .c.nm>:not(.dkph){grid-column:2;min-width:0}
+#desk .dkph{grid-row:1/span 4;align-self:center;position:relative;display:block;width:54px;height:54px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(56,225,255,.2),rgba(139,92,246,.16));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.25)}
+#desk .dkph img{display:block;width:100%;height:100%;object-fit:cover}
+#desk .dkph.no::after,#desk .dklg.no::after,#desk .dkav.no::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:700 16px/1 Rajdhani,"IBM Plex Mono",monospace;letter-spacing:.04em;color:rgba(242,251,255,.78)}
+#desk .dklg{position:relative;display:inline-block;width:18px;height:18px;margin:0 6px 0 0;vertical-align:-4px;border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#desk .dklg img{display:block;width:100%;height:100%;object-fit:contain}
+#desk .dklg.no{background:rgba(255,255,255,.14)}#desk .dklg.no::after{font:700 8px/1 "IBM Plex Mono",monospace;letter-spacing:0}
+#desk #dkSide .sb .dklg{width:20px;height:20px}
+#desk .dkgal{margin:14px 0 4px}
+#desk .dkgal .hero{aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px rgba(0,0,0,.35);background:rgba(255,255,255,.04)}
+#desk .dkgal .hero img{display:block;width:100%;height:100%;object-fit:cover}
+#desk .dkgal .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px}
+#desk .dkgal .strip button{padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;background:none;cursor:pointer;opacity:.72}
+#desk .dkgal .strip button[aria-pressed="true"]{opacity:1;border-color:rgba(56,225,255,.6);box-shadow:0 0 0 1px rgba(56,225,255,.35)}
+#desk .dkgal .strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#desk .dkgal figcaption{margin-top:7px;font:500 10px/1.3 "IBM Plex Mono",monospace;color:var(--dkn)}
+#desk .dkav{position:relative;display:inline-block;width:22px;height:22px;margin:0 6px 0 0;vertical-align:-6px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.32);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#desk .dkav.lg{width:30px;height:30px;vertical-align:-10px}
+#desk .dkav.no{background:linear-gradient(135deg,rgba(56,225,255,.3),rgba(139,92,246,.24))}#desk .dkav.no::after{font-size:10px}
+#desk .dkag1 em .dkav{width:18px;height:18px;vertical-align:-5px;margin-right:5px}
+#desk .dkeng .hd{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+#desk .dkeng .hd>:not(.dkph){grid-column:2}#desk .dkeng .hd .dkph{width:44px;height:44px;border-radius:12px}
+#desk .dkit .nm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+#desk .dkit .nm>:not(.dkph){grid-column:2}#desk .dkit .nm .dkph{width:44px;height:44px;border-radius:12px}
+@media (max-width:899px){#desk .dkph{width:46px;height:46px;border-radius:12px}#desk .dkrow .c.nm{grid-column:1/-1}}
+`;
+
 // ---------- Atlas Desk (branch `desk`, 9 Dec 2026): the agency's side of Atlas, a fifth mood of the same app ----------
 // Raed, 9 Dec 2026: "The Desk lives in the atlas-lens app as a mood, on its own desk branch. It only reads data/engine/ and takes
 // dates from engine-manifest.json; it never calculates a score."
@@ -14439,10 +14502,10 @@ const dkRiskCl=r=>r==='Low'?'low':r==='Medium'?'med':r==='High'?'high':r==='Seve
 function dkVerdict(p){const ar=DK.lang==='ar'&&p.verdict_ar,t=ar?p.verdict_ar:p.verdict_en||p.verdict_ar;
   return t?`<span class="dkvd"${ar||!p.verdict_en?' lang="ar" dir="rtl"':''}>${dkE(t)}</span>`:''}
 function dkRow(r,kind){const p=r.p,sel=DK.sel===r.id;
-  const sub=kind==='area'?[p.developer_name,p.dld_project_no?'DLD '+p.dld_project_no:'',p.key_kind==='pin'?'project pin':''].filter(Boolean).map(dkE).join(' · '):
+  const sub=kind==='area'?[p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):'',p.key_kind==='pin'?'project pin':''].filter(Boolean).join(' · '):
     [p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ');
   const why=!p.rating&&!dkTim(p)&&p.notes?`<span class="dkwhy">${dkE(p.notes)}</span>`:'';
-  const name=`<span class="c nm"><b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
+  const name=`<span class="c nm">${dkThumb(p.dld_project_no,r.name)}<b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
   const fw=`<span class="c fw" data-l="Forward">${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkSc(p.forward_score,p.forward_conf_pct).v!=null?`<em>${dkPts(p.forward_vs_area_pct)} vs area</em>${dkCf(p.forward_conf_pct)}`:''}</span>`;
   const cells=kind==='area'?[
     `<span class="c rt" data-l="Rating">${dkBadge(p)}</span>`,
@@ -14474,7 +14537,7 @@ function dkRender(){const root=document.getElementById('desk');if(!root)return;
     <button type="button" id="dkBack" data-desk="close" title="Back to the Lens">Lens ▸</button></header>
     <main id="dkMain" tabindex="-1"></main><aside id="dkSide" hidden aria-label="Details"></aside>`;
   dkPaint(true)}
-function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;
+function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;if(DK.st===2&&!DK.mst)dkMLoad();
   const eng=document.getElementById('dkEng');if(eng)eng.innerHTML=dkPlate();
   if(DK.st<0){main.innerHTML=`<div class="dkmsg"><h1>The engine's files could not be read</h1><p>The Desk shows only what the Atlas Engine publishes to <code>data/engine/</code>, and it starts from <code>engine-manifest.json</code>. That file was not found (${dkE(DK.err)}).</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;return}
   if(DK.st<2){main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine</p></div>';return}
@@ -14545,9 +14608,9 @@ function dkCard(r,F){const p=r.p,kind=F.kind,ar=DK.lang==='ar',fd=F.fields||{},t
   const nt=ar&&p.note_ar?p.note_ar:p.note_en||p.note_ar,nar=(ar&&p.note_ar)||!p.note_en;
   const note=nt?`<p class="dknote"${nar?' lang="ar" dir="rtl"':''} id="dkNote">${dkE(nt)}</p><button type="button" class="dkbtn sm" data-dkcopy>Copy the note</button>`:'';
   return `<header><div><p class="k">${kind==='area'?dkE((F.atlas&&F.atlas.area)||''):'Dubai · Forward list'}</p><h2>${dkE(r.name)}</h2>
-      <p class="sb">${[kind==='area'&&p.developer_name?dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
+      <p class="sb">${[kind==='area'&&p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
       <div class="hx">${p.verdict_ar||p.note_ar?`<span class="dklang" role="group" aria-label="Language of the engine's verdict and note"><button type="button" data-dklang="en" aria-pressed="${!ar}">EN</button><button type="button" data-dklang="ar" aria-pressed="${ar}" lang="ar">ع</button></span>`:''}<button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
-    <div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
+    ${dkGallery(p.dld_project_no)}<div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
     ${vd?`<p class="dkvl">${vd}</p>`:!p.rating&&p.notes?`<p class="dkvl no">${dkE(p.notes)}</p>`:''}
     ${sec('The next 12 months',fwd)}${sec('Value and deals',val)}${sec('Market Atlas and its parts',atl)}${sec('Risk',rsk)}${sec('Developer',dev)}${sec('The engine\'s note',note)}
     <footer><p>${[kind==='area'?'Key '+dkE(r.id):'',p.basis?'Basis: '+dkE(p.basis):'','Data to '+dkDate(p.data_as_of||DK.man.data_as_of),'Engine '+dkE(p.engine_version||DK.man.engine)].filter(Boolean).join(' · ')}</p>
@@ -14585,6 +14648,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
   if(dkCaseClick(c))return;
   if(dkEgClick(c))return;
   if(dk4Click(c))return;
+  if(dkMClick(c))return;
   if(el=c('[data-dkcopy]')){const t=(document.getElementById('dkNote')||{}).textContent||'';const done=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy the note'},1600)};
     try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(x){}return}
   if(el=c('[data-dkpane]')){DK.pane=DK.pane===el.dataset.dkpane?'':el.dataset.dkpane;dkSide();return}
@@ -14615,7 +14679,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS+DKMCSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
   if(!document.querySelector('link[data-dkfont]')){const fl=document.createElement('link');fl.rel='stylesheet';fl.dataset.dkfont='1';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap';document.head.append(fl)}document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
