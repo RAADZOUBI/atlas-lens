@@ -113,12 +113,22 @@ demo agency's people; each developer's logo from its own site; developer brochur
   found (`DK.demo._base`). Shown on deal and brief lines and in the agenda; hover says "AI portrait · DEMO".
 - Projects, buildings, developers: `engine-media.json`, written by the engine (`python3 -m atlas_engine.v4.media4 <lens>/data/engine`,
   atlas-engine `atlas_engine/v4/media4.py`), in the manifest and checked like every engine file. Per DLD project number its
-  photos and their source (Oliva, Bayut, DXB Interact / FAM Properties, broker sites; 515 projects, 2,604 photos, matched by name),
+  photos and their source (Bayut, DXB Interact / FAM Properties, broker sites; matched by name; every link checked in a browser on
+  12 Dec 2026: Oliva's image host did not answer and Oliva rates projects itself, so its photos are out; 164 projects, 284 photos),
   per DLD developer number its name, site and logo (the site's icon through Google's site icon service; 298 of 828 have a site),
   and `pdev`, each project's developer. Photos are linked where they are hosted: a preview only, licence before selling.
 - On the Desk (`src/desk-media.js`, `dkM…`, CSS `DKMCSS`; listed before `desk.js` in `build.py`): a thumbnail at the start of every
   Stockyard and Engine v4 row and on case cards; a photo, a strip of up to five and a caption on the building's card; the
-  developer's logo before its name. A photo or logo that fails gives way to initials.
+  developer's logo before its name (looked up by the project's DLD number through `pdev`). A photo or logo that fails gives way
+  to the next picture, then initials.
+- Satellite (Raed, 12 Dec: "Yes" to satellite views where there is no developer photo): `engine-media.json` `sites` gives a
+  checked GPS point per DLD project and its confidence (atlas-engine `atlas_engine/v4/sites4.py`: Atlas pins first, then
+  catalogue points matched by name that lie inside their DLD area, are not a geocoder's shared fallback spot and agree with any
+  second source; 681 projects, 175 High). Checked against the pins: High median 41 m off, none over 500 m; Medium median 72 m,
+  83% within 150 m, 10% over 500 m. So the Desk draws High as the site (close, gold pin) and Medium as the area around the
+  project (wider, no pin, "location approximate"). Drawn from Mapbox satellite with the Lens's own token (`liveToken()`, never in
+  the repo): in a row only where there is no photo (marked SAT), in the card after the developer's photos with its own caption
+  and © Mapbox © Maxar © OpenStreetMap. Without a token (a githack preview) there is no satellite and rows keep initials.
 
 ## The Desk in the Lens's liquid glass (12 Dec 2026, `desk` branch only)
 
