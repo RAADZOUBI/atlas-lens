@@ -14339,11 +14339,12 @@ const DKIMGX=`onerror="var p=this.parentNode;p.classList.add('no');this.remove()
 function dkSite(pn){const m=DK.media,k=dkPn(pn);return m&&m.sites&&k?(m.sites[k]||null):null}
 function dkTok(){try{return typeof liveToken==='function'?liveToken():''}catch(e){return ''}}
 // Mapbox static satellite for a site: High close with a gold pin, Medium wider and unpinned. w,h in CSS px (sent @2x)
-function dkSat(pn,w,h,thumb){const s=dkSite(pn),t=dkTok();if(!s||!t)return null;const [la,lo,c]=s,hi=c==='High',
-  z=thumb?(hi?17:15.5):(hi?16.6:15),ll=`${lo.toFixed(6)},${la.toFixed(6)}`;
+function dkSat(pn,w,h,thumb){const s=dkSite(pn),t=dkTok();if(!s||!t)return null;const [la,lo,c]=s,hi=c==='High',ar=c==='Area',
+  z=thumb?(hi?17:ar?14.8:15.5):(hi?16.6:ar?14.3:15),ll=`${lo.toFixed(6)},${la.toFixed(6)}`;
   return `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/${hi&&!thumb?`pin-s+e8c26a(${ll})/`:''}${ll},${z},0/${w}x${h}@2x?access_token=${encodeURIComponent(t)}&attribution=false&logo=false`}
 function dkSatCap(pn){const s=dkSite(pn);if(!s)return '';
-  return (s[2]==='High'?`Satellite · the site (${s[3]})`:`Satellite · the area around the project · location approximate (${s[3]})`)+' · © Mapbox © Maxar © OpenStreetMap · imagery may predate the building'}
+  return (s[2]==='High'?`Satellite · the site (${s[3]})`:s[2]==='Area'?`Satellite · the area of ${s[3]} · not the building's own spot`
+    :`Satellite · the area around the project · location approximate (${s[3]})`)+' · © Mapbox © Maxar © OpenStreetMap · imagery may predate the building'}
 function dkThumb(pn,name){const L=dkPh(pn),u=L?L[0][0]:dkSat(pn,64,64,1);
   return `<span class="dkph${u?'':' no'}${!L&&u?' sat':''}" aria-hidden="true" data-i="${dkE(dkIni(name))}">${u?`<img ${DKIMG} src="${dkE(u)}" ${DKIMGX}>`:''}</span>`}
 function dkLogo(no,name){const m=DK.media,d=m&&no!=null?m.developers[dkPn(no)]:null,u=d&&d[2];

@@ -123,10 +123,14 @@ demo agency's people; each developer's logo from its own site; developer brochur
   to the next picture, then initials.
 - Satellite (Raed, 12 Dec: "Yes" to satellite views where there is no developer photo): `engine-media.json` `sites` gives a
   checked GPS point per DLD project and its confidence (atlas-engine `atlas_engine/v4/sites4.py`: Atlas pins first, then
-  catalogue points matched by name that lie inside their DLD area, are not a geocoder's shared fallback spot and agree with any
-  second source; 681 projects, 175 High). Checked against the pins: High median 41 m off, none over 500 m; Medium median 72 m,
-  83% within 150 m, 10% over 500 m. So the Desk draws High as the site (close, gold pin) and Medium as the area around the
-  project (wider, no pin, "location approximate"). Drawn from Mapbox satellite with the Lens's own token (`liveToken()`, never in
+  OpenStreetMap's named buildings and catalogue points matched by name that lie inside their DLD area, are not a geocoder's
+  shared fallback spot and agree with any second source; then, for a project with no point of its own, the middle of its
+  development's located phases ("AZIZI VENICE 14-BUILDING G" -> Azizi Venice) or of its DLD master project). 1,163 projects:
+  483 High, 399 Medium, 281 Area. Checked against the pins: High median 36 m off, 91% within 150 m; Medium median 72 m, 16% over
+  500 m; Area (hold-out) family median 94 m, 10% over 1 km, master project median 374 m, 78% within 600 m. So the Desk draws
+  High as the site (close, gold pin), Medium as the area around the project (wider, "location approximate") and Area widest
+  ("the area of ..., not the building's own spot"). With the developer photos, 1,178 projects have a picture: 38% of last
+  year's off-plan sales and 48% of ready sales. Drawn from Mapbox satellite with the Lens's own token (`liveToken()`, never in
   the repo): in a row only where there is no photo (marked SAT), in the card after the developer's photos with its own caption
   and © Mapbox © Maxar © OpenStreetMap. Without a token (a githack preview) there is no satellite and rows keep initials.
 

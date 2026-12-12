@@ -25,6 +25,7 @@ function png(w, h) { // a plain grey PNG
   const medNo = P.find(p => m.sites[k(p)] && m.sites[k(p)][2] === 'Medium' && !m.projects[k(p)]);
   const highNo = P.find(p => m.sites[k(p)] && m.sites[k(p)][2] === 'High' && !m.projects[k(p)]);
   const both = P.find(p => m.sites[k(p)] && m.projects[k(p)]);
+  const areaNo = P.find(p => m.sites[k(p)] && m.sites[k(p)][2] === 'Area' && !m.projects[k(p)]);
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
   const fails = [], ok = [], errors = [];
   const check = (n, c, det = '') => (c ? ok : fails).push(n + (det ? ' — ' + det : ''));
@@ -77,6 +78,12 @@ function png(w, h) { // a plain grey PNG
   check('High site: close view (z16.6) with a gold pin, caption "the site"', g2.hero.includes('pin-s+e8c26a(') && g2.hero.includes(',16.6,0/') && /Satellite · the site/.test(g2.cap), g2.cap);
 
   await closeCard();
+  if (areaNo) {
+    row = await find(page, areaNo); await row.click(); await page.waitForTimeout(400);
+    const ga = await page.$eval('#dkSide .dkgal', f => ({ hero: f.querySelector('.hero img').getAttribute('src'), cap: f.querySelector('figcaption').textContent }));
+    check('Area: widest view (z14.3), no pin, caption says not the building\'s own spot', ga.hero.includes(',14.3,0/') && !ga.hero.includes('pin-') && /not the building's own spot/.test(ga.cap) && ga.cap.includes(m.sites[k(areaNo)][3]), ga.cap);
+    await closeCard();
+  }
   row = await find(page, both); await row.click(); await page.waitForTimeout(400);
   const g3 = await page.$eval('#dkSide .dkgal', f => ({ hero: f.querySelector('.hero img').getAttribute('src'), last: [...f.querySelectorAll('[data-dkph]')].pop()?.dataset.dkcap || '', cap: f.querySelector('figcaption').textContent }));
   check('card with photos: the developer\'s photo first', !/mapbox/.test(g3.hero) && /The developer's image/.test(g3.cap));
