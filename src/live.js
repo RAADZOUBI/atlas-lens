@@ -37,7 +37,7 @@ const LQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return n
 // roads and boundaries stay off (the lens draws its own); the city's buildings are ours, lit and casting shadows, and
 // Creek Waters 1 and 2 are the 3D world's tower models. ?map=std is the bright daylight city of Mapbox Standard,
 // where Dubai's landmarks are 3D models (Burj Khalifa, Dubai Mall), with a calmer lens drawn for a white map.
-const MAPSTD=LQ.get('map')==='std',MAPSAT=!MAPSTD;
+const MAPSTD=LQ.get('map')!=='sat',MAPSAT=!MAPSTD;   // the full 3D city by default (Raed, 11 Dec 2026: "yes do the full 3d city"); ?map=sat: the satellite photo
 if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
 const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'day'};
@@ -47,7 +47,8 @@ const BASEMAP=()=>{
   if(MAPSAT)return {...b,showRoadsAndTransit:false};
   const th=LQ.get('theme');
   // desert-sand land and a deeper creek, close to the 3D world's ground and water; facade detail has no Dubai tiles
-  return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:true,show3dLandmarks:true,
+  // the city's buildings are ours (the 'bld' layer: they take the moods' colours and step aside for the island); landmarks and trees are the map's
+  return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:false,show3dLandmarks:true,
     show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,colorLand:'#ebe4d6',colorWater:'#6fb5d6',
     colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#f2bd55'};
 };
@@ -105,6 +106,7 @@ function liveTowerSync(){
   const m=LIVE.map;if(!m||!LIVE.act||!m.getSource('cw'))return;
   if(!ISL.st&&islWant())islLoad();
   if(ISL.st===2)islTint();
+  lxVis();
   if(towerKey()!==TWKEY){try{m.getSource('cw').setData(towerData())}catch(e){}}
   live3dSync();
 }
@@ -218,6 +220,8 @@ async function islLoad(){
     const T=TW.T,[{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
     const [pk,out]=await Promise.all([eng2Get(ISLDIR+'pack.json'),eng2Get(ISLDIR+'outline.geojson')]);
     ISL.pack=pk;const g0=(out.features||[out])[0].geometry;ISL.ring=g0.type==='MultiPolygon'?g0.coordinates[0][0]:g0.coordinates[0];
+    // the 3D city's own trees and landmarks step aside inside the island too (the model has its own)
+    try{const m=LIVE.map;if(m&&!m.getLayer('isl-clip')){m.addSource('isl-out',{type:'geojson',data:out});m.addLayer({id:'isl-clip',type:'clip',source:'isl-out',layout:{'clip-layer-types':['model'],'clip-layer-scope':['basemap']}})}}catch(e){}
     islHideBld();
     const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
     const gl=await ld.loadAsync(await islUrl('island.glb'));
@@ -245,16 +249,17 @@ function islTintOf(mode,p){
   return [vs>.5?'#8b5cf6':vs<-.5?'#475569':'#f1f5f9',c!=null&&c<20?.7:c!=null&&c<40?.85:1];   // the slate is deeper than the dots': the sunlit towers wash a pale shade out to white
 }
 function islTint(){
-  if(ISL.st!==2)return;const mode=islTintMode(),key=mode+'|'+ENG2.st+'|'+ENG2.keys.length;if(key===ISL.tk)return;ISL.tk=key;
+  if(ISL.st!==2)return;const mode=islTintMode(),bn=LMD.m==='bones',key=mode+'|'+ENG2.st+'|'+ENG2.keys.length+'|'+bn;if(key===ISL.tk)return;ISL.tk=key;
   const T=TW.T,pale=new T.Color('#0f141a');let n=0;   // nothing to say: darker, so it reads apart from the slate of 'below'
   for(const x of ISL.tm||[])x.dispose();ISL.tm=[];const cache=new Map();   // one tinted copy per material and colour
   for(const id in ISL.b){const {o,r}=ISL.b[id];if(ISLSKIP.includes(id))continue;
     const k=r.engine_key&&ENG2.all[r.engine_key],t=mode?islTintOf(mode,k&&k.p):null;if(t)n++;
     o.traverse(m=>{if(!m.isMesh)return;
       if(!m.userData.m0)m.userData.m0=m.material;
-      if(!mode){m.material=m.userData.m0;return}
+      const base=mt=>bn?lmWhiteOf(mt):mt;   // Bones: white clay under the layer's colours
+      if(!mode||bn&&!t){m.material=Array.isArray(m.userData.m0)?m.userData.m0.map(base):base(m.userData.m0);return}
       const tint=mt=>{const ck=mt.uuid+'|'+(t?t.join():'pale');let x=cache.get(ck);if(x)return x;
-        x=mt.clone();   // a layer turns the towers to painted clay: glass and its reflections otherwise drown a slate or white wash
+        x=base(mt).clone();   // a layer turns the towers to painted clay: glass and its reflections otherwise drown a slate or white wash
         if('metalness' in x)x.metalness=0;if('roughness' in x)x.roughness=Math.max(x.roughness,.7);if('transmission' in x)x.transmission=0;if('envMapIntensity' in x)x.envMapIntensity=.35;if(x.transparent)x.opacity=Math.max(x.opacity,.92);
         if(x.color){const c=x.color.clone().convertLinearToSRGB().lerp((t?new T.Color(t[0]):pale).convertLinearToSRGB(),t?t[1]:.8);x.color.copy(c.convertSRGBToLinear())}   // mixed as the eye sees it (sRGB): in linear light a slate or white wash vanishes on pale concrete
         if(t&&x.emissive)x.emissive=new T.Color(t[0]).multiplyScalar((t[0]==='#f1f5f9'?.3:.14)*t[1]);cache.set(ck,x);ISL.tm.push(x);return x};
@@ -426,8 +431,24 @@ function camPose(C){
 }
 const livePose=p=>camPose(camAt(p));
 const poseLL=P=>[LON0+P.e/MLON,LAT0+P.n/MLAT];
+// The map draws at most 1.5 pixels per CSS pixel on a big screen (2 on a phone): a full Retina canvas is 4x the pixels for little gain
+// with the labels off (Raed, 10 Dec: "the map is so slow")
+function livePR(){const d=devicePixelRatio||1;return Math.min(d,innerWidth>=900?1.5:2)}
+// The city's own buildings cast shadows only close in (from zoom 15.5): thousands of them in a shadow pass cost every frame
+function liveShade(m){
+  let on=null;const f=()=>{const v=m.getZoom()>=15.5;if(v===on)return;on=v;try{m.setPaintProperty('bld','fill-extrusion-cast-shadows',v);m.setPaintProperty('bld','fill-extrusion-ambient-occlusion-intensity',v?.35:0)}catch(e){}};
+  m.on('zoomend',f);f();
+}
+// High up, the camera tilts less, so the view does not run to the horizon: far tiles are what showed as flat pale and grey patches
+// while they loaded. The ground point it looks at stays where it was; the camera swings up round it.
+const PCAP=alt=>alt>=3200?60:alt>=1400?60+(3200-alt)/1800*14:85;
+function poseCap(P){
+  const pc=PCAP(P.alt);if(!(P.pit>pc))return P;
+  const a=P.pit*D2R,L=P.alt/Math.cos(a),d=P.alt*Math.tan(a),br=P.brg*D2R,te=P.e+d*Math.sin(br),tn=P.n+d*Math.cos(br),b=pc*D2R,h=L*Math.sin(b);
+  return {...P,e:te-h*Math.sin(br),n:tn-h*Math.cos(br),alt:L*Math.cos(b),pit:pc};
+}
 function setPose(P){
-  const m=LIVE.map;if(!m)return;
+  const m=LIVE.map;if(!m)return;P=poseCap(P);
   const fc=m.getFreeCameraOptions();
   fc.position=mapboxgl.MercatorCoordinate.fromLngLat(poseLL(P),Math.max(1.5,P.alt));
   fc.setPitchBearing(clamp(P.pit,0,85),P.brg);
@@ -481,10 +502,14 @@ function liveMake(){
     const map=new mapboxgl.Map({container:'mapw',style:window.MB_STYLE||`mapbox://styles/mapbox/${MAPSAT?'standard-satellite':'standard'}`,...(STD?{config:{basemap:BASEMAP()}}:{}),
       interactive:true,keyboard:false,boxZoom:false,pitchWithRotate:true,dragRotate:true,touchPitch:true,
       attributionControl:false,logoPosition:'bottom-left',center:poseLL(P),zoom:15,pitch:60,bearing:P.brg,
-      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB});   // MB_PDB: tests only, so screenshots catch the map
+      minZoom:8,maxZoom:20,maxPitch:85,fadeDuration:0,antialias:true,preserveDrawingBuffer:!!window.MB_PDB,pixelRatio:livePR()});   // MB_PDB: tests only, so screenshots catch the map
     map.addControl(new mapboxgl.AttributionControl({compact:true}),'bottom-left');
     LIVE.map=map;liveHands(false);
     map.on('move',()=>{dirty=true});
+    // free hands keep the same low horizon high up
+    map.on('zoom',()=>{if(LIVE.fly||LIVE.blend||LMD.tw)return;let c=85;try{c=Math.min(85,Math.round(PCAP(readPose().alt))+3)}catch(e){}if(map.getMaxPitch()!==c)try{map.setMaxPitch(c)}catch(e){}});
+    // the lens's tags and callouts move in the map's own frame, so they never trail the map by a frame (the "glitching" when it moves)
+    map.on('render',()=>{if(dirty&&typeof lensFrame==='function')lensFrame()});
     // the person took the camera: leave the flight path until they re-centre or pick a level
     map.on('movestart',e=>{if(e&&e.originalEvent&&LIVE.act){LIVE.off=true;LIVE.blend=null;LIVE.spin=false;stopTour();liveUI()}});
     map.on('error',e=>{
@@ -495,15 +520,16 @@ function liveMake(){
     map.on('load',()=>{
       if(STD||window.MB_TEST){
         try{map.setTerrain(null)}catch(e){}   // Dubai is flat; the lens projects onto sea level
-        if(MAPSAT&&STD){
-          // the satellite style has no buildings of its own: ours, lit and casting shadows
+        if(STD){
+          // the city's buildings: ours (the satellite style has none; the 3D city's are off), lit, casting shadows close in
           map.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
           map.addLayer({id:'bld',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:12,
             filter:['==',['get','extrude'],'true'],
             paint:{'fill-extrusion-color':['case',['boolean',['feature-state','select'],false],'#f2bd55',
                 ['interpolate',['linear'],['get','height'],0,'#d3d9de',120,'#e4e9ed',300,'#f1f4f6']],
               'fill-extrusion-height':['case',['boolean',['feature-state','hide'],false],0,['get','height']],'fill-extrusion-base':['case',['boolean',['feature-state','hide'],false],0,['get','min_height']],'fill-extrusion-opacity':1,
-              'fill-extrusion-cast-shadows':true,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+              'fill-extrusion-cast-shadows':false,'fill-extrusion-ambient-occlusion-intensity':.35,'fill-extrusion-ambient-occlusion-radius':3}});
+          liveShade(map);lmStyle(LM.m);
         }
         const fail=(w,e)=>(window.__lensErr=window.__lensErr||[]).push(w+' '+String(e).slice(0,180));
         try{liveTowers(map)}catch(e){fail('towers',e)}
@@ -596,7 +622,7 @@ function liveHands(on){
   document.body.classList.toggle('lnav',on);liveUI();
 }
 // ---- the tool bar on the live map: every move is Mapbox's own camera, eased; the person has the camera after it (Re-centre brings the level back) ----
-const mapNav=()=>!!(LIVE.act&&LIVE.ok&&LIVE.map&&!CASE.on);
+const mapNav=()=>!!(LIVE.act&&LIVE.ok&&LIVE.map&&!CASE.on&&!(GV&&GV.ph));
 function liveNavDo(k){
   const m=LIVE.map;if(!m)return false;
   if(k==='back'||k==='home'){if(LIVE.off)liveRecentre();else if(!LIVE.fly&&!flying)liveFly(Math.min(cur,LTOP));return true}
@@ -650,7 +676,7 @@ function liveInit(){
   liveBind();
   window.__lens={get live(){return LIVE},get kase(){return CASE.on},isl:()=>({st:ISL.st,err:ISL.err,n:Object.keys(ISL.b).length,hid:ISL.hid.size,sel:ISL.sel,l3:!!L3.ready}),
     islTint:()=>({mode:islTintMode(),n:ISL.tn,tk:ISL.tk}),twAt:id=>{const g=L3.cm[id]&&L3.cm[id].g;if(!g||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(g).getCenter(new T.Vector3()).project(L3.cam);return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},get tw(){return TW.on},islAt:id=>{const b=ISL.b[id];if(!b||!L3.cam||!LIVE.map)return null;const T=TW.T,c=LIVE.map.getCanvas(),v=new T.Box3().setFromObject(b.o).getCenter(new T.Vector3()).project(L3.cam);
-      return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},islPickAt:(x,y)=>islPick({x,y}),pickAt:(x,y)=>l3Pick({x,y}),islIds:()=>Object.keys(ISL.b),mz:()=>LIVE.map&&{z:+LIVE.map.getZoom().toFixed(2),p:+LIVE.map.getPitch().toFixed(1),b:+LIVE.map.getBearing().toFixed(1)},get LW(){return LW},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
+      return v.z>1?null:[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},islPickAt:(x,y)=>islPick({x,y}),pickAt:(x,y)=>l3Pick({x,y}),islIds:()=>Object.keys(ISL.b),mz:()=>LIVE.map&&{z:+LIVE.map.getZoom().toFixed(2),p:+LIVE.map.getPitch().toFixed(1),b:+LIVE.map.getBearing().toFixed(1)},get LW(){return LW},lm:()=>{const m=LIVE.map;return {m:LMD.m,lx:LMD.lx,gv:GV.ph,lv:!!GV.lv,M:+(GV.M||0).toFixed(2),pitch:m?Math.round(m.getPitch()):null,brg:m?Math.round(m.getBearing()):null,zoom:m?+m.getZoom().toFixed(2):null,lxOn:m?LXL.filter(id=>m.getLayer(id)&&m.getLayoutProperty(id,'visibility')==='visible'):[],gvm:document.body.classList.contains('gvm'),mlight:document.body.classList.contains('mlight')}},get cur(){return cur},get flying(){return flying},get K(){return [KX,KY]},pose:()=>LIVE.map&&readPose(),setT:t=>{setT(t);dirty=true},get t(){return S.t},go:(j,o)=>go(j,o||{}),get p(){return pos()},get n(){return L.length},xr:on=>xrToggle(on),bones:on=>bnToggle(on),bnMood:b=>bnMood(b),get bn(){return {st:BN.st,M:BN.M,want:BN.want,built:BN.built,err:BN.err,above:BN.above.length,view:BN.above.filter(x=>x.view).length,cnt:BN.cnt,sel:BN.sel}},bnPick:(x,y)=>bnPick(x,y),bnHF:v=>{BN.hf=v;if(BN.U)BN.U.uHF.value=v;BN.dirty=1;if(shownL>=0)renderIntel(shownL,false)},mt:()=>({st:MT.st,n:MT.sts.length,tn:MT.tn.length,x:!!MT.x,b:!!MT.b,bv:!!(MT.b&&MT.b.visible),lm:MT.lm,nb:MT.b?MT.b.children.length:0,lab:MT.lab.filter(e=>!e.hidden).map(e=>e.textContent)}),mtCars:()=>MT.tn.map(([m,l])=>[m.elements[12],m.elements[13],m.elements[14],l]),mtSt:n=>{const s=MT.sts.find(s=>s.n===n);return s&&[s.x,s.y,s.z]},mtDbg:()=>{const o=[];MT.b&&MT.b.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshBasicMaterial)o.push([m.material.color.getHexString(),m.visible,m.material.opacity,m.userData.noAO?1:0,m.geometry.attributes.position.count])});return o},mtSel:n=>{const k=XM.sts.findIndex(s=>s.n===n);if(k<0)return false;if(BN.sel){BN.sel=null;bnHL()}XM.sel={k:'st',i:k};xmHL();if(shownL>=0)renderIntel(shownL,false);xmChip();return true},bnSel:o=>{BN.sel=o;bnHL();if(shownL>=0)renderIntel(shownL,false);bnChip()},get xrP(){return XR.P},get xm(){return {st:XM.st,sel:XM.sel,free:!!XF.C,anim:!!XF.anim,d:Math.round(XF.d),el:+XF.el.toFixed(2),n:XM.cells.length}},
   xfSet:o=>{xfStart();Object.assign(XF,o);xfApply()},get xf(){return {on:!!XF.C,d:XF.d,az:XF.az,el:XF.el,T:XF.T.slice(),tool:XF.tool,spin:XF.spin,hd:S.cam&&S.cam.hd,meas:!!S.meas.on}},xmPick:(x,y)=>xmPick(x,y),sun:m=>{XD.play=false;S.sunMin=m;sunRefresh();if(shownL>=0)renderIntel(shownL,false)},get xt(){return {st:XT.st,live:XT.live,n:XT.n,err:XT.err,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XT.lines[0]&&XT.lines[0].P.slice(0,2).map(q=>q.map(Math.round)),mesh:XT.mesh&&{vis:XT.mesh.visible,par:!!XT.mesh.parent,n:XT.mesh.geometry.index&&XT.mesh.geometry.index.count,da:XT.mat.uniforms.uDataA.value}}},xsNaN:(px)=>{const T=TW.T,W=XR.ren.domElement.width,H=XR.ren.domElement.height,rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType});XR.ren.setRenderTarget(rt);XR.ren.setClearColor(0,0);XR.ren.clear();XR.ren.render(XR.scene,XR.cam);const b=new Float32Array(W*H*4);XR.ren.readRenderTargetPixels(rt,0,0,W,H,b);XR.ren.setRenderTarget(null);rt.dispose();let n=0,neg=0,big=0,mx=0;const pts=[];for(let i=0;i<b.length;i++){const v=b[i];if(v!==v){n++;if(pts.length<6)pts.push([(i>>2)%W,H-1-Math.floor((i>>2)/W),i&3])}else{if(v<-1e-4)neg++;if(v>8)big++;if(v>mx)mx=v}}const at=p=>{const i=((H-1-p[1])*W+p[0])*4;return Array.from(b.slice(i,i+4)).map(v=>+v.toFixed(3))};return {W,H,n,neg,big,mx:+mx.toFixed(2),pts,px:px?at(px):null,c:at([W>>1,H>>1])}},xsMask:(x0,y0,w,h)=>{const b=new Uint8Array(w*h);XR.ren.readRenderTargetPixels(XS.rt,x0,y0,w,h,b);let n=0;for(const v of b)if(v>127)n++;return {n,b:Array.from(b)}},get xs(){return {key:XS.key,a:+XS.a.toFixed(2),day:XR.U&&+XR.U.uDay.value.toFixed(2),win:XR.U&&+XR.U.uWin.value.toFixed(2),shk:XR.U&&+XR.U.uShK.value.toFixed(2),shb:XR.U&&XR.U.uShB.value.toArray().map(v=>Math.round(v))}},xmMetric:k=>{XM.prev=XM.metric;XM.metric=k;XM.mt0=performance.now();if(shownL>=0)renderIntel(shownL,false)},
   get xmdbg(){const o={};for(const k in XM.obj){const g=XM.obj[k];o[k]={v:g.visible,ch:g.children.map(c=>{const u=c.material&&c.material.uniforms,gm=c.geometry;return {vis:c.visible,n:gm&&(gm.index?gm.index.count:gm.attributes.position.count),inst:gm&&gm.instanceCount,da:u&&u.uDataA&&u.uDataA.value,vp:u&&u.uVP&&[u.uVP.value.x,u.uVP.value.y]}})}}
     return {o,rd:XM.rd.length,po:XM.po.length,sts:XM.sts.length,traf:XM.roadMat&&XM.roadMat.uniforms.uTraf.value,p0:XM.po[0],rd0:XM.rd[0]&&XM.rd[0].P.slice(0,2),home:[XR.U.uHome.value.x,XR.U.uHome.value.y],cam:S.cam&&[S.cam.x,S.cam.y,S.cam.z]}}};

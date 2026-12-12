@@ -131,13 +131,14 @@ function v2Drawer(k){
 // ---- the mood: Real, X-ray or Bones, through the same switches as the keys X and B ----
 function v2Mood(){
   if(!v2On())return;
-  const m=GV&&GV.want?'gravity':GV&&GV.ph==='out'?GV.next||'real':bnOn()?'bones':XR.want?'xray':'real';   // on the way down: the mood asked for
+  const glv=!!(GV&&GV.lv),m=LIVE.act||glv?(glv&&GV.ph?(GV.want?'gravity':GV.next||'real'):LMD.m):GV&&GV.want?'gravity':GV&&GV.ph==='out'?GV.next||'real':bnOn()?'bones':XR.want?'xray':'real';   // on the way down: the mood asked for
   for(const b of document.querySelectorAll('[data-v2mood]')){const k=b.dataset.v2mood;b.setAttribute('aria-pressed',k===m?'true':'false');
     b.classList.toggle('busy',(k==='xray'&&XR.busy)||(k==='bones'&&BN.busy)||(k==='gravity'&&!!GV&&GV.ph==='wait'));b.disabled=((k==='xray'||k==='gravity')&&!!XR.err)||(k==='bones'&&!!BN.err)}
   document.body.classList.toggle('v2real',m==='real');
   V2.nvk='';if(S.cam)v2Nav(S.cam);
 }
 function v2SetMood(m){
+  if(LIVE.act&&lmSet(m))return;   // the live map's moods (livemood.js)
   if(m==='gravity'){if(!GV.want)gvToggle(true);return}   // Gravity (gdx.js): the camera rises over Dubai; any other mood brings it down
   if(GV&&GV.ph){if(GV.want)gvToggle(false,m);else GV.next=m;return}
   const x=$('#xrB'),b=$('#bnB'),xp=XR.want&&!BN.want,bp=bnOn();

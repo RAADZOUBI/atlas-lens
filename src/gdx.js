@@ -142,6 +142,7 @@ function gdxHit(X,Y){
 // ---- the switch: Gravity on from any mood; another mood takes it back down ----
 async function gvToggle(on,next){
   if(on===undefined)on=!GV.want;
+  if(LIVE.act||GV.lv){lmSet(on?'gravity':(next||GV.from||'real'));return}   // on the live map: livemood.js
   if(on){
     if(GV.want||GV.ph==='out')return;if(!ready||LIVE.act||TW.on)return;
     gdxEls();gdxLoad();GV.from=bnOn()?'bones':XR.want?'xray':'real';Object.assign(GV,{want:true,ph:'wait',M:0,tw:null,next:'',after:null});
@@ -199,6 +200,7 @@ function gvPend(f){gdxLoad();GV.pendF=f;if(!GV.want)gvToggle(true)}
 // ---- every frame: the camera's way up and down, and the view while on ----
 function gvStep(){
   const now=gvNow();
+  if(GV.lv&&GV.ph!=='on'){lgvStep(now);return}   // the live map's way up and down (livemood.js)
   if(GV.ph==='wait'){
     if(!XR.want){if(!XR.busy){Object.assign(GV,{want:false,ph:''});XR.kf=0;gvUI()}return}
     if(XR.P<1||XF.anim||!S.cam)return;

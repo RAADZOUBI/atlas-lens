@@ -16,7 +16,7 @@ def read(name):
 
 head = read('head.html')
 data = read('data.js')
-js = ''.join(read(n) + '\n' for n in ['intel.js', 'demo.js', 'charts.js', 'live.js', 'twin.js', 'app.js', 'xray.js', 'xmap.js', 'xsun.js', 'xair.js', 'xtraf.js', 'bones.js', 'xmetro.js', 'home.js', 'island.js', 'dxb.js', 'engine.js', 'eng2.js', 'lens3d.js', 'shell.js', 'filters.js', 'gdx.js', 'desk-cases.js', 'desk-today.js', 'desk-engine.js', 'desk-v4.js', 'desk.js'])
+js = ''.join(read(n) + '\n' for n in ['intel.js', 'demo.js', 'charts.js', 'live.js', 'twin.js', 'app.js', 'xray.js', 'xmap.js', 'xsun.js', 'xair.js', 'xtraf.js', 'bones.js', 'xmetro.js', 'home.js', 'island.js', 'dxb.js', 'engine.js', 'eng2.js', 'lens3d.js', 'shell.js', 'filters.js', 'gdx.js', 'livemood.js', 'desk-cases.js', 'desk-today.js', 'desk-engine.js', 'desk-v4.js', 'desk.js'])
 
 # Mapbox public token for Live 3D: from the MAPBOX_TOKEN environment variable or a local .mapbox_token file
 token = os.environ.get('MAPBOX_TOKEN', '').strip()
