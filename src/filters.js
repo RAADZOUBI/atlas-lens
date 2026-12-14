@@ -278,7 +278,10 @@ const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+
 function flPxDefs(L,fl){
   if(!FL.pdf){FL.pdf=1;
     for(const x of L){if(x.nh)continue;const col=x.isl?'#E9DCC6':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:8,height:8,patternUnits:'userSpaceOnUse'});
-      p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}}
+      p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}
+    // layout v2: the same classes as heat on the ground (the design system's heat field): strongest at the district's heart, gone at its edge
+    for(const x of L){if(x.nh)continue;const col=x.isl?'#E9DCC6':FLVC[x.cls][0],o=x.isl?.34:x.cls==='w2'?.62:x.cls==='w1'?.52:x.cls==='n'?.4:.36,g=flSv('radialGradient',{id:'flhg'+x.i});
+      g.append(flSv('stop',{offset:0,'stop-color':col,'stop-opacity':o}),flSv('stop',{offset:.55,'stop-color':col,'stop-opacity':(o*.45).toFixed(2)}),flSv('stop',{offset:1,'stop-color':col,'stop-opacity':0}));FL.df.appendChild(g)}}
   const f=Math.max(.6,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
 }
 // a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its sand tick
@@ -307,7 +310,7 @@ function flDrawPx(C,P,B,fl,j){
   const L=P.price&&flPx();let n=0,m=0;
   if(L){flPxDefs(L,fl);
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
-      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;if(el._k!==k){el._k=k;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls));el.style.fill=x.nh?'url(#flhatch)':`url(#flht${x.i})`}flShowEl(el)}
+      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;const hv=!!window.__v3on;if(el._k!==k+hv){el._k=k+hv;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls)+(hv?' v3h':''));el.style.fill=x.nh?'url(#flhatch)':hv?`url(#flhg${x.i})`:`url(#flht${x.i})`;if(hv&&!x.nh)el.style.setProperty('--hc',x.isl?'#E9DCC6':FLVC[x.cls][0])}flShowEl(el)}
     const isl=L.find(x=>x.isl);FL.pxr.setAttribute('d',isl&&isl._r?isl._r.d:'');
     // value tags: the nearest districts in view, clear of everything placed; at the district stop only a couple (Map layers · 02: value is the city's layer)
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
@@ -411,7 +414,10 @@ function flGauge(){
 }
 function flGaugeSet(g,yv,demo,H,r,fl){
   const k=[yv,demo,H,r.toFixed(1),fl].join('|');if(g._k===k)return;g._k=k;
-  g.setAttribute('class','flyg '+(yv>=FLYREF?'up':'dn'));g._a.setAttribute('ry',(7*fl).toFixed(2));
+  g.setAttribute('class','flyg '+(yv>=FLYREF?'up':'dn'));
+  // layout v2: the foot is the yield ring (the design system's yield rings): wider and thicker with the yield
+  const rr=window.__v3on?Math.max(12,Math.min(30,12+(yv-4)*4)):7;g._a.setAttribute('rx',rr);g._a.setAttribute('ry',(rr*fl).toFixed(2));
+  if(rr!==7)g._a.style.strokeWidth=Math.max(2,Math.min(5,2+(yv-4)*1.2)).toFixed(1);
   g._h.setAttribute('transform',`translate(0,${-H})`);g._u.setAttribute('y2',(-(H-r-4)).toFixed(1));g._s.setAttribute('y2',(-(H-r-4)).toFixed(1));
   const R=+(r+4).toFixed(1);g._o.setAttribute('r',R);g._p.setAttribute('r',r.toFixed(1));
   g._t.setAttribute('d',flArc(0,0,R,-135,135));g._v.setAttribute('d',flArc(0,0,R,-135,-135+270*Math.min(yv/10,1)));

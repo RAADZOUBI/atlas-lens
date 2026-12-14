@@ -2133,6 +2133,83 @@ body.lk2.v3 #v3ans .v3st b,body.lk2.v3 #v3ans .v3st small{white-space:nowrap;ove
 body.lk2.lq #v2lens button{font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:7px}
 body.lk2.lq #v2lens button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lc);flex:none}
 body.lk2.lq #v2lens button[aria-current]{background:color-mix(in srgb,var(--lc) 22%,var(--glass))!important;color:var(--ink);box-shadow:inset 0 -2px 0 var(--lc)}
+/* step 2 (14 Dec): the years as a chart over the time rail (TimeChart), the lens's switches as chips (OnTheMap), heat and yield rings (Value) */
+#v3tc,#v3chips{display:none}
+body.lk2.v3 #depth{justify-content:flex-end}
+body.lk2.v3 #v3tc{display:block;position:absolute;left:0;right:0;bottom:calc(100% + 2px);height:58px;pointer-events:none}
+#v3tc .v3tch{display:flex;align-items:center;gap:10px;height:14px;font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3);white-space:nowrap;overflow:hidden}
+#v3tc .v3tch span{display:inline-flex;align-items:center;gap:5px}
+#v3tc .v3tch i{flex:none;display:block;width:12px;height:0;border-top:2px solid var(--lens-value)}
+#v3tc .v3tch i.ls{height:8px;width:6px;border:0;border-radius:1px;background:var(--supply-year);opacity:.7}
+#v3tc .v3tch i.l4{width:0;height:10px;border:0;border-left:2px solid var(--lens-home)}
+#v3tc .v3tch i.lb{width:0;height:10px;border:0;border-left:2px dashed var(--lens-access)}
+#v3tc .v3tch b{margin-left:auto;padding:1px 5px;border-radius:4px;background:var(--demo-fill);color:var(--demo-ink);font:600 11px/14px var(--font-mono);letter-spacing:.06em;border-radius:6px}
+#v3tc svg{position:absolute;left:0;right:0;top:16px;width:100%;height:42px;overflow:visible}
+#v3tc .sup rect{fill:var(--supply-year);fill-opacity:.38}
+#v3tc polyline{fill:none;stroke:var(--lens-value);stroke-width:2px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#v3tc polyline.pd{stroke-dasharray:4 4;stroke-opacity:.7}
+#v3tc line{stroke-width:1.5px;vector-effect:non-scaling-stroke}
+#v3tc line.k4{stroke:var(--lens-home)}#v3tc line.kb{stroke:var(--lens-access);stroke-dasharray:3 3}
+#v3tc .v3tv{position:absolute;transform:translate(calc(-100% - 6px),-50%);font:600 11px/14px var(--font-mono);color:var(--lens-value-ink,var(--ink));text-shadow:0 1px 6px rgba(0,0,0,.6)}
+body.lk2.v3 #v3chips{display:flex;position:absolute;z-index:8;flex-wrap:wrap-reverse;justify-content:center;align-items:center;gap:6px;pointer-events:none}
+#v3chips .v3chl{font:500 11px/1 var(--font-mono);letter-spacing:.04em;color:var(--ink-2);padding:0 4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#v3chips button{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--glass-line);
+  background:var(--glass);-webkit-backdrop-filter:var(--glf);backdrop-filter:var(--glf);box-shadow:var(--shadow-tag);color:var(--ink-2);font:500 12px/1 var(--font-sans);cursor:pointer}
+#v3chips button:hover{background:var(--raised-hover)}
+#v3chips button[aria-pressed="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--v3lc,#fb923c) 70%,transparent);background:color-mix(in srgb,var(--v3lc,#fb923c) 18%,var(--glass))}
+#v3chips button[aria-pressed="false"]{opacity:.78}
+#v3chips button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#v3chips i{flex:none;display:block;font-style:normal}
+#v3chips i.cdt{width:9px;height:9px;border-radius:50%;background:var(--c)}
+#v3chips i.cw{width:12px;height:7px;border-radius:50%;border:1.5px dashed #a9c3ff}
+#v3chips i.cd{width:12px;height:7px;border-radius:50%;border:1.8px solid #3b6bd8}
+#v3chips i.cb{width:14px;height:0;border-top:2px dashed var(--lens-access)}
+#v3chips i.cp{width:14px;height:10px;border-radius:50%;background:radial-gradient(closest-side,var(--price-w2),color-mix(in srgb,var(--price-w1) 50%,transparent) 60%,transparent)}
+#v3chips i.cy{width:12px;height:6px;border-radius:50%;border:2px solid var(--lens-value)}
+#v3chips i.cc{font-size:10px;color:var(--price-c1)}#v3chips i.cc b{font-weight:inherit}#v3chips i.cc b+b{color:var(--price-w1)}
+#v3chips i.cf,#v3chips i.ccs,#v3chips i.cg,#v3chips i.cv{width:9px;height:9px;border-radius:2px;background:var(--lens-growth)}
+#v3chips i.ccs{background:var(--cs-a,#34d399)}#v3chips i.cg{border-radius:50%;background:var(--gravity-gain,#a78bfa)}#v3chips i.cv{background:var(--sunset,#f59e0b)}
+#gflt .flpx.v3h{stroke-opacity:.28;stroke-width:1px}
+#gflt .flpx.v3h.c2,#gflt .flpx.v3h.c1{stroke-opacity:.18}
+#gflt .flpx.v3h.ref{stroke-opacity:.9}
+body.lk2.v3 #gflt .flyg .ga{stroke:var(--lens-value);stroke-opacity:.95;fill:color-mix(in srgb,var(--lens-value) 10%,transparent)}
+body.lk2.v3 #gflt .flyg.dn .ga{stroke:var(--price-c1);stroke-opacity:.8;fill:none}
+/* the cards to the system (step 2): label for heads, body for words, tags in radius-6, rows on raised fill, switches in the lens colour */
+body.lk2.v3 .v2c{padding:16px 18px 18px;border-radius:18px}
+body.lk2.v3 .v2h{font:500 11px/14px var(--font-mono);letter-spacing:.1em;color:var(--ink-3)}
+body.lk2.v3 .v2h::after{background:var(--glass-line)}
+body.lk2.v3 .v2c.gold .v2h{color:var(--lens-home-ink,var(--lens-home))}body.lk2.v3 .v2c.gold .v2h::after{background:color-mix(in srgb,var(--lens-home) 35%,transparent)}
+body.lk2.v3 .v2demo{border:0;border-radius:6px;background:var(--demo-fill);color:var(--demo-ink);font:600 11px/14px var(--font-mono);letter-spacing:.06em;padding:1px 6px}
+body.lk2.v3 .v2s,body.lk2.v3 .v2sig{font:400 13px/19px var(--font-sans);color:var(--ink-2)}
+body.lk2.v3 .v2sig b{font:500 11px/14px var(--font-mono);letter-spacing:.1em;color:var(--ink-3)}
+body.lk2.v3 .v2n{font:400 13px/19px var(--font-sans);color:var(--ink-2)}
+body.lk2.v3 .v2n b{color:var(--ink)}
+body.lk2.v3 .v2r{font:400 13px/18px var(--font-sans);color:var(--ink-2);border-radius:8px}
+body.lk2.v3 .v2r b{font:600 13px/18px var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+body.lk2.v3 .v2b{font:500 11px/14px var(--font-mono);color:var(--ink-2)}
+body.lk2.v3 .v2b span{font:400 13px/18px var(--font-sans);color:var(--ink-2)}
+body.lk2.v3 .v2b i{border-radius:4px;background:var(--raised)}
+body.lk2.v3 .v2b i b{border-radius:4px}
+body.lk2.v3 .v2tile{border-radius:12px;background:var(--raised);border:1px solid var(--glass-line)}
+body.lk2.v3 .v2tile p{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3)}
+body.lk2.v3 .v2tile b{font:600 20px/26px var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+body.lk2.v3 .v2tile b small,body.lk2.v3 .v2tile>span{font:400 11px/14px var(--font-mono);letter-spacing:.06em}
+body.lk2.v3 .v2c .ck{border-radius:12px}
+body.lk2.v3 .v2c .ck:hover,body.lk2.v3 .v2c .ck:focus-visible{background:var(--raised-hover)}
+body.lk2.v3 .flans{font:500 12px/1 var(--font-sans);letter-spacing:0;text-transform:none}
+body.lk2.v3 .flans span{border-radius:999px;border-color:var(--glass-line);background:var(--raised);color:var(--ink-2);padding:5px 10px}
+body.lk2.v3 .flans span.u{border-color:color-mix(in srgb,var(--v3lc,#fb923c) 70%,transparent);color:var(--ink)}
+body.lk2.v3 .flrw{border-bottom-color:var(--glass-line)}
+body.lk2.v3 .flrw>span{font:500 13px/18px var(--font-sans);color:var(--ink)}
+body.lk2.v3 .flrw>span em{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--lens-light-ink,var(--lens-light))}
+body.lk2.v3 .flrw>small{font:400 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3)}
+body.lk2.v3 .flrw.off>span{color:var(--ink-3)}
+body.lk2.v3 .flsw{border-color:var(--glass-line);background:var(--raised)}
+body.lk2.v3 .flsw i{background:var(--ink-3)}
+body.lk2.v3 .flsw[aria-pressed="true"]{border-color:var(--v3lc,#fb923c);background:color-mix(in srgb,var(--v3lc,#fb923c) 35%,transparent)}
+body.lk2.v3 .flsw[aria-pressed="true"] i{background:var(--ink)}
+body.lk2.v3 .flsw:focus-visible{outline-color:var(--focus)}
+body.lk2.v3 .flsh{font:500 11px/14px var(--font-mono);letter-spacing:.1em;color:var(--ink-3)}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>

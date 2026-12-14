@@ -6,7 +6,7 @@ const V3={on:false,j:-1};
 const V3G={city:'City',district:'District',project:'Project',tower:'Tower',floor:'Floor',home:'Home 4503',room:'Room'};
 const v3Desk=()=>!isPhone()&&innerWidth>=1000&&innerWidth>=innerHeight;
 function v3Init(){
-  if(V3.on||LQ.has('v2')||!v2On())return;V3.on=true;const B=document.body;
+  if(V3.on||LQ.has('v2')||!v2On())return;V3.on=true;window.__v3on=true;const B=document.body;
   // the answer card: on the phone it leads the sheet, under the place
   const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');
   const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
@@ -31,7 +31,9 @@ function v3Init(){
   const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.classList.contains('v2fR'))v3Insp(false)});
   if(window.ResizeObserver)new ResizeObserver(()=>v3Lay()).observe(a);
-  addEventListener('resize',()=>v3Lay());
+  addEventListener('resize',()=>{v3Lay();try{v3Chart()}catch(e){}});
+  const _vc=v2Col;v2Col=function(){const r=_vc.apply(this,arguments);try{v3Lay()}catch(e){}return r};
+  const _ft=flToggle;flToggle=function(){const r=_ft.apply(this,arguments);try{v3Chips()}catch(e){}return r};
   v3Fill();
 }
 function v3Insp(on){if(!V3.on)return;v2Col('R',!on)}
@@ -64,6 +66,7 @@ function v3Fill(){
       `<li><button type="button" class="ck"${i===0?' aria-current="true"':''} ${v2a(p.m)}><span class="v3n" aria-hidden="true">${i+1}</span><span><b>${p.t}</b><small>${p.s}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ol>`:'');
   a.style.setProperty('--lc',V2LQ[k][0]);document.body.style.setProperty('--v3lc',V2LQ[k][0]);
   if(a._h!==html){a._h=html;a.innerHTML=html}
+  try{v3Chart();v3Chips()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3c '+String(e).slice(0,160))}
   v3Lay();
 }
 // the area column sits under the answer and ends above the dock; with too little room it waits on a key (v3more) and opens beside the answer
@@ -73,5 +76,33 @@ function v3Lay(){
   B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
   if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
   if(mo)mo.style.top=t+'px';
+  const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
+    const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
   cL.style.bottom='auto';try{measure()}catch(e){}
+}
+// the years as a chart in the dock (the design system's TimeChart): Creek Harbour's price line (Metropolitan's published quarters solid;
+// the years before them dashed, DEMO), homes handing over a year within 4 km (DEMO) as columns, 4503's keys and the Blue Line marked.
+// Drawn over the time rail, on its own scale (tPct), so dragging the rail still moves the city.
+function v3Chart(){
+  if(!V3.desk)return;const tk=$('#ttrack');if(!tk)return;let c=$('#v3tc');
+  if(!c){c=document.createElement('div');c.id='v3tc';c.setAttribute('aria-hidden','true');tk.prepend(c)}
+  const X=t=>(tPct(t)*10).toFixed(1),lo=1200,hi=2600,Y=v=>(42-(v-lo)/(hi-lo)*38).toFixed(1),r0=CHQR[0][0];
+  const dm=CHQ.filter(p=>p[0]<=r0).map(([t,v])=>`${X(t)},${Y(v)}`).join(' '),rl=CHQ.filter(p=>p[0]>=r0).map(([t,v])=>`${X(t)},${Y(v)}`).join(' ');
+  let U=null;try{U=FLREADY?flSu():null}catch(e){}const by={};if(U)for(const s of U)if(s.yr>=2026&&s.yr<=2031)by[s.yr]=(by[s.yr]||0)+(s.u||0);
+  const mx=Math.max(1,...Object.values(by)),cols=Object.keys(by).map(y=>{const h=by[y]/mx*20;return `<rect x="${X(+y+.3)}" y="${(46-h).toFixed(1)}" width="${(+X(+y+.7)-+X(+y+.3)).toFixed(1)}" height="${h.toFixed(1)}"/>`}).join('');
+  const L=CHQ[CHQ.length-1],key=[dm,rl,cols].join('|');if(c._k===key)return;c._k=key;
+  c.innerHTML=`<div class="v3tch"><span><i class="lp"></i>AED/ft²</span>${cols?'<span><i class="ls"></i>Handovers</span>':''}<span><i class="l4"></i>4503 keys</span><span><i class="lb"></i>Blue Line</span>`+
+    `<b title="The dashed price before Q3 2024 and the handover columns are DEMO">DEMO</b></div>`+
+    `<svg viewBox="0 0 1000 46" preserveAspectRatio="none"><g class="sup">${cols}</g><polyline class="pd" points="${dm}"/><polyline class="pr" points="${rl}"/>`+
+    `<line class="k4" x1="${X(2027.92)}" x2="${X(2027.92)}" y1="2" y2="46"/><line class="kb" x1="${X(2029.69)}" x2="${X(2029.69)}" y1="2" y2="46"/></svg>`+
+    `<span class="v3tv" style="left:${tPct(L[0]).toFixed(2)}%;top:${(16+(+Y(L[1]))/46*42).toFixed(1)}px">${fmI(L[1])}</span>`;
+}
+// the lens's first switches as chips above the dock (the design system's OnTheMap chip row); the full list stays in the On the map card
+function v3Chips(){
+  if(!V3.desk)return;let c=$('#v3chips');
+  if(!c){c=document.createElement('div');c.id='v3chips';c.setAttribute('role','group');c.setAttribute('aria-label','On the map');$('#v3dock').after(c)}
+  let R=[];try{if(FLREADY&&flOn()){const P0=flPlan0(),P=flPlan();if(P0)R=flRows(P0,P,V2.af||{},null).filter(r=>r.id!=='rest').slice(0,5)}}catch(e){R=[]}
+  const lab={walk:'Walk rings',price:'Price vs area',chg:'Since spring',yld:'Yield rings',blue:'Blue Line',sup:'Handover',view:'The view',grav:'Gravity',fwd:'Forward',cs:'Deals in profit',drive:'Drive ring'};
+  const html=R.length?`<span class="v3chl">On the map</span>`+R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}" title="${esc(r.lab)}">${(FLCI[r.id]||`<i class="cdt" style="--c:${FLK[+r.id.slice(1)]?FLK[+r.id.slice(1)][1]:'#34d399'}"></i>`)}${esc(lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]||r.id))}</button>`).join(''):'';
+  if(c._h!==html){c._h=html;c.innerHTML=html}
 }
