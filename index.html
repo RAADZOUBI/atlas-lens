@@ -2320,6 +2320,8 @@ body.lk2.v3 #livenote{top:132px}
 #v3top .v3mr.na i{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent)}
 #v3top .v3mr.na b{color:var(--ink-3)}
 #v3top.c4 .v3mr small{display:none}
+#v3top.c5 .v3fg .v3gz,#v3top.c5 .v3fg .v3sm em{display:none}
+#v3top.c6 .v3mrs{display:none}
 body.lk2.lq:not(.v3) #v3top .v3mrs{gap:4px;padding-left:6px;margin-left:0}
 body.lk2.lq:not(.v3) #v3top .v3mr{min-width:0}
 body.lk2.lq:not(.v3) #v3top .v3mr small,body.lk2.lq:not(.v3) #v3top .v3su{display:none}
@@ -15159,9 +15161,9 @@ function v3Top(){
 }
 // beside the lens tabs on desktop; it tightens (names, then labels go) before it would reach the map tools
 function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav'),R=$('#v2R');if(!ln)return;const r=ln.getBoundingClientRect();
-  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4');
+  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4','c5','c6');
   const rOpen=R&&!document.body.classList.contains('v2fR')?R.getBoundingClientRect().left:innerWidth,lim=Math.min(nv&&nv.offsetWidth?nv.getBoundingClientRect().left:innerWidth,rOpen,innerWidth-24)-12,fit=()=>e.getBoundingClientRect().right<=lim;
-  for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
+  for(const c of ['c1','c2','c3','c4','c5','c6']){if(fit())break;e.classList.add(c)}}
 
 
 }

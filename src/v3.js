@@ -185,6 +185,6 @@ function v3Top(){
 }
 // beside the lens tabs on desktop; it tightens (names, then labels go) before it would reach the map tools
 function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav'),R=$('#v2R');if(!ln)return;const r=ln.getBoundingClientRect();
-  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4');
+  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4','c5','c6');
   const rOpen=R&&!document.body.classList.contains('v2fR')?R.getBoundingClientRect().left:innerWidth,lim=Math.min(nv&&nv.offsetWidth?nv.getBoundingClientRect().left:innerWidth,rOpen,innerWidth-24)-12,fit=()=>e.getBoundingClientRect().right<=lim;
-  for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
+  for(const c of ['c1','c2','c3','c4','c5','c6']){if(fit())break;e.classList.add(c)}}
