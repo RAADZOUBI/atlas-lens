@@ -2265,6 +2265,52 @@ body.lk2.v3 #radar.v3hid{display:none!important}
   body.lk2.v3 #v3ans .v3st button{padding:5px 8px}
 }
 body.lk2.v3 #v3ans.v3sc{overflow-y:auto;scrollbar-width:thin}
+/* always on screen (14 Dec): the engine's Atlas score and Dubai's Fear & Greed, beside the lens tabs (desktop) or under the levels (phone) */
+#v3top{display:none}
+body.lk2.v3 #v3top,body.lk2.lq:not(.v3) #v3top{display:flex;position:absolute;z-index:10;gap:8px;align-items:stretch}
+#v3top>button{display:flex;align-items:center;gap:10px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);
+  -webkit-backdrop-filter:var(--glf,blur(18px) saturate(150%));backdrop-filter:var(--glf,blur(18px) saturate(150%));box-shadow:var(--shadow-glass);color:var(--ink);cursor:pointer;white-space:nowrap;font:inherit}
+#v3top>button:hover{background:var(--raised-hover)}
+#v3top>button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#v3top .v3k{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+#v3top .v3ring{--p:0;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--lens-home) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 14%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 12px,#000 12.5px);mask:radial-gradient(circle,transparent 12px,#000 12.5px);position:relative}
+#v3top .v3ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 13px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#v3top .v3ring{-webkit-mask:none;mask:none;background:radial-gradient(circle,var(--glass-strong,#141a24) 12px,transparent 12.5px),conic-gradient(var(--lens-home) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+#v3top .v3sm{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+#v3top .v3sm em{font:500 11px/14px var(--font-mono);font-style:normal;letter-spacing:.04em;color:var(--ink-3)}
+#v3top .v3sn{font:600 13px/17px var(--font-sans);color:var(--ink);max-width:200px;overflow:hidden;text-overflow:ellipsis}
+#v3top .v3fg .v3sm{flex-direction:row;align-items:baseline;gap:6px}
+#v3top .v3fg .v3sm b{font:600 20px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+#v3top .v3fg .v3sm em{font:500 13px/1 var(--font-sans);color:var(--ink-2)}
+#v3top .v3gz{width:44px;height:26px;flex:none;color:var(--ink)}
+#v3top.c1 .v3sn{max-width:110px}
+#v3top.c2 .v3sn{display:none}
+#v3top.c3 .v3k{display:none}
+#v3fgp{position:absolute;top:calc(100% + 8px);right:0;width:340px;padding:16px 18px;border-radius:18px;background:var(--glass-strong,var(--glass));border:1px solid var(--glass-line);
+  box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--glf,blur(18px));backdrop-filter:var(--glf,blur(18px));color:var(--ink);white-space:normal}
+#v3fgp .h{margin:0 0 10px;font:600 15px/20px var(--font-sans)}
+#v3fgp .h b{font-size:22px;margin-right:4px}#v3fgp .h span{display:block;font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3);margin-top:2px}
+#v3fgp table{width:100%;border-collapse:collapse;font:400 12px/16px var(--font-sans);color:var(--ink-2)}
+#v3fgp td{padding:5px 0;border-top:1px solid var(--glass-line);vertical-align:middle}
+#v3fgp td:nth-child(2){text-align:right;padding:0 8px;font:500 12px var(--font-mono);color:var(--ink)}
+#v3fgp td:nth-child(3){width:70px;font:500 11px var(--font-mono);color:var(--ink-3);white-space:nowrap}
+#v3fgp td:nth-child(3) i{display:inline-block;vertical-align:middle;width:34px;height:4px;margin-right:6px;border-radius:2px;background:linear-gradient(90deg,var(--c) calc(var(--s)*1%),color-mix(in srgb,var(--ink) 14%,transparent) 0)}
+#v3fgp td:nth-child(4){text-align:right;font:500 11px var(--font-mono);color:var(--ink-3)}
+#v3fgp .n{margin:10px 0 0;font:400 11px/16px var(--font-sans);color:var(--ink-3)}
+/* the phone: a compact row under the levels */
+body.lk2.lq:not(.v3) #v3top{top:132px;left:8px;height:34px;gap:6px}
+body.lk2.lq:not(.v3) #v3top>button{padding:0 10px 0 6px;gap:6px}
+body.lk2.lq:not(.v3) #v3top .v3k,body.lk2.lq:not(.v3) #v3top .v3sn{display:none}
+body.lk2.lq:not(.v3) #v3top .v3ring{width:26px;height:26px;background:radial-gradient(circle,var(--glass-strong,#141a24) 9px,transparent 9.5px),conic-gradient(var(--lens-home) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+body.lk2.lq:not(.v3) #v3top .v3ring b{font-size:11px}
+body.lk2.lq:not(.v3) #v3top .v3gz{width:34px;height:20px}
+body.lk2.lq:not(.v3) #v3top .v3fg .v3sm b{font-size:15px}
+body.lk2.lq:not(.v3) #v3top .v3sm em{font-size:11px}
+body.lk2.lq:not(.v3) #v3fgp{left:0;right:auto;width:min(340px,calc(100vw - 16px))}
+/* the live note moves under the score row; the clock gives way below 1440 px */
+body.lk2.v3 #livenote{top:132px}
+@media (min-width:1000px) and (max-width:1439px) and (min-aspect-ratio:1/1){body.lk2.v3 #live{display:none!important}}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>

@@ -10,7 +10,9 @@ function v3Init(){
   // the answer card: on the phone it leads the sheet, under the place
   const a=document.createElement('section');a.id='v3ans';a.setAttribute('aria-label','The answer');a.setAttribute('aria-live','polite');
   const _r=v2Render;v2Render=function(){const r=_r.apply(this,arguments);try{v3Fill()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3 '+String(e).slice(0,160))}return r};
-  if(!v3Desk()){$('#v2t').after(a);v3Fill();return}
+  if(!v3Desk()){$('#v2t').after(a);v3Fill();
+    const _is=islSelect;islSelect=function(){const r=_is.apply(this,arguments);try{v3Top()}catch(e){}return r};
+    const _ts=mapTwSel;mapTwSel=function(){const r=_ts.apply(this,arguments);try{v3Top()}catch(e){}return r};return}
   V3.desk=true;B.classList.add('v3');$('#v2L').before(a);
   // the header row: brand · place · search · … · mood · film or live · who it is for, layers, all data · the hour
   const cr=$('#crumbs'),pl=$('#v2pl'),sr=$('#v2srch'),md=$('#v2moodp'),wd=$('#world'),tl=$('#v2tools'),lv=$('#live');
@@ -27,11 +29,11 @@ function v3Init(){
   const x=document.createElement('button');x.id='v3x';x.type='button';x.title='Close';x.setAttribute('aria-label','Close the inspector');x.textContent='✕';
   x.addEventListener('click',()=>v3Insp(false));$('#v2R').before(x);
   v2Col('L',false);v2Col('R',true);   // the answer leads: a fold kept from the old layout (Focus) does not hide it at start
-  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
-  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
+  const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.desk&&id)v3Insp(true);try{v3Top()}catch(e){}return r};
+  const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);try{v3Top()}catch(e){}return r};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.classList.contains('v2fR'))v3Insp(false)});
   if(window.ResizeObserver)new ResizeObserver(()=>v3Lay()).observe(a);
-  addEventListener('resize',()=>{v3Lay();try{v3Chart()}catch(e){}});
+  addEventListener('resize',()=>{v3Lay();try{v3Chart();v3TopLay()}catch(e){}});
   const _vc=v2Col;v2Col=function(){const r=_vc.apply(this,arguments);try{v3Lay()}catch(e){}return r};
   const _ft=flToggle;flToggle=function(){const r=_ft.apply(this,arguments);try{v3Chips()}catch(e){}return r};
   v3Fill();
@@ -66,7 +68,7 @@ function v3Fill(){
       `<li><button type="button" class="ck"${i===0?' aria-current="true"':''} ${p.fc!=null?`data-flcard="${p.fc}"`:p.m?v2a(p.m):''}><span class="v3n" aria-hidden="true">${i+1}</span><span><b>${p.t||''}</b><small>${p.s||''}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ol>`:'');
   a.style.setProperty('--lc',V2LQ[k][0]);document.body.style.setProperty('--v3lc',V2LQ[k][0]);
   if(a._h!==html){a._h=html;a.innerHTML=html}
-  try{v3Chart();v3Chips()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3c '+String(e).slice(0,160))}
+  try{v3Chart();v3Chips();v3Top()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3c '+String(e).slice(0,160))}
   v3Lay();
 }
 // the area column sits under the answer and ends above the dock; with too little room it waits on a key (v3more) and opens beside the answer
@@ -124,3 +126,58 @@ if(LQ.has('why'))setTimeout(()=>{const d=document.createElement('pre');d.id='v3w
   d.textContent=['Atlas Lens · what went wrong here',navigator.userAgent,`${innerWidth}×${innerHeight} @${devicePixelRatio} · ${document.body.className}`,...(window.__lensErr||['no errors'])].join('\n');
   d.style.cssText='position:fixed;z-index:99;left:16px;bottom:16px;max-width:min(720px,calc(100vw - 32px));max-height:50vh;overflow:auto;margin:0;padding:14px 16px;border-radius:12px;background:rgba(10,14,22,.94);color:#e8edf3;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;border:1px solid rgba(255,255,255,.2)';
   document.body.append(d)},9000);
+// ---------- always on screen (Raed, 14 Dec 2026: "add the engine score on the top! it should be always visible", "and a fear and greed meter") ----------
+// The engine's Atlas score (Market Atlas, 0–10, with its confidence) for 4503, or for the tower picked on the map; beside it Dubai's Fear & Greed.
+const V3FG={st:0,d:null,open:false};
+function v3FgLoad(){if(V3FG.st)return;V3FG.st=1;eng2Get('data/engine/engine-today.json').then(d=>{V3FG.d=d;V3FG.st=2;v3Top()}).catch(()=>{V3FG.st=-1;v3Top()})}
+// Fear & Greed, 0–100. The engine publishes no index yet (its meta-layers have no data), so the Lens works it out from the engine's own
+// market numbers (engine-today.json phase.now), shown in full on tap: sales in the last 3 months against the same months last year 35%,
+// sales this year against last year 25%, the same-building price change 25%, off-plan's share of sales 15%. Each read on 0–100
+// (sales: 50 + the change in %, price: 50 + 5 × the change in %, off-plan: 40% → 0 … 90% → 100). Raed chose this on 14 Dec 2026.
+function v3Fg(){const n=V3FG.d&&V3FG.d.phase&&V3FG.d.phase.now;if(!n)return null;const c=x=>Math.max(0,Math.min(100,x)),L3=n.last_3_months||{};
+  const P=[['Sales, last 3 months vs a year before',L3.vs_last_year_pct,v=>c(50+v),.35],['Sales this year vs last year',n.sales_change_pct,v=>c(50+v),.25],
+    ['Price, same buildings, vs last year',n.price_change_pct,v=>c(50+v*5),.25],['Off-plan share of sales',n.offplan_share_pct,v=>c((v-40)*2),.15]].filter(p=>p[1]!=null);
+  if(!P.length)return null;const W=P.reduce((a,p)=>a+p[3],0),v=Math.round(P.reduce((a,p)=>a+p[2](p[1])*p[3],0)/W);
+  return {v,lab:v<25?'Extreme fear':v<45?'Fear':v<=55?'Neutral':v<=75?'Greed':'Extreme greed',phase:n.phase,to:n.to_date,
+    parts:P.map(p=>({n:p[0],x:p[1],s:Math.round(p[2](p[1])),w:Math.round(p[3]/W*100),pct:p[0].startsWith('Off')}))}}
+const v3D=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]} ${m[1]}`:''};
+const V3FGC=v=>v<25?'#ef4444':v<45?'#f97316':v<=55?'#eab308':v<=75?'#84cc16':'#10b981';
+function v3Gauge(v){const P=t=>{const a=Math.PI*(1-t/100);return [(22+17*Math.cos(a)).toFixed(2),(22-17*Math.sin(a)).toFixed(2)]},seg=(a,b,col)=>{const [x1,y1]=P(a),[x2,y2]=P(b);return `<path d="M${x1} ${y1}A17 17 0 0 1 ${x2} ${y2}" stroke="${col}"/>`};
+  const [nx,ny]=P(v==null?50:v);
+  return `<svg class="v3gz" viewBox="0 0 44 26" aria-hidden="true"><g fill="none" stroke-width="4">${seg(0,24,'#ef4444')}${seg(26,44,'#f97316')}${seg(46,54,'#eab308')}${seg(56,74,'#84cc16')}${seg(76,100,'#10b981')}</g>`+
+    (v==null?'':`<line x1="22" y1="22" x2="${nx}" y2="${ny}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="22" r="2.6" fill="currentColor"/>`)+`</svg>`}
+// what the score is about: the tower picked on the map (island buildings, the two towers), else 4503's tower
+function v3Subj(){let k=null,nm='';
+  try{const s=ISL.sel?String(ISL.sel):'';
+    if(s.startsWith('tw:')){const id=s.slice(3),t=TWT.find(x=>x.id===id);k=ENG2.all[TWEK[id]];nm=t?t.name+' Tower':id}
+    else if(s&&ISL.b[s]){const r=ISL.b[s].r;k=r.engine_key&&ENG2.all[r.engine_key];nm=(k&&ENG2B[k.key]&&ENG2B[k.key][0])||r.name||s}}catch(e){}
+  if(!k){k=ENG2.by[ENG2HOME];nm='4503 · Creek Waters 2'}
+  return {k,nm}}
+function v3Top(){
+  if(!V3.on)return;let e=$('#v3top');
+  if(!e){e=document.createElement('div');e.id='v3top';e.setAttribute('role','group');e.setAttribute('aria-label','The engine score and the market');$('#app').append(e);
+    e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+      if(b.classList.contains('v3fg')){V3FG.open=!V3FG.open;v3Top();return}
+      if(b.classList.contains('v3sc')&&V3.desk)v3Insp(true)});
+    document.addEventListener('click',ev=>{if(V3FG.open&&!ev.target.closest('#v3top')){V3FG.open=false;v3Top()}});
+    addEventListener('keydown',ev=>{if(ev.key==='Escape'&&V3FG.open){V3FG.open=false;v3Top()}});
+    v3FgLoad()}
+  const {k,nm}=v3Subj(),p=k&&k.p,S=p?eng2S(p.market_atlas,p.market_atlas_conf_pct):null,F=v3Fg();
+  const sv=S&&S.v!=null?S.v:null,st=ENG2.st===1?'loading':ENG2.st===-1?'could not load':!p?'no score yet':sv==null?'low confidence':'';
+  const sc=`<button type="button" class="v3sc" title="Atlas score from the Atlas Engine (Market Atlas: Asset 45 · Pulse 30 · Alpha 25), 0–10, with its confidence${p&&p.rating?` · rating ${p.rating}`:''}">`+
+    `<span class="v3k">Atlas</span><span class="v3ring" style="--p:${sv!=null?sv*10:0}"><b>${sv!=null?sv.toFixed(1):'—'}</b></span>`+
+    `<span class="v3sm">${st?`<em>${st}</em>`:`<em>${S.conf}% sure</em>`}<span class="v3sn">${esc(nm)}</span></span></button>`;
+  const fg=`<button type="button" class="v3fg" aria-expanded="${V3FG.open}" aria-controls="v3fgp" title="Dubai Fear & Greed, 0–100, from the Atlas Engine's market numbers">`+
+    `<span class="v3k">Fear &amp; Greed</span>${v3Gauge(F?F.v:null)}<span class="v3sm"><b style="color:${F?V3FGC(F.v):'inherit'}">${F?F.v:'—'}</b><em>${F?F.lab:V3FG.st===-1?'could not load':'loading'}</em></span></button>`;
+  const pct=x=>`${x>0?'+':x<0?'−':''}${Math.abs(x).toFixed(1)}%`;
+  const pop=V3FG.open&&F?`<div id="v3fgp" role="dialog" aria-label="Fear and Greed, how it is worked out"><p class="h"><b style="color:${V3FGC(F.v)}">${F.v}</b> ${F.lab} <span>Dubai · to ${esc(v3D(F.to))} · phase ${esc(F.phase||'')}</span></p>`+
+    `<table>${F.parts.map(q=>`<tr><td>${esc(q.n)}</td><td>${q.pct?q.x.toFixed(0)+'%':pct(q.x)}</td><td><i style="--s:${q.s};--c:${V3FGC(q.s)}"></i>${q.s}</td><td>${q.w}%</td></tr>`).join('')}</table>`+
+    `<p class="n">0 is extreme fear, 100 extreme greed. Worked out in the Lens from the Atlas Engine's market numbers (engine-today.json) until the engine publishes its own index.</p></div>`:'';
+  const html=sc+fg+pop;if(e._h!==html){e._h=html;e.innerHTML=html}
+  v3TopLay();
+}
+// beside the lens tabs on desktop; it tightens (names, then labels go) before it would reach the map tools
+function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav');if(!ln)return;const r=ln.getBoundingClientRect();
+  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3');
+  const lim=nv&&nv.offsetWidth?nv.getBoundingClientRect().left-12:innerWidth-24,fit=()=>e.getBoundingClientRect().right<=lim;
+  for(const c of ['c1','c2','c3']){if(fit())break;e.classList.add(c)}}
