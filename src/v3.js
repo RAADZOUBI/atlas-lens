@@ -79,6 +79,15 @@ function v3Lay(){
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
   cL.style.bottom='auto';try{measure()}catch(e){}
+  v3Fit();
+}
+// the chips keep to one row: the label goes first, then the last chips; with room for fewer than two, the row hides (the card keeps them all).
+// The chart's legend spans the dock's whole time area, not only the rail.
+function v3Fit(){
+  const ch=$('#v3chips');if(ch){ch.classList.remove('nl','none');const bs=[...ch.querySelectorAll('button')];bs.forEach(b=>b.classList.remove('v3cx'));
+    const one=()=>ch.offsetHeight<=40;if(!one())ch.classList.add('nl');let n=bs.length;while(!one()&&n>0){bs[--n].classList.add('v3cx')}
+    if(bs.length&&n<2)ch.classList.add('none')}
+  const tk=$('#ttrack'),tc=$('#v3tc'),dp=$('#depth');if(tk&&tc&&dp){tc.style.setProperty('--tkl',-(tk.offsetLeft-8)+'px');tc.style.setProperty('--tkr',-(dp.clientWidth-tk.offsetLeft-tk.offsetWidth-8)+'px')}
 }
 // the years as a chart in the dock (the design system's TimeChart): Creek Harbour's price line (Metropolitan's published quarters solid;
 // the years before them dashed, DEMO), homes handing over a year within 4 km (DEMO) as columns, 4503's keys and the Blue Line marked.
@@ -103,5 +112,5 @@ function v3Chips(){
   let R=[];try{if(FLREADY&&flOn()){const P0=flPlan0(),P=flPlan();if(P0)R=flRows(P0,P,V2.af||{},null).filter(r=>r.id!=='rest').slice(0,5)}}catch(e){R=[]}
   const lab={walk:'Walk rings',price:'Price vs area',chg:'Since spring',yld:'Yield rings',blue:'Blue Line',sup:'Handover',view:'The view',grav:'Gravity',fwd:'Forward',cs:'Deals in profit',drive:'Drive ring'};
   const html=R.length?`<span class="v3chl">On the map</span>`+R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}" title="${esc(r.lab)}">${(FLCI[r.id]||`<i class="cdt" style="--c:${FLK[+r.id.slice(1)]?FLK[+r.id.slice(1)][1]:'#34d399'}"></i>`)}${esc(lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]||r.id))}</button>`).join(''):'';
-  if(c._h!==html){c._h=html;c.innerHTML=html}
+  if(c._h!==html){c._h=html;c.innerHTML=html;try{v3Fit()}catch(e){}}
 }

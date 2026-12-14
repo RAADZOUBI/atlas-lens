@@ -2230,7 +2230,8 @@ body.lk2.v3 #v2nvh button{border-radius:999px;border-color:var(--glass-line);bac
 body.lk2 #v2hi{border-radius:18px;padding:20px 22px 18px;background:var(--glass-strong,var(--glass));border:1px solid var(--glass-line);box-shadow:var(--shadow-glass)}
 body.lk2 #v2hi .v2hih{font:600 20px/26px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink);margin:0 30px 14px 0}
 body.lk2 #v2hi ol{gap:12px}
-body.lk2 #v2hi li{grid-template-columns:24px 64px 1fr;gap:8px;font:400 13px/19px var(--font-sans);color:var(--ink-2)}
+body.lk2 #v2hi li{gap:4px 8px;font:400 13px/19px var(--font-sans);color:var(--ink-2)}
+body.lk2.v3 #v2hi li{grid-template-columns:24px 64px 1fr}
 body.lk2 #v2hi li::before{border-color:var(--glass-line);background:var(--raised);color:var(--ink);font:600 12px var(--font-sans)}
 body.lk2 #v2hi li b{font:600 14px/19px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
 body.lk2 #v2hi .v2hif{gap:8px;margin-top:18px}
@@ -2238,6 +2239,13 @@ body.lk2 #v2hi .v2hif button{height:36px;padding:0 16px;border-radius:999px;bord
 body.lk2 #v2hi .v2hif button.pri{background:var(--lens-value);border-color:var(--lens-value);color:var(--on-lens-value,#0b1017);font-weight:600}
 body.lk2 #v2hi .v2hif button:hover,body.lk2 #v2hi .v2hif button:focus-visible{background:var(--raised-hover);border-color:var(--ink-3)}
 body.lk2 #v2hi .v2hif button.pri:hover{background:var(--lens-value);filter:brightness(1.08)}
+body.lk2.v3 .v2rsw{border-radius:999px;padding:4px;background:var(--glass);border:1px solid var(--glass-line);gap:2px}
+body.lk2.v3 .v2rsw button{height:36px;border-radius:999px;font:500 14px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+body.lk2.v3 .v2rsw button[aria-pressed="true"]{background:var(--selected);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--lens-home)}
+body.lk2.v3 .v2rsw button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#v3chips.nl .v3chl,#v3chips button.v3cx,body.lk2.v3 #v3chips.none{display:none}
+#v3tc .v3tch{position:absolute;left:var(--tkl,0);right:var(--tkr,0);top:0}
+#v3tc .v3tch span,#v3tc .v3tch b{flex:none}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
@@ -14874,6 +14882,15 @@ function v3Lay(){
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
   cL.style.bottom='auto';try{measure()}catch(e){}
+  v3Fit();
+}
+// the chips keep to one row: the label goes first, then the last chips; with room for fewer than two, the row hides (the card keeps them all).
+// The chart's legend spans the dock's whole time area, not only the rail.
+function v3Fit(){
+  const ch=$('#v3chips');if(ch){ch.classList.remove('nl','none');const bs=[...ch.querySelectorAll('button')];bs.forEach(b=>b.classList.remove('v3cx'));
+    const one=()=>ch.offsetHeight<=40;if(!one())ch.classList.add('nl');let n=bs.length;while(!one()&&n>0){bs[--n].classList.add('v3cx')}
+    if(bs.length&&n<2)ch.classList.add('none')}
+  const tk=$('#ttrack'),tc=$('#v3tc'),dp=$('#depth');if(tk&&tc&&dp){tc.style.setProperty('--tkl',-(tk.offsetLeft-8)+'px');tc.style.setProperty('--tkr',-(dp.clientWidth-tk.offsetLeft-tk.offsetWidth-8)+'px')}
 }
 // the years as a chart in the dock (the design system's TimeChart): Creek Harbour's price line (Metropolitan's published quarters solid;
 // the years before them dashed, DEMO), homes handing over a year within 4 km (DEMO) as columns, 4503's keys and the Blue Line marked.
@@ -14898,7 +14915,7 @@ function v3Chips(){
   let R=[];try{if(FLREADY&&flOn()){const P0=flPlan0(),P=flPlan();if(P0)R=flRows(P0,P,V2.af||{},null).filter(r=>r.id!=='rest').slice(0,5)}}catch(e){R=[]}
   const lab={walk:'Walk rings',price:'Price vs area',chg:'Since spring',yld:'Yield rings',blue:'Blue Line',sup:'Handover',view:'The view',grav:'Gravity',fwd:'Forward',cs:'Deals in profit',drive:'Drive ring'};
   const html=R.length?`<span class="v3chl">On the map</span>`+R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}" title="${esc(r.lab)}">${(FLCI[r.id]||`<i class="cdt" style="--c:${FLK[+r.id.slice(1)]?FLK[+r.id.slice(1)][1]:'#34d399'}"></i>`)}${esc(lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]||r.id))}</button>`).join(''):'';
-  if(c._h!==html){c._h=html;c.innerHTML=html}
+  if(c._h!==html){c._h=html;c.innerHTML=html;try{v3Fit()}catch(e){}}
 }
 
 
