@@ -2401,6 +2401,16 @@ body.lk2 #road li h3{font:600 16px/22px var(--font-sans)}
 body.lk2 #road .x{border-radius:999px;border-color:var(--glass-line);background:var(--raised);color:var(--ink-2)}
 /* the map card opens under the score row, beside the map tools (not over them) */
 body.lk2.v3 #flcard{top:132px;right:calc(var(--fr) + 112px);width:336px;max-height:calc(100% - 132px - var(--v3d) - 40px)}
+/* the phone's header, moods, levels and place title in the system */
+body.lk2.lq:not(.v3) #top :is(#v2pl,#crumbs){font:600 14px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+body.lk2.lq:not(.v3) #v2moodp button{font:500 12px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+body.lk2.lq:not(.v3) #v2moodp button[aria-pressed="true"]{background:var(--selected)!important;color:var(--ink);font-weight:600}
+body.lk2.lq:not(.v3) #v2lvl button{border-radius:999px;border-color:var(--glass-line);background:var(--glass);font:500 13px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-2);padding:0 12px}
+body.lk2.lq:not(.v3) #v2lvl button[aria-pressed="true"]{background:var(--selected);border-color:color-mix(in srgb,var(--v3lc,#fb923c) 70%,transparent);color:var(--ink)}
+body.lk2.lq:not(.v3) #v2tn{font:600 20px/26px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+body.lk2.lq:not(.v3) #v2ts{font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
+/* the 4503 panel's detail lines: words in sans, units in mono */
+body.lk2.v3 #v2R .v2c :is(p,li){font-family:var(--font-sans)}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>

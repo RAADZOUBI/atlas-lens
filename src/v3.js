@@ -86,7 +86,7 @@ function v3Lay(){
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
   cL.style.bottom='auto';try{measure()}catch(e){}
-  v3Fit();
+  v3Fit();try{v3TopLay()}catch(e){}clearTimeout(V3.tlT);V3.tlT=setTimeout(()=>{try{v3TopLay()}catch(e){}},360);   // again once the tools have slid
 }
 // the chips keep to one row: the label goes first, then the last chips; with room for fewer than two, the row hides (the card keeps them all).
 // The chart's legend spans the dock's whole time area, not only the rail.
@@ -184,7 +184,7 @@ function v3Top(){
   v3TopLay();
 }
 // beside the lens tabs on desktop; it tightens (names, then labels go) before it would reach the map tools
-function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav');if(!ln)return;const r=ln.getBoundingClientRect();
+function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav'),R=$('#v2R');if(!ln)return;const r=ln.getBoundingClientRect();
   e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4');
-  const lim=nv&&nv.offsetWidth?nv.getBoundingClientRect().left-12:innerWidth-24,fit=()=>e.getBoundingClientRect().right<=lim;
+  const rOpen=R&&!document.body.classList.contains('v2fR')?R.getBoundingClientRect().left:innerWidth,lim=Math.min(nv&&nv.offsetWidth?nv.getBoundingClientRect().left:innerWidth,rOpen,innerWidth-24)-12,fit=()=>e.getBoundingClientRect().right<=lim;
   for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
