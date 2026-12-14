@@ -2368,6 +2368,28 @@ body.lk2 #flcard .e2dk{font:500 11px var(--font-mono);color:var(--ink-2)}
 body.lk2 #v2pm button,body.lk2 #v2aum button{border-radius:10px}
 body.lk2 #v2pm button{font:500 13px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink)}
 body.lk2 #v2pm button[aria-current],body.lk2 #v2pm button[aria-checked="true"],body.lk2 #v2aum button[aria-checked="true"]{background:var(--selected);color:var(--ink)}
+/* the accents: the old cyan becomes the lens colour; 4503's gold text is Home blue */
+body.lk2{--lock:color-mix(in srgb,var(--v3lc,#60a5fa) 85%,#fff);--v2g2:#93c5fd}
+body.lk2.v3{--v2c:var(--v3lc,#fb923c)}
+body.lk2.v3 #top{z-index:22}   /* its menus (place, For) open over the score row */
+/* All data (the classic intel panel) and the tower card: tiles, heroes and heads in the system */
+body.lk2 #ih{padding:16px 18px 12px;border-bottom:1px solid var(--glass-line)}
+body.lk2 #ih .k{color:var(--ink-3)}
+body.lk2 #ih h2{font:600 20px/26px var(--font-sans);letter-spacing:0;color:var(--ink)}
+body.lk2 #ih p{font:400 13px/19px var(--font-sans);color:var(--ink-2)}
+body.lk2 #ih .q45{border-left:0;border-radius:12px;padding:8px 12px;background:var(--raised);font:400 13px/19px var(--font-sans)}
+body.lk2 #ih .q45 b{color:var(--lock)}
+body.lk2 #ih .tbar{border-radius:10px}
+body.lk2 .kp{gap:8px}
+body.lk2 .kp div{border:1px solid var(--glass-line);border-radius:12px;background:var(--raised);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--c,var(--ink-3)) 80%,transparent);padding:10px 12px}
+body.lk2 .kp .v{font:600 20px/26px var(--font-sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+body.lk2 .kp .l{font:500 11px/14px var(--font-mono);letter-spacing:.1em;color:var(--ink-3)}
+body.lk2 .kp .s{font:400 11px/14px var(--font-mono);color:var(--ink-3)}
+body.lk2 .hero{border:1px solid var(--glass-line);border-radius:12px;background:var(--raised)}
+body.lk2 .hero .hk{color:var(--lock)}
+body.lk2 .hero h3{letter-spacing:0;text-transform:none;font-family:var(--font-sans)}
+body.lk2 .hero dl{font:500 12px/18px var(--font-mono)}
+body.lk2 .sig{border-radius:10px;font:400 13px/19px var(--font-sans);color:var(--ink-2)}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
