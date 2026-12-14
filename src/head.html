@@ -2311,6 +2311,22 @@ body.lk2.lq:not(.v3) #v3fgp{left:0;right:auto;width:min(340px,calc(100vw - 16px)
 /* the live note moves under the score row; the clock gives way below 1440 px */
 body.lk2.v3 #livenote{top:132px}
 @media (min-width:1000px) and (max-width:1439px) and (min-aspect-ratio:1/1){body.lk2.v3 #live{display:none!important}}
+/* the Atlas score's four parts as rings beside it (Asset, Life, Pulse, Alpha), in the 4503 panel's colours */
+#v3top .v3mrs{display:flex;align-items:center;gap:7px;margin-left:4px;padding-left:12px;border-left:1px solid var(--glass-line);align-self:stretch}
+#v3top .v3mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:34px}
+#v3top .v3mr i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;
+  background:radial-gradient(circle,var(--glass-strong,#141a24) 9.5px,transparent 10px),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+#v3top .v3mr b{font:600 11px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#v3top .v3mr small{font:500 11px/12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+#v3top .v3mr.na i{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent)}
+#v3top .v3mr.na b{color:var(--ink-3)}
+#v3top.c4 .v3mr small{display:none}
+body.lk2.lq:not(.v3) #v3top .v3mrs{gap:4px;padding-left:6px;margin-left:0}
+body.lk2.lq:not(.v3) #v3top .v3mr{min-width:0}
+body.lk2.lq:not(.v3) #v3top .v3mr small,body.lk2.lq:not(.v3) #v3top .v3su{display:none}
+body.lk2.lq:not(.v3) #v3top .v3mr i{width:24px;height:24px;background:radial-gradient(circle,var(--glass-strong,#141a24) 8.5px,transparent 9px),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+body.lk2.lq:not(.v3) #v3top .v3mr.na i{background:none}
+body.lk2.lq:not(.v3) #v3top .v3mr b{font-size:11px;letter-spacing:-.02em}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>

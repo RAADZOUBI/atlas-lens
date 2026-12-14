@@ -2311,6 +2311,22 @@ body.lk2.lq:not(.v3) #v3fgp{left:0;right:auto;width:min(340px,calc(100vw - 16px)
 /* the live note moves under the score row; the clock gives way below 1440 px */
 body.lk2.v3 #livenote{top:132px}
 @media (min-width:1000px) and (max-width:1439px) and (min-aspect-ratio:1/1){body.lk2.v3 #live{display:none!important}}
+/* the Atlas score's four parts as rings beside it (Asset, Life, Pulse, Alpha), in the 4503 panel's colours */
+#v3top .v3mrs{display:flex;align-items:center;gap:7px;margin-left:4px;padding-left:12px;border-left:1px solid var(--glass-line);align-self:stretch}
+#v3top .v3mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:34px}
+#v3top .v3mr i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;
+  background:radial-gradient(circle,var(--glass-strong,#141a24) 9.5px,transparent 10px),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+#v3top .v3mr b{font:600 11px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#v3top .v3mr small{font:500 11px/12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+#v3top .v3mr.na i{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent)}
+#v3top .v3mr.na b{color:var(--ink-3)}
+#v3top.c4 .v3mr small{display:none}
+body.lk2.lq:not(.v3) #v3top .v3mrs{gap:4px;padding-left:6px;margin-left:0}
+body.lk2.lq:not(.v3) #v3top .v3mr{min-width:0}
+body.lk2.lq:not(.v3) #v3top .v3mr small,body.lk2.lq:not(.v3) #v3top .v3su{display:none}
+body.lk2.lq:not(.v3) #v3top .v3mr i{width:24px;height:24px;background:radial-gradient(circle,var(--glass-strong,#141a24) 8.5px,transparent 9px),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+body.lk2.lq:not(.v3) #v3top .v3mr.na i{background:none}
+body.lk2.lq:not(.v3) #v3top .v3mr b{font-size:11px;letter-spacing:-.02em}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
@@ -15036,11 +15052,18 @@ function v3Top(){
     document.addEventListener('click',ev=>{if(V3FG.open&&!(ev.composedPath?ev.composedPath():[]).includes(e)){V3FG.open=false;v3Top()}});   // the path, not the target: the click re-draws the button
     addEventListener('keydown',ev=>{if(ev.key==='Escape'&&V3FG.open){V3FG.open=false;v3Top()}});
     v3FgLoad()}
-  const {k,nm}=v3Subj(),p=k&&k.p,S=p?eng2S(p.market_atlas,p.market_atlas_conf_pct):null,F=v3Fg();
+  const {k,nm}=v3Subj(),p=k&&k.p,F=v3Fg();
+  // 4503: the same Atlas as its panel (Personal when the Lens has a Life score for the buyer, else Market); another tower: its Market Atlas
+  let A=null;try{A=k&&k.key===ENG2HOME&&typeof eng2Atlas==='function'?eng2Atlas():null}catch(x){}
+  const S=A?A.atlas:p?eng2S(p.market_atlas,p.market_atlas_conf_pct):null,SC=A?A.sc:p?{asset:eng2S(p.asset,p.asset_conf_pct),pulse:eng2S(p.pulse,p.pulse_conf_pct),alpha:eng2S(p.alpha,p.alpha_conf_pct),life:null}:null;
+  // the four parts as rings (Raed, 14 Dec: "move these on top of atlas score, as 4 circles with score"), in the panel's colours
+  const ring=(id,nmx)=>{const q=SC&&SC[id],v=q&&q.v!=null?q.v:null,c=V2SCC[id];
+    return `<span class="v3mr${v==null?' na':''}" style="--c:${c};--p:${v!=null?v*10:0}" title="${nmx}: ${v!=null?v.toFixed(1)+', confidence '+q.conf+'%':q&&q.conf!=null&&id!=='life'?'too little data ('+q.conf+'% confidence)':id==='life'?'Life is worked out for 4503\'s buyer only':'no score yet'}"><i><b>${v!=null?v.toFixed(1):'—'}</b></i><small>${nmx}</small></span>`};
+  const rings=SC?`<span class="v3mrs">${ring('asset','Asset')}${ring('life','Life')}${ring('pulse','Pulse')}${ring('alpha','Alpha')}</span>`:'';
   const sv=S&&S.v!=null?S.v:null,st=ENG2.st===1?'loading':ENG2.st===-1?'could not load':!p?'no score yet':sv==null?'low confidence':'';
-  const sc=`<button type="button" class="v3sc" title="Atlas score from the Atlas Engine (Market Atlas: Asset 45 · Pulse 30 · Alpha 25), 0–10, with its confidence${p&&p.rating?` · rating ${p.rating}`:''}">`+
+  const sc=`<button type="button" class="v3sc" title="${S&&S.kind==='personal'?'Personal Atlas for this buyer: 70% Market Atlas + 30% Life':'Market Atlas from the Atlas Engine: Asset 45 · Pulse 30 · Alpha 25'}, 0–10, with its confidence${p&&p.rating?` · rating ${p.rating}`:''}">`+
     `<span class="v3k">Atlas</span><span class="v3ring" style="--p:${sv!=null?sv*10:0}"><b>${sv!=null?sv.toFixed(1):'—'}</b></span>`+
-    `<span class="v3sm">${st?`<em>${st}</em>`:`<em>${S.conf}% sure</em>`}<span class="v3sn">${esc(nm)}</span></span></button>`;
+    `<span class="v3sm">${st?`<em>${st}</em>`:`<em>${S.conf}%<span class="v3su"> sure</span></em>`}<span class="v3sn">${esc(nm)}</span></span>${rings}</button>`;
   const fg=`<button type="button" class="v3fg" aria-expanded="${V3FG.open}" aria-controls="v3fgp" title="Dubai Fear & Greed, 0–100, from the Atlas Engine's market numbers">`+
     `<span class="v3k">Fear &amp; Greed</span>${v3Gauge(F?F.v:null)}<span class="v3sm"><b style="color:${F?V3FGC(F.v):'inherit'}">${F?F.v:'—'}</b><em>${F?F.lab:V3FG.st===-1?'could not load':'loading'}</em></span></button>`;
   const pct=x=>`${x>0?'+':x<0?'−':''}${Math.abs(x).toFixed(1)}%`;
@@ -15052,9 +15075,9 @@ function v3Top(){
 }
 // beside the lens tabs on desktop; it tightens (names, then labels go) before it would reach the map tools
 function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav');if(!ln)return;const r=ln.getBoundingClientRect();
-  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3');
+  e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4');
   const lim=nv&&nv.offsetWidth?nv.getBoundingClientRect().left-12:innerWidth-24,fit=()=>e.getBoundingClientRect().right<=lim;
-  for(const c of ['c1','c2','c3']){if(fit())break;e.classList.add(c)}}
+  e.classList.remove('c4');for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
 
 
 }
