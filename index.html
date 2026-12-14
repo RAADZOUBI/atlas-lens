@@ -2255,6 +2255,16 @@ body.lk2.v3 #livenote{bottom:auto;top:82px;left:calc(var(--fl) + (100vw - var(--
 body.lk2.v3 #livenote button{border-radius:999px;border-color:var(--glass-line);color:var(--ink);font:500 12px var(--font-sans);letter-spacing:0;text-transform:none}
 body.lk2.v3.v2fL #v3more{display:none}
 body.lk2.v3 #radar.v3hid{display:none!important}
+/* short screens (a laptop browser, 728–800 px high): the answer card tightens so its key still clears the dock */
+@media (min-width:1000px) and (min-aspect-ratio:1/1) and (max-height:820px){
+  body.lk2.v3 #v3ans{padding:16px 18px}
+  body.lk2.v3 #v3ans .v3a{margin-top:8px;font-size:28px;line-height:34px}
+  body.lk2.v3 #v3ans .v3s{margin-top:8px;font-size:13px;line-height:19px}
+  body.lk2.v3 #v3ans .v3rl{margin:12px 0 10px}
+  body.lk2.v3 #v3ans .v3st{margin-top:6px;gap:2px}
+  body.lk2.v3 #v3ans .v3st button{padding:5px 8px}
+}
+body.lk2.v3 #v3ans.v3sc{overflow-y:auto;scrollbar-width:thin}
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
@@ -14890,7 +14900,10 @@ function v3Fill(){
 // the area column sits under the answer and ends above the dock; with too little room it waits on a key (v3more) and opens beside the answer
 function v3Lay(){
   if(!V3.desk)return;const B=document.body,a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock'),mo=$('#v3more');if(!a||!cL)return;
-  const t=a.offsetTop+a.offsetHeight+10,b=dk?dk.offsetTop-12:innerHeight-196,room=b-t>=150;
+  const b=dk?dk.offsetTop-12:innerHeight-196;
+  // the card never runs into the key and the dock: on a short screen it scrolls inside
+  a.style.maxHeight='';a.classList.remove('v3sc');if(a.offsetTop+a.offsetHeight+10+44>b){a.style.maxHeight=(b-44-10-a.offsetTop)+'px';a.classList.add('v3sc')}
+  const t=a.offsetTop+a.offsetHeight+10,room=b-t>=150;
   B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
   if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
   if(mo)mo.style.top=t+'px';
