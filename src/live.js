@@ -42,6 +42,9 @@ if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
 const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'dusk'};   // dusk by default: the city dark, the data light on it (design system v2)
 const darkLight=()=>['dusk','night'].includes(lightPreset());
+// the base map's colours from the moods (livemood.js); if that file has not run, the dusk set, so the map still starts
+const liveCols=()=>{try{return lmCols('real')}catch(e){(window.__lensErr=window.__lensErr||[]).push('lmCols '+String(e).slice(0,120));
+  return {colorLand:'#1b2431',colorWater:'#0d2c42',colorGreenspace:'#1c3328',colorRoads:'#2c3747',colorMotorways:'#4a4330',colorTrunks:'#36404f'}}};
 const BASEMAP=()=>{
   const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
     showAdminBoundaries:false,showPedestrianRoads:false};
@@ -50,7 +53,7 @@ const BASEMAP=()=>{
   // desert-sand land and a deeper creek, close to the 3D world's ground and water; facade detail has no Dubai tiles
   // the city's buildings are ours (the 'bld' layer: they take the moods' colours and step aside for the island); landmarks and trees are the map's
   return {...b,theme:['default','faded','monochrome'].includes(th)?th:'default',show3dObjects:true,show3dBuildings:false,show3dLandmarks:true,
-    show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,...lmCols('real'),
+    show3dTrees:true,show3dFacades:false,showLandmarkIcons:false,...liveCols(),
     colorBuildingHighlight:'#fbe7b8',colorBuildingSelect:'#60a5fa'};
 };
 
@@ -543,7 +546,7 @@ function liveMake(){
       if(LIVE.act&&!ready)markReady();   // the live city needs no film to open
       liveUI();dirty=true;
     });
-  }catch(e){LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not start';liveUI()}
+  }catch(e){const m=String(e&&e.message||e).slice(0,70);(window.__lensErr=window.__lensErr||[]).push('liveMake '+String(e&&e.stack||e).slice(0,300));LIVE.loading=false;LIVE.on=false;LIVE.err='The live map could not start · '+m;liveUI()}
 }
 
 // ---- switching worlds ----

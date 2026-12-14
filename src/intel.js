@@ -1,3 +1,5 @@
+// any uncaught error is kept on the page (window.__lensErr; ?why shows them), so a screenshot can say what broke
+addEventListener('error',e=>{try{(window.__lensErr=window.__lensErr||[]).push('uncaught '+String(e.message||'').slice(0,160)+' @'+(e.lineno||''))}catch(x){}});
 // ---------- data layers: what the layer manager controls ----------
 const LAYERS=[
   {g:'xr',n:'X-ray',sub:[

@@ -26,7 +26,7 @@ function v3Init(){
   // the inspector closes back to the map: a close key on it; picking a tower or 4503 opens it
   const x=document.createElement('button');x.id='v3x';x.type='button';x.title='Close';x.setAttribute('aria-label','Close the inspector');x.textContent='✕';
   x.addEventListener('click',()=>v3Insp(false));$('#v2R').before(x);
-  v2Col('R',true);
+  v2Col('L',false);v2Col('R',true);   // the answer leads: a fold kept from the old layout (Focus) does not hide it at start
   const _is=islSelect;islSelect=function(id){const r=_is.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
   const _ts=mapTwSel;mapTwSel=function(id){const r=_ts.apply(this,arguments);if(V3.desk&&id)v3Insp(true);return r};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.classList.contains('v2fR'))v3Insp(false)});
@@ -76,6 +76,8 @@ function v3Lay(){
   B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
   if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
   if(mo)mo.style.top=t+'px';
+  // the radar steps aside when the map tools reach down to it (short screens, the live map's longer tool bar)
+  const nv=$('#v2nav'),rd=$('#radar');if(nv&&rd){rd.classList.remove('v3hid');const p=nv.getBoundingClientRect(),q=rd.getBoundingClientRect();if(q.height&&p.height&&p.bottom+8>q.top)rd.classList.add('v3hid')}
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
   cL.style.bottom='auto';try{measure()}catch(e){}
@@ -114,3 +116,8 @@ function v3Chips(){
   const html=R.length?`<span class="v3chl">On the map</span>`+R.map(r=>`<button type="button" data-flsw="${r.id}" aria-pressed="${r.on}" title="${esc(r.lab)}">${(FLCI[r.id]||`<i class="cdt" style="--c:${FLK[+r.id.slice(1)]?FLK[+r.id.slice(1)][1]:'#34d399'}"></i>`)}${esc(lab[r.id]||(r.id==='drive'?r.lab:FLN[+r.id.slice(1)]||r.id))}</button>`).join(''):'';
   if(c._h!==html){c._h=html;c.innerHTML=html;try{v3Fit()}catch(e){}}
 }
+// ?why: what went wrong on this browser, on the page (for a screenshot)
+if(LQ.has('why'))setTimeout(()=>{const d=document.createElement('pre');d.id='v3why';
+  d.textContent=['Atlas Lens · what went wrong here',navigator.userAgent,`${innerWidth}×${innerHeight} @${devicePixelRatio} · ${document.body.className}`,...(window.__lensErr||['no errors'])].join('\n');
+  d.style.cssText='position:fixed;z-index:99;left:16px;bottom:16px;max-width:min(720px,calc(100vw - 32px));max-height:50vh;overflow:auto;margin:0;padding:14px 16px;border-radius:12px;background:rgba(10,14,22,.94);color:#e8edf3;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;border:1px solid rgba(255,255,255,.2)';
+  document.body.append(d)},9000);

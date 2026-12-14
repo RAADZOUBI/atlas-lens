@@ -83,7 +83,6 @@ function v2Init(){
   requestAnimationFrame(()=>v2TabShow(false));addEventListener('resize',()=>v2TabShow(false));
   // the four numbers can grow a line (a lens with longer labels, an iPad): the film then starts lower
   if(window.ResizeObserver){let kh=0;new ResizeObserver(()=>{const h=$('#v2kp').offsetHeight;if(Math.abs(h-kh)>1){kh=h;if(!isPhone())try{measure()}catch(e){}}}).observe($('#v2kp'))}
-  setTimeout(()=>{try{v3Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3Init '+String(e).slice(0,160))}});   // after every file has run (v3.js is the last)
   if(window.__lens)window.__lens.v2=()=>{const A=v2Old(),E=engAtlas(),f=v=>v==null?null:+v.toFixed(2),eo=s=>({v:f(s.v),v0:f(s.v0),conf:s.conf,n:s.n,N:s.N,sig:s.sig.filter(g=>g.v!=null).map(g=>[g.k,f(g.v),g.raw])});return {ar:v2Around().v,mt:v2MetroRows().map(r=>r.slice(0,6)),j:V2.j,mood:GV&&GV.want?'gravity':bnOn()?'bones':XR.want?'xray':'real',
     sc:{atlas:{v:f(E.atlas.v),v0:f(E.atlas.v0),conf:E.atlas.conf,n:E.atlas.n,N:E.atlas.N},asset:eo(E.sc.asset),life:eo(E.sc.life),pulse:eo(E.sc.pulse),alpha:eo(E.sc.alpha),gravity:eo(E.gravity)},
     grav:engGravity().map(x=>[x.n,f(x.g.v0),x.g.conf,x.rk]),
@@ -1535,5 +1534,7 @@ addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[da
   V2.pq=t.value;V2.pjn=30;V2.psel=null;const a=t.selectionStart,b=t.selectionEnd;v2Render(shownL<0?cur:shownL,false);
   const q=document.querySelector('#v2R [data-v2pq]');if(q&&q!==document.activeElement){q.focus({preventScroll:true});try{q.setSelectionRange(a,b)}catch(x){}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#v2hi')){e.stopImmediatePropagation();v2Hi(false);return}if(e.key==='Escape'&&V2.menu&&v2On()){e.stopImmediatePropagation();const k=V2.menu;v2Menu('');const a=k==='au'&&V2.qa&&V2.qa.getClientRects().length?V2.qa:$(k==='pl'?'#v2pl':'#v2au');a.focus()}},true);
-v2Init();
+// a failure here must not stop the files after this one (On the map, Gravity, the live map's moods, the layout): it is recorded instead
+try{v2Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v2Init '+String(e&&e.stack||e).slice(0,300))}
+setTimeout(()=>{try{if(LK2)v3Init()}catch(e){(window.__lensErr=window.__lensErr||[]).push('v3Init '+String(e).slice(0,160))}});   // after every file has run (v3.js is the last)
 if(LK2)v2HiWait();
