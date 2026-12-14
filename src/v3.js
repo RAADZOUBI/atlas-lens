@@ -159,7 +159,7 @@ function v3Top(){
     e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
       if(b.classList.contains('v3fg')){V3FG.open=!V3FG.open;v3Top();return}
       if(b.classList.contains('v3sc')&&V3.desk)v3Insp(true)});
-    document.addEventListener('click',ev=>{if(V3FG.open&&!ev.target.closest('#v3top')){V3FG.open=false;v3Top()}});
+    document.addEventListener('click',ev=>{if(V3FG.open&&!(ev.composedPath?ev.composedPath():[]).includes(e)){V3FG.open=false;v3Top()}});   // the path, not the target: the click re-draws the button
     addEventListener('keydown',ev=>{if(ev.key==='Escape'&&V3FG.open){V3FG.open=false;v3Top()}});
     v3FgLoad()}
   const {k,nm}=v3Subj(),p=k&&k.p,S=p?eng2S(p.market_atlas,p.market_atlas_conf_pct):null,F=v3Fg();

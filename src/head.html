@@ -2270,7 +2270,7 @@ body.lk2.v3 #v3ans.v3sc{overflow-y:auto;scrollbar-width:thin}
 body.lk2.v3 #v3top,body.lk2.lq:not(.v3) #v3top{display:flex;position:absolute;z-index:10;gap:8px;align-items:stretch}
 #v3top>button{display:flex;align-items:center;gap:10px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);
   -webkit-backdrop-filter:var(--glf,blur(18px) saturate(150%));backdrop-filter:var(--glf,blur(18px) saturate(150%));box-shadow:var(--shadow-glass);color:var(--ink);cursor:pointer;white-space:nowrap;font:inherit}
-#v3top>button:hover{background:var(--raised-hover)}
+#v3top>button:hover,#v3top>button[aria-expanded="true"]{background:var(--glass-strong,var(--glass));border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 #v3top>button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #v3top .v3k{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 #v3top .v3ring{--p:0;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
