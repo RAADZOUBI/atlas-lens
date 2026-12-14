@@ -151,7 +151,7 @@ function v3Subj(){let k=null,nm='';
   try{const s=ISL.sel?String(ISL.sel):'';
     if(s.startsWith('tw:')){const id=s.slice(3),t=TWT.find(x=>x.id===id);k=ENG2.all[TWEK[id]];nm=t?t.name+' Tower':id}
     else if(s&&ISL.b[s]){const r=ISL.b[s].r;k=r.engine_key&&ENG2.all[r.engine_key];nm=(k&&ENG2B[k.key]&&ENG2B[k.key][0])||r.name||s}}catch(e){}
-  if(!k){k=ENG2.by[ENG2HOME];nm='4503 · Creek Waters 2'}
+  if(!k){k=ENG2.by[ENG2HOME];nm='Home 4503'}
   return {k,nm}}
 function v3Top(){
   if(!V3.on)return;let e=$('#v3top');
@@ -187,4 +187,4 @@ function v3Top(){
 function v3TopLay(){const e=$('#v3top');if(!e||!V3.desk)return;const ln=$('#v2lens'),nv=$('#v2nav');if(!ln)return;const r=ln.getBoundingClientRect();
   e.style.left=(r.right+12)+'px';e.style.top=r.top+'px';e.style.height=r.height+'px';e.classList.remove('c1','c2','c3','c4');
   const lim=nv&&nv.offsetWidth?nv.getBoundingClientRect().left-12:innerWidth-24,fit=()=>e.getBoundingClientRect().right<=lim;
-  e.classList.remove('c4');for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
+  for(const c of ['c1','c2','c3','c4']){if(fit())break;e.classList.add(c)}}
