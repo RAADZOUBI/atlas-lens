@@ -74,7 +74,7 @@ function v3Lay(){
   if(!V3.desk)return;const B=document.body,a=$('#v3ans'),cL=$('#v2L'),dk=$('#v3dock'),mo=$('#v3more');if(!a||!cL)return;
   const b=dk?dk.offsetTop-12:innerHeight-196;
   // the card never runs into the key and the dock: on a short screen it scrolls inside
-  a.style.maxHeight='';a.classList.remove('v3sc');if(a.offsetTop+a.offsetHeight+10+44>b){a.style.maxHeight=(b-44-10-a.offsetTop)+'px';a.classList.add('v3sc')}
+  {const nat=a.scrollHeight+2,mh=b-44-10-a.offsetTop,sc=a.offsetTop+nat+10+44>b,v=sc?mh+'px':'';if(a.style.maxHeight!==v)a.style.maxHeight=v;a.classList.toggle('v3sc',sc)}   // only when it changes: the card's size observer calls back here
   const t=a.offsetTop+a.offsetHeight+10,room=b-t>=150;
   B.classList.toggle('v3nol',!room);if(room&&B.classList.contains('v3Lo')){B.classList.remove('v3Lo');if(mo)mo.setAttribute('aria-expanded','false')}
   if(room){cL.style.top=t+'px';cL.style.height=(b-t)+'px'}else{cL.style.top=a.offsetTop+'px';cL.style.height=(b-a.offsetTop)+'px'}
