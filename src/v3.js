@@ -86,16 +86,15 @@ function v3Lay(){
 function v3Chart(){
   if(!V3.desk)return;const tk=$('#ttrack');if(!tk)return;let c=$('#v3tc');
   if(!c){c=document.createElement('div');c.id='v3tc';c.setAttribute('aria-hidden','true');tk.prepend(c)}
-  const X=t=>(tPct(t)*10).toFixed(1),lo=1200,hi=2600,Y=v=>(42-(v-lo)/(hi-lo)*38).toFixed(1),r0=CHQR[0][0];
+  const X=t=>(tPct(t)*10).toFixed(1),lo=1200,hi=2500,Y=v=>(42-(v-lo)/(hi-lo)*38).toFixed(1),r0=CHQR[0][0];
   const dm=CHQ.filter(p=>p[0]<=r0).map(([t,v])=>`${X(t)},${Y(v)}`).join(' '),rl=CHQ.filter(p=>p[0]>=r0).map(([t,v])=>`${X(t)},${Y(v)}`).join(' ');
   let U=null;try{U=FLREADY?flSu():null}catch(e){}const by={};if(U)for(const s of U)if(s.yr>=2026&&s.yr<=2031)by[s.yr]=(by[s.yr]||0)+(s.u||0);
   const mx=Math.max(1,...Object.values(by)),cols=Object.keys(by).map(y=>{const h=by[y]/mx*20;return `<rect x="${X(+y+.3)}" y="${(46-h).toFixed(1)}" width="${(+X(+y+.7)-+X(+y+.3)).toFixed(1)}" height="${h.toFixed(1)}"/>`}).join('');
   const L=CHQ[CHQ.length-1],key=[dm,rl,cols].join('|');if(c._k===key)return;c._k=key;
-  c.innerHTML=`<div class="v3tch"><span><i class="lp"></i>AED/ft²</span>${cols?'<span><i class="ls"></i>Handovers</span>':''}<span><i class="l4"></i>4503 keys</span><span><i class="lb"></i>Blue Line</span>`+
+  c.innerHTML=`<div class="v3tch"><span><i class="lp"></i>${fmI(L[1])} AED/ft²</span>${cols?'<span><i class="ls"></i>Handovers</span>':''}<span><i class="l4"></i>4503 keys</span><span><i class="lb"></i>Blue Line</span>`+
     `<b title="The dashed price before Q3 2024 and the handover columns are DEMO">DEMO</b></div>`+
     `<svg viewBox="0 0 1000 46" preserveAspectRatio="none"><g class="sup">${cols}</g><polyline class="pd" points="${dm}"/><polyline class="pr" points="${rl}"/>`+
-    `<line class="k4" x1="${X(2027.92)}" x2="${X(2027.92)}" y1="2" y2="46"/><line class="kb" x1="${X(2029.69)}" x2="${X(2029.69)}" y1="2" y2="46"/></svg>`+
-    `<span class="v3tv" style="left:${tPct(L[0]).toFixed(2)}%;top:${(16+(+Y(L[1]))/46*42).toFixed(1)}px">${fmI(L[1])}</span>`;
+    `<line class="k4" x1="${X(2027.92)}" x2="${X(2027.92)}" y1="2" y2="46"/><line class="kb" x1="${X(2029.69)}" x2="${X(2029.69)}" y1="2" y2="46"/></svg>`;
 }
 // the lens's first switches as chips above the dock (the design system's OnTheMap chip row); the full list stays in the On the map card
 function v3Chips(){
