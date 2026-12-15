@@ -39,7 +39,7 @@ function dkLoadDemo(){if(DK.dst===1||DK.dst===2)return;DK.dst=1;DK.derr='';
 // the three map files: the cases need all of them (a buyer's brief can cover any area)
 const dkMaps=()=>DK.man?DK.man.files.filter(f=>/-map\.geojson$/.test(f.file)):[];
 const dkMapsSt=()=>dkMaps().map(m=>(DK.files[m.file]||{}).st||0);
-function dkIx(){const out=[];for(const m of dkMaps()){const F=DK.files[m.file];if(!F||F.st!==2)continue;for(const r of F.rows)out.push({key:r.id,name:r.name,p:r.p,area:m.area,f:m.file})}return out}
+function dkIx(){const out=[];for(const m of dkMaps()){const F=DK.files[m.file];if(!F||F.st!==2)continue;for(const r of F.rows)out.push({key:r.id,name:r.name,p:r.p,area:m.area,f:m.file,ll:r.ll||null})}return out}
 
 // ---- a buyer's brief against the engine: a filter, not a score ----
 function dkFits(br,x){const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm),st=String(p.path_stage||'');

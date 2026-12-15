@@ -7,7 +7,7 @@
 // Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell, Today (desk-today.js, from engine-today.json, with Today.ai's
 // cases for a DEMO agency in desk-cases.js) and Stockyard. See DESK.md.
 // Everything here is prefixed dk / DK and lives under #desk; the Lens's own files are not changed.
-const DK={on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
+const DK={v2:!/[?&]deskv1\b/.test(location.search),c2:undefined,tk2:'',q2:'',on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
   day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:'',
   eg:null,eng:'',es:'',ed:false,eta:false,ea:'',wy:null,ew:'',ewf:'',mm:null,mma:false,   // the Engine view (desk-engine.js): the map, the box open, its table's sort, all rows, area
   dst:0,derr:'',demo:null,cs:null,cv:0,asg:'',cz:null,
@@ -81,7 +81,7 @@ function dkLoadScope(id){const F=DK.files[id]||(DK.files[id]={st:0});if(F.st===1
       // the file must be the manifest's run: same data date, same engine
       if(A.data_as_of!==DK.man.data_as_of||A.engine_version!==DK.man.engine)throw new Error(`it is dated ${A.data_as_of||'?'} on engine ${A.engine_version||'?'}; the manifest says ${DK.man.data_as_of} on ${DK.man.engine}`);
       F.kind='area';F.atlas=A;F.fields=g.fields||{};
-      F.rows=(g.features||[]).map(x=>x.properties||{}).filter(p=>p.engine_building_key).map(p=>({id:p.engine_building_key,name:p.name||p.engine_building_key,p}))}
+      F.rows=(g.features||[]).filter(x=>x.properties&&x.properties.engine_building_key).map(x=>{const p=x.properties,gm=x.geometry;return {id:p.engine_building_key,name:p.name||p.engine_building_key,p,ll:gm&&gm.type==='Point'&&Array.isArray(gm.coordinates)?gm.coordinates:null}})}
     else{F.kind='fwd';F.fields={};
       F.rows=dkCsv(f.text).map(r=>{const p={...r,timing:r.timing_learned||null,verdict_flags:String(r.verdict_flags||'').split(/[;,|\s]+/).filter(Boolean)};
         for(const k of DKNUMF)p[k]=r[k]===''||r[k]==null||isNaN(+r[k])?null:+r[k];
@@ -153,6 +153,7 @@ function dkTrack(sk,area){const A=DK.acc;if(!A)return '';const F=A.forward||{},T
 function dkPlate(){const m=DK.man;if(!m)return DK.st<0?'<span class="bad">Engine files not found</span>':'Reading the engine';
   return `<span class="v">Engine ${dkE(m.engine)}</span><span>Sales to ${dkDate(m.data_as_of)}</span>${m.rents_as_of?`<span class="w">Rents to ${dkDate(m.rents_as_of)}</span>`:''}`}
 function dkRender(){const root=document.getElementById('desk');if(!root)return;
+  root.classList.toggle('v2',!!DK.v2);if(DK.v2){root.innerHTML=dk2Shell();dkPaint(true);return}
   const nav=DKVIEWS.map(([k,n])=>`<button type="button" data-dkview="${k}" aria-pressed="${DK.view===k}"${DKBUILT.has(k)?'':' class="nx"'}>${n}${DKBUILT.has(k)?'':'<small>next</small>'}</button>`).join('');
   root.innerHTML=`<header id="dkTop"><div class="dkBrand"><i></i>ATLAS<span>DESK</span></div>
     <nav id="dkNav" aria-label="Desk">${nav}</nav>
@@ -166,7 +167,7 @@ function dkPaint(full){const main=document.getElementById('dkMain');if(!main)ret
   if(DK.st<2){main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine</p></div>';return}
   if(!DKBUILT.has(DK.view)){const v=DKVIEWS.find(x=>x[0]===DK.view);
     main.innerHTML=`<div class="dkmsg"><p class="k">Next step</p><h1>${dkE(v[1])}</h1><p>${dkE(v[2])}</p><p class="dim">Not built yet. Today, Stockyard and Engine work now.</p><button type="button" class="dkbtn" data-dkview="today">Open Today</button> <button type="button" class="dkbtn" data-dkview="stockyard">Open Stockyard</button></div>`;dkSide();return}
-  if(DK.view==='today'){dkToday(main,full);dkSide();return}
+  if(DK.view==='today'){if(DK.v2)dk2Today(main,full);else dkToday(main,full);dkSide();return}
   if(DK.view==='engine'){dkEngine(main,full);dkSide();return}
   if(DK.view==='v4'){dk4View(main,full);dkSide();return}
   main.dataset.v='stockyard';dkStock(main,full);dkSide()}
@@ -266,6 +267,7 @@ function dkOpen(){const root=document.getElementById('desk');if(!root||DK.on)ret
 function dkClose(){const root=document.getElementById('desk');if(!root||!DK.on)return;DK.on=false;root.hidden=true;document.body.classList.remove('desk');
   for(const b of document.querySelectorAll('[data-desk="open"]'))b.setAttribute('aria-pressed','false')}
 function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.closest(s);let el;
+  if(DK.v2&&dk2Click(c))return;
   if(c('[data-desk]')){dkClose();return}
   if(el=c('[data-dkx]')){DK.pane='';DK.sel='';dkSide();return}
   if(dkCaseClick(c))return;
@@ -302,7 +304,7 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS+DKMCSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS+DKMCSS+DK2CSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
   if(!document.querySelector('link[data-dkfont]')){const fl=document.createElement('link');fl.rel='stylesheet';fl.dataset.dkfont='1';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap';document.head.append(fl)}document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
@@ -313,7 +315,7 @@ function dkInit(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-desk="open"]');if(b){if(DK.on)dkClose();else dkOpen()}});
   root.addEventListener('click',dkClick);
   root.addEventListener('mouseover',dkEgHover);root.addEventListener('focusin',dkEgHover);
-  root.addEventListener('input',e=>{if(e.target.id==='dkQ'){DK.q=e.target.value;DK.n=60;dkPaint()}else if(e.target.id==='dk4Q'){DK.q4=e.target.value;DK.n4=60;dkPaint()}});
+  root.addEventListener('input',e=>{if(e.target.id==='dk2Q'){DK.q2=e.target.value;DK.c2=undefined;if(DK.view!=='today'){DK.view='today';dkRender();const q=document.getElementById('dk2Q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}else dkPaint()}else if(e.target.id==='dkQ'){DK.q=e.target.value;DK.n=60;dkPaint()}else if(e.target.id==='dk4Q'){DK.q4=e.target.value;DK.n4=60;dkPaint()}});
   root.addEventListener('change',e=>{if(e.target.id==='dkSort'){DK.sort=e.target.value;DK.n=60;dkPaint()}else if(e.target.id==='dk4Sort'){DK.s4=e.target.value;DK.n4=60;dkPaint()}});
   // while the Desk is open the Lens underneath must not hear the wheel, touches or keys
   for(const t of ['wheel','touchstart','touchmove','touchend','pointerdown','pointermove','pointerup','mousedown','dblclick','contextmenu','keyup'])root.addEventListener(t,e=>e.stopPropagation(),{passive:true});
@@ -328,6 +330,9 @@ function dkInit(){
   const mv=/[?&]desk=([a-z0-9]+)/.exec(location.search);if(mv&&DKVIEWS.some(v=>v[0]===mv[1]))DK.view=mv[1];
   const me=/[?&]eng=([a-z_]+)/.exec(location.search);if(me)DK.eng=me[1];   // ?desk=engine&eng=life opens a layer's page
   const mw=/[?&]why=([^&]+)/.exec(location.search),wv=mw?decodeURIComponent(mw[1].replace(/\+/g,' ')):'';if(/^[abp]:./.test(wv))DK.ew=wv;   // ?desk=engine&why=b:<key> opens why this score
+  // Desk v2: the map follows the window; the header clock ticks
+  let rz=0;addEventListener('resize',()=>{if(!DK.on||!DK.v2)return;clearTimeout(rz);rz=setTimeout(()=>{if(DK.view==='today')dkPaint();dk2MapFit()},180)});
+  setInterval(()=>{const k=document.getElementById('dk2Clk');if(k&&DK.on)k.textContent=dk2Clock()},30000);
   if(/[?&]desk\b/.test(location.search))dkOpen();
 }
 

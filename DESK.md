@@ -1,7 +1,7 @@
 # Atlas Desk — handoff
 
 Read this first when picking up the Desk in a new chat. The Lens's own notes are in `HANDOFF.md`; its look is in `LOOK.md`.
-Last updated: 10 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## What the Desk is
 
@@ -31,6 +31,32 @@ Raed's rules for it (9 Dec 2026):
 
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
 underneath does not hear the wheel, touches or keys. The Lens's files are not touched, so the two chats can work side by side.
+
+## Desk v2: the left menu and Today on one screen (15 Dec 2026, `desk` branch only)
+
+Raed, 15 Dec: "yes" to Today v2 from the design canvas *Atlas Desk · the feed* (https://claude.ai/artifact/CJ6j3ytVbYbXmkdYdzo7Jj),
+drawn in the Lens design system. `desk` was first merged with `main` (Lens Layout v2, one theme everywhere) at fff9193.
+
+- **Code**: `src/desk-v2.js` (`dk2*`, CSS `DK2CSS`, built before `desk.js`). `desk.js` calls `dk2Shell()` from `dkRender`,
+  `dk2Today()` for Today and `dk2Click()` first in `dkClick`. `DK.v2` is on; `?desk&deskv1` shows the old Desk.
+- **Frame**: header (brand, find in Today's cases, the Lens moods: Real, X-ray, Bones and Gravity close the Desk and switch the Lens,
+  Demo Agency, clock, Lens ▸); a **left menu** (the parts, Flat 4503 with its Atlas score, the engine plate). iPad landscape
+  (≤ 1279 px): a rail of icons, the plate in the header. Phones and iPad portrait (≤ 899 px): a **tab bar**; the bar hides while a
+  card is open.
+- **Today**: Today.ai's answer ("3 cases need you first today"), tabs by kind, the cases as **one-line rows**; the open one shows
+  **one score** (the engine's Atlas score, its call, its risk when not Low), the engine's verdict, the deal, the actions; "Why this
+  score" opens the engine card (v3, Outlook and v4 live there); "The full case" shows the old post. 7 rows on a desktop, 4 on a phone,
+  the rest behind "N more cases". Closed today (Undo) and snoozed (Bring back) sit under the list. Yesterday lists the recap; Tomorrow
+  the cases lined up.
+- **The map** ("The day on the city"): the cases on screen as numbered pins at their projects' points from the map files (`ll`, kept
+  by `dkLoadScope`), every engine project as a faint dot, each area with its Buy count, 4503 with its Atlas score; on the Lens's
+  Mapbox token a dark static map underneath (`dk2MapFit`, Mercator by hand so the pins sit right). No token (tests): dots only.
+- **Numbers**: Fear & Greed is the Lens's own `v3Fg()` (the Desk calculates nothing; the tile says where it comes from), the market
+  phase from `engine-today.json`, reservations this month (`dkPace`, DEMO), the open pipeline (sum of the demo deals, DEMO).
+  **Agenda**: the demo meetings of that day; "Reset the demo" sits there.
+- Below the screen: **the engine's report for the day** as before (`dkY`/`dkT`/`dkM` and the rail), without the agency parts.
+- Buttons and timing chips take the design system's look everywhere in v2; the engine report's cards keep the kit's glass for now.
+- Test: `tools/test/tdesk.js` (section 2c rewritten for the rows): desk 124, ipad 124, phone 121 passed on 15 Dec.
 
 ## The market phase (10 Dec 2026, from the engine chat)
 
