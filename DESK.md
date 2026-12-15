@@ -1,7 +1,7 @@
 # Atlas Desk — handoff
 
 Read this first when picking up the Desk in a new chat. The Lens's own notes are in `HANDOFF.md`; its look is in `LOOK.md`.
-Last updated: 10 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## What the Desk is
 
@@ -31,6 +31,36 @@ Raed's rules for it (9 Dec 2026):
 
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
 underneath does not hear the wheel, touches or keys. The Lens's files are not touched, so the two chats can work side by side.
+
+## Desk v2: the left menu and Today on one screen (15 Dec 2026; live on `main` behind `?desk` since 15 Dec, 9d5fab7)
+
+Raed, 15 Dec: "ok" to putting Desk v2 live. `main` was fast-forwarded to `desk` (so the Engine v4 page, the liquid glass, the photos and
+portraits went live behind `?desk` too) and the Replit app republished. The Lens without `?desk` is unchanged: the engine numbers it
+reads (`engine-today.json` today, yesterday, tomorrow and the phase) are the same; the newer files only add the money and Gravity parts.
+
+Raed, 15 Dec: "yes" to Today v2 from the design canvas *Atlas Desk · the feed* (https://claude.ai/artifact/CJ6j3ytVbYbXmkdYdzo7Jj),
+drawn in the Lens design system. `desk` was first merged with `main` (Lens Layout v2, one theme everywhere) at fff9193.
+
+- **Code**: `src/desk-v2.js` (`dk2*`, CSS `DK2CSS`, built before `desk.js`). `desk.js` calls `dk2Shell()` from `dkRender`,
+  `dk2Today()` for Today and `dk2Click()` first in `dkClick`. `DK.v2` is on; `?desk&deskv1` shows the old Desk.
+- **Frame**: header (brand, find in Today's cases, the Lens moods: Real, X-ray, Bones and Gravity close the Desk and switch the Lens,
+  Demo Agency, clock, Lens ▸); a **left menu** (the parts, Flat 4503 with its Atlas score, the engine plate). iPad landscape
+  (≤ 1279 px): a rail of icons, the plate in the header. Phones and iPad portrait (≤ 899 px): a **tab bar**; the bar hides while a
+  card is open.
+- **Today**: Today.ai's answer ("3 cases need you first today"), tabs by kind, the cases as **one-line rows**; the open one shows
+  **one score** (the engine's Atlas score, its call, its risk when not Low), the engine's verdict, the deal, the actions; "Why this
+  score" opens the engine card (v3, Outlook and v4 live there); "The full case" shows the old post. 7 rows on a desktop, 4 on a phone,
+  the rest behind "N more cases". Closed today (Undo) and snoozed (Bring back) sit under the list. Yesterday lists the recap; Tomorrow
+  the cases lined up.
+- **The map** ("The day on the city"): the cases on screen as numbered pins at their projects' points from the map files (`ll`, kept
+  by `dkLoadScope`), every engine project as a faint dot, each area with its Buy count, 4503 with its Atlas score; on the Lens's
+  Mapbox token a dark static map underneath (`dk2MapFit`, Mercator by hand so the pins sit right). No token (tests): dots only.
+- **Numbers**: Fear & Greed is the Lens's own `v3Fg()` (the Desk calculates nothing; the tile says where it comes from), the market
+  phase from `engine-today.json`, reservations this month (`dkPace`, DEMO), the open pipeline (sum of the demo deals, DEMO).
+  **Agenda**: the demo meetings of that day; "Reset the demo" sits there.
+- Below the screen: **the engine's report for the day** as before (`dkY`/`dkT`/`dkM` and the rail), without the agency parts.
+- Buttons and timing chips take the design system's look everywhere in v2; the engine report's cards keep the kit's glass for now.
+- Test: `tools/test/tdesk.js` (section 2c rewritten for the rows): desk 124, ipad 124, phone 121 passed on 15 Dec.
 
 ## The market phase (10 Dec 2026, from the engine chat)
 
@@ -93,8 +123,79 @@ It reads `engine-graph.json` (checked against the manifest like every engine fil
     against the average Dubai project; Buy/Hold/Wait from its rule; the Dubai Outlook as half area, half project;
   - a project on the Dubai list: the same without the building's rating.
   The tests check that every Forward Score equals the sum of its parts and that the pages agree with engine-today.json.
+- **Gravity** (10 Dec 2026, on the `desk` branch until Raed's go): Money, People and Life sit together as one Gravity group (a
+  bracket on the map, their own row of cards). Money Gravity v1 (family transfers, family homes' share of the money, family
+  pull; land purchases and the price ripple watched) and Gravity (equal thirds, ranked again) come from `engine-today.json`
+  `phase.areas` (`money`, `gravity`, `gravity_strong`, `money_parts`, `watch`). The Gravity page shows where the three overlap
+  (the tested ladder: 0, 1, 2, 3 strong layers ended at the 42nd, 52nd, 61st, 68th percentile; the areas strong on all three
+  now). The Money page carries the money map from `engine-money.json`: Dubai's home sales value by type each year, this year's
+  movers (gaining family-home money, gaining investor-unit money, losing family-home money) and every area's split.
+  "Why this score" for an area now opens with Gravity and Money. Gravity is not in Atlas Outlook during the trial.
 - Next in this tab: data pages (each source: coverage, dates, quirks, what is missing) and the track record (live readings
   against what happened, as the registry fills).
+
+## Photos, logos and portraits (12 Dec 2026, `desk` branch only)
+
+Raed, 12 Dec: "add photos for people and developers, projects, buildings, units". His choices (asked): AI portraits for the
+demo agency's people; each developer's logo from its own site; developer brochure photos for projects and buildings; units later.
+- People: `data/desk/people/<id>.jpg` (256 px), Higgsfield Soul 2 portraits of the 14 made-up people (6 team, 8 buyers), made
+  12 Dec 2026 (about 2 credits). `demo-agency.json` gives each person a `photo`; the Desk reads it from wherever the demo file was
+  found (`DK.demo._base`). Shown on deal and brief lines and in the agenda; hover says "AI portrait · DEMO".
+- Projects, buildings, developers: `engine-media.json`, written by the engine (`python3 -m atlas_engine.v4.media4 <lens>/data/engine`,
+  atlas-engine `atlas_engine/v4/media4.py`), in the manifest and checked like every engine file. Per DLD project number its
+  photos and their source (Bayut, DXB Interact / FAM Properties, broker sites; matched by name; every link checked in a browser on
+  12 Dec 2026: Oliva's image host did not answer and Oliva rates projects itself, so its photos are out; 164 projects, 284 photos),
+  per DLD developer number its name, site and logo (the site's icon through Google's site icon service; 298 of 828 have a site),
+  and `pdev`, each project's developer. Photos are linked where they are hosted: a preview only, licence before selling.
+- On the Desk (`src/desk-media.js`, `dkM…`, CSS `DKMCSS`; listed before `desk.js` in `build.py`): a thumbnail at the start of every
+  Stockyard and Engine v4 row and on case cards; a photo, a strip of up to five and a caption on the building's card; the
+  developer's logo before its name (looked up by the project's DLD number through `pdev`). A photo or logo that fails gives way
+  to the next picture, then initials.
+- Satellite (Raed, 12 Dec: "Yes" to satellite views where there is no developer photo): `engine-media.json` `sites` gives a
+  checked GPS point per DLD project and its confidence (atlas-engine `atlas_engine/v4/sites4.py`: Atlas pins first, then
+  OpenStreetMap's named buildings and catalogue points matched by name that lie inside their DLD area, are not a geocoder's
+  shared fallback spot and agree with any second source; then, for a project with no point of its own, the middle of its
+  development's located phases ("AZIZI VENICE 14-BUILDING G" -> Azizi Venice) or of its DLD master project). 1,163 projects:
+  483 High, 399 Medium, 281 Area. Checked against the pins: High median 36 m off, 91% within 150 m; Medium median 72 m, 16% over
+  500 m; Area (hold-out) family median 94 m, 10% over 1 km, master project median 374 m, 78% within 600 m. So the Desk draws
+  High as the site (close, gold pin), Medium as the area around the project (wider, "location approximate") and Area widest
+  ("the area of ..., not the building's own spot"). With the developer photos, 1,178 projects have a picture: 38% of last
+  year's off-plan sales and 48% of ready sales. Drawn from Mapbox satellite with the Lens's own token (`liveToken()`, never in
+  the repo): in a row only where there is no photo (marked SAT), in the card after the developer's photos with its own caption
+  and © Mapbox © Maxar © OpenStreetMap. Without a token (a githack preview) there is no satellite and rows keep initials.
+
+## The Desk in the Lens's liquid glass (12 Dec 2026, `desk` branch only)
+
+Raed, 12 Dec: "We need to apply the latest design system from the lens chat for the desk and the engine", then, on the first
+try in the older Kit board's dark bracket cards: "The look is not right! That was glass liquid modern style". The Lens's live look
+since 10 Dec is liquid glass (`head.html`, `body.lk2.lq`). `src/desk-kit.js` (`DKKCSS`, added last in `dkInit`, listed before
+`desk.js` in `build.py`) restyles every part, Engine and Engine v4 included, without moving anything:
+- the Desk blurs the city behind it once (blur 30 px, saturate 170%, brightness .52) over soft cyan, violet and gold glows;
+  the panes inside take a light glass fill with a sheen at the top edge and no blur of their own (the Lens's blur budget);
+- panes rounded (18 px; number tiles 16 px), white hairline edges, an inset light along the top; lists are one glass pane with
+  hairline rows; the side card is a floating glass sheet (24 px), full screen on a phone;
+- the parts in one glass capsule; every control a pill; the active one cyan glass; the selected row gold;
+- numbers in Rajdhani 700 (names stay Plex Sans), labels in Plex Mono caps, titles with a rule that fades right;
+- fall #FF8A7F, rise #3DDC97, DEMO #FF6FAE; the Desk loads Rajdhani itself; the Engine graph's boxes round (10 px, groups 16 px).
+
+## Engine v4 preview (11 Dec 2026, from the engine chat; `desk` branch only)
+
+Raed, 11 Dec: "Yes" to putting v4 on the Desk's test branch to see it before anything goes live. v3 and its Atlas Outlook
+trial stay live; nothing of v4 goes to `main` without his go.
+
+- A sixth part of the nav, **Engine v4** (`?desk=v4`), after Engine. It reads `engine-v4.json` (in the manifest, checked by
+  size and checksum like every engine file, and its `data_as_of` must equal the manifest's). The engine writes it with
+  `python3 -m atlas_engine.v4.publish4 <lens>/data/engine` (atlas-engine `atlas_engine/v4/publish4.py`), which also adds
+  its manifest entry and leaves the other entries as they were.
+- The page: the six answer cards (Return, Value, Liquidity, Risk, Unit types, Rating) with each test's status, proof and
+  limit as the file writes them; v4 against v3 year by year (the higher of the two in each pair is lit); every project v4
+  scored (All / Ready / Off-plan, search, sort by Return score, Rating, Value below fair first, Liquidity, Net yield or
+  Name, a Late handover switch). A row opens the card: Rating (and the cap), Return, Value, Liquidity, Risk facts,
+  the unit types table and v3 today for comparison.
+- The Desk writes fractions as percentages and AED/m² as AED/ft² (m² as ft² for sizes); everything else is as written.
+- Code: `src/desk-v4.js` (`dk4…`, CSS `DK4CSS`), listed before `desk.js` in `build.py`; hook lines in `desk.js` (the view,
+  the side card, clicks, retry, search and sort events, CSS). The `?desk=` check now accepts digits (`v4`).
+- Test: `tools/test/tdesk4.js` (16 checks against the file itself, desktop and phone; a changed file is refused).
 
 ## What is built (steps 1 to 3, 9 Dec 2026)
 

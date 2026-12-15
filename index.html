@@ -13415,12 +13415,12 @@ function dkLoadDemo(){if(DK.dst===1||DK.dst===2)return;DK.dst=1;DK.derr='';
     for(const base of DKSRC){try{const r=await fetch(base+DKDEMOF,{cache:'no-cache'});if(!r.ok){last=`not found (${r.status})`;continue}
         const t=await r.text();if(/^\s*</.test(t)){last='the server answered with a page, not the file';continue}
         const d=JSON.parse(t);if(d.demo!==true||!Array.isArray(d.deals)||!Array.isArray(d.team))throw new Error('it is not marked as demo data');
-        DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
+        d._base=base;DK.demo=d;DK.dst=2;dkPaint();return}catch(e){last=String(e.message||e)}}
     DK.dst=-1;DK.derr=last.slice(0,160);dkPaint()})()}
 // the three map files: the cases need all of them (a buyer's brief can cover any area)
 const dkMaps=()=>DK.man?DK.man.files.filter(f=>/-map\.geojson$/.test(f.file)):[];
 const dkMapsSt=()=>dkMaps().map(m=>(DK.files[m.file]||{}).st||0);
-function dkIx(){const out=[];for(const m of dkMaps()){const F=DK.files[m.file];if(!F||F.st!==2)continue;for(const r of F.rows)out.push({key:r.id,name:r.name,p:r.p,area:m.area,f:m.file})}return out}
+function dkIx(){const out=[];for(const m of dkMaps()){const F=DK.files[m.file];if(!F||F.st!==2)continue;for(const r of F.rows)out.push({key:r.id,name:r.name,p:r.p,area:m.area,f:m.file,ll:r.ll||null})}return out}
 
 // ---- a buyer's brief against the engine: a filter, not a score ----
 function dkFits(br,x){const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm),st=String(p.path_stage||'');
@@ -13480,15 +13480,15 @@ function dkPace(){const A=DK.demo,t=dkT0();if(!A)return null;const n=A.deals.fil
 
 // ---- parts of a case ----
 function dkEng(x,o){o=o||{};if(!x)return '<div class="dkeng"><p class="lb">Atlas Engine</p><p class="dknt">This project is not in the engine\'s map files.</p></div>';const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
+  return `<div class="dkeng"><p class="lb">Atlas Engine</p><button type="button" class="hd" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.dld_project_no?' · DLD '+dkE(p.dld_project_no):''}${p.path_stage?' · '+dkE(p.path_stage):''}</span></button>
     <div class="cp">${dkBadge(p)}${dkChip(p)}<span class="fx">Forward ${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}</span>${ft!=null?`<span class="fx">${dkInt(ft)} AED/ft²</span>`:''}${dkHas(p.cs_successful_pct)?`<span class="fx">${dkW(p.cs_successful_pct)}% of ${dkInt(p.cs_deals)} deals in profit</span>`:''}${p.risk?`<span class="dkrk ${dkRiskCl(p.risk)}">${dkE(p.risk)} risk</span>`:''}</div>
     ${dkVerdict(p)}${o.note&&p.risk_note?`<p class="dknt">${dkE(p.risk_note)}</p>`:''}</div>`}
 function dkDealL(d,Z){if(!d)return '';const a=Z.team[d.agent];
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv((DK.cz&&DK.cz.buy[d.buyer])||null,'lg')}${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span class="stg">${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkAv(a)}${dkE(a.name)}</span>`:''}<span>last contact ${dkAgo(d.last_activity)}</span></p>`}
 function dkBriefL(b){if(!b)return '';const r=b.brief||{};
-  return `<p class="dkdl">${dkDemoTag()}<b>${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
+  return `<p class="dkdl">${dkDemoTag()}<b>${dkAv(b,'lg')}${dkE(b.name)}</b><span>${dkE(b.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>${r.stage==='ready'?'Ready':r.stage==='off-plan'?'Off-plan':'Ready or off-plan'}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span>${r.min_rating?`<span>${dkE(r.min_rating)} or better</span>`:''}${r.note?`<span class="q">“${dkE(r.note)}”</span>`:''}</p>`}
 function dkMrow(x,isNew){const p=x.p,ft=dkFt(p.cs_value_now_aed_sqm);
-  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
+  return `<button type="button" class="dkit" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><span class="nm">${dkThumb(p.dld_project_no,x.name)}<b>${dkE(x.name)}</b><span class="sb">${dkE(x.area)}${p.path_stage?' · '+dkE(p.path_stage):''}</span>${dkVerdict(p)}</span>
     <span class="ch">${dkBadge(p)}${dkChip(p)}${isNew?'<span class="dknew">New Buy</span>':''}</span><span class="ma"><span>${ft!=null?dkInt(ft)+' AED/ft²':'Forward'}</span>${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkCf(p.forward_conf_pct)}</span></button>`}
 function dkDraft(t){return t?`<div class="dkdraft"><p class="lb">Draft · not sent</p><p>${dkE(t)}</p></div>`:''}
 function dkActs(c,prim){const s=dkSt(c.id),Z=DK.cz,to=s.to&&Z.team[s.to];
@@ -13573,7 +13573,7 @@ function dkAgRail(){const A=DK.demo;if(!A||!DK.cz)return '';const P=dkPace(),T=D
   const st=['enquiry','viewing','offer','reservation','spa'].map(s=>[s,A.deals.filter(d=>d.stage===s).length]);
   return `<section class="dkrl ag"><h3>${dkE(A.agency.name)} ${dkDemoTag()}</h3>
     ${P&&dkHas(P.of)?`<div class="dkpace"><span>Reservations in ${P.month}</span><b>${dkInt(P.n)} <small>of ${dkInt(P.of)}</small></b><span class="bar"><i style="width:${Math.min(100,P.n/P.of*100).toFixed(1)}%"></i></span><em>${dkPl(P.left,'day','days')} left in ${P.month}</em></div>`:''}
-    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
+    <h4>Today's agenda</h4>${ag.map(m=>`<div class="dkag1"><b>${dkE(m.time)}</b><span>${dkE(m.title)}${m.project&&DK.cz.byKey.get(m.project)?': '+dkE(DK.cz.pn(m.project)):''}${m.buyer&&DK.cz.buy[m.buyer]?' · '+dkE(DK.cz.buy[m.buyer].name):''}</span><em>${T[m.agent]?dkAv(T[m.agent]):''}${dkE((T[m.agent]||{}).name||'')}</em></div>`).join('')||'<p class="dknt">Nothing booked.</p>'}
     <h4>Pipeline</h4><div class="dkstg">${st.map(([s,n])=>`<span><b>${dkInt(n)}</b>${dkE(DKSTG[s])}</span>`).join('')}</div>
     <p class="dknt">Made-up agency: its people, buyers, deals and tasks are not real. The projects and every engine value are. What you do to a case is kept in this browser only.</p>
     <button type="button" class="dkbtn sm gh" data-dkreset>Reset the demo</button></section>`}
@@ -13715,7 +13715,7 @@ const DKFWD='forward-scores-dubai.csv';
 
 // ---- small parts ----
 function dkPost(o){return `<article class="dkpost${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}><header class="ph"><span class="av ${o.av||''}">${o.ico}</span><div><b>${o.who||'Atlas Engine'}</b><span class="k">${o.when||''}</span></div>${o.tag||''}</header>${o.title?`<h2>${o.title}</h2>`:''}${o.body||''}${o.foot?`<footer>${o.foot}</footer>`:''}</article>`}
-function dkBrief(label,html,d,ag){return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p>${ag?`<p class="tx ag">${dkDemoTag()}${ag}</p>`:''}<p class="tx mk">${html}</p>
+function dkBrief(label,html,d,ag){if(DK.v2)ag='';return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p>${ag?`<p class="tx ag">${dkDemoTag()}${ag}</p>`:''}<p class="tx mk">${html}</p>
   <p class="mt">Atlas Engine · <code>engine-today.json</code> · made ${dkDate(d.made)} · data to ${dkDate(DK.man.data_as_of)}</p></section>`}
 const dkStat=(l,v,u,ch,chl)=>`<div class="dkst1"><span>${l}</span><b>${v}</b>${u?`<small>${u}</small>`:''}${dkHas(ch)?`<em class="${dkUD(ch)}">${dkPW(ch)}${chl?` <i>${chl}</i>`:''}</em>`:''}</div>`;
 const dkNoteP=t=>t?`<p class="dknt">${dkE(t)}</p>`:'';
@@ -13773,12 +13773,12 @@ function dkY(d){const y=d.yesterday||{},L=y.last_3_months||{},ms=y.months||[],M=
       <span class="br"><span class="bar"><i style="width:${(Math.max(0,+a.sales||0)/mx*100).toFixed(1)}%"></i></span><b>${dkW(a.sales)}</b><em class="${dkUD(a.sales_vs_last_year_pct)}">${dkPW(a.sales_vs_last_year_pct)}</em></span>
       <span class="pr"><b>${dkW(a.median_aed_sqm)}</b><em>AED/m² · <i class="${dkUD(a.price_vs_last_year_pct)}">${dkPW(a.price_vs_last_year_pct)}</i></em></span></div>`).join('')}</div>
       <p class="dknt">Sales and prices against the same months a year earlier.</p>`}):'';
-  return brief+dkRecap()+p1+p2+p3+p4}
+  return brief+(DK.v2?'':dkRecap())+p1+p2+p3+p4}
 
 // ---- Today: what changed since the earlier date ----
 function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),now=dkDate(DK.man.data_as_of),items=t.items||[];
   const brief=dkBrief('Today',`In the engine's three areas, between ${then} and ${now}, <b>${dkInt(C.rating_up)}</b> ratings went up and <b>${dkInt(C.rating_down)}</b> went down. <b>${dkInt(C.new_buy)}</b> projects became Buy and <b>${dkInt(C.buy_dropped)}</b> lost their Buy call. ${dkInt(C.newly_severe)} moved to Severe risk${dkHas(C.newly_scored)?` and ${dkInt(C.newly_scored)} ${C.newly_scored===1?'was':'were'} rated for the first time`:''}.`,d,dkAgBrief('today'));
-  const AO=dkOpenC('today'),ar=DK.cz?DKRA.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(AO.filter(c=>c.ring===k).length)}<i class="dm" aria-hidden="true"></i></span><span>${n}</span></button>`).join('')+'<span class="sep" aria-hidden="true"></span>':'';
+  const AO=dkOpenC('today'),ar=DK.cz&&!DK.v2?DKRA.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(AO.filter(c=>c.ring===k).length)}<i class="dm" aria-hidden="true"></i></span><span>${n}</span></button>`).join('')+'<span class="sep" aria-hidden="true"></span>':'';
   const rings=`<div class="dkrings" role="group" aria-label="Show one kind of case or change"><button type="button" data-dktk="" aria-pressed="${!DK.tk}" class="all"><span class="rg">${dkIco('spark')}</span><span>All</span></button>${ar}${DKKINDS.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(C[k])}</span><span>${n}</span></button>`).join('')}</div>`;
   const BA=t.by_area||[],tt=(a,b)=>`<span class="tn">${dkW(a)} <i>→</i> <b>${dkW(b)}</b></span>`;
   const tab=!DK.tk&&BA.length?dkPost({ico:dkIco('pin'),av:'cy',when:`${then} → ${now}`,title:'The three areas, then and now',
@@ -13791,7 +13791,7 @@ function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),
     return dkPost({ico:dkIco(cl),av:cl,when:`${n} · ${then} → ${now}`,title:head(+C[k]||0),
       body:rows.length?`<div class="dkits">${rows.map(dkItem).join('')}</div>`:`<p class="dknt">${all.length?`None of the projects the engine lists here is in ${dkE(DK.ta)}.`:'The engine lists no projects for this.'}</p>`,
       foot:`<span>Showing ${dkInt(rows.length)} of ${dkInt(C[k])}${t.items_note?` · ${dkE(t.items_note)}`:''}</span>${go?`<button type="button" class="dkbtn sm" data-dkgo="${dkE(go)}">Open Stockyard</button>`:''}`})}).join('');
-  const ag=!DK.tk||DK.tk.indexOf('a:')===0?dkAgFeed('today'):'';
+  const ag=!DK.v2&&(!DK.tk||DK.tk.indexOf('a:')===0)?dkAgFeed('today'):'';
   return brief+rings+dkAreaChips()+ag+tab+posts}
 
 // ---- the market phase (engine-today.json `phase`, engine 10 Dec 2026): the engine's phase rule and each area's phase reading ----
@@ -13872,12 +13872,12 @@ function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_area
       ${LT.length?`<div class="dkits">${LT.map(x=>`<div class="dkit la"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.dld_area||'')}${x.dld_project_no!=null?' · DLD '+dkE(x.dld_project_no):''}${x.engine_area?` · <span class="eg">${dkE(x.engine_area)}</span>`:''}</span></span>
         <span class="ch"><span class="dkna">First sale ${dkDate(x.first_sale)}</span></span><span class="ma"><span>${dkInt(x.sales)} sales</span><b>AED ${dkW(x.median_price_aed)}</b><em>median price</em></span></div>`).join('')}</div>`:''}
       <p class="dknt">${IE.length?`In the engine's three areas: ${IE.map(x=>dkE(x.name||x)).join(', ')}.`:'None of them is in the engine\'s three areas.'}</p>${dkNoteP(LA.basis)}`});
-  return brief+dkAgFeed('tomorrow')+dkPhase(d)+dkOutlook(d)+p1+p2+p3+p4}
+  return brief+(DK.v2?'':dkAgFeed('tomorrow'))+dkPhase(d)+dkOutlook(d)+p1+p2+p3+p4}
 
 // ---- the rail beside the feed ----
 function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{}).counts||{},m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],E=DK.files['engine-today.json']||{};
   const ln=(day,l,v,em)=>`<button type="button" class="dkrl1" data-dkday="${day}"><span>${l}</span><b>${v}</b>${em||''}</button>`;
-  return `${dkAgRail()}<section class="dkrl"><h3>The numbers</h3>
+  return `${DK.v2?'':dkAgRail()}<section class="dkrl"><h3>The numbers</h3>
       ${ln('yesterday',`Flat sales, ${dkSpan(L.months)}`,dkW(L.sales),`<em class="${dkUD(L.sales_vs_last_year_pct)}">${dkPW(L.sales_vs_last_year_pct)} on a year</em>`)}
       ${ln('yesterday','Median price',`${dkW(L.median_aed_sqm)} <small>AED/m²</small>`,`<em class="${dkUD(L.price_vs_last_year_pct)}">${dkPW(L.price_vs_last_year_pct)} on a year</em>`)}
       ${ln('today','Ratings up / down',`${dkInt(C.rating_up)} / ${dkInt(C.rating_down)}`,`<em>since ${dkDate((d.today||{}).compared_with)}</em>`)}
@@ -14140,8 +14140,13 @@ function dkEgLayout(g){if(g._lay)return g._lay;const by=Object.fromEntries(g.nod
       const k=Object.fromEntries(cols[c].map(id=>[id,bc(id)]));cols[c].sort((a,b)=>k[a]-k[b])}
     const n=cross();if(n<bn){bn=n;best=cols.map(c=>c.slice())}}
   best.forEach((c,i)=>cols[i]=c);
-  const W=168,H=42,GX=64,GY=8,tall=Math.max(...cols.map(c=>c.length)),hh=tall*(H+GY)-GY,xy={};
-  cols.forEach((c,ci)=>{const top=(hh-(c.length*(H+GY)-GY))/2;c.forEach((id,i)=>xy[id]={x:ci*(W+GX),y:top+i*(H+GY)})});
+  cols.forEach((c,ci)=>{const m=c.filter(id=>by[id].group);if(m.length<2)return;   // a group's boxes sit together (Gravity)
+    const at=c.indexOf(m[Math.floor(m.length/2)]),rest=c.filter(id=>!by[id].group),k=Math.max(0,Math.min(rest.length,at-Math.floor(m.length/2)));
+    cols[ci]=rest.slice(0,k).concat(m,rest.slice(k))});
+  const W=168,H=42,GX=64,GY=8,GG=24,xy={};               // GG: room around a group's bracket and its label
+  const hasG=c=>c.filter(id=>by[id].group).length>=2,colH=c=>c.length*(H+GY)-GY+(hasG(c)?2*GG:0),hh=Math.max(...cols.map(colH));
+  cols.forEach((c,ci)=>{let y=(hh-colH(c))/2,inG=false;const gm=hasG(c);
+    c.forEach(id=>{const g=gm&&!!by[id].group;if(g!==inG){y+=GG;inG=g}xy[id]={x:ci*(W+GX),y};y+=H+GY})});
   return g._lay={cols,xy,W,H,w:nc*(W+GX)-GX,h:hh,dep}}
 
 const dkEgShort=n=>{if(n.kind!=='source')return (DKEST[n.status]||['',''])[0];const f=n.facts||{};
@@ -14154,14 +14159,16 @@ function dkEgMap(g){const L=dkEgLayout(g),by=Object.fromEntries(g.nodes.map(n=>[
     return `<path class="eg${e.weak?' wk':''}" data-s="${dkE(e.src)}" data-d="${dkE(e.dst)}" d="${d}" marker-end="url(#dkEgA)"><title>${dkE(by[e.src].name)} → ${dkE(by[e.dst].name)}${e.label?': '+dkE(e.label):''}</title></path>`}).join('');
   const boxes=g.nodes.map(n=>{const p=L.xy[n.id],st=DKEST[n.status]||['',''];
     return `<g class="en ${st[1]}${n.trial?' tr':''}" data-dkeng="${dkE(n.id)}" data-dkegn="${dkE(n.id)}" tabindex="0" role="button" aria-label="${dkE(n.name)}: ${dkE(n.status_text)}" transform="translate(${p.x+P},${p.y+P})">
-      <rect width="${L.W}" height="${L.H}" rx="6"/><circle cx="12" cy="15" r="3.5"/><text class="t" x="22" y="19">${dkE(n.short||n.name)}</text>
+      <rect width="${L.W}" height="${L.H}" rx="10"/><circle cx="12" cy="15" r="3.5"/><text class="t" x="22" y="19">${dkE(n.short||n.name)}</text>
       <text class="s" x="12" y="34">${dkE(dkEgShort(n))}${n.trial?' · trial':''}</text></g>`}).join('');
+  const grp=L.cols.map((c,ci)=>{const m=c.filter(id=>by[id].group);if(m.length<2)return '';const ys=m.map(id=>L.xy[id].y),x=L.xy[m[0]].x;
+    return `<g class="grp"><rect x="${x+P-7}" y="${Math.min(...ys)+P-20}" width="${L.W+14}" height="${Math.max(...ys)-Math.min(...ys)+L.H+27}" rx="16"/><text x="${x+P}" y="${Math.min(...ys)+P-7}">${dkE(String(by[m[0]].group).toUpperCase())}</text></g>`}).join('');
   const allOut=c=>c.every(id=>by[id].kind==='output'),firstOut=L.cols.findIndex(allOut);
   const heads=L.cols.map((c,i)=>{const lab=i===0?'Data':i===1?'Layers':allOut(c)?(i===firstOut?'What agents see':''):'Built from layers';
     return lab?`<text class="ch" x="${i*(L.W+64)+P}" y="12">${dkE(lab.toUpperCase())}</text>`:''}).join('');
   return `<div class="dkegw"><svg class="dkeg" viewBox="0 0 ${L.w+2*P} ${L.h+2*P+22}" width="${L.w+2*P}" height="${L.h+2*P+22}" role="group" aria-label="The Atlas Engine: data, layers and outputs">
     <defs><marker id="dkEgA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
-    ${heads}<g transform="translate(0,22)">${edges}${boxes}</g></svg></div>`}
+    ${heads}<g transform="translate(0,22)">${grp}${edges}${boxes}</g></svg></div>`}
 
 function dkEgLegend(g){const c={};g.nodes.forEach(n=>c[n.status]=(c[n.status]||0)+1);
   return `<div class="dkegl">${Object.entries(DKEST).filter(([k])=>c[k]).map(([k,[n,cl]])=>`<span class="${cl}"><i></i>${dkE(n)} <b>${c[k]}</b></span>`).join('')}<span class="wk"><i></i>Not carried into Atlas Outlook</span><span class="tr"><i></i>On trial</span></div>`}
@@ -14170,12 +14177,13 @@ function dkEgLegend(g){const c={};g.nodes.forEach(n=>c[n.status]=(c[n.status]||0
 function dkEgOver(g){const L=dkEgLayout(g);
   const card=n=>{const st=DKEST[n.status]||['',''];return `<button type="button" class="dkegc ${st[1]}" data-dkeng="${dkE(n.id)}"><span class="k">${dkE(DKEKIND[n.kind]||'')}${n.level?' · '+dkE(n.level):''}</span><b>${dkE(n.name)}</b>
     ${n.question&&n.question!=='–'?`<span class="q">${dkE(n.question)}</span>`:''}<span class="st"><i></i>${dkE(n.kind==='source'?dkEgShort(n):n.status_text)}</span>${n.proof&&n.proof.figure?`<span class="fg">${dkE(n.proof.figure)}</span>`:''}</button>`};
-  const grp=[['source','Data'],['layer','Layers'],['output','What agents see']];
+  const grp=[['source','Data',n=>n.kind==='source'],['gravity','Gravity: Money, People and Life',n=>n.group==='gravity'],
+    ['layer','Other layers',n=>n.kind==='layer'&&!n.group],['output','What agents see',n=>n.kind==='output']];
   return `<section class="dkhd"><div><p class="k">Atlas Desk · the engine without the map</p><h1>Engine</h1>
       <p class="lead">${dkE(g.what)} Tap a box for its page: what it answers, what goes in and out, its proof year by year, and every value it gives.</p></div>
       <p class="dkegd">Engine ${dkE(g.engine)} · data to ${dkDate(g.data_as_of)}</p></section>
     ${dkEgLegend(g)}${dkEgMap(g)}
-    ${grp.map(([k,n])=>`<h3 class="dkgh">${n}<span>${g.nodes.filter(x=>x.kind===k).length}</span></h3><div class="dkegcs">${g.nodes.filter(x=>x.kind===k).map(card).join('')}</div>`).join('')}
+    ${grp.map(([k,n,fn])=>`<h3 class="dkgh">${n}<span>${g.nodes.filter(fn).length}</span></h3><div class="dkegcs ${k==='gravity'?'gv':''}">${g.nodes.filter(fn).map(card).join('')}</div>`).join('')}
     <p class="dknt">Figures are rank correlations on the clean back-test unless the box says otherwise: 0 is no edge, +0.10 is useful, +0.25 is strong for a 3-year price call. ${L.cols.length} columns from the arrows in engine-graph.json.</p>`}
 
 // ---- one box's page ----
@@ -14185,6 +14193,9 @@ const DKETB={   // the values each layer gives, from the files the Desk already 
   life:[['life','Life','rk'],['arrivals','Arrivals','rk'],['life_why','What a resident can reach','txt']],
   supply:[['supply_pct','Supply ahead','pc0'],['units_due_5y','Homes due in 5 yrs','int'],['supply_rank','Rank','rk']],
   area_score:[['area_score','Area score','rk'],['reading_now','Phase reading','rk'],['people','People','rk'],['life','Life','rk']],
+  gravity:[['gravity','Gravity','rk'],['money','Money','rk'],['people','People','rk'],['life','Life','rk'],['gravity_strong','Strong','strong']],
+  money:[['money','Money','rk'],['money_parts.family_share_pct','Family share','pc1'],['money_parts.gifts_per_1000_homes','Gifts per 1,000 homes','n1'],
+    ['money_parts.r_family_pull','Family pull','rk'],['watch.land','Land (watched)','rk'],['watch.ripple','Ripple (watched)','rk']],
   b_forward:[['outlook','Forward rank in area','rk'],['odds_beat_area_1y_pct','Beat area, 1 yr','odd'],['odds_beat_area_3y_pct','3 yrs','odd'],['n6','Sales, 6 mo','int']],
   b_alpha:[['value_signal','Value signal','rk'],['value_signal_source','From','txt']],
   b_quality:[['quality','Quality','w']],b_liquidity:[['liquidity','Liquidity','w']],b_risk:[['risk','Risk','risk']],
@@ -14193,8 +14204,11 @@ const DKETB={   // the values each layer gives, from the files the Desk already 
   b_market_atlas:[['rating','Today’s rating','rt'],['quality','Quality','w'],['liquidity','Liquidity','w']],
   b_outlook:[['outlook','Outlook in area','rk'],['outlook_dubai','Across Dubai','rk'],['odds_beat_area_3y_pct','Beat area, 3 yrs','odd'],['odds_beat_dubai_3y_pct','Beat Dubai, 3 yrs','odd']],
   dubai:[['outlook_dubai','Atlas Outlook','rk'],['odds_beat_dubai_3y_pct','Beat Dubai, 3 yrs','odd'],['area_score','Area score','rk'],['forward_score','Forward today','w']]};
-const DKERK={reading_now:1,reading_if_turns:1,people:1,holding:1,life:1,arrivals:1,supply_rank:1,area_score:1,outlook:1,outlook_dubai:1,value_signal:1};
+const dkGet=(o,k)=>k.split('.').reduce((a,x)=>a==null?a:a[x],o);
+const DKERK={'watch.land':1,'watch.ripple':1,'money_parts.r_family_pull':1,money:1,gravity:1,reading_now:1,reading_if_turns:1,people:1,holding:1,life:1,arrivals:1,supply_rank:1,area_score:1,outlook:1,outlook_dubai:1,value_signal:1};
 function dkEgCell(v,f){if(!dkHas(v))return '<span class="dkna">—</span>';
+  if(f==='strong')return Array.isArray(v)?(v.length?`<span class="dkegst2">${['money','people','life'].map(k=>`<i class="${v.includes(k)?'on':''}" title="${k}">${k[0].toUpperCase()}</i>`).join('')}</span>`:'<span class="dkna">none</span>'):'<span class="dkna">—</span>';
+  if(f==='pc1')return `${Number(v).toFixed(1)}%`;if(f==='n1')return Number(v).toFixed(1);
   return f==='rk'?`<span class="dkrk2">${dkInt(v)}</span>`:f==='pct'?`<span class="${dkUD(v)}">${dkPW(v)}</span>`:f==='pc0'?`${dkInt(v)}%`:f==='int'?dkInt(v):f==='odd'?dkOdd(v):f==='w'?dkW(v):
     f==='rt'?dkRt(v):f==='tm'?dkTm(v):f==='risk'?dkKb(v):`<span class="tx">${dkE(v)}</span>`}
 
@@ -14203,7 +14217,7 @@ function dkEgRows(n){const d=DK.td,acc=DK.acc;if(!n.table)return null;
     return {head:'Area',cols:[['err','Median error','pc1'],['win','Window','txt']],rows:Object.entries(V.by_area_pct||{}).map(([a,v])=>({name:a,v:{err:v,win:V.by_area_window}})),
       note:`Dubai-wide: ${V.result_pct}% against a bar of ${V.bar_pct}%, better than the old method in ${V.half_years_better} of ${V.half_years} half-years. ${V.newest&&V.newest.note?'Newest half-year: '+V.newest.note+'.':''}`}}
   if(!d)return {wait:'engine-today.json'};
-  if(['phase','people','life','supply'].includes(n.table)||n.id==='area_score'){const key=n.id==='area_score'?'area_score':n.table;
+  if(['phase','people','life','supply','money','gravity'].includes(n.table)||n.id==='area_score'){const key=n.id==='area_score'?'area_score':n.table;
     return {head:'Area · DLD',cols:DKETB[key],rows:((d.phase||{}).areas||[]).map(a=>({name:a.area,v:a,ew:'a:'+a.area})),def:DKETB[key][0][0]}}
   const O=d.outlook;if(!O)return {wait:'engine-today.json'};
   if(n.id==='outlook'&&(DK.ea==='dubai'||!DK.ea)){DK.ea='dubai';const L=(O.dubai.leaders||[]).concat(O.dubai.laggards||[]);
@@ -14218,7 +14232,7 @@ function dkEgTable(n){const T=dkEgRows(n);if(!T)return `<p class="dknt">${n.id==
   const O=(DK.td||{}).outlook,pick=T.areas&&O?`<div class="dkpills" role="group" aria-label="Where">${n.id==='outlook'?`<button type="button" data-dkea="dubai" aria-pressed="${DK.ea==='dubai'}">Dubai</button>`:''}${O.areas.map(a=>`<button type="button" data-dkea="${dkE(a.id)}" aria-pressed="${DK.ea===a.id}">${dkE(a.name)}</button>`).join('')}</div>`:'';
   const key=T.cols.some(c=>c[0]===DK.es)||DK.es==='name'?DK.es:(T.def||T.cols[0][0]),f=(T.cols.find(c=>c[0]===key)||[])[2];
   const ix=(L,v)=>{const i=L.indexOf(v);return i<0?null:-i};
-  const val=r=>{const v=r.v[key];return f==='rt'?ix(['AAA','AA','A','BBB','BB','B','CCC','CC','C'],v):f==='risk'?ix(['Low','Medium','High','Severe'],v):f==='tm'?ix(['Buy','Hold','Wait'],v):v};
+  const val=r=>{const v=f==='strong'?(dkGet(r.v,key)||[]).length:dkGet(r.v,key);return f==='rt'?ix(['AAA','AA','A','BBB','BB','B','CCC','CC','C'],v):f==='risk'?ix(['Low','Medium','High','Severe'],v):f==='tm'?ix(['Buy','Hold','Wait'],v):v};
   const nm=(a,b)=>String(a.name).localeCompare(String(b.name));
   let rows=T.rows.slice();
   rows.sort(key==='name'?(a,b)=>DK.ed?nm(a,b):nm(b,a):(a,b)=>{const x=val(a),y=val(b),hx=dkHas(x),hy=dkHas(y);
@@ -14226,7 +14240,7 @@ function dkEgTable(n){const T=dkEgRows(n);if(!T)return `<p class="dknt">${n.id==
   const N=DK.eta?rows.length:Math.min(rows.length,25),shown=rows.slice(0,N);
   const th=(k,l)=>`<th scope="col"><button type="button" data-dkes="${dkE(k)}" aria-pressed="${key===k}">${dkE(l)}${key===k?(DK.ed?' ↑':' ↓'):''}</button></th>`;
   return `${pick}<div class="dktw"><table class="dktb dkpht dkegt"><thead><tr>${th('name',T.head)}${T.cols.map(c=>th(c[0],c[1])).join('')}</tr></thead>
-    <tbody>${shown.map(r=>`<tr><th scope="row">${r.ew?`<button type="button" class="dkewl" data-dkew="${dkE(r.ew)}">${dkE(r.name)}</button>`:dkE(r.name)}${r.sub?`<small class="cap">${dkE(r.sub)}</small>`:''}${T.cols.filter(c=>c[2]==='txt'&&dkHas(r.v[c[0]])).map(c=>`<small class="dkegm">${dkE(r.v[c[0]])}</small>`).join('')}</th>${T.cols.map(c=>`<td class="${c[2]==='txt'?'wr':'tn'}">${dkEgCell(r.v[c[0]],c[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <tbody>${shown.map(r=>`<tr><th scope="row">${r.ew?`<button type="button" class="dkewl" data-dkew="${dkE(r.ew)}">${dkE(r.name)}</button>`:dkE(r.name)}${r.sub?`<small class="cap">${dkE(r.sub)}</small>`:''}${T.cols.filter(c=>c[2]==='txt'&&dkHas(dkGet(r.v,c[0]))).map(c=>`<small class="dkegm">${dkE(dkGet(r.v,c[0]))}</small>`).join('')}</th>${T.cols.map(c=>`<td class="${c[2]==='txt'?'wr':'tn'}">${dkEgCell(dkGet(r.v,c[0]),c[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="dkegf"><span>${T.rows.some(r=>r.ew)?'Tap a name to see why it scores what it does · ':''}Showing ${dkInt(N)} of ${dkInt(rows.length)} · sorted by ${dkE(key==='name'?T.head:(T.cols.find(c=>c[0]===key)||[])[1])}${DKERK[key]?' (0–100, higher is stronger)':''}</span>${rows.length>25?`<button type="button" class="dkbtn sm" data-dketa="1">${DK.eta?'Show 25':'Show all'}</button>`:''}</p>${T.note?dkNoteP(T.note):''}`}
 
 function dkEgYears(p){const Y=Object.entries((p&&p.by_year)||{}).filter(([,v])=>dkHas(v));if(!Y.length)return '';
@@ -14246,13 +14260,16 @@ function dkEgPage(g,n){const by=Object.fromEntries(g.nodes.map(x=>[x.id,x])),st=
       <h1>${dkE(n.name)}</h1>${n.question&&n.question!=='–'?`<p class="lead">${dkE(n.question)}</p>`:''}</div><span class="dkegs ${st[1]}"><i></i>${dkE(n.status_text)}</span></section>
     ${stats}<p class="dkegw2">${dkE(n.what)}</p>${flow}
     ${p.measure?dkNoteP('Measured as: '+p.measure+'.'):''}${dkEgYears(p)}
+    ${n.id==='gravity'?dkGvOverlap(n):''}
     ${n.kind!=='source'?`<h3 class="dkgh">The values it gives</h3>${dkEgTable(n)}`:''}
+    ${n.id==='money'?dkMoneyMap():''}
     <p class="dknt">From engine-graph.json · engine ${dkE(g.engine)} · data to ${dkDate(g.data_as_of)}.</p>`}
 
 function dkEngine(main,full){main.dataset.v='engine';const F=DK.files['engine-graph.json']||{st:0};
   if(F.st!==2){if(F.st===-1){main.innerHTML=`<div class="dkmsg"><h1>The engine map could not be read</h1><p>${dkE(F.err)}</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;return}
     main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine map</p></div>';dkLoadGraph();return}
   if(DK.eng||DK.ew){dkLoadToday()}
+  if(DK.eng==='money')dkLoadMoney();
   const g=DK.eg,n=DK.eng&&g.nodes.find(x=>x.id===DK.eng);
   if(DK.ew){const W=DK.files['engine-why.json']||{st:0};
     if(W.st!==2){main.innerHTML=W.st===-1?`<div class="dkmsg"><h1>Why this score could not be read</h1><p>${dkE(W.err)}</p><button type="button" class="dkbtn" data-dkew="">Back</button></div>`:'<div class="dkmsg"><p class="k">Reading why this score</p></div>';dkLoadWhy();return}
@@ -14264,6 +14281,7 @@ function dkEgClick(c){let el;
   if(el=c('[data-dkew]')){DK.ew=el.dataset.dkew;DK.fx=DK.ew?'':(DK.ewf||'');DK.ewf=DK.ew?`[data-dkew="${DK.ew.replace(/["\\]/g,"\\$&")}"]`:'';dkPaint(true);const m=document.getElementById('dkMain');if(m&&DK.ew)m.scrollTop=0;return true}
   if(el=c('[data-dkeng]')){DK.ew='';DK.eng=el.dataset.dkeng;DK.es='';DK.ed=false;DK.eta=false;DK.ea=DK.ea||'';if(DK.view!=='engine'){DK.view='engine';dkRender()}else dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0;return true}
   if(el=c('[data-dkes]')){const k=el.dataset.dkes;if(el.getAttribute('aria-pressed')==='true')DK.ed=!DK.ed;else DK.ed=k==='name';DK.es=k;DK.fx=`[data-dkes="${k}"]`;dkPaint();return true}
+  if(el=c('[data-dkmma]')){DK.mma=!DK.mma;DK.fx='[data-dkmma]';dkPaint();return true}
   if(el=c('[data-dketa]')){DK.eta=!DK.eta;DK.fx='[data-dketa]';dkPaint();return true}
   if(el=c('[data-dkea]')){DK.ea=el.dataset.dkea;DK.es='';DK.ed=false;DK.eta=false;DK.fx=`[data-dkea="${DK.ea}"]`;dkPaint();return true}
   return false}
@@ -14272,6 +14290,41 @@ function dkEgHover(e){const g=e.target.closest&&e.target.closest('[data-dkegn]')
   const id=g?g.dataset.dkegn:'';svg.classList.toggle('hv',!!id);
   for(const p of svg.querySelectorAll('path.eg'))p.classList.toggle('on',!!id&&(p.dataset.s===id||p.dataset.d===id));
   for(const b of svg.querySelectorAll('g.en'))b.classList.toggle('on',!!id&&(b.dataset.dkegn===id||[...svg.querySelectorAll(`path.eg.on`)].some(p=>p.dataset.s===b.dataset.dkegn||p.dataset.d===b.dataset.dkegn)))}
+
+// ---- Gravity: the overlap of Money, People and Life; the money map (engine-money.json) ----
+function dkGvOverlap(n){const A=((DK.td||{}).phase||{}).areas||[],L=n.ladder||{};
+  const read=A.filter(a=>Array.isArray(a.gravity_strong)&&dkHas(a.gravity)),cnt=[0,1,2,3].map(k=>read.filter(a=>a.gravity_strong.length===k).length);
+  const all3=read.filter(a=>a.gravity_strong.length===3);
+  return `<h3 class="dkgh">Where the three overlap</h3>
+    <div class="dkgvl">${[0,1,2,3].map(k=>`<div><b>${k} strong</b><span class="bz"><i style="height:${dkHas(L[k])?L[k]:0}%"></i></span><em>${dkHas(L[k])?L[k]+'th':'—'}</em><small>${dkInt(cnt[k])} area${cnt[k]===1?'':'s'} now</small></div>`).join('')}</div>
+    ${dkNoteP('Strong = in the top third of the areas read. The bars: where areas with that many strong layers ended, on average, among all areas for the next 3 years’ price change (percentile, 2018-2023 starts; 50 is the middle).')}
+    ${all3.length?`<p class="dkgva"><b>All three strong now:</b> ${all3.map(a=>`<button type="button" class="dkegk ok" data-dkew="${dkE('a:'+a.area)}"><i></i>${dkE(a.area)}<small>Gravity ${dkInt(a.gravity)}</small></button>`).join('')}</p>`:''}`}
+
+function dkLoadMoney(){const F=DK.files['engine-money.json']||(DK.files['engine-money.json']={st:0});if(F.st===1||F.st===2)return;F.st=1;F.err='';
+  dkFile('engine-money.json').then(f=>{const m=JSON.parse(f.text);
+    if(m.data_as_of!==DK.man.data_as_of||m.engine!==DK.man.engine)throw new Error(`it is dated ${m.data_as_of||'?'} on engine ${m.engine||'?'}; the manifest says ${DK.man.data_as_of} on ${DK.man.engine}`);
+    DK.mm=m;F.sum=f.sum;F.st=2;dkPaint()
+  }).catch(e=>{F.st=-1;F.err=String(e.message||e).slice(0,200);dkPaint()})}
+const DKMT={studio:'#ffc861',['1br']:'#f0a64a',['2br']:'#7fe3f5',['3br']:'#4cc3dd',villa:'#2a93ad',other_home:'#6f8aa0',land:'#a78bfa',building:'#5b6b84'};
+const dkAedM=m=>!dkHas(m)?'—':Math.abs(m)>=1000?`AED ${(m/1000).toLocaleString('en-US',{maximumFractionDigits:1})}bn`:`AED ${dkInt(m)}m`;
+const dkAedD=m=>!dkHas(m)?'—':`${m>0?'+':m<0?'−':''}${dkAedM(Math.abs(m)).replace('AED ','AED ')}`;
+function dkMoneyMap(){const F=DK.files['engine-money.json']||{st:0};
+  if(F.st!==2)return `<h3 class="dkgh">Where Dubai’s money went</h3><p class="dknt">${F.st===-1?'The money map could not be read: '+dkE(F.err):'Reading the money map'}</p>`;
+  const M=DK.mm,T=M.types,mx=Math.max(...M.dubai.map(d=>d.total_aed_bn));
+  const cols=M.dubai.map(d=>`<div class="c" title="${d.year}: AED ${d.total_aed_bn}bn"><span class="st" style="height:${Math.round(d.total_aed_bn/mx*100)}%">${T.map(t=>d.aed_bn[t.key]>0?`<i style="flex:${d.aed_bn[t.key]};background:${DKMT[t.key]}"></i>`:'').reverse().join('')}</span><b>${Math.round(d.total_aed_bn)}</b><em>${d.year}${d.to_date?'*':''}</em></div>`).join('');
+  const leg=`<div class="dkmml">${T.map(t=>`<span><i style="background:${DKMT[t.key]}"></i>${dkE(t.name)}</span>`).join('')}</div>`;
+  const by=Object.fromEntries(M.areas.map(a=>[a.area,a]));
+  const mv=(k,title,field)=>`<div class="dkmmv"><b>${title}</b>${(M.movers[k]||[]).slice(0,8).map(n=>{const a=by[n]||{};const v=a[field];
+    return `<p><span>${a.read?`<button type="button" class="dkewl" data-dkew="${dkE('a:'+n)}">${dkE(n)}</button>`:dkE(n)}</span><em class="${v>=0?'up':'dn'}">${dkAedD(v)}</em></p>`}).join('')}</div>`;
+  const rows=M.areas.slice(0,DK.mma?M.areas.length:15);
+  return `<h3 class="dkgh">Where Dubai’s money went<span>AED bn a year, by home type</span></h3>
+    <div class="dkmm">${cols}</div>${leg}${dkNoteP(`* ${M.this_year} runs ${M.months}. ${M.notes.slice(0,2).join(' ')}`)}
+    <h3 class="dkgh">This year against the same months last year</h3>
+    <div class="dkmmvs">${mv('family_gain','Gaining family-home money','family_change_aed_m')}${mv('investor_gain','Gaining investor-unit money','investor_change_aed_m')}${mv('family_loss','Losing family-home money','family_change_aed_m')}</div>
+    <div class="dktw"><table class="dktb dkpht dkegt"><thead><tr><th scope="col">Area · DLD</th><th scope="col">This year</th><th scope="col">Change</th><th scope="col">Family share</th><th scope="col">Family money</th><th scope="col">Investor money</th></tr></thead>
+    <tbody>${rows.map(a=>`<tr><th scope="row">${a.read?`<button type="button" class="dkewl" data-dkew="${dkE('a:'+a.area)}">${dkE(a.area)}</button>`:dkE(a.area)}</th><td class="tn">${dkAedM(a.total_aed_m)}</td><td class="tn"><span class="${dkUD(a.change_pct)}">${dkPW(a.change_pct)}</span></td><td class="tn">${dkHas(a.family_share_pct)?a.family_share_pct.toFixed(0)+'%':'—'}</td><td class="tn"><span class="${(a.family_change_aed_m||0)>=0?'up':'dn'}">${dkAedD(a.family_change_aed_m)}</span></td><td class="tn"><span class="${(a.investor_change_aed_m||0)>=0?'up':'dn'}">${dkAedD(a.investor_change_aed_m)}</span></td></tr>`).join('')}</tbody></table></div>
+    <p class="dkegf"><span>${dkInt(rows.length)} of ${dkInt(M.areas.length)} areas with AED 50m+ of sales this year, largest first</span>${M.areas.length>15?`<button type="button" class="dkbtn sm" data-dkmma="1">${DK.mma?'Show 15':'Show all'}</button>`:''}</p>
+    ${dkNoteP(M.notes.slice(2).join(' '))}`}
 
 // ---- why this score: each number broken into its parts (engine-why.json; the Desk only lays them out) ----
 function dkLoadWhy(){const F=DK.files['engine-why.json']||(DK.files['engine-why.json']={st:0});if(F.st===1||F.st===2)return;F.st=1;F.err='';
@@ -14300,16 +14353,21 @@ function dkWReading(r,side){if(!r)return dkNoteP('No reading: the area has too f
     <tr class="t"><th scope="row">Total, ranked among ${dkInt(r.of)} areas</th><td></td><td class="tn">${dkW2(r.raw)}</td><td class="tn"><b>${dkInt(r.value)}</b></td></tr></tbody></table></div>`}
 
 function dkWhyArea(W,a){const ph=W.market||{},L=W.labels||{};
-  const st=`<div class="dkst dkegst">${dkStat('Area score',a.area_score&&dkHas(a.area_score.value)?dkInt(a.area_score.value):'—','')}${dkStat('Phase reading',a.reading?dkInt(a.reading.value):'—',`if it turns ${a.if_turns?dkInt(a.if_turns.value):'—'}`)}${dkStat('People',dkInt(a.people.value),'')}${dkStat('Life',a.life?dkInt(a.life.value):'—',a.life?`arrivals ${dkInt(a.life.arrivals)}`:'')}${dkStat('Supply ahead',dkHas(a.supply.pct)?dkInt(a.supply.pct)+'%':'—',dkHas(a.supply.units_due_5y)?dkInt(a.supply.units_due_5y)+' homes due in 5 yrs':'')}</div>`;
+  const st=`<div class="dkst dkegst">${dkStat('Gravity',a.gravity&&dkHas(a.gravity.value)?dkInt(a.gravity.value):'—',a.gravity?`${(a.gravity.strong||[]).length} of 3 strong`:'')}${dkStat('Money',a.money?dkInt(a.money.value):'—','')}${dkStat('Area score',a.area_score&&dkHas(a.area_score.value)?dkInt(a.area_score.value):'—','')}${dkStat('Phase reading',a.reading?dkInt(a.reading.value):'—',`if it turns ${a.if_turns?dkInt(a.if_turns.value):'—'}`)}${dkStat('People',dkInt(a.people.value),'')}${dkStat('Life',a.life?dkInt(a.life.value):'—',a.life?`arrivals ${dkInt(a.life.arrivals)}`:'')}${dkStat('Supply ahead',dkHas(a.supply.pct)?dkInt(a.supply.pct)+'%':'—',dkHas(a.supply.units_due_5y)?dkInt(a.supply.units_due_5y)+' homes due in 5 yrs':'')}</div>`;
   const AS=a.area_score;
   const s1=dkWSec('Area score',AS?dkInt(AS.value):null,'area_score',AS?`${dkWRk(AS.parts.map(p=>[p.label,dkHas(p.value)?`${dkInt(p.value)} among the areas; the bar is its rank across Dubai's projects`:'not read',p.rank]))}
       ${dkWEq([[`Average of the three ranks ${dkHas(AS.mean)?AS.mean.toFixed(1):'—'}`],'=',[`Area score ${dkInt(AS.value)}`,'b']])}${dkNoteP('How: '+W.how.area_score)}`:dkNoteP('No Area score: no project in this area has a Forward Score yet.'));
   const s2=dkWSec(`Phase reading`,a.reading?dkInt(a.reading.value):null,'phase',`<div class="dkw2c">${dkWReading(a.reading,`Now: ${ph.phase} market, ${ph.side} side`)}${dkWReading(a.if_turns,`If it turns ${String(ph.if_turns||'').toLowerCase()}`)}</div>${dkNoteP('How: '+W.how.reading)}`);
   const s3=dkWSec('People Gravity',dkInt(a.people.value),'people',`${dkWRk(a.people.parts.map(p=>[(L.people||{})[p[0]]||p[0],'',p[1]]))}${dkNoteP('How: '+W.how.people)}`);
   const s4=a.life?dkWSec('Life Gravity',dkInt(a.life.value),'life',`${dkWRk(a.life.parts.map(p=>[(L.life||{})[p[0]]||p[0],p[2]||'',p[1]]))}${dkWEq([[`Arrivals ${dkInt(a.life.arrivals)}`],'·',['new places against two years earlier, ranked']])}${dkNoteP('How: '+W.how.life)}`):'';
+  const Mo=a.money,Gv=a.gravity;
+  const s0=Gv?dkWSec('Gravity',dkHas(Gv.value)?dkInt(Gv.value):'—','gravity',`${dkWRk(Gv.parts.map(p=>[(L.gravity||{})[p[0]]||p[0],(Gv.strong||[]).includes(p[0])?'strong: in the top third':'',p[1]]))}
+      ${dkWEq([['a third each'],'→',['ranked again among the areas'],'=',[`Gravity ${dkHas(Gv.value)?dkInt(Gv.value):'— (one layer missing)'}`,'b'],'·',[`${(Gv.strong||[]).length} of 3 strong`]])}${dkNoteP('How: '+W.how.gravity)}`):'';
+  const sM=Mo?dkWSec('Money Gravity',dkInt(Mo.value),'money',`${dkWRk(Mo.parts.map(p=>[(L.money||{})[p[0]]||p[0],p[2]||'',p[1]]))}
+      <div class="dkwwatch">${dkWRk(Mo.watch.map(p=>[(L.money||{})[p[0]]||p[0],p[2]||'',p[1]]))}</div>${dkNoteP('How: '+W.how.money)}`):'';
   const s5=dkWSec('Supply ahead',dkHas(a.supply.pct)?dkInt(a.supply.pct)+'%':null,'supply',dkNoteP(`${dkHas(a.supply.units_due_5y)?dkInt(a.supply.units_due_5y)+' homes due within 5 years against the homes finished here, weighted by how soon; rank '+dkInt(a.supply.rank)+' of the areas. ':''}A warning beside the scores, not part of them.`));
   return `<section class="dkhd"><div><button type="button" class="dkegb" data-dkew="">← Back</button><p class="k">Why this score · Area</p><h1>${dkE(a.area)}</h1>
-    <p class="lead">${dkInt(a.home_sales_ytd)} home sales this year. Each number is broken into the parts the engine made it from.</p></div></section>${st}${s1}${s2}${s3}${s4}${s5}`}
+    <p class="lead">${dkInt(a.home_sales_ytd)} home sales this year. Each number is broken into the parts the engine made it from.</p></div></section>${st}${s0}${s1}${s2}${sM}${s3}${s4}${s5}`}
 
 function dkWProj(W,p,opts){const L=W.labels||{},f=p.forward,m=p.model,t=p.timing,d=p.dubai,o=opts||{};
   const ak=dkWAreaKey(W,p.area_l);
@@ -14440,8 +14498,775 @@ svg.dkeg g.en .s{font:500 10px "IBM Plex Mono",monospace;fill:var(--dkl)}
 .dkwla{margin:0;font-size:12.5px;line-height:1.5;color:var(--dkl)}.dkwla b{color:#f2fbff}
 .dkwd .v,.dkwr .v{white-space:nowrap}
 @media (max-width:899px){.dkw2c{grid-template-columns:1fr}.dkwd .r,.dkwr .r{grid-template-columns:minmax(0,1fr) 64px 78px;gap:8px;padding:8px 10px}.dkwd .v,.dkwr .v{font-size:11.5px}.dkwd2>i{display:none}}
+svg.dkeg .grp rect{fill:rgba(127,227,245,.05);stroke:rgba(127,227,245,.45);stroke-dasharray:5 4}
+svg.dkeg .grp text{font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;fill:#7fe3f5}
+.dkegcs.gv .dkegc{background:linear-gradient(180deg,rgba(127,227,245,.07),var(--dkp))}
+.dkegst2{display:inline-flex;gap:3px}.dkegst2 i{width:18px;height:18px;display:inline-grid;place-items:center;border:1px solid var(--dke);border-radius:4px;font:700 10px "IBM Plex Mono",monospace;font-style:normal;color:var(--dkn)}
+.dkegst2 i.on{border-color:#7fe3f5;color:#04121c;background:#7fe3f5}
+.dkgvl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dkgvl>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border:1px solid var(--dke);border-radius:7px;background:var(--dkp)}
+.dkgvl b{font:600 12px "IBM Plex Sans",sans-serif;color:#f2fbff}.dkgvl em{font:700 15px "IBM Plex Mono",monospace;font-style:normal;color:#9ff0ff}.dkgvl small{font-size:11px;color:var(--dkl)}
+.dkgvl .bz{position:relative;width:34px;height:80px;border-radius:4px;background:rgba(150,205,255,.06)}
+.dkgvl .bz::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;border-top:1px dashed rgba(150,205,255,.35)}
+.dkgvl .bz i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:#4cc3dd}
+.dkgva{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--dkl)}.dkgva .dkegk{width:auto}
+.dkmm{display:flex;align-items:flex-end;gap:6px;height:190px;padding:10px 10px 0;border:1px solid var(--dke);border-radius:8px;background:rgba(4,10,19,.5);overflow-x:auto}
+.dkmm .c{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.dkmm .st{display:flex;flex-direction:column;width:70%;min-height:2px;border-radius:3px 3px 0 0;overflow:hidden}
+.dkmm .st i{display:block;min-height:1px}
+.dkmm b{font:600 10px "IBM Plex Mono",monospace;color:#f2fbff}.dkmm em{font:500 9.5px "IBM Plex Mono",monospace;font-style:normal;color:var(--dkn);padding-bottom:6px}
+.dkmml{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--dkl)}.dkmml span{display:inline-flex;align-items:center;gap:5px}.dkmml i{width:10px;height:10px;border-radius:2px}
+.dkmmvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dkmmv{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--dke);border-radius:7px;background:var(--dkp)}
+.dkmmv>b{margin-bottom:4px;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dkc)}
+.dkmmv p{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:12.5px;color:#dceaf5}.dkmmv em{font:600 11.5px "IBM Plex Mono",monospace;font-style:normal;white-space:nowrap}
+.dkmmv em.up,.dkegt span.up{color:var(--dkbuy)}.dkmmv em.dn,.dkegt span.dn{color:var(--dkwait)}
+.dkwwatch{opacity:.7}
+@media (max-width:899px){.dkmmvs{grid-template-columns:1fr}.dkgvl{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:899px){.dkegfl{grid-template-columns:1fr}.dkegfl .me{order:-1}.dkegfl>div:first-child,.dkegfl>div:last-child{align-items:stretch}.dkegk{width:100%}.dkegw{display:none}.dkegcs{grid-template-columns:1fr}
   .dkegt td.wr,.dkegt thead th:has([data-dkes="life_why"]),.dkegt thead th:has([data-dkes="value_signal_source"]){display:none}.dkegt small.dkegm{display:block;max-width:220px;white-space:normal;color:var(--dkl)}}
+`;
+
+// ---- Engine v4 preview (desk branch only): reads engine-v4.json, checked against the manifest like every engine file ----
+// The engine writes every figure and every sentence. The Desk sorts, filters and counts rows, turns AED/m² into AED/ft² and
+// m² into ft², and writes fractions as percentages. It works nothing out.
+const DK4SORTS=[['ret','Return score'],['rat','Rating'],['val','Value: below fair first'],['liq','Liquidity'],['yld','Net yield'],['nm','Name']];
+const dk4P=(v,d=1)=>dkHas(v)?`${(Number(v)*100).toFixed(d)}%`:'—';   // a fraction written as a percentage
+const dk4S=(v,d=0)=>dkHas(v)?`${v>0?'+':v<0?'−':''}${Math.abs(Number(v)*100).toFixed(d)}%`:'—';
+const dk4Ft=v=>dkHas(v)?dkInt(dkFt(v)):'—';
+const dk4Sq=v=>dkHas(v)?dkInt(Number(v)*10.764):'—';   // m² → ft² (a unit)
+const dk4Kind=m=>m==='off-plan'?'Off-plan':'Ready';
+
+function dk4Load(){const F=DK.files['engine-v4.json']||(DK.files['engine-v4.json']={st:0});if(F.st===1||F.st===2)return;F.st=1;F.err='';
+  dkFile('engine-v4.json').then(({text,sum})=>{const d=JSON.parse(text);
+    if(d.data_as_of!==DK.man.data_as_of)throw new Error(`its data date (${d.data_as_of}) is not the manifest's (${DK.man.data_as_of})`);
+    const ix={};d.columns.forEach((c,i)=>ix[c]=i);const rows=d.projects.map(r=>{const p={};d.columns.forEach((c,i)=>p[c]=r[i]);return p});
+    const U={};for(const r of d.units){const u={};d.unit_columns.forEach((c,i)=>u[c]=r[i]);(U[u.project_number]||(U[u.project_number]=[])).push(u)}
+    Object.assign(F,{st:2,d,rows,U,sum,by:Object.fromEntries(rows.map(p=>[String(p.project_number),p]))});dkPaint();dkSide()})
+  .catch(e=>{F.st=-1;F.err=e.message||String(e);dkPaint()})}
+
+function dk4Rows(F){let r=F.rows;const q=(DK.q4||'').trim().toLowerCase();
+  if(DK.k4==='ready')r=r.filter(p=>p.model==='ready');else if(DK.k4==='off')r=r.filter(p=>p.model==='off-plan');
+  if(DK.l4)r=r.filter(p=>p.late_flag);
+  if(q)r=r.filter(p=>[p.name,p.area_name,p.developer,String(p.project_number)].some(x=>x&&String(x).toLowerCase().includes(q)));
+  const by={ret:(a,b)=>(b.return_score??-1)-(a.return_score??-1),rat:(a,b)=>dkRk(a.rating)-dkRk(b.rating)||(b.return_score??-1)-(a.return_score??-1),
+    val:(a,b)=>(a.value_gap??9)-(b.value_gap??9),liq:(a,b)=>(b.liquidity_score??-1)-(a.liquidity_score??-1),yld:(a,b)=>(b.net_yield??-9)-(a.net_yield??-9),
+    nm:(a,b)=>String(a.name).localeCompare(String(b.name))}[DK.s4]||(()=>0);
+  return r.slice().sort(by)}
+
+function dk4Badge(p){if(!p.rating)return '<span class="dkr nr">Not rated</span>';
+  return `<span class="dkr${p.rating_capped?' cap':''}" title="${dkE(p.rating_capped||'Atlas Rating '+p.rating)}">${dkE(p.rating)}</span>`}
+function dk4Late(p){return p.late_flag?`<span class="dkrk ${p.late_flag==='Severe'?'sev':'high'}">Late · ${dkE(p.late_flag)}</span>`:'<span class="dkna">—</span>'}
+function dk4Row(p){const id=String(p.project_number),sel=DK.sel===id;
+  const sub=[`<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>`,dkE(p.area_name),p.developer?dkLogo(dkDevOf(p.project_number),p.developer)+dkE(p.developer):'','DLD '+dkE(id)].filter(Boolean).join(' · ');
+  const liq=p.liquidity_level?`<b>${dkE(p.liquidity_level)}</b><em>${dkNum(p.resale_rate_36m,1)} / 100 homes a yr</em>`:dkHas(p.area_resale_rate_12m)?`<b class="lo">Area</b><em>${dkNum(p.area_resale_rate_12m,1)} / 100 homes a yr</em>`:'<span class="dkna">—</span>';
+  const val=p.value_reading?`<b class="${p.value_reading==='below fair'?'gd':p.value_reading==='above fair'?'bd':''}">${dkE(p.value_reading)}</b><em>paid ${dk4S(p.value_gap,1)} vs fair</em>`:'<span class="dkna">—</span>';
+  const v3=[p.v3_rating?`<span class="dkr sm">${dkE(p.v3_rating)}</span>`:'',dkHas(p.v3_forward)?`<em>Fwd ${dkNum(p.v3_forward,1)}</em>`:''].filter(Boolean).join('')||'<span class="dkna">—</span>';
+  return `<button type="button" class="dkrow v4${sel?' sel':''}" data-dk4row="${id}" aria-pressed="${sel}">
+    <span class="c nm">${dkThumb(p.project_number,p.name)}<b dir="auto">${dkE(p.name)}</b><span class="sb">${sub}</span></span>
+    <span class="c rt" data-l="Rating">${dk4Badge(p)}${p.rating_note?'<em class="lo">low conf.</em>':''}</span>
+    <span class="c rs" data-l="Return">${dkHas(p.return_score)?`<b>${dkInt(p.return_score)}</b><em>${dk4S(p.edge_3y)} vs middle · ${dkE(p.confidence||'')}</em>`:'<span class="dkna">—</span>'}</span>
+    <span class="c vl" data-l="Value">${val}</span>
+    <span class="c lq" data-l="Liquidity">${liq}</span>
+    <span class="c yl" data-l="Net yield">${dkHas(p.net_yield)?`<b>${dk4P(p.net_yield)}</b><em>after charges</em>`:'<span class="dkna">—</span>'}</span>
+    <span class="c rk" data-l="Risk">${dk4Late(p)}</span>
+    <span class="c v3" data-l="v3 today">${v3}</span></button>`}
+
+function dk4View(main,full){const F=DK.files['engine-v4.json'];if(!F||F.st===0)dk4Load();
+  main.dataset.v='v4';
+  if(!F||F.st<2){main.innerHTML=F&&F.st<0?`<div class="dkmsg"><h1>The v4 file could not be used</h1><p><code>engine-v4.json</code>: ${dkE(F.err)}. The Desk shows a file only when it matches the manifest.</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`:'<div class="dkmsg"><p class="k">Reading engine v4</p></div>';return}
+  const d=F.d,m=DK.man;
+  if(full||!document.getElementById('dk4List')){
+    const card=a=>`<article class="dk4a"><header><h3>${dkE(a.name)}</h3><span class="dk4st ${/^Passed|Tested/.test(a.status)?'ok':/facts/i.test(a.status)?'fx':'nt'}">${dkE(a.status)}</span></header>
+      <p class="q">${dkE(a.question)}</p><p>${dkE(a.proof)}</p><p class="dim sm">${dkE(a.limit)}</p></article>`;
+    const cell=(x,y)=>!dkHas(x)?'<td class="na">—</td>':`<td class="${dkHas(y)&&x>y?'win':''}">${Number(x).toFixed(2)}</td>`;
+    const cmp=`<table class="dk4cmp"><thead><tr><th>Bought end of</th><th></th><th colspan="2">Ready buildings</th><th colspan="2">Off-plan</th></tr><tr><th></th><th></th><th>v4</th><th>v3</th><th>v4</th><th>v3</th></tr></thead><tbody>
+      ${d.compare.rows.map(r=>`<tr class="${r.kind}"><td>${r.year}</td><td><span class="dk4tag">${r.kind==='test'?'test year':'extra year'}</span></td>${cell(r.ready&&r.ready[0],r.ready&&r.ready[1])}${cell(r.ready&&r.ready[1],r.ready&&r.ready[0])}${cell(r.offplan&&r.offplan[0],r.offplan&&r.offplan[1])}${cell(r.offplan&&r.offplan[1],r.offplan&&r.offplan[0])}</tr>`).join('')}</tbody></table>`;
+    main.innerHTML=`<section class="dkhd"><div><p class="k">Atlas Desk · engine v4</p><h1>Engine v4 <span class="dk4pv">Preview · not live</span></h1>
+        <p class="lead">${dkE(d.what)} ${dkE(d.status)}</p></div>
+      <p class="dkpub"><span>Written ${dkDate(d.published)}</span><span>Sales to ${dkDate(d.data_as_of)}</span>${d.register_date?`<span>Project register ${dkDate(d.register_date)}</span>`:''}<span>${dkE(d.engine)}</span></p></section>
+      <h2 class="dk4h">The answers, and how each was tested</h2><div class="dk4ans">${d.answers.map(card).join('')}</div>
+      <h2 class="dk4h">v4 against v3</h2><div class="dk4cw"><div>${cmp}</div><div class="dk4cn"><p>${dkE(d.compare.measure)}</p><p class="dim">v3: ${dkE(d.compare.v3)}.</p><p class="dim">${dkE(d.compare.three_areas)}</p></div></div>
+      <h2 class="dk4h">Every building v4 scored</h2>
+      <div class="dksc" role="group" aria-label="Kind">${[['all','All',d.counts.projects],['ready','Ready',d.counts.ready],['off','Off-plan',d.counts.offplan]].map(([k,n,c])=>`<button type="button" data-dk4k="${k}" aria-pressed="${DK.k4===k}">${n}<small>${dkInt(c)}</small></button>`).join('')}</div>
+      <div class="dktools"><label class="dksrch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><input id="dk4Q" type="search" autocomplete="off" placeholder="Search a building, an area, a developer or a DLD number" aria-label="Search" value="${dkE(DK.q4||'')}"></label>
+        <label class="dksel"><span>Sort</span><select id="dk4Sort" aria-label="Sort">${DK4SORTS.map(([k,n])=>`<option value="${k}"${k===DK.s4?' selected':''}>${n}</option>`).join('')}</select></label>
+        <button type="button" class="dktg" data-dk4late aria-pressed="${!!DK.l4}" title="Only projects with a late-handover flag">Late handover</button></div>
+      <div id="dk4List"></div>`}
+  for(const b of main.querySelectorAll('[data-dk4k]'))b.setAttribute('aria-pressed',String(DK.k4===b.dataset.dk4k));
+  for(const b of main.querySelectorAll('[data-dk4late]'))b.setAttribute('aria-pressed',String(!!DK.l4));
+  const rows=dk4Rows(F),shown=rows.slice(0,DK.n4),list=document.getElementById('dk4List');
+  const hdr=['Building','Rating','Return','Value','Liquidity','Net yield','Risk','v3 today'];
+  list.innerHTML=rows.length?`<p class="dkcnt"><b>${dkInt(rows.length)}</b> of ${dkInt(F.rows.length)} projects</p><div class="dkth v4" aria-hidden="true">${hdr.map((h,i)=>`<span class="c${i?'':' nm'}">${h}</span>`).join('')}</div>${shown.map(dk4Row).join('')}
+    ${rows.length>shown.length?`<button type="button" class="dkmore" data-dk4more>Show ${Math.min(60,rows.length-shown.length)} more · ${dkInt(rows.length-shown.length)} left</button>`:''}
+    <p class="dkfoot">Return, rating and unit types are ranks and estimates from data, not investment advice. Read from <code>engine-v4.json</code>, checked against the manifest by ${F.sum==='checksum'?'checksum':'size'}.</p>`
+    :`<div class="dkmsg in"><h2>Nothing matches</h2><p>No project fits these filters.</p><button type="button" class="dkbtn" data-dk4clear>Clear the filters</button></div>`}
+
+function dk4Card(id){const F=DK.files['engine-v4.json'];if(!F||F.st!==2)return '';const p=F.by[id];if(!p)return '';
+  const sec=(t,b)=>b?`<section><h3>${t}</h3>${b}</section>`:'',L=dkLine,U=F.U[p.project_number]||[];
+  const ret=`<div class="big"><b>${dkHas(p.return_score)?dkInt(p.return_score):'—'}</b><span>Return score, 0–100, against ${p.model==='off-plan'?'off-plan':'ready'} projects · ${dkE(p.confidence||'')} confidence</span></div>
+    ${L('Expected 3-year edge against the middle project',`${dk4S(p.edge_3y)} <small>(${dk4S(p.edge_low)} to ${dk4S(p.edge_high)})</small>`)}
+    ${L('Gross yield',dk4P(p.yield))}${L('Service charge',dkHas(p.charge_aed_m2)?`${dkNum(p.charge_aed_m2/10.764,1)} AED/ft² a year · ${dkE(p.charge_source||'')}`:'—')}
+    ${L('Net yield',dk4P(p.net_yield))}${dkHas(p.rent_part_net)?L('Rent part of the 3-year Return, after charges',dk4P(p.rent_part_net)):''}
+    ${dkHas(p.sale_aed_m2)?L('Paid in 12 months',`${dk4Ft(p.sale_aed_m2)} AED/ft² · ${dkInt(p.sales_12m)} sales`):''}`;
+  const rat=`${L('Atlas Rating',dk4Badge(p))}${p.rating_capped?L('Before the cap',dkE(p.rating_before_cap))+`<p class="dim">${dkE(p.rating_capped)}.</p>`:''}${p.rating_note?`<p class="dim">Rated with ${dkE(p.rating_note)}.</p>`:''}`;
+  const val=!dkHas(p.fair_aed_m2)?'<p class="dim">No flats valued in the last 12 months.</p>':`<div class="big"><b class="${p.value_reading==='below fair'?'gd':p.value_reading==='above fair'?'bd':''}">${dkE(p.value_reading||'—')}</b><span>paid ${dk4S(p.value_gap,1)} against fair · ${dkE(p.value_confidence||'')} confidence</span></div>
+    ${L('Fair price today',dk4Ft(p.fair_aed_m2)+' AED/ft²')}${L('Paid',dk4Ft(p.paid_aed_m2)+' AED/ft²')}${L('Usual error of the fair price',dk4P(p.usual_error))}${L('Based on',dkE(p.value_basis||'—'))}${L('Flats valued',dkInt(p.flats_valued))}`;
+  const liq=`${p.liquidity_level?`<div class="big"><b>${dkE(p.liquidity_level)}</b><span>${dkNum(p.resale_rate_36m,1)} ready resales per 100 homes a year, last 3 years · ${dkE(p.liquidity_confidence)} confidence</span></div>${L('Last 12 months',dkNum(p.resale_rate_12m,1)+' per 100 homes')}${dkHas(p.slow_years_rate_2016_19)?L('In the slow years 2016–2019',dkNum(p.slow_years_rate_2016_19,1)+' per 100 homes a year'):''}${L('Homes in the DLD register',dkInt(p.homes_in_register))}`:`<p class="dim">${dkE(p.liquidity_note||'Not measured.')}</p>`}
+    ${dkHas(p.area_resale_rate_12m)?L('Its area, last 12 months',dkNum(p.area_resale_rate_12m,1)+' resales per 100 homes'):''}
+    ${dkHas(p.renewal_share_12m)?L('Tenants renewing, last 12 months',`${dk4P(p.renewal_share_12m,0)} of ${dkInt(p.leases_12m_named)} leases that name the building`):''}`;
+  const rsk=`${p.late_flag?`<p><span class="dkrk ${p.late_flag==='Severe'?'sev':'high'}">Late handover · ${dkE(p.late_flag)}</span></p>${L('Past its filed handover',dkNum(p.months_past_filed_handover,0)+' months')}${L('Built, per the register',dkHas(p.pct_built)?dkNum(p.pct_built,0)+'%':'—')}`:p.model==='off-plan'?L('Late handover','No flag'):''}
+    ${L('Its area fell, 2014–2021',dkHas(p.area_fall_2014_21)?dk4P(p.area_fall_2014_21,0):'—')}${dkHas(p.building_fall_2014_21)?L('This building fell, 2014–2021',dk4P(p.building_fall_2014_21,0)):''}
+    ${L('Homes under construction per completed home, its area',dkHas(p.area_supply_ratio)?`${dkNum(p.area_supply_ratio,2)} <small>(${dkInt(p.area_homes_building)} building · ${dkInt(p.area_homes_done)} done)</small>`:'—')}
+    ${dkHas(p.dev_handed_over)?`<h4>Developer record</h4>${L('Projects handed over',dkInt(p.dev_handed_over))}${L('Being built now',dkInt(p.dev_building_now))}${L('Late now',dkInt(p.dev_late_now))}${dkHas(p.dev_launch_to_handover_median)?L('Price, launch year to first ready year (median)',`${dk4S(p.dev_launch_to_handover_median)} <small>(${dkInt(p.dev_launch_to_handover_n)} projects)</small>`):''}`:''}`;
+  const ut=U.length?`<div class="dk4ut"><table><thead><tr><th>Type</th><th>AED/ft²</th><th>Size ft²</th><th>Price AED</th><th>Net yield</th><th>Rent, 3 yrs</th><th>Value</th></tr></thead><tbody>${U.map(u=>`<tr><td>${dkE(u.type)}</td><td>${dk4Ft(u.aed_m2)}${/^estimated/.test(u.price_basis||'')?'<sup title="'+dkE(u.price_basis)+'">est</sup>':''}</td><td>${dk4Sq(u.size_m2)}</td><td>${dkHas(u.price_aed)?dkInt(u.price_aed):'—'}</td><td>${dk4P(u.net_yield)}</td><td>${dk4P(u.rent_part_3y_net)}</td><td>${u.value_reading?dkE(u.value_reading):'—'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="dim sm">Every type carries the building's Return and rating: inside a building the types moved together in price in the test. Est: fewer than 3 sales in 12 months, borrowed from the building's last 3 years, then the area, then Dubai.</p>`:'';
+  const v3=p.v3_rating||dkHas(p.v3_forward)?`${p.v3_rating?L('v3 Atlas Rating',`<span class="dkr sm">${dkE(p.v3_rating)}</span>`):''}${dkHas(p.v3_forward)?L('v3 Forward Score',dkNum(p.v3_forward,1)+' / 10'):''}`:'';
+  return `<header><div><p class="k">${dkE(p.area_name)} · engine v4 preview</p><h2 dir="auto">${dkE(p.name)}</h2>
+      <p class="sb">${[p.developer?dkLogo(dkDevOf(p.project_number),p.developer)+dkE(p.developer):'','DLD project '+dkE(p.project_number),dk4Kind(p.model),p.status?dkE(String(p.status).toLowerCase()):'',p.handover?'handover '+dkDate(p.handover):''].filter(Boolean).join(' · ')}</p></div>
+      <div class="hx"><button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
+    ${dkGallery(p.project_number)}<div class="chips">${dk4Badge(p)}<span class="dk4m ${p.model==='off-plan'?'off':''}">${dk4Kind(p.model)}</span>${p.late_flag?dk4Late(p):''}</div>
+    ${sec('Rating',rat)}${sec('Return',ret)}${sec('Value',val)}${sec('Liquidity',liq)}${sec('Risk: the facts',rsk)}${sec('By unit type',ut)}${sec('v3 today, for comparison',v3)}
+    <footer><p>Sales to ${dkDate(F.d.data_as_of)} · project register ${dkDate(F.d.register_date)} · ${dkE(F.d.engine)}</p><p>${dkE(F.d.status)}</p></footer>`}
+
+function dk4Click(c){let el;
+  if(el=c('[data-dk4row]')){DK.pane='';DK.selF='';DK.sel=DK.sel===el.dataset.dk4row?'':el.dataset.dk4row;dkSide();return true}
+  if(el=c('[data-dk4k]')){DK.k4=el.dataset.dk4k;DK.n4=60;dkPaint();return true}
+  if(c('[data-dk4late]')){DK.l4=!DK.l4;DK.n4=60;dkPaint();return true}
+  if(c('[data-dk4more]')){DK.n4+=60;dkPaint();return true}
+  if(c('[data-dk4clear]')){DK.q4='';DK.k4='all';DK.l4=false;DK.n4=60;dkPaint(true);return true}
+  return false}
+
+const DK4CSS=`
+#desk .dk4pv{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 8px;border:1px solid var(--dkv);border-radius:3px;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dkv)}
+#desk .dk4h{margin:26px 0 12px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dkl)}
+#desk .dk4ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#desk .dk4a{padding:14px 16px;border:1px solid var(--dke);border-radius:6px;background:var(--dkp)}
+#desk .dk4a header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+#desk .dk4a h3{margin:0;font:600 16px "IBM Plex Sans",sans-serif;color:#f2fbff}
+#desk .dk4a p{margin:6px 0 0;font-size:12.5px;color:var(--dkl)}#desk .dk4a p.q{color:#dceaf4;font-weight:500}
+#desk .dk4st{padding:2px 7px;border-radius:3px;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;border:1px solid}
+#desk .dk4st.ok{color:var(--dkbuy);border-color:rgba(159,240,255,.45)}#desk .dk4st.fx{color:#e6cf8a;border-color:rgba(230,207,138,.45)}#desk .dk4st.nt{color:var(--dkl);border-color:var(--dke2)}
+#desk .dk4cw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+#desk .dk4cn p{margin:0 0 8px;font-size:12.5px;color:var(--dkl)}
+#desk .dk4cmp{width:100%;border-collapse:collapse;border:1px solid var(--dke);background:var(--dkp);font:500 13px "IBM Plex Mono",monospace}
+#desk .dk4cmp th{padding:7px 10px;font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dkn);text-align:right;border-bottom:1px solid var(--dke)}
+#desk .dk4cmp th:first-child{text-align:left}#desk .dk4cmp td{padding:7px 10px;text-align:right;color:var(--dkl);border-top:1px solid rgba(150,205,255,.08)}
+#desk .dk4cmp td:first-child{text-align:left;color:#f2fbff}#desk .dk4cmp td.win{color:var(--dkbuy);font-weight:600}#desk .dk4cmp td.na{color:var(--dkn)}
+#desk .dk4cmp tr.extra td{opacity:.78}
+#desk .dk4tag{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dkn)}
+#desk .dk4m{display:inline-block;padding:1px 6px;border:1px solid rgba(159,240,255,.35);border-radius:3px;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dkbuy)}
+#desk .dk4m.off{border-color:rgba(167,139,250,.45);color:var(--dkv)}
+#desk .dkth.v4,#desk .dkrow.v4{grid-template-columns:minmax(220px,2.2fr) 84px minmax(118px,1fr) minmax(118px,1fr) minmax(112px,1fr) 88px 104px 92px}
+#desk .dkrow.v4 .c>b{display:block;font:600 14px "IBM Plex Mono",monospace;color:#f2fbff}
+#desk .dkrow.v4 .c>b.lo{color:var(--dkl)}#desk .dkrow.v4 .c>b.gd,#desk .big b.gd{color:var(--dkbuy)}#desk .dkrow.v4 .c>b.bd,#desk .big b.bd{color:var(--dkwait)}
+#desk .dkrow.v4 .c>em{display:block;font:500 10.5px "IBM Plex Mono",monospace;font-style:normal;color:var(--dkn)}
+#desk .dkrow.v4 .rt em.lo{display:block;margin-top:3px;font:500 9.5px "IBM Plex Mono",monospace;font-style:normal;color:var(--dkn)}
+#desk .dkrow.v4 .v3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#desk .dkr.sm{height:20px;min-width:30px;padding:0 6px;font-size:10.5px}
+#desk.side .dkth.v4,#desk.side .dkrow.v4{grid-template-columns:minmax(200px,2fr) 80px minmax(112px,1fr) minmax(112px,1fr) 100px}
+#desk.side .dkth.v4 .c:nth-child(5),#desk.side .dkth.v4 .c:nth-child(6),#desk.side .dkth.v4 .c:nth-child(8),#desk.side .dkrow.v4 .lq,#desk.side .dkrow.v4 .yl,#desk.side .dkrow.v4 .v3{display:none}
+#desk .dk4ut{overflow-x:auto}#desk .dk4ut table{width:100%;border-collapse:collapse;font:500 12px "IBM Plex Mono",monospace}
+#desk .dk4ut th{padding:5px 6px;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dkn);text-align:right;border-bottom:1px solid var(--dke)}
+#desk .dk4ut td{padding:6px;text-align:right;color:var(--dkl);border-top:1px solid rgba(150,205,255,.08);white-space:nowrap}
+#desk .dk4ut th:first-child,#desk .dk4ut td:first-child{text-align:left;color:#f2fbff}#desk .dk4ut sup{margin-left:3px;color:var(--dkv);font-size:8px;letter-spacing:.08em}
+@media (max-width:1179px){#desk .dk4ans{grid-template-columns:repeat(2,minmax(0,1fr))}#desk .dk4cw{grid-template-columns:1fr}}
+@media (max-width:899px){#desk .dk4ans{grid-template-columns:1fr}#desk .dk4pv{display:block;width:max-content;margin:6px 0 0}
+  #desk .dkrow.v4{grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px;border-top:1px solid var(--dke);border-radius:6px;margin-bottom:8px}
+  #desk .dkrow.v4 .lq,#desk .dkrow.v4 .yl,#desk .dkrow.v4 .v3{display:block}#desk .dk4cmp{font-size:12px}#desk .dk4cmp th,#desk .dk4cmp td{padding:6px 6px}}
+`;
+
+// ---- The Desk in the Lens's liquid glass (Raed, 12 Dec 2026: "the look is not right! That was glass liquid modern style") ----
+// The Lens's live look since 10 Dec (head.html, body.lk2.lq: "transparent glass liquid style"): see-through glass over the city,
+// a light sheen at the top edge, rounded panes (18 px cards, 16 px number tiles), pill buttons, one glass capsule for the tabs,
+// cyan for the active control, gold for the item in focus. The Lens's blur budget holds here too: the Desk blurs the city behind
+// it once; the panes inside take a light glass fill and no blur of their own (a blur re-reads the moving map every frame).
+// Numbers stay in Rajdhani, labels in Plex Mono caps, prose in Plex Sans. This layer is added last, after every part's CSS:
+// it restyles, it does not move anything.
+const DKKPANE='var(--lqs),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.022))';
+const DKKCARD=['.dktile','.dkbrief','.dkpost','.dkrl','.dkmsg','.dk4a','.dkegc','.dkst1','.dkea1','.dkeng','.dkwd','.dkwr','.dkmm','.dkegw','.dkmd','.dkdraft','.dktr','.dknote']
+  .map(c=>'#desk '+c).join(',');
+const DKKPILL=['.dksc button','.dktg','.dkpills button','.dkchips button','.dklang button','.dkbtn','.dkday button','.dksrch','.dksel','.dkBrand','.dkt','.dk4st','.dk4m','.dkdemo','.dkmore']
+  .map(c=>'#desk '+c).join(',');
+const DKKOFF=['.dksc button','.dktg','.dkpills button','.dkchips button','.dklang button','.dkday button'].map(c=>'#desk '+c);
+const DKKCSS=`
+#desk{--gle:rgba(255,255,255,.16);--gle2:rgba(255,255,255,.26);
+  --glh:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 0 1px rgba(255,255,255,.03),0 14px 40px rgba(0,0,0,.28);
+  --lqs:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%,rgba(255,255,255,0) 62%);
+  --glbt:rgba(12,22,36,.62);--dkp:rgba(255,255,255,.04);--dke:rgba(255,255,255,.12);--dke2:rgba(255,255,255,.22);
+  --dkc:#38e1ff;--dkl:#a9bdcf;--dkn:#7f95a9;--dkwait:#ff8a7f;--dkfoc:#f5b83d;--dkrise:#3ddc97;
+  background:radial-gradient(1100px 620px at 12% -8%,rgba(56,225,255,.11),transparent 62%),radial-gradient(900px 640px at 104% 6%,rgba(139,92,246,.09),transparent 60%),
+    radial-gradient(1000px 700px at 46% 118%,rgba(245,184,61,.06),transparent 62%),rgba(6,12,22,.5);
+  -webkit-backdrop-filter:blur(30px) saturate(170%) brightness(.52);backdrop-filter:blur(30px) saturate(170%) brightness(.52);color:#eef5fb}
+/* with the Desk open only the city stays under the glass: the Lens's own controls, tags and panels hide (no layout change) */
+body.desk #app>:not(#stage),body.desk #stage>:not(#vin):not(#vout):not(#mapw):not(#twin):not(#twc):not(#xr):not(#bn):not(#tint){visibility:hidden!important}
+/* the top: a glass band; the parts in one glass capsule */
+#desk #dkTop{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-bottom:1px solid rgba(255,255,255,.1);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+#desk .dkBrand{background:var(--glbt);border-color:var(--gle);box-shadow:var(--glh)}
+#desk #dkNav{gap:4px;padding:4px;border:1px solid var(--gle);border-radius:22px;background:var(--lqs),linear-gradient(180deg,rgba(30,44,62,.42),rgba(8,16,28,.34));box-shadow:var(--glh)}
+#desk #dkNav button{height:32px;padding:0 12px;letter-spacing:.12em;border:1px solid transparent;border-radius:16px;background:rgba(255,255,255,.04);color:#a9bdcf}
+#desk #dkNav{min-width:0;flex:0 1 auto}
+#desk #dkNav button:hover{background:rgba(255,255,255,.12);color:#eef5fb}
+#desk #dkNav button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(56,225,255,.38),rgba(56,225,255,.14));border-color:rgba(56,225,255,.45);color:#f2fbff;box-shadow:0 0 14px rgba(56,225,255,.25)}
+/* panes: glass with a sheen, rounded, no blur of their own */
+${DKKCARD}{background:${DKKPANE};border:1px solid var(--gle);border-radius:18px;box-shadow:var(--glh);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+#desk .dktile{border-radius:16px;border-left-width:1px;box-shadow:var(--glh),inset 3px 0 0 var(--tc,rgba(255,255,255,.2))}
+#desk .dkegc{box-shadow:var(--glh),inset 3px 0 0 var(--ec,rgba(255,255,255,.2));border-left-width:1px}
+#desk .dkbrief{border-color:rgba(56,225,255,.38);background:var(--lqs),linear-gradient(180deg,rgba(56,225,255,.12),rgba(56,225,255,.03)),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+#desk .dkpost .dkeng,#desk .dkpost .dkdraft,#desk .dkpost .dkmd{background:rgba(255,255,255,.035);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border-radius:14px}
+#desk .dkphy{border-radius:12px;background:rgba(255,255,255,.04);border-color:var(--gle)}
+/* the lists: one glass pane, rows split by hairlines */
+#desk .dkth{border:1px solid var(--gle);border-bottom-color:rgba(255,255,255,.08);border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(30,44,62,.9),rgba(14,24,38,.9));color:#7f95a9;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#desk .dkrow{border-color:var(--gle);border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))}
+#desk .dkrow:hover{background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04))}
+#desk .dkrow.sel{background:linear-gradient(90deg,rgba(245,184,61,.16),rgba(245,184,61,.04)),rgba(255,255,255,.04);box-shadow:inset 3px 0 0 #f5b83d}
+#desk .dkrow.sel .c.nm>b{color:#ffd98a}
+#desk .dktb{border-radius:18px;overflow:hidden}#desk .dktb thead th{background:rgba(30,44,62,.6);color:#7f95a9}
+#desk .dk4cmp{border-collapse:separate;border-spacing:0;border:1px solid var(--gle);border-radius:18px;overflow:hidden;background:${DKKPANE};box-shadow:var(--glh)}
+#desk .dk4cmp th,#desk .dk4cmp td{border-top:1px solid rgba(255,255,255,.07)}#desk .dk4cmp thead tr:first-child th{border-top:0}
+/* the side card: a floating glass sheet */
+#desk #dkSide{top:64px;right:10px;bottom:10px;border:1px solid var(--gle2);border-radius:24px;background:var(--lqs),linear-gradient(180deg,rgba(26,40,58,.9),rgba(8,14,24,.94));background-color:#0a1320;
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 70px rgba(0,0,0,.5)}
+#desk #dkSide section{border-top-color:rgba(255,255,255,.1)}
+#desk #dkSide .pt{border-radius:14px;background:rgba(255,255,255,.04);border-color:var(--gle)}
+/* controls: pills; the active one cyan glass */
+${DKKPILL}{border-radius:999px}
+${DKKOFF.join(',')}{background:var(--glbt);border-color:var(--gle);color:#a9bdcf;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+${DKKOFF.map(s=>s+':hover').join(',')}{background:rgba(26,40,58,.7);color:#eef5fb}
+${DKKOFF.map(s=>s+'[aria-pressed="true"]').join(',')}{background:linear-gradient(180deg,rgba(56,225,255,.38),rgba(56,225,255,.14)),rgba(12,22,36,.5);border-color:rgba(56,225,255,.45);color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 14px rgba(56,225,255,.22)}
+#desk .dksrch,#desk .dksel{background:var(--glbt);border-color:var(--gle);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#desk .dkbtn{background:linear-gradient(180deg,rgba(56,225,255,.32),rgba(56,225,255,.12));border:1px solid rgba(56,225,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#desk .dkmore{border:1px solid var(--gle);background:var(--glbt)}
+#desk .dkr{border-radius:10px;border-color:rgba(255,255,255,.28);background:rgba(12,22,36,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#desk .dkr.sm{border-radius:8px}
+#desk .dkrk2{border-radius:8px}
+/* titles: caps, a rule that fades right */
+#desk .dkrl h3,#desk #dkSide h3,#desk .dkgh,#desk .dk4h{display:flex;align-items:center;gap:8px;font:600 10.5px/1.2 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#eef5fb}
+#desk .dkrl h3::after,#desk #dkSide h3::after,#desk .dkgh::after,#desk .dk4h::after{content:"";flex:1 1 24px;height:1px;background:linear-gradient(90deg,rgba(56,225,255,.5),rgba(56,225,255,0))}
+#desk .dkhd h1{text-shadow:0 2px 18px rgba(56,225,255,.22)}
+/* numbers: Rajdhani 700; names stay in Plex Sans */
+#desk .dkrow .c:not(.nm)>b,#desk .dkrow.v4 .c:not(.nm)>b{font:700 20px/1.05 Rajdhani,"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#f2fbff}
+#desk .dkrow .c:not(.nm)>b.lo,#desk .dkrow.v4 .c:not(.nm)>b.lo{color:#c7d6e2}
+#desk .dkrow.v4 .c>b.gd,#desk #dkSide .big b.gd{color:#3ddc97}
+#desk .dkrow.v4 .c>b.bd,#desk #dkSide .big b.bd{color:#ff8a7f}
+#desk .dktile b,#desk #dkSide .big b,#desk .dkcnt b{font-family:Rajdhani,"IBM Plex Mono",monospace;font-weight:700;text-shadow:0 0 12px rgba(56,225,255,.3),0 1px 2px rgba(0,0,0,.4)}
+#desk .dkrings .rg{font-family:Rajdhani,"IBM Plex Mono",monospace;font-weight:700}
+#desk .dk4cmp td.win{color:#38e1ff}
+/* bars: rounded, the Lens's cyan */
+#desk .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08)}
+#desk .bar i{border-radius:999px;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)}
+/* DEMO */
+#desk .dkdemo{border-color:#ff6fae;color:#ff9fc8;border-radius:6px}
+#desk .dkrings .rg .dm{background:#ff6fae}
+#desk .dkdn1 em{color:#ff6fae}
+@media (max-width:899px){
+  #desk #dkNav{border-radius:18px}
+  #desk .dkrow{border-radius:16px;border-top:1px solid var(--gle);margin-bottom:8px}
+  #desk .dkrow .c:not(.nm)>b,#desk .dkrow.v4 .c:not(.nm)>b{font-size:19px}
+  #desk #dkSide{top:0;right:0;bottom:0;left:0;border-radius:0;border:0}
+}
+`;
+
+// ---- Photos, logos and portraits on the Desk (Raed, 12 Dec 2026: "add photos for people and developers, projects, buildings") ----
+// His choices: AI portraits for the demo agency's made-up people; each developer's logo from its own site; the developers'
+// brochure photos for projects and buildings; units later.
+// - People: data/desk/demo-agency.json gives each person a photo (data/desk/people/<id>.jpg, Higgsfield Soul 2, 12 Dec 2026),
+//   read from wherever the demo file was found. Every portrait says "AI portrait · DEMO" on hover.
+// - Projects, buildings, developers: engine-media.json, written by the engine (atlas_engine/v4/media4.py) and checked against
+//   the manifest like every engine file: per DLD project number its photos and their source, per DLD developer number its
+//   name, site and logo, and the developer of each project. The engine's first photo is the cover; the Desk picks nothing.
+//   Photos are linked where they are hosted; the caption says whose image it is and that it is a preview.
+// - Satellite (Raed, 12 Dec 2026: "Yes" to satellite views for projects with no developer photo): engine-media.json also
+//   gives a checked GPS point per project (atlas_engine/v4/sites4.py) with its confidence. The Desk draws it from Mapbox's
+//   satellite with the Lens's own map token (liveToken(), never in the repo): High = the site, close, with a pin;
+//   Medium = the area around it, wider, no pin, said to be approximate. In the card the satellite view comes after the
+//   developer's photos; in a row it stands in only where there is no photo. No token: no satellite, initials as before.
+// A photo or logo that fails to load gives way to initials.
+function dkMLoad(){if(DK.mst||!DK.man)return;if(!DK.man.files.some(f=>f.file==='engine-media.json')){DK.mst=-1;return}DK.mst=1;
+  dkFile('engine-media.json').then(({text})=>{const d=JSON.parse(text);if(d.data_as_of!==DK.man.data_as_of)throw new Error('data date');DK.media=d;DK.mst=2;dkPaint();dkSide()})
+    .catch(()=>{DK.mst=-1})}
+const dkIni=s=>String(s||'').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const dkPn=v=>v==null||v===''?null:String(parseInt(v,10));
+function dkPh(pn){const m=DK.media,k=dkPn(pn);return m&&k?(m.projects[k]||null):null}
+function dkDevOf(pn){const m=DK.media,k=dkPn(pn);return m&&m.pdev&&k?m.pdev[k]:null}
+const DKIMG='loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""';
+const DKIMGX=`onerror="var p=this.parentNode;p.classList.add('no');this.remove()"`;
+function dkSite(pn){const m=DK.media,k=dkPn(pn);return m&&m.sites&&k?(m.sites[k]||null):null}
+function dkTok(){try{return typeof liveToken==='function'?liveToken():''}catch(e){return ''}}
+// Mapbox static satellite for a site: High close with a gold pin, Medium wider and unpinned. w,h in CSS px (sent @2x)
+function dkSat(pn,w,h,thumb){const s=dkSite(pn),t=dkTok();if(!s||!t)return null;const [la,lo,c]=s,hi=c==='High',ar=c==='Area',
+  z=thumb?(hi?17:ar?14.8:15.5):(hi?16.6:ar?14.3:15),ll=`${lo.toFixed(6)},${la.toFixed(6)}`;
+  return `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/${hi&&!thumb?`pin-s+e8c26a(${ll})/`:''}${ll},${z},0/${w}x${h}@2x?access_token=${encodeURIComponent(t)}&attribution=false&logo=false`}
+function dkSatCap(pn){const s=dkSite(pn);if(!s)return '';
+  return (s[2]==='High'?`Satellite · the site (${s[3]})`:s[2]==='Area'?`Satellite · the area of ${s[3]} · not the building's own spot`
+    :`Satellite · the area around the project · location approximate (${s[3]})`)+' · © Mapbox © Maxar © OpenStreetMap · imagery may predate the building'}
+function dkThumb(pn,name){const L=dkPh(pn),u=L?L[0][0]:dkSat(pn,64,64,1);
+  return `<span class="dkph${u?'':' no'}${!L&&u?' sat':''}" aria-hidden="true" data-i="${dkE(dkIni(name))}">${u?`<img ${DKIMG} src="${dkE(u)}" ${DKIMGX}>`:''}</span>`}
+function dkLogo(no,name){const m=DK.media,d=m&&no!=null?m.developers[dkPn(no)]:null,u=d&&d[2];
+  return `<span class="dklg${u?'':' no'}" aria-hidden="true" data-i="${dkE(dkIni(name||(d&&d[0])))}"${d&&d[1]?` title="${dkE(d[1])}"`:''}>${u?`<img ${DKIMG} src="${dkE(u)}" ${DKIMGX}>`:''}</span>`}
+function dkGallery(pn){const L=(dkPh(pn)||[]).slice(0,5).map(x=>[x[0],`The developer's image, via ${x[1]} · preview only`]),
+  sat=dkSat(pn,560,315);if(sat)L.push([sat,dkSatCap(pn)]);if(!L.length)return '';
+  return `<figure class="dkgal"><div class="hero"><img ${DKIMG} src="${dkE(L[0][0])}" onerror="dkGalErr(this)"></div>
+    ${L.length>1?`<div class="strip">${L.slice(0,6).map((x,i)=>`<button type="button" data-dkph="${dkE(x[0])}" data-dkcap="${dkE(x[1])}" aria-label="${i===L.length-1&&sat?'Satellite view':'Photo '+(i+1)}" aria-pressed="${i===0}"><img ${DKIMG} src="${dkE(x[0])}" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:''}
+    <figcaption>${dkE(L[0][1])}</figcaption></figure>`}
+function dkAv(p,cls){if(!p)return '';const base=(DK.demo&&DK.demo._base)||'';
+  return p.photo?`<img class="dkav${cls?' '+cls:''}" src="${dkE(base+p.photo)}" ${DKIMG} title="${dkE(p.name)} · AI portrait · DEMO" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'dkav no${cls?' '+cls:''}',title:this.title}))">`
+    :`<span class="dkav no${cls?' '+cls:''}" data-i="${dkE(dkIni(p.name))}"></span>`}
+// a picture that fails: drop it and show the next one (the satellite view stays as the last resort); none left, no gallery
+function dkGalErr(img){const f=img.closest('figure');if(!f)return;const bad=img.getAttribute('src');
+  for(const b of f.querySelectorAll('[data-dkph]'))if(b.dataset.dkph===bad)b.remove();
+  const nx=f.querySelector('[data-dkph]');if(!nx){f.remove();return}
+  img.src=nx.dataset.dkph;const cap=f.querySelector('figcaption');if(cap)cap.textContent=nx.dataset.dkcap||'';
+  for(const b of f.querySelectorAll('[data-dkph]'))b.setAttribute('aria-pressed',String(b===nx));
+  if(f.querySelectorAll('[data-dkph]').length<2){const st=f.querySelector('.strip');if(st)st.remove()}}
+function dkMClick(c){const el=c('[data-dkph]');if(!el)return false;const f=el.closest('.dkgal'),h=f&&f.querySelector('.hero img'),cap=f&&f.querySelector('figcaption');
+  if(h)h.src=el.dataset.dkph;if(cap&&el.dataset.dkcap)cap.textContent=el.dataset.dkcap;
+  for(const b of f.querySelectorAll('[data-dkph]'))b.setAttribute('aria-pressed',String(b===el));return true}
+
+const DKMCSS=`
+#desk .dkrow .c.nm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:center}
+#desk .dkrow .c.nm>:not(.dkph){grid-column:2;min-width:0}
+#desk .dkph{grid-row:1/span 4;align-self:center;position:relative;display:block;width:54px;height:54px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(56,225,255,.2),rgba(139,92,246,.16));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.25)}
+#desk .dkph img{display:block;width:100%;height:100%;object-fit:cover}
+#desk .dkph.sat::before{content:"SAT";position:absolute;z-index:1;right:3px;bottom:3px;padding:1px 3px;border-radius:4px;background:rgba(6,12,22,.72);font:700 7px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:rgba(242,251,255,.86)}
+#desk .dkph.no::after,#desk .dklg.no::after,#desk .dkav.no::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:700 16px/1 Rajdhani,"IBM Plex Mono",monospace;letter-spacing:.04em;color:rgba(242,251,255,.78)}
+#desk .dklg{position:relative;display:inline-block;width:18px;height:18px;margin:0 6px 0 0;vertical-align:-4px;border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#desk .dklg img{display:block;width:100%;height:100%;object-fit:contain}
+#desk .dklg.no{background:rgba(255,255,255,.14)}#desk .dklg.no::after{font:700 8px/1 "IBM Plex Mono",monospace;letter-spacing:0}
+#desk #dkSide .sb .dklg{width:20px;height:20px}
+#desk .dkgal{margin:14px 0 4px}
+#desk .dkgal .hero{aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px rgba(0,0,0,.35);background:rgba(255,255,255,.04)}
+#desk .dkgal .hero img{display:block;width:100%;height:100%;object-fit:cover}
+#desk .dkgal .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:7px}
+#desk .dkgal .strip button{padding:0;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;background:none;cursor:pointer;opacity:.72}
+#desk .dkgal .strip button[aria-pressed="true"]{opacity:1;border-color:rgba(56,225,255,.6);box-shadow:0 0 0 1px rgba(56,225,255,.35)}
+#desk .dkgal .strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#desk .dkgal figcaption{margin-top:7px;font:500 10px/1.3 "IBM Plex Mono",monospace;color:var(--dkn)}
+#desk .dkav{position:relative;display:inline-block;width:22px;height:22px;margin:0 6px 0 0;vertical-align:-6px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.32);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#desk .dkav.lg{width:30px;height:30px;vertical-align:-10px}
+#desk .dkav.no{background:linear-gradient(135deg,rgba(56,225,255,.3),rgba(139,92,246,.24))}#desk .dkav.no::after{font-size:10px}
+#desk .dkag1 em .dkav{width:18px;height:18px;vertical-align:-5px;margin-right:5px}
+#desk .dkeng .hd{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+#desk .dkeng .hd>:not(.dkph){grid-column:2}#desk .dkeng .hd .dkph{width:44px;height:44px;border-radius:12px}
+#desk .dkit .nm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+#desk .dkit .nm>:not(.dkph){grid-column:2}#desk .dkit .nm .dkph{width:44px;height:44px;border-radius:12px}
+@media (max-width:899px){#desk .dkph{width:46px;height:46px;border-radius:12px}#desk .dkrow .c.nm{grid-column:1/-1}}
+`;
+
+// ---- Desk v2 (15 Dec 2026; Raed: "yes" to Today v2 on the design canvas "Atlas Desk · the feed") ----
+// A left menu instead of the top tabs (a tab bar on phones), the Lens design system's tokens, and Today on one screen:
+// Today.ai's cases as one-line rows that open one at a time (one score: the engine's Atlas score with its call and risk;
+// the rest is behind "Why this score"), the day's cases on a map at their real places, four numbers and the agenda.
+// The engine's market report for the day follows below that screen, as before. Desk branch only.
+// The Desk still computes no score: positions come from the map files' points, counts are counts, Fear & Greed is the
+// Lens's own (v3Fg, from engine-today.json) until the engine publishes its own index.
+const DK2KIND={risk:'DEAL',stall:'DEAL',task:'FOLLOW-UP',match:'MATCH',meet:'MEETING',ho:'HANDOVER'};
+const DK2ICO={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',hq:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',
+  stockyard:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  engine:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6.8l7 4M8.5 17.2l7-4"/>',
+  v4:'<path d="M4 18l5-6 4 4 7-9"/><path d="M15 7h5v5"/>',market:'<path d="M9 7V3M15 7V3M7 7h10v5a5 5 0 0 1-10 0zM12 17v4"/>',
+  find:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',home:'<rect x="6" y="6" width="12" height="12" rx="1" transform="rotate(45 12 12)"/>'};
+const dk2I=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DK2ICO[k]||''}</svg>`;
+const DK2SHORT={'Jumeirah Village Circle':'JVC'};
+const DK2TAB={today:'Today',hq:'HQ',stockyard:'Stock',engine:'Engine',v4:'v4',market:'Market'};   // the phone's tab bar
+const dk2Cid=id=>'dkc-'+String(id).replace(/[^\w-]/g,'-');
+
+// ---- the frame: header and left menu ----
+function dk2Clock(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]} ${d.getDate()} ${DKMON[d.getMonth()].toUpperCase()} · ${p(d.getHours())}:${p(d.getMinutes())}`}
+function dk2Shell(){const ag=(DK.demo&&DK.demo.agency&&DK.demo.agency.name)||'Demo Agency';
+  const nav=DKVIEWS.map(([k,n])=>{const b=DKBUILT.has(k);
+    return `<button type="button" data-dkview="${k}" aria-pressed="${DK.view===k}"${b?'':' class="nx"'}>${dk2I(k)}<span class="l">${dkE(n)}</span><span class="s">${dkE(DK2TAB[k]||n)}</span>${k==='today'?'<span class="ct" hidden></span>':''}${k==='hq'||k==='market'?dkDemoTag():''}</button>`}).join('');
+  return `<header id="dkTop"><div class="dkBrand"><i></i>ATLAS<span>DESK</span></div>
+    <label class="dk2q">${dk2I('find')}<input id="dk2Q" type="search" autocomplete="off" placeholder="Find a case, buyer or project" aria-label="Find in Today's cases" value="${dkE(DK.q2||'')}"></label>
+    <span class="dk2sp"></span>
+    <div class="dk2mood" role="group" aria-label="Mood"><button type="button" data-dkmood="real" aria-pressed="false">Real</button><button type="button" data-dkmood="xray" aria-pressed="false">X-ray</button><button type="button" data-dkmood="bones" aria-pressed="false">Bones</button><button type="button" data-dkmood="gravity" aria-pressed="false">Gravity</button><button type="button" aria-pressed="true" tabindex="-1">Desk</button></div>
+    <span class="dk2ag"><b>${dkE(ag)}</b>${dkDemoTag()}</span><span class="dk2clk" id="dk2Clk">${dk2Clock()}</span>
+    <button type="button" id="dkBack" data-desk="close" title="Back to the Lens">Lens ▸</button></header>
+    <div id="dkBody"><nav id="dkNav" aria-label="Desk"><p class="dk2nl">Desk</p>${nav}
+      <p class="dk2nl">Home</p><button type="button" class="dk2pin" data-dk2home title="The Lens's home: Creek Waters 2 Tower, flat 4503">${dk2I('home')}<span class="l">Flat 4503</span><b id="dk2HomeA"></b></button>
+      <button type="button" id="dkEng" data-dkpane="engine" title="The engine files the Desk is reading, from engine-manifest.json">${dkPlate()}</button></nav>
+    <main id="dkMain" tabindex="-1"></main></div><aside id="dkSide" hidden aria-label="Details"></aside>`}
+
+// ---- Fear & Greed: the Lens's own reading (v3.js), never the Desk's ----
+function dk2Fg(){try{return typeof v3Fg==='function'?v3Fg():null}catch(e){return null}}
+function dk2FgKick(){try{if(typeof V3FG==='object'&&!V3FG.st&&typeof v3FgLoad==='function'){v3FgLoad();let n=0;const t=setInterval(()=>{if(V3FG.st===2||V3FG.st===-1||++n>40){clearInterval(t);if(DK.on&&DK.view==='today')dkPaint()}},300)}}catch(e){}}
+
+// ---- the rows of the day ----
+function dk2Recap(){const A=DK.demo,Z=DK.cz;if(!A||!Z)return [];const y=dkIso(dkOn(-1)),R=[],tn=id=>(Z.team[id]||{}).name||'';
+  for(const d of A.deals)if(d.reserved_on===-1)R.push({k:'deals',t:`${tn(d.agent)} signed a reservation: ${Z.who(d)} at ${Z.pn(d.project)}, ${dkAED(d.price_aed)}`,key:d.project});
+  for(const m of A.meetings||[])if(m.day===-1&&m.kind!=='Team')R.push({k:'meet',t:`${tn(m.agent)} held a ${m.kind.toLowerCase()} at ${Z.pn(m.project)}${m.buyer&&Z.buy[m.buyer]?' with '+Z.buy[m.buyer].name:''}`,key:m.project});
+  for(const t of A.tasks||[])if(t.done_on===-1)R.push({k:'task',t:`${tn(t.owner)}: ${t.title}`});
+  for(const g of A.log||[])if(g.day===-1)R.push({k:'log',t:`${tn(g.who)}: ${g.text}`});
+  for(const c of Z.L){const s=dkSt(c.id);if(s.done&&s.on===y)R.push({k:'log',t:`Closed in Today.ai: ${c.tt}`})}
+  return R}
+// where a case sits on the map: its project, or for a match the first project that fits
+function dk2Loc(c){const x=c.x||(c.type==='match'?((c.nb&&c.nb[0])||(c.m&&c.m[0])):null);return x&&x.ll?x:null}
+function dk2Rows(day){if(!DK.cz)return null;const ok=c=>!DK.ta||!c.area||c.area===DK.ta,q=String(DK.q2||'').trim().toLowerCase();
+  const all=dkOpenC(day).filter(ok);
+  const rows=all.filter(c=>(!DK.tk2||DK.tk2===c.ring)&&(!q||[c.tt,c.x&&c.x.name,c.buyer&&c.buyer.name,c.deal&&DK.cz.who(c.deal)].some(s=>s&&String(s).toLowerCase().includes(q))));
+  return {all,rows}}
+const dk2Bad=c=>c.type==='risk'||c.type==='stall'||(c.type==='task'&&c.task&&c.task.due<0);
+function dk2Sub(c){const Z=DK.cz,d=c.deal,s=dkSt(c.id),to=s.to&&Z.team[s.to];let t='';
+  if(c.type==='risk'||c.type==='stall'||c.type==='ho'){const a=d&&Z.team[d.agent];t=[d&&Z.who(d),d&&dkAED(d.price_aed),a&&a.name].filter(Boolean).join(' · ')}
+  else if(c.type==='task'){const a=Z.team[c.task.owner];t=[c.task.due<0?`${dkPl(-c.task.due,'day','days')} late`:dkAgo(c.task.due),a&&a.name].filter(Boolean).join(' · ')}
+  else if(c.type==='match'){const sh=[...(c.nb||[]),...(c.m||[]).filter(x=>!(c.nb||[]).includes(x))].slice(0,2);t=sh.map(x=>x.name).join(', ')}
+  else if(c.type==='meet'){const a=Z.team[c.meet.agent];t=[c.buyer&&c.buyer.name,a&&a.name].filter(Boolean).join(' · ')}
+  return t+(to?` · Assigned to ${to.name}`:'')}
+// the case's one score: the engine's Atlas score with its call and risk; every other score is behind "Why this score"
+function dk2Score(x){if(!x)return '';const p=x.p;
+  return `<div class="dk2sc"><span class="k">Atlas</span><b>${dkHas(p.market_atlas)?Number(p.market_atlas).toFixed(1):'—'}</b>${dkChip(p)}${p.risk&&p.risk!=='Low'?`<span class="dkrk ${dkRiskCl(p.risk)}">${dkE(p.risk)} risk</span>`:''}
+    <span class="nm">${dkE(x.name)}</span><button type="button" class="dk2why" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false">Why this score ›</button></div>${dkVerdict(p)}`}
+function dk2Deal(d){if(!d)return '';const Z=DK.cz,a=Z.team[d.agent];
+  return `<p class="dk2dl">${dkDemoTag()}${dkAv((Z.buy&&Z.buy[d.buyer])||null)}<b>${dkE(Z.who(d))}</b><span>${dkE(d.unit||'')}</span><span>${dkAED(d.price_aed)}</span><span>${dkE(DKSTG[d.stage]||d.stage)}</span>${a?`<span>${dkAv(a)}${dkE(a.name)}</span>`:''}</p>`}
+function dk2Prim(c){const Z=DK.cz,d=c.deal;
+  if(c.type==='risk')return dkDoneB(c,`Called ${Z.who(d).split(' ')[0]}`)+(c.alts&&c.alts.length?`<button type="button" class="dkbtn sm gh" data-dkcmp="${dkE(c.id)}">Compare</button>`:'');
+  if(c.type==='task')return c.task.draft?dkApprB(c):dkDoneB(c);
+  if(c.type==='match'){const n=Math.min(3,[...(c.nb||[]),...(c.m||[])].filter((x,i,a)=>a.indexOf(x)===i).length);return `<button type="button" class="dkbtn sm" data-dkcmp="${dkE(c.id)}">Compare ${n}</button>`+dkDoneB(c,'Sent to the buyer')}
+  if(c.type==='meet')return dkDoneB(c,c.meet.day===0?'Mark held':'Pack ready');
+  if(c.type==='stall')return dkApprB(c);
+  if(c.type==='ho')return dkDoneB(c,'Client updated');
+  return ''}
+function dk2Det(c){const Z=DK.cz,d=c.deal;let b='';
+  if(c.type==='risk'){const i=c.ch,fn=i.kind==='buy_dropped'?dkTb:i.kind==='newly_severe'?dkKb:dkRb;
+    b=`<p class="dk2ch">The engine moved it ${fn(i.was)}<i>→</i>${fn(i.now)} · ${dkDate((DK.td.today||{}).compared_with)} → ${dkDate(DK.man.data_as_of)}</p>${dk2Score(c.x)}${dk2Deal(d)}
+      ${c.buyer&&c.alts&&c.alts.length?`<p class="dk2fit">Buy calls that fit ${dkE(c.buyer.name)}'s brief: ${c.alts.slice(0,2).map(x=>`<button type="button" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false">${dkE(x.name)}</button>`).join(' ')}</p>`:''}`}
+  else if(c.type==='match'){const show=[...(c.nb||[]),...(c.m||[]).filter(x=>!(c.nb||[]).includes(x))].slice(0,3),nbs=new Set((c.nb||[]).map(x=>x.key)),r=c.buyer.brief||{};
+    b=`<p class="dk2dl">${dkDemoTag()}${dkAv(c.buyer)}<b>${dkE(c.buyer.name)}</b><span>${dkE(c.buyer.kind||'')}</span><span>${dkE(r.beds||'')}</span><span>${dkE((r.areas||[]).join(', '))}</span><span>up to ${dkInt(r.max_aed_ft2)} AED/ft²</span></p>
+      <div class="dk2ms">${show.map(x=>`<button type="button" class="dk2m" data-dkcard="${dkE(x.f+'|'+x.key)}" aria-pressed="false"><b>${dkE(x.name)}</b><span class="k">Atlas</span><em>${dkHas(x.p.market_atlas)?Number(x.p.market_atlas).toFixed(1):'—'}</em>${dkChip(x.p)}${nbs.has(x.key)?'<span class="dknew">New Buy</span>':''}</button>`).join('')}</div>`}
+  else if(c.type==='meet'){const m=c.meet,a=Z.team[m.agent];b=`<p class="dk2ch">${dkE(m.kind)} · ${dkDay(m.day)} ${dkE(m.time)}${a?' · '+dkE(a.name):''}${c.buyer?' · '+dkE(c.buyer.name):''}</p>${dk2Score(c.x)}${dk2Deal(d)}`}
+  else if(c.type==='task'){const t=c.task,a=Z.team[t.owner];b=`<p class="dk2ch">${t.due<0?`Due ${dkDay(t.due)} · ${dkPl(-t.due,'day','days')} late`:`Due ${dkAgo(t.due)}, ${dkDay(t.due)}`}${a?' · '+dkE(a.name):''}</p>${dk2Deal(d)}${dkDraft(t.draft)}`}
+  else if(c.type==='stall'){const first=Z.who(d).split(' ')[0];b=`<p class="dk2ch">No contact for ${dkPl(-d.last_activity,'day','days')} · next step: ${dkE(d.next_step||'—')}</p>${dk2Score(c.x)}${dk2Deal(d)}
+      ${dkDraft(`Hi ${first}, I wanted to check in on the ${String(d.unit||'home').split(',')[0].toLowerCase()} at ${Z.pn(d.project)}. Happy to answer any questions, or set up a call this week.`)}`}
+  else if(c.type==='ho'){const h=c.ho;b=`<p class="dk2ch">Handover filed for ${dkDate(h.filed_handover)}${dkHas(h.progress_pct)?` · ${dkW(h.progress_pct)}% built`:''}${dkHas(h.late_handover_chance_pct)?` · ${dkW(h.late_handover_chance_pct)}% chance of a late handover`:''}</p>${dk2Score(c.x)}${dk2Deal(d)}`}
+  return `<div class="dk2d">${b}${dkActs(c,dk2Prim(c))}<button type="button" class="dk2full" data-dk2full aria-expanded="${!!DK.c2full}">${DK.c2full?'Hide the full case':'The full case'}</button>${DK.c2full?dkCase(c):''}</div>`}
+function dk2Row(c,i,open){const kd=DK2KIND[c.type]||'';
+  return `<li class="dk2c" id="${dk2Cid(c.id)}" data-k="${dkE(c.type)}" data-ring="${dkE(c.ring)}"><button type="button" class="dk2row${dk2Bad(c)?' bad':''}" data-dk2open="${dkE(c.id)}" aria-expanded="${open}">
+    <span class="n">${i+1}</span><span class="t"><span class="kd">${kd}</span><b>${dkE(c.tt)}</b><span class="sb">${dkE(dk2Sub(c))}</span></span>
+    <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${open?'M2 4l4 4 4-4':'M4 2l4 4-4 4'}"/></svg></button>${open?dk2Det(c):''}</li>`}
+
+// ---- the map: the day's cases at their real places (the map files' points), on Mapbox when the Lens has its token ----
+const dk2Mx=lo=>(lo+180)/360,dk2My=la=>{const s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
+// pad: room kept free for the overlays (title and button on top, the strip at the bottom)
+function dk2View(pts,W,H,pad){let x0=1,x1=0,y0=1,y1=0;for(const [lo,la] of pts){const x=dk2Mx(lo),y=dk2My(la);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const iw=Math.max(40,W-pad.l-pad.r),ih=Math.max(40,H-pad.t-pad.b),sx=Math.max(x1-x0,1e-5),sy=Math.max(y1-y0,1e-5);
+  const z=Math.max(9,Math.min(15,Math.log2(Math.min(iw/(sx*512),ih/(sy*512))))),ws=512*Math.pow(2,z),cx=(x0+x1)/2,cy=(y0+y1)/2,ox=pad.l+iw/2,oy=pad.t+ih/2;
+  const mx=cx+(W/2-ox)/ws,my=cy+(H/2-oy)/ws;   // the image's own centre, for Mapbox
+  return {z,W,H,lon:mx*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*my)))*180/Math.PI,px:(lo,la)=>[(dk2Mx(lo)-cx)*ws+ox,(dk2My(la)-cy)*ws+oy]}}
+function dk2Map(rows){const d=DK.td||{},T=d.today||{},C=T.counts||{},Y=d.yesterday||{},L3=Y.last_3_months||{},M=d.tomorrow||{},FW=M.forward||{};
+  const pins=[];rows.forEach((c,i)=>{const x=dk2Loc(c);if(x)pins.push({id:c.id,n:i+1,ll:x.ll,cl:c.type==='risk'||c.type==='stall'?'bad':c.type==='meet'?'meet':''})});
+  const strip=DK.day==='yesterday'?`<span class="u">LAST 3 MONTHS</span><span>${dkW(L3.sales)} flat sales</span>${dkHas(L3.sales_vs_last_year_pct)?`<span class="${L3.sales_vs_last_year_pct<0?'dn':'up'}">${L3.sales_vs_last_year_pct<0?'▼':'▲'} ${dkW(Math.abs(L3.sales_vs_last_year_pct))}% on a year</span>`:''}`:
+    DK.day==='tomorrow'?`<span class="u">NEXT</span><span>${dkW(FW.buy)} Buy · ${dkW(FW.wait)} Wait on the Forward list</span><span>${dkW((M.handovers_engine_areas||[]).length)} handovers filed</span>`:
+    `<span class="u">SINCE ${dkE(dkDate(T.compared_with)).toUpperCase()}</span><span class="up">▲ ${dkW(C.rating_up)} up</span><span class="dn">▼ ${dkW(C.rating_down)} down</span><span>${dkW(C.new_buy)} new Buy</span><span>${dkW(C.buy_dropped)} Buy dropped</span>`;
+  DK.p2=pins;
+  return `<section class="dk2map" id="dk2Map" aria-label="The day's cases on the city"><img id="dk2MapImg" alt="" hidden><svg id="dk2MapSvg" aria-hidden="true"></svg><div id="dk2Pins"></div>
+    <span class="dk2mt">The day on the city</span><button type="button" class="dk2ml" data-desk="close" title="Back to the Lens's map">Open in Lens</button>
+    <div class="dk2ms2">${strip}<span class="sp"></span><span class="dkeng2">ENGINE</span></div><span class="dk2at" id="dk2MapAt" hidden>© Mapbox © OpenStreetMap</span></section>`}
+function dk2MapFit(){const box=document.getElementById('dk2Map');if(!box)return;const W=Math.round(box.clientWidth),H=Math.round(box.clientHeight);if(W<40||H<40)return;
+  const ix=dkIx(),pins=DK.p2||[],pts=ix.filter(x=>x.ll).map(x=>x.ll);if(!pts.length)return;
+  const V=dk2View(pts,W,H,innerWidth<=899?{t:52,b:30,l:24,r:24}:{t:64,b:80,l:36,r:36}),svg=document.getElementById('dk2MapSvg'),pl=document.getElementById('dk2Pins'),img=document.getElementById('dk2MapImg'),at=document.getElementById('dk2MapAt');
+  // the engine's projects as faint dots, and each area's name with its Buy calls
+  const dots=ix.filter(x=>x.ll).map(x=>{const [a,b]=V.px(x.ll[0],x.ll[1]);return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${x.p.timing==='Buy'?2.4:1.6}" class="${x.p.timing==='Buy'?'b':''}"/>`}).join('');
+  const areas=dkMaps().map(m=>{const r=ix.filter(x=>x.f===m.file&&x.ll);if(!r.length)return '';let sx=0,sy=0;for(const x of r){const [a,b]=V.px(x.ll[0],x.ll[1]);sx+=a;sy+=b}
+    const nb=r.filter(x=>x.p.timing==='Buy').length;return `<span class="dk2al" style="left:${(sx/r.length).toFixed(0)}px;top:${(sy/r.length+18).toFixed(0)}px">${dkE((DK2SHORT[m.area]||m.area).toUpperCase())} · ${nb} BUY</span>`}).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=dots;
+  const seen={};const ph=pins.map(p=>{const k=p.ll.join(','),o=(seen[k]=(seen[k]||0)+1)-1;const [a,b]=V.px(p.ll[0],p.ll[1]);
+    return `<button type="button" class="dk2p ${p.cl}" data-dk2open="${dkE(p.id)}" style="left:${(a+o*16).toFixed(0)}px;top:${b.toFixed(0)}px" aria-label="Case ${p.n}"${DK.c2o===p.id?' aria-current="true"':''}>${p.n}</button>`}).join('');
+  const h=ix.find(x=>x.key===ENG2HOME&&x.ll);let hm='';
+  if(h){const [a,b]=V.px(h.ll[0],h.ll[1]);hm=`<span class="dk2hm" style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px"></span><button type="button" class="dk2ht${a>W-160?' lf':''}" data-dk2home style="left:${a.toFixed(0)}px;top:${b.toFixed(0)}px" title="${dkE(h.name)}: the Lens's home, flat 4503"><b>4503 · Atlas ${dkHas(h.p.market_atlas)?Number(h.p.market_atlas).toFixed(1):'—'}</b></button>`}
+  pl.innerHTML=areas+hm+ph;
+  const t=dkTok();if(t&&W<=1280&&H<=1280){const u=`https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/${V.lon.toFixed(5)},${V.lat.toFixed(5)},${V.z.toFixed(2)},0/${W}x${H}@2x?access_token=${encodeURIComponent(t)}&attribution=false&logo=false`;
+    if(img.dataset.u!==u){img.dataset.u=u;img.onload=()=>{img.hidden=false;at.hidden=false;box.classList.add('img')};img.onerror=()=>{img.hidden=true;at.hidden=true;box.classList.remove('img')};img.src=u}}}
+
+// what was closed today (Undo) or snoozed to tomorrow (Bring back), this browser only
+function dk2Done(){const Z=DK.cz;if(!Z)return '';const t=dkIso(dkT0());
+  const L=DK.day==='today'?Z.L.filter(c=>{const s=dkSt(c.id);return s.done&&s.on===t}):DK.day==='tomorrow'?Z.L.filter(c=>dkSt(c.id).snz):[];if(!L.length)return '';
+  return `<section class="dk2dn" aria-label="${DK.day==='today'?'Closed today':'Snoozed to tomorrow'}"><p class="dk2h"><span>${DK.day==='today'?`Closed today · ${L.length}`:`Snoozed to tomorrow · ${L.length}`}</span></p>
+    ${L.map(c=>`<div class="dk2dn1"><span>${dkE(c.tt)}${dkSt(c.id).ap?' <em>Approved. DEMO: nothing was sent.</em>':''}</span><button type="button" class="dkbtn sm gh" data-dkundo="${dkE(c.id)}">${DK.day==='today'?'Undo':'Bring back today'}</button></div>`).join('')}</section>`}
+
+// ---- the numbers and the agenda ----
+function dk2Nums(d){const fg=dk2Fg(),N=(d.phase||{}).now||null,P=dkPace(),A=DK.demo;
+  const open=A?A.deals.filter(x=>['enquiry','viewing','offer','reservation'].includes(x.stage)):[],sum=open.reduce((s,x)=>s+(+x.price_aed||0),0);
+  const fgc=fg?(fg.v<45?'dn':fg.v>55?'up':''):'';
+  return `<section class="dk2nums" aria-label="Key numbers">
+    <div class="dk2n" title="Dubai Fear &amp; Greed, 0–100: worked out in the Lens from the engine's market numbers (engine-today.json) until the engine publishes its own index"><span class="k">Fear &amp; Greed</span><b>${fg?fg.v:'—'} <em class="${fgc}">${fg?dkE(fg.lab):''}</em></b><span class="u">${fg&&fg.to?'TO '+dkE(dkDate(fg.to)).toUpperCase():'DUBAI'}</span></div>
+    <div class="dk2n"><span class="k">Market phase</span><b>${N?dkE(N.phase):'—'}</b><span class="u">${N?`${dkE(N.side||'').toUpperCase()} SIDE${N.if_turns?' · NEXT '+dkE(N.if_turns).toUpperCase():''}`:''}</span></div>
+    <div class="dk2n dkpace"><span class="kk"><span class="k">Reserved</span>${dkDemoTag()}</span><b>${P?P.n:'—'}<em> / ${P?dkE(P.of):''}</em></b><span class="u">${P?`${dkE(P.month).toUpperCase()} · ${P.left} DAYS LEFT`:''}</span></div>
+    <div class="dk2n"><span class="kk"><span class="k">Pipeline</span>${dkDemoTag()}</span><b>${A?(sum/1e6).toFixed(1):'—'}<em>M</em></b><span class="u">AED · ${open.length} OPEN DEALS</span></div></section>`}
+function dk2Agenda(){const A=DK.demo,Z=DK.cz;if(!A||!Z)return '';const off=DK.day==='yesterday'?-1:DK.day==='tomorrow'?1:0;
+  const ms=(A.meetings||[]).filter(m=>m.day===off).sort((a,b)=>a.time.localeCompare(b.time));
+  return `<section class="dk2card dk2agd" aria-label="Agenda"><p class="dk2h"><span>Agenda · ${dkE(dkDay(off))}</span><span class="dk2rt"><button type="button" class="dk2rs" data-dkreset title="Made-up agency: its people, buyers, deals and tasks are not real; the projects and every engine value are. What you do to a case is kept in this browser only.">Reset the demo</button>${dkDemoTag()}</span></p>
+    ${ms.length?ms.map(m=>{const a=Z.team[m.agent],b=m.buyer&&Z.buy[m.buyer];return `<div class="dk2ar"><span class="tm">${dkE(m.time)}</span><span class="tx">${dkE(m.title)}${m.project?' · '+dkE(Z.pn(m.project)):''}${b?' · '+dkE(b.name):''}</span>${a?dkAv(a):''}</div>`}).join(''):'<p class="dknt">No meetings.</p>'}</section>`}
+
+// ---- Today v2 ----
+function dk2Today(main,full){const F=DK.files['engine-today.json']||{st:0},d=DK.td;
+  if(F.st===2){dkLoadDemo();for(const m of dkMaps())dkLoadScope(m.file)}
+  dk2FgKick();const fg=dk2Fg();
+  const sig=['v2',DK.day,DK.tk,DK.tk2,DK.c2,DK.c2all?1:0,DK.c2full?1:0,DK.q2||'',DK.ta,DK.ym,DK.ymo,DK.fl,DK.ps,DK.pa?1:0,DK.ov,DK.ol,DK.oa?1:0,DK.lang,F.st,DK.acc?1:0,DK.dst,dkMapsSt().join(''),DK.cv||0,DK.asg,dkIso(dkT0()),fg?fg.v:'',innerWidth>899?1:0].join('|');
+  if(!full&&main.dataset.v==='today'&&main.dataset.sig===sig)return;
+  main.dataset.v='today';main.dataset.sig=sig;DK.cz=dkCases();
+  const day=DKDAYS.find(x=>x[0]===DK.day)||DKDAYS[1],ag=DK.demo?DK.demo.agency.name:'the agency';
+  const bar=`<div class="dk2bar"><p class="k">Today.ai · ${dkE(dkDay(DK.day==='yesterday'?-1:DK.day==='tomorrow'?1:0))}</p>
+    <span class="dklang" role="group" aria-label="Language of the engine's verdicts"><button type="button" data-dklang="en" aria-pressed="${DK.lang==='en'}">EN</button><button type="button" data-dklang="ar" aria-pressed="${DK.lang==='ar'}" lang="ar">ع</button></span>
+    <div class="dk2day" role="group" aria-label="Day">${DKDAYS.map(([k,n])=>`<button type="button" data-dkday="${k}" aria-pressed="${DK.day===k}">${dkE(n)}</button>`).join('')}</div></div>`;
+  let card,rows=[],mapRows=[];
+  if(F.st<0)card=`<div class="dkmsg in"><h2>The Today file could not be used</h2><p><code>engine-today.json</code>: ${dkE(F.err)}. The Desk shows it only when it matches the manifest.</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;
+  else if(F.st<2||!d||!DK.cz)card=DK.dst<0||dkMapsSt().some(s=>s<0)?dkAgWait():'<div class="dkmsg in"><p class="k">Today.ai is reading the engine and the agency\'s records</p></div>';
+  else if(DK.day==='yesterday'){const R=dk2Recap();
+    card=`<p class="dk2ey"><span class="dot"></span>Today.ai · yesterday</p><h1 class="dk2ans"><em>${dkPl(R.length,'thing','things')}</em> happened at ${dkE(ag)} yesterday.</h1>
+      <p class="dk2sub">From the demo agency's records and the cases closed in this browser.</p>
+      <div class="dk2list"><ul class="dk2rows dkrc">${R.map((r,i)=>`<li class="dk2c"><div class="dk2row ro"><span class="n">${i+1}</span><span class="t"><span class="kd">${dkE(r.k==='deals'?'DEAL':r.k==='meet'?'MEETING':r.k==='task'?'TASK':'LOG')}</span>${dkE(r.t)}</span></div></li>`).join('')||'<li class="dknt">Nothing was recorded yesterday.</li>'}</ul></div>`}
+  else{const D=dk2Rows(DK.day),all=D.all;rows=D.rows;const n=all.length,first=Math.min(3,n);
+    let oid=DK.c2;if(oid===undefined||(oid&&!rows.some(c=>c.id===oid)))oid=rows.length?rows[0].id:'';DK.c2o=oid;
+    const lim=DK.c2all||DK.q2?rows.length:innerWidth<=899?4:7,shown=rows.slice(0,lim);mapRows=shown;
+    const done=DK.day==='today'?DK.cz.L.filter(c=>{const s=dkSt(c.id);return s.done&&s.on===dkIso(dkT0())}).length:0;
+    const snz=DK.day==='tomorrow'?DK.cz.L.filter(c=>dkSt(c.id).snz).length:0;
+    const N=(d.phase||{}).now;
+    const ans=DK.day==='tomorrow'?(n?`<em>${dkPl(n,'case','cases')}</em> ${n===1?'is':'are'} lined up for tomorrow.`:'<em>Nothing</em> is lined up for tomorrow.'):
+      (n?`<em>${dkPl(first,'case','cases')}</em> need${first===1?'s':''} you first today.`:'<em>Nothing</em> needs you today.');
+    const sub=DK.day==='tomorrow'?`From the demo agency's meetings, tasks and filed handovers${snz?` · ${dkPl(snz,'case','cases')} snoozed to tomorrow`:''}.`:
+      `${dkPl(n,'case','cases')} open${done?` · ${done} closed today`:''}.${N?` Dubai is at ${dkE(N.phase)}`:''}${fg?`; Fear &amp; Greed reads ${fg.v}, ${dkE(fg.lab)}`:''}.`;
+    const tabs=`<div class="dk2tabs" role="group" aria-label="Show one kind of case"><button type="button" data-dk2tk="" aria-pressed="${!DK.tk2}">All ${n}</button>${DKRA.map(([k,nm])=>{const m=all.filter(c=>c.ring===k).length;return m?`<button type="button" data-dk2tk="${k}" aria-pressed="${DK.tk2===k}">${dkE(nm)} ${m}</button>`:''}).join('')}</div>`;
+    card=`<p class="dk2ey"><span class="dot"></span>Today.ai · ${DK.day==='tomorrow'?'tomorrow':'your day'}<span class="sp"></span>${dkDemoTag('DEMO CASES')}</p><h1 class="dk2ans">${ans}</h1><p class="dk2sub">${sub}</p>${tabs}
+      <div class="dk2list"><ol class="dk2rows">${shown.map((c,i)=>dk2Row(c,i,c.id===oid)).join('')||`<li class="dknt">${DK.q2?'No case matches the search.':'No case of this kind.'}</li>`}</ol>
+      ${dk2Done()}${rows.length>shown.length?`<button type="button" class="dkbtn sm gh dk2more" data-dk2all>${dkPl(rows.length-shown.length,'more case','more cases')}</button>`:DK.c2all&&rows.length>(innerWidth<=899?4:7)?'<button type="button" class="dkbtn sm gh dk2more" data-dk2all>Show fewer</button>':''}</div>`}
+  const top=`<div class="dk2top"><section class="dk2l">${bar}<section class="dk2card dk2ai" aria-label="Today.ai">${card}</section></section>
+    <section class="dk2r">${d&&F.st===2?dk2Map(mapRows):'<section class="dk2map" id="dk2Map"></section>'}${d&&F.st===2?dk2Nums(d):''}${dk2Agenda()}</section></div>`;
+  const below=F.st===2&&d?`<section class="dk2below" aria-label="The market, from the engine"><p class="dk2h2">The market, from the engine · ${dkE(day[1])}</p>
+    <div class="dktdw"><div class="dkfeed">${DK.day==='yesterday'?dkY(d):DK.day==='tomorrow'?dkM(d):dkT(d)}
+      <p class="dkfoot">Read from <code>engine-today.json</code>, checked against the manifest by ${F.sum==='checksum'?'checksum':'size'}. Shown as the engine wrote it; the Desk adds no number of its own.</p></div>
+      <aside class="dkrail" aria-label="At a glance">${dkRail(d)}</aside></div></section>`:'';
+  main.innerHTML=`<div class="dk2">${top}${below}</div>`;
+  const ct=document.querySelector('#dkNav [data-dkview="today"] .ct');if(ct){const k=DK.cz?dkOpenC('today').length:0;ct.textContent=k;ct.hidden=!k}
+  const ha=document.getElementById('dk2HomeA');if(ha){const h=dkIx().find(x=>x.key===ENG2HOME);ha.textContent=h&&dkHas(h.p.market_atlas)?Number(h.p.market_atlas).toFixed(1):''}
+  dk2MapFit();
+  if(DK.fx){const el=main.querySelector(DK.fx);DK.fx='';if(el)try{el.focus({preventScroll:true})}catch(e){}}}
+
+// ---- clicks (called first by dkClick) ----
+function dk2Click(c){let el;
+  if(el=c('[data-dkmood]')){const m=el.dataset.dkmood;dkClose();try{if(typeof v2SetMood==='function')v2SetMood(m)}catch(e){}return true}
+  if(el=c('[data-dk2open]')){const id=el.dataset.dk2open;DK.c2=DK.c2o===id?'':id;DK.c2full=false;dkPaint();
+    requestAnimationFrame(()=>{const r=document.getElementById(dk2Cid(id));if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})});return true}
+  if(el=c('[data-dk2tk]')){DK.tk2=el.dataset.dk2tk;DK.c2=undefined;DK.c2all=false;DK.fx=`[data-dk2tk="${DK.tk2}"]`;dkPaint();return true}
+  if(el=c('[data-dk2all]')){DK.c2all=!DK.c2all;dkPaint();return true}
+  if(el=c('[data-dk2full]')){DK.c2full=!DK.c2full;dkPaint();return true}
+  if(el=c('[data-dk2home]')){const x=dkIx().find(r=>r.key===ENG2HOME);if(x){DK.pane='';DK.sel=x.key;DK.selF=x.f;dkSide()}return true}
+  return false}
+
+const DK2CSS=`
+#desk.v2{--l:var(--lens-home);--li:var(--lens-home-ink);--ls:var(--lens-home-soft);--ol:var(--on-lens-home);font-family:var(--font-sans)}
+#desk.v2 #dkTop{height:60px;gap:12px;padding:0 16px;border-bottom:1px solid var(--glass-line);background:var(--glass);box-shadow:none}
+#desk.v2 .dkBrand{border:0;background:none;box-shadow:none;padding:0 4px}
+#desk.v2 .dk2q{flex:0 1 420px;min-width:160px;display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;background:var(--raised);border:1px solid var(--glass-line);color:var(--ink-3)}
+#desk.v2 .dk2q svg{width:16px;height:16px;flex:none}
+#desk.v2 .dk2q input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:400 14px/1 var(--font-sans)}
+#desk.v2 .dk2q:focus-within{border-color:var(--l)}
+#desk.v2 .dk2sp{flex:1}
+#desk.v2 .dk2mood{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--raised);border:1px solid var(--glass-line)}
+#desk.v2 .dk2mood button{height:30px;padding:0 12px;border-radius:999px;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2mood button:hover{background:var(--raised-hover);color:var(--ink)}
+#desk.v2 .dk2mood button[aria-pressed="true"]{background:var(--ls);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--l);cursor:default}
+#desk.v2 .dk2ag{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
+#desk.v2 .dk2clk{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);white-space:nowrap}
+#desk.v2 #dkBack{height:34px;border-radius:999px;border:1px solid var(--glass-line);background:var(--raised);color:var(--ink);font:600 12px var(--font-sans);letter-spacing:.02em;text-transform:none}
+#desk.v2 #dkBack:hover{background:var(--raised-hover)}
+#desk.v2 .dkdemo{background:var(--demo-fill);color:var(--demo-ink);border:0;border-radius:6px;font:600 11px/14px var(--font-mono);letter-spacing:.06em;padding:2px 6px}
+#desk.v2 #dkBody{flex:1;min-height:0;display:flex}
+#desk.v2 #dkNav{flex:0 0 232px;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow-y:auto;padding:12px;border:0;border-right:1px solid var(--glass-line);border-radius:0;background:var(--glass);box-shadow:none}
+#desk.v2 #dkNav .dk2nl{margin:10px 10px 4px;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+#desk.v2 #dkNav .dk2nl:first-child{margin-top:2px}
+#desk.v2 #dkNav button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--ink-2);font:500 14px/1 var(--font-sans);letter-spacing:0;text-transform:none;box-shadow:none;text-align:left}
+#desk.v2 #dkNav button+button{border-left:0}
+#desk.v2 #dkNav button svg{width:18px;height:18px;flex:none}
+#desk.v2 #dkNav button .l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk.v2 #dkNav button .s{display:none}
+#desk.v2 #dkNav button:hover{background:var(--raised-hover);color:var(--ink)}
+#desk.v2 #dkNav button[aria-pressed="true"]{background:var(--ls);color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--l)}
+#desk.v2 #dkNav button .ct{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--l);color:var(--ol);font:700 11px/20px var(--font-sans);text-align:center}
+#desk.v2 #dkNav button small{margin:0;font:500 10px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+#desk.v2 #dkNav button.nx{color:var(--ink-3)}
+#desk.v2 #dkNav .dk2pin svg{color:var(--l)}
+#desk.v2 #dkNav .dk2pin b{font:600 14px var(--font-sans);color:var(--li)}
+#desk.v2 #dkNav #dkEng{margin-top:auto;height:auto;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:1px solid var(--glass-line);border-radius:12px;background:var(--raised);font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3)}
+#desk.v2 #dkNav #dkEng span{display:block;padding:0}
+#desk.v2 #dkNav #dkEng .v{color:var(--ink);font-weight:600}
+#desk.v2 #dkMain{flex:1;min-width:0;margin-right:0;padding:16px 20px 40px}
+#desk.v2.side #dkMain{margin-right:460px}
+#desk.v2 #dkSide{top:60px}
+#desk.v2 .dk2top{display:flex;gap:16px;align-items:stretch;height:calc(100vh - 92px);min-height:640px}
+#desk.v2 .dk2l{flex:0 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#desk.v2 .dk2r{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#desk.v2 .dk2card{border-radius:18px;padding:20px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass)}
+#desk.v2 .dk2bar{display:flex;align-items:center;gap:10px;min-height:36px}
+#desk.v2 .dk2bar .k{flex:1;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+#desk.v2 .dk2bar .dklang{margin:0}
+#desk.v2 .dk2day{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
+#desk.v2 .dk2day button{height:30px;padding:0 14px;border-radius:999px;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2day button:hover{color:var(--ink);background:var(--raised-hover)}
+#desk.v2 .dk2day button[aria-pressed="true"]{background:var(--selected);color:var(--ink);font-weight:600}
+#desk.v2 .dk2ai{flex:1;min-height:0;display:flex;flex-direction:column}
+#desk.v2 .dk2ey{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--li)}
+#desk.v2 .dk2ey .dot{width:8px;height:8px;border-radius:50%;background:var(--l)}
+#desk.v2 .dk2ey .sp{flex:1}
+#desk.v2 .dk2ans{margin:10px 0 0;font:600 34px/40px var(--font-sans);letter-spacing:-.015em;color:var(--ink)}
+#desk.v2 .dk2ans em{font-style:normal;color:var(--li)}
+#desk.v2 .dk2sub{margin:6px 0 0;color:var(--ink-2)}
+#desk.v2 .dk2tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+#desk.v2 .dk2tabs button{height:32px;padding:0 12px;border-radius:999px;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2tabs button:hover{background:var(--raised-hover);color:var(--ink)}
+#desk.v2 .dk2tabs button[aria-pressed="true"]{background:var(--ls);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--l)}
+#desk.v2 .dk2list{flex:1;min-height:0;overflow-y:auto;margin:10px -10px 0;padding:0 10px 4px;scrollbar-width:thin;scrollbar-color:var(--glass-line) transparent}
+#desk.v2 .dk2rows{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#desk.v2 .dk2row{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 12px;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;text-align:left;color:var(--ink-2)}
+#desk.v2 .dk2row svg{width:12px;height:12px}
+#desk.v2 .dk2row.ro{grid-template-columns:28px minmax(0,1fr)}
+#desk.v2 button.dk2row:hover{background:var(--raised-hover)}
+#desk.v2 .dk2row[aria-expanded="true"]{background:var(--ls);box-shadow:inset 2px 0 0 var(--l)}
+#desk.v2 .dk2row .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--font-sans);border:1.5px solid var(--l);color:var(--li)}
+#desk.v2 .dk2row.bad .n{border-color:var(--down);color:var(--down-ink)}
+#desk.v2 .dk2row[aria-expanded="true"] .n{background:var(--l);color:var(--ol);border:0}
+#desk.v2 .dk2row.bad[aria-expanded="true"] .n{background:var(--down);color:#2a0a10}
+#desk.v2 .dk2row .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk.v2 .dk2row .t b{color:var(--ink);font-weight:600;margin-right:8px}
+#desk.v2 .dk2row .kd{font:500 10px/12px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);margin-right:8px}
+#desk.v2 .dk2d{margin:4px 0 8px 38px;padding:12px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:10px}
+#desk.v2 .dk2d .dkacts{margin:0}
+#desk.v2 .dk2ch{margin:0;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2ch i{font-style:normal;margin:0 6px;color:var(--ink-3)}
+#desk.v2 .dk2sc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#desk.v2 .dk2sc .k,#desk.v2 .dk2m .k{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+#desk.v2 .dk2sc>b{font:600 20px/24px var(--font-sans);color:var(--ink)}
+#desk.v2 .dk2sc .nm{color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2why{margin-left:auto;color:var(--li);font-size:13px;font-weight:600}
+#desk.v2 .dk2why:hover{color:var(--ink)}
+#desk.v2 .dk2d .dkvd{display:block;color:var(--ink-2);font-size:13px;line-height:19px}
+#desk.v2 .dk2dl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2dl b{color:var(--ink)}
+#desk.v2 .dk2dl span{display:inline-flex;align-items:center;gap:6px}
+#desk.v2 .dk2fit{margin:0;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2fit button,#desk.v2 .dk2m{color:var(--li);font-weight:600}
+#desk.v2 .dk2ms{display:grid;gap:4px}
+#desk.v2 .dk2m{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--raised);border:1px solid var(--glass-line)}
+#desk.v2 .dk2m b{flex:1;min-width:140px;color:var(--ink)}
+#desk.v2 .dk2m em{font-style:normal;font-weight:600;color:var(--ink)}
+#desk.v2 .dk2full{align-self:flex-start;color:var(--ink-3);font-size:12px}
+#desk.v2 .dk2full:hover{color:var(--ink)}
+#desk.v2 .dk2more{margin-top:8px}
+#desk.v2 .dk2map{position:relative;flex:1 1 300px;min-height:260px;border-radius:18px;overflow:hidden;background:var(--map-ground);border:1px solid var(--glass-line)}
+#desk.v2 .dk2map>img,#desk.v2 .dk2map>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#desk.v2 .dk2map>svg circle{fill:var(--bld-high)}
+#desk.v2 .dk2map>svg circle.b{fill:var(--timing-buy);opacity:.55}
+#desk.v2 .dk2map.img>svg circle{opacity:.35}
+#desk.v2 .dk2map.img>svg circle.b{opacity:.45}
+#desk.v2 #dk2Pins{position:absolute;inset:0}
+#desk.v2 .dk2p{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--font-sans);background:var(--l);color:var(--ol);border:2px solid var(--map-ground);box-shadow:var(--shadow-tag);z-index:2}
+#desk.v2 .dk2p.bad{background:var(--down);color:#2a0a10}
+#desk.v2 .dk2p.meet{background:var(--ink);color:var(--map-ground)}
+#desk.v2 .dk2p[aria-current="true"]{outline:2px solid var(--ink);outline-offset:2px;z-index:3}
+#desk.v2 .dk2al{position:absolute;transform:translateX(-50%);font:500 10px/12px var(--font-mono);letter-spacing:.08em;color:var(--ink-2);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+#desk.v2 .dk2hm{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);background:var(--l);border:2px solid var(--map-ground);z-index:2}
+#desk.v2 .dk2ht{position:absolute;transform:translate(12px,-50%);padding:4px 10px;border-radius:10px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-tag);text-align:left;white-space:nowrap;z-index:1}
+#desk.v2 .dk2ht.lf{transform:translate(calc(-100% - 12px),-50%)}
+#desk.v2 .dk2ht b{display:block;font:600 13px/16px var(--font-sans);color:var(--ink)}
+#desk.v2 .dk2ht span{font:500 10px/12px var(--font-mono);letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+#desk.v2 .dk2mt{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);z-index:4}
+#desk.v2 .dk2ml{position:absolute;right:12px;top:10px;height:32px;padding:0 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);font-size:13px;font-weight:600;z-index:4}
+#desk.v2 .dk2ml:hover{background:var(--raised-hover)}
+#desk.v2 .dk2ms2{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);font-size:13px;color:var(--ink-2);z-index:4}
+#desk.v2 .dk2ms2 .u{font:500 11px/14px var(--font-mono);letter-spacing:.06em;color:var(--ink-3)}
+#desk.v2 .dk2ms2 .sp{flex:1}
+#desk.v2 .dk2ms2 .up,#desk.v2 .dk2n em.up{color:var(--up-ink)}
+#desk.v2 .dk2ms2 .dn,#desk.v2 .dk2n em.dn{color:var(--down-ink)}
+#desk.v2 .dkeng2{font:500 11px/14px var(--font-mono);letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--raised-hover);color:var(--ink-2)}
+#desk.v2 .dk2at{position:absolute;right:12px;bottom:58px;font-size:10px;color:var(--ink-3);z-index:4}
+#desk.v2 .dk2nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#desk.v2 .dk2n{min-width:0;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:6px}
+#desk.v2 .dk2n .k{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk.v2 .dk2n b{font:600 24px/28px var(--font-sans);color:var(--ink);white-space:nowrap}
+#desk.v2 .dk2n b em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink-2)}
+#desk.v2 .dk2n .u{font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#desk.v2 .dk2n .kk{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#desk.v2 .dk2agd{padding:14px 16px}
+/* the Lens design system's buttons and chips, everywhere in the v2 Desk (the kit's cyan buttons and mono capitals gave way) */
+#desk.v2 .dkbtn{height:34px;margin-top:0;padding:0 14px;border:1px solid var(--glass-line)!important;border-radius:999px;background:var(--raised)!important;box-shadow:none;color:var(--ink);font:600 13px/1 var(--font-sans);letter-spacing:0;text-transform:none}
+#desk.v2 .dkbtn:hover{background:var(--raised-hover)!important}
+#desk.v2 .dkbtn:not(.gh){border-color:var(--l)!important;background:var(--ls)!important}
+#desk.v2 .dkbtn.sm{height:32px;padding:0 12px}
+#desk.v2 .dkacts{display:flex;flex-wrap:wrap;gap:8px}
+#desk.v2 .dkt{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;border:0;font:600 12px/1 var(--font-sans);letter-spacing:0;text-transform:none;box-shadow:none}
+#desk.v2 .dkt.buy{background:var(--timing-buy-fill);color:var(--timing-buy)}
+#desk.v2 .dkt.hold{background:var(--timing-hold-fill);color:var(--timing-hold)}
+#desk.v2 .dkt.wait{background:var(--timing-wait-fill);color:var(--timing-wait)}
+#desk.v2 .dkt.pd,#desk.v2 .dkt.no{background:none;border:1px dashed var(--glass-line);color:var(--ink-3)}
+#desk.v2 .dkt small{font-size:11px;text-transform:none;letter-spacing:0;opacity:.8}
+#desk.v2 .dkrk{font:600 12px/1 var(--font-sans);letter-spacing:0;text-transform:none}
+#desk.v2 .dkrk.sev{color:var(--down-ink)}#desk.v2 .dkrk.high{color:var(--lens-value-ink)}#desk.v2 .dkrk.med{color:var(--demo-ink)}#desk.v2 .dkrk.low{color:var(--ink-2)}
+#desk.v2 .dkbrief{border-color:var(--glass-line);background:var(--glass)}
+#desk.v2 .dk2h{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+#desk.v2 .dk2ar{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--glass-line)}
+#desk.v2 .dk2ar .tm{font:600 13px var(--font-mono);color:var(--li)}
+#desk.v2 .dk2ar .tx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desk.v2 .dk2below{margin-top:28px}
+#desk.v2 .dk2rt{display:flex;align-items:center;gap:10px}
+#desk.v2 .dk2rs{font:500 12px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-3)}
+#desk.v2 .dk2rs:hover{color:var(--ink)}
+#desk.v2 .dk2dn{margin-top:12px;padding-top:10px;border-top:1px solid var(--glass-line)}
+#desk.v2 .dk2dn1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;color:var(--ink-2);font-size:13px}
+#desk.v2 .dk2dn1 em{font-style:normal;color:var(--demo-ink)}
+#desk.v2 .dk2h2{margin:0 0 14px;font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:1279px){
+  /* iPad landscape: the menu becomes a rail of icons, the engine plate moves into the header row */
+  #desk.v2 #dkNav{flex-basis:64px;padding:12px 8px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #desk.v2 #dkNav .dk2nl,#desk.v2 #dkNav .l,#desk.v2 #dkNav .dkdemo,#desk.v2 #dkNav .dk2pin b,#desk.v2 .dk2mood,#desk.v2 .dk2clk,#desk.v2 .dk2ag{display:none}
+  #desk.v2 #dkNav button{justify-content:center;padding:0;position:relative}
+  #desk.v2 #dkNav button .ct{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+  #desk.v2 #dkNav #dkEng{position:fixed;left:auto;width:auto;top:14px;right:86px;margin:0;height:32px;padding:0 10px;flex-direction:row;align-items:center;border-radius:999px;z-index:8}
+  #desk.v2 #dkNav #dkEng span{display:none}#desk.v2 #dkNav #dkEng .v{display:block}
+  #desk.v2.side #dkNav #dkEng{display:none}
+  #desk.v2 .dk2nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899px){
+  #desk.v2 #dkTop{height:56px;padding:0 10px;gap:8px;flex-wrap:nowrap}
+  #desk.v2 .dk2q,#desk.v2 .dk2clk,#desk.v2 .dk2mood{display:none}
+  #desk.v2 #dkBody{flex-direction:column}
+  #desk.v2 #dkMain{padding:12px 12px 96px}
+  #desk.v2 #dkSide{top:0}
+  #desk.v2 #dkNav{position:fixed;left:0;right:0;bottom:0;z-index:7;flex:none;flex-direction:row;height:70px;padding:6px 6px 14px;border-right:0;border-top:1px solid var(--glass-line);background:var(--glass-strong);overflow-x:auto;gap:0;scrollbar-width:none}
+  #desk.v2 #dkNav .dk2nl,#desk.v2 #dkNav .dk2pin,#desk.v2 #dkNav .dkdemo,#desk.v2 #dkNav small,#desk.v2 #dkNav .ct,#desk.v2 .dk2ag{display:none}
+  /* the engine plate moves up into the header row (the tab bar has no room for it); no backdrop filter on the bar so it can */
+  #desk.v2 #dkNav{-webkit-backdrop-filter:none;backdrop-filter:none}
+  #desk.v2 #dkNav #dkEng{position:fixed;left:auto;width:auto;top:12px;right:86px;margin:0;height:32px;padding:0 10px;flex-direction:row;align-items:center;border-radius:999px;z-index:8}
+  #desk.v2 #dkNav #dkEng span{display:none}#desk.v2 #dkNav #dkEng .v{display:block}
+  #desk.v2 .dkBrand{font-size:11px;letter-spacing:.2em}
+  #desk.v2.side #dkNav{display:none}   /* the card covers the phone: no tab bar or plate over it */
+  #desk.v2 #dkNav button{flex:1 0 52px;width:auto;flex-direction:column;justify-content:center;gap:3px;height:50px;padding:0 4px;font:500 10px/12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;border-radius:12px}
+  #desk.v2 #dkNav button .l{display:none}
+  #desk.v2 #dkNav button .s{display:block}
+  #desk.v2 #dkNav button[aria-pressed="true"]{box-shadow:none;background:none;color:var(--li)}
+  #desk.v2 .dk2top{display:block;height:auto;min-height:0}
+  #desk.v2 .dk2r{margin-top:12px}
+  #desk.v2 .dk2ai{display:block;margin-top:10px}
+  #desk.v2 .dk2list{overflow:visible;margin:10px 0 0;padding:0}
+  #desk.v2 .dk2map{height:260px;flex:none}
+  #desk.v2 .dk2ms2{display:none}
+  #desk.v2 .dk2at{bottom:8px}
+  #desk.v2 .dk2ans{font-size:24px;line-height:30px}
+  #desk.v2 .dk2row{align-items:start}
+  #desk.v2 .dk2row .t{white-space:normal}
+  #desk.v2 .dk2row .t b{display:block;margin:2px 0}
+  #desk.v2 .dk2row .sb{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #desk.v2 .dk2d{margin-left:0}
+  #desk.v2 .dk2bar{flex-wrap:wrap}
+  #desk.v2 .dk2bar .k{flex-basis:100%}
+  #desk.v2 .dk2day{flex:1}
+  #desk.v2 .dk2day button{flex:1;padding:0 6px;text-align:center}
+}
+@media (max-width:599px){
+  #desk.v2 .dk2ag b{display:none}
+  #desk.v2 .dk2card{padding:16px}
+}
+@media (min-width:900px){#desk.v2 .dk2row .sb{color:var(--ink-2)}}
 `;
 
 // ---------- Atlas Desk (branch `desk`, 9 Dec 2026): the agency's side of Atlas, a fifth mood of the same app ----------
@@ -14453,10 +15278,11 @@ svg.dkeg g.en .s{font:500 10px "IBM Plex Mono",monospace;fill:var(--dkl)}
 // Parts: Today, HQ, Stockyard, Integration Market. Built so far: the shell, Today (desk-today.js, from engine-today.json, with Today.ai's
 // cases for a DEMO agency in desk-cases.js) and Stockyard. See DESK.md.
 // Everything here is prefixed dk / DK and lives under #desk; the Lens's own files are not changed.
-const DK={on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
+const DK={v2:!/[?&]deskv1\b/.test(location.search),c2:undefined,tk2:'',q2:'',on:false,view:'today',st:0,err:'',man:null,acc:null,td:null,files:{},scope:'',sort:'fwd',tim:'',q:'',bbb:false,conf:false,n:60,sel:'',selF:'',lang:'en',pane:'',
   day:'today',tk:'',ta:'',ym:'sales',ymo:null,fl:'lead',fx:'',
-  eg:null,eng:'',es:'',ed:false,eta:false,ea:'',wy:null,ew:'',ewf:'',   // the Engine view (desk-engine.js): the map, the box open, its table's sort, all rows, area
-  dst:0,derr:'',demo:null,cs:null,cv:0,asg:'',cz:null};   // dst…cz: the demo agency and Today.ai's cases (desk-cases.js)   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
+  eg:null,eng:'',es:'',ed:false,eta:false,ea:'',wy:null,ew:'',ewf:'',mm:null,mma:false,   // the Engine view (desk-engine.js): the map, the box open, its table's sort, all rows, area
+  dst:0,derr:'',demo:null,cs:null,cv:0,asg:'',cz:null,
+  k4:'all',q4:'',s4:'ret',l4:false,n4:60};   // k4…n4: the engine v4 preview (desk-v4.js)   // dst…cz: the demo agency and Today.ai's cases (desk-cases.js)   // day…fl: the Today view (desk-today.js); selF: the file of a card opened from Today
 const DKDIR='data/engine/';
 // where the engine's files are looked for, in order: this site, then the repo on GitHub (the live server serves only the page)
 const DKSRC=['','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/main/','https://raw.githubusercontent.com/RAADZOUBI/atlas-lens/desk/'];
@@ -14466,8 +15292,9 @@ const DKVIEWS=[['today','Today','Yesterday, today and tomorrow on one screen, wi
   ['hq','HQ','Pipeline, team, targets and commissions. Runs on one demo agency until a real one is connected; every demo number is tagged DEMO.'],
   ['stockyard','Stockyard','Every project the engine has scored.'],
   ['engine','Engine','The engine without the map: every data source, layer and output, how they connect, their proof and the values each gives.'],
+  ['v4','Engine v4','Preview of engine v4: Return, Value, Liquidity and Risk for every building, the rating and unit types, and v4 against v3. Not live.'],
   ['market','Integration Market','Every system the agency plugs in, with a Dashroom for each. Built on demo connections first; the Atlas Engine\'s own Dashroom is real.']];
-const DKBUILT=new Set(['today','stockyard','engine']);
+const DKBUILT=new Set(['today','stockyard','engine','v4']);
 
 // ---- small helpers ----
 const dkE=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14525,7 +15352,7 @@ function dkLoadScope(id){const F=DK.files[id]||(DK.files[id]={st:0});if(F.st===1
       // the file must be the manifest's run: same data date, same engine
       if(A.data_as_of!==DK.man.data_as_of||A.engine_version!==DK.man.engine)throw new Error(`it is dated ${A.data_as_of||'?'} on engine ${A.engine_version||'?'}; the manifest says ${DK.man.data_as_of} on ${DK.man.engine}`);
       F.kind='area';F.atlas=A;F.fields=g.fields||{};
-      F.rows=(g.features||[]).map(x=>x.properties||{}).filter(p=>p.engine_building_key).map(p=>({id:p.engine_building_key,name:p.name||p.engine_building_key,p}))}
+      F.rows=(g.features||[]).filter(x=>x.properties&&x.properties.engine_building_key).map(x=>{const p=x.properties,gm=x.geometry;return {id:p.engine_building_key,name:p.name||p.engine_building_key,p,ll:gm&&gm.type==='Point'&&Array.isArray(gm.coordinates)?gm.coordinates:null}})}
     else{F.kind='fwd';F.fields={};
       F.rows=dkCsv(f.text).map(r=>{const p={...r,timing:r.timing_learned||null,verdict_flags:String(r.verdict_flags||'').split(/[;,|\s]+/).filter(Boolean)};
         for(const k of DKNUMF)p[k]=r[k]===''||r[k]==null||isNaN(+r[k])?null:+r[k];
@@ -14569,10 +15396,10 @@ const dkRiskCl=r=>r==='Low'?'low':r==='Medium'?'med':r==='High'?'high':r==='Seve
 function dkVerdict(p){const ar=DK.lang==='ar'&&p.verdict_ar,t=ar?p.verdict_ar:p.verdict_en||p.verdict_ar;
   return t?`<span class="dkvd"${ar||!p.verdict_en?' lang="ar" dir="rtl"':''}>${dkE(t)}</span>`:''}
 function dkRow(r,kind){const p=r.p,sel=DK.sel===r.id;
-  const sub=kind==='area'?[p.developer_name,p.dld_project_no?'DLD '+p.dld_project_no:'',p.key_kind==='pin'?'project pin':''].filter(Boolean).map(dkE).join(' · '):
+  const sub=kind==='area'?[p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):'',p.key_kind==='pin'?'project pin':''].filter(Boolean).join(' · '):
     [p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ');
   const why=!p.rating&&!dkTim(p)&&p.notes?`<span class="dkwhy">${dkE(p.notes)}</span>`:'';
-  const name=`<span class="c nm"><b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
+  const name=`<span class="c nm">${dkThumb(p.dld_project_no,r.name)}<b>${dkE(r.name)}</b><span class="sb">${sub}</span>${dkVerdict(p)||why}</span>`;
   const fw=`<span class="c fw" data-l="Forward">${dkVal(p.forward_score,p.forward_conf_pct,v=>v.toFixed(1))}${dkSc(p.forward_score,p.forward_conf_pct).v!=null?`<em>${dkPts(p.forward_vs_area_pct)} vs area</em>${dkCf(p.forward_conf_pct)}`:''}</span>`;
   const cells=kind==='area'?[
     `<span class="c rt" data-l="Rating">${dkBadge(p)}</span>`,
@@ -14597,6 +15424,7 @@ function dkTrack(sk,area){const A=DK.acc;if(!A)return '';const F=A.forward||{},T
 function dkPlate(){const m=DK.man;if(!m)return DK.st<0?'<span class="bad">Engine files not found</span>':'Reading the engine';
   return `<span class="v">Engine ${dkE(m.engine)}</span><span>Sales to ${dkDate(m.data_as_of)}</span>${m.rents_as_of?`<span class="w">Rents to ${dkDate(m.rents_as_of)}</span>`:''}`}
 function dkRender(){const root=document.getElementById('desk');if(!root)return;
+  root.classList.toggle('v2',!!DK.v2);if(DK.v2){root.innerHTML=dk2Shell();dkPaint(true);return}
   const nav=DKVIEWS.map(([k,n])=>`<button type="button" data-dkview="${k}" aria-pressed="${DK.view===k}"${DKBUILT.has(k)?'':' class="nx"'}>${n}${DKBUILT.has(k)?'':'<small>next</small>'}</button>`).join('');
   root.innerHTML=`<header id="dkTop"><div class="dkBrand"><i></i>ATLAS<span>DESK</span></div>
     <nav id="dkNav" aria-label="Desk">${nav}</nav>
@@ -14604,14 +15432,15 @@ function dkRender(){const root=document.getElementById('desk');if(!root)return;
     <button type="button" id="dkBack" data-desk="close" title="Back to the Lens">Lens ▸</button></header>
     <main id="dkMain" tabindex="-1"></main><aside id="dkSide" hidden aria-label="Details"></aside>`;
   dkPaint(true)}
-function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;
+function dkPaint(full){const main=document.getElementById('dkMain');if(!main)return;if(DK.st===2&&!DK.mst)dkMLoad();
   const eng=document.getElementById('dkEng');if(eng)eng.innerHTML=dkPlate();
   if(DK.st<0){main.innerHTML=`<div class="dkmsg"><h1>The engine's files could not be read</h1><p>The Desk shows only what the Atlas Engine publishes to <code>data/engine/</code>, and it starts from <code>engine-manifest.json</code>. That file was not found (${dkE(DK.err)}).</p><button type="button" class="dkbtn" data-dkretry>Try again</button></div>`;return}
   if(DK.st<2){main.innerHTML='<div class="dkmsg"><p class="k">Reading the engine</p></div>';return}
   if(!DKBUILT.has(DK.view)){const v=DKVIEWS.find(x=>x[0]===DK.view);
     main.innerHTML=`<div class="dkmsg"><p class="k">Next step</p><h1>${dkE(v[1])}</h1><p>${dkE(v[2])}</p><p class="dim">Not built yet. Today, Stockyard and Engine work now.</p><button type="button" class="dkbtn" data-dkview="today">Open Today</button> <button type="button" class="dkbtn" data-dkview="stockyard">Open Stockyard</button></div>`;dkSide();return}
-  if(DK.view==='today'){dkToday(main,full);dkSide();return}
+  if(DK.view==='today'){if(DK.v2)dk2Today(main,full);else dkToday(main,full);dkSide();return}
   if(DK.view==='engine'){dkEngine(main,full);dkSide();return}
+  if(DK.view==='v4'){dk4View(main,full);dkSide();return}
   main.dataset.v='stockyard';dkStock(main,full);dkSide()}
 
 function dkStock(main,full){const m=DK.man,sc=dkScopes(),cur=sc.find(s=>s.id===DK.scope)||sc[0],V=dkView(),F=V.F,kind=cur?cur.kind:'area';
@@ -14674,9 +15503,9 @@ function dkCard(r,F){const p=r.p,kind=F.kind,ar=DK.lang==='ar',fd=F.fields||{},t
   const nt=ar&&p.note_ar?p.note_ar:p.note_en||p.note_ar,nar=(ar&&p.note_ar)||!p.note_en;
   const note=nt?`<p class="dknote"${nar?' lang="ar" dir="rtl"':''} id="dkNote">${dkE(nt)}</p><button type="button" class="dkbtn sm" data-dkcopy>Copy the note</button>`:'';
   return `<header><div><p class="k">${kind==='area'?dkE((F.atlas&&F.atlas.area)||''):'Dubai · Forward list'}</p><h2>${dkE(r.name)}</h2>
-      <p class="sb">${[kind==='area'&&p.developer_name?dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
+      <p class="sb">${[kind==='area'&&p.developer_name?dkLogo(dkDevOf(p.dld_project_no),p.developer_name)+dkE(p.developer_name):'',p.area_l?`<span class="cap">${dkE(p.area_l)}</span>`:'',p.dld_project_no?'DLD project '+dkE(p.dld_project_no):''].filter(Boolean).join(' · ')}</p></div>
       <div class="hx">${p.verdict_ar||p.note_ar?`<span class="dklang" role="group" aria-label="Language of the engine's verdict and note"><button type="button" data-dklang="en" aria-pressed="${!ar}">EN</button><button type="button" data-dklang="ar" aria-pressed="${ar}" lang="ar">ع</button></span>`:''}<button type="button" class="x" data-dkx aria-label="Close">×</button></div></header>
-    <div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
+    ${dkGallery(p.dld_project_no)}<div class="chips">${kind==='area'?dkBadge(p):''}${dkChip(p)}${p.timing_basis?`<span class="dim sm">${p.timing_basis==='rule'?'by rule':'learned'}${p.timing_rule&&p.timing_rule!==p.timing?`; the rule alone says ${dkE(p.timing_rule)}`:''}</span>`:''}</div>
     ${vd?`<p class="dkvl">${vd}</p>`:!p.rating&&p.notes?`<p class="dkvl no">${dkE(p.notes)}</p>`:''}
     ${sec('The next 12 months',fwd)}${sec('Value and deals',val)}${sec('Market Atlas and its parts',atl)}${sec('Risk',rsk)}${sec('Developer',dev)}${sec('The engine\'s note',note)}
     <footer><p>${[kind==='area'?'Key '+dkE(r.id):'',p.basis?'Basis: '+dkE(p.basis):'','Data to '+dkDate(p.data_as_of||DK.man.data_as_of),'Engine '+dkE(p.engine_version||DK.man.engine)].filter(Boolean).join(' · ')}</p>
@@ -14691,12 +15520,14 @@ function dkSide(){const side=document.getElementById('dkSide'),root=document.get
   let html='';
   if(DK.pane==='engine')html=dkEngPane();
   else if(DK.pane&&DK.pane.indexOf('cmp:')===0)html=dkCmpPane(DK.pane.slice(4));
+  else if(DK.sel&&DK.view==='v4')html=dk4Card(DK.sel);
   else if(DK.sel&&DK.view==='stockyard'){const F=DK.files[DK.scope],r=F&&F.st===2&&F.rows.find(x=>x.id===DK.sel);if(r)html=dkCard(r,F)}
   else if(DK.sel&&DK.selF){const F=DK.files[DK.selF],hd=t=>`<header><div><p class="k">Atlas Engine</p><h2>${t}</h2><p class="sb"><code>${dkE(DK.selF)}</code></p></div><button type="button" class="x" data-dkx aria-label="Close">×</button></header>`;
     // a card opened from Today: its map file (or the Forward list) is read, and checked, the first time it is needed
     if(F&&F.st===2){const r=F.rows.find(x=>x.id===DK.sel);html=r?dkCard(r,F):hd('No engine card')+'<p class="dim">This project is not in that file, so the Desk has no card for it.</p>'}
     else html=F&&F.st<0?hd('No engine card')+`<p class="dim">The file could not be used: ${dkE(F.err)}.</p>`:hd('Reading the engine')}
   side.hidden=!html;root.classList.toggle('side',!!html);if(html){const y=side.dataset.k===(DK.pane||DK.sel)?side.scrollTop:0;side.innerHTML=html;side.dataset.k=DK.pane||DK.sel;side.scrollTop=y}
+  for(const b of document.querySelectorAll('#dk4List .dkrow')){const on=b.dataset.dk4row===DK.sel&&!DK.pane;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
   for(const b of document.querySelectorAll('#dkList .dkrow')){const on=b.dataset.dkrow===DK.sel&&!DK.pane;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
   for(const b of document.querySelectorAll('#dkMain [data-dkcard]')){const on=!DK.pane&&!!DK.sel&&b.dataset.dkcard===DK.selF+'|'+DK.sel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}}
 
@@ -14707,15 +15538,18 @@ function dkOpen(){const root=document.getElementById('desk');if(!root||DK.on)ret
 function dkClose(){const root=document.getElementById('desk');if(!root||!DK.on)return;DK.on=false;root.hidden=true;document.body.classList.remove('desk');
   for(const b of document.querySelectorAll('[data-desk="open"]'))b.setAttribute('aria-pressed','false')}
 function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.closest(s);let el;
+  if(DK.v2&&dk2Click(c))return;
   if(c('[data-desk]')){dkClose();return}
   if(el=c('[data-dkx]')){DK.pane='';DK.sel='';dkSide();return}
   if(dkCaseClick(c))return;
   if(dkEgClick(c))return;
+  if(dk4Click(c))return;
+  if(dkMClick(c))return;
   if(el=c('[data-dkcopy]')){const t=(document.getElementById('dkNote')||{}).textContent||'';const done=()=>{el.textContent='Copied';setTimeout(()=>{el.textContent='Copy the note'},1600)};
     try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(x){}return}
   if(el=c('[data-dkpane]')){DK.pane=DK.pane===el.dataset.dkpane?'':el.dataset.dkpane;dkSide();return}
   if(el=c('[data-dkview]')){DK.view=el.dataset.dkview;DK.pane='';DK.sel='';DK.selF='';dkRender();return}
-  if(el=c('[data-dkretry]')){if(DK.st<0){DK.st=0;dkRender();dkLoad()}else if(DK.view==='today'){const F=DK.files['engine-today.json'];if(F)F.st=0;dkPaint();dkLoadToday()}else if(DK.view==='engine'){const F=DK.files['engine-graph.json'];if(F)F.st=0;dkPaint()}else{const F=DK.files[DK.scope];if(F)F.st=0;dkPaint();dkLoadScope(DK.scope)}return}
+  if(el=c('[data-dkretry]')){if(DK.st<0){DK.st=0;dkRender();dkLoad()}else if(DK.view==='today'){const F=DK.files['engine-today.json'];if(F)F.st=0;dkPaint();dkLoadToday()}else if(DK.view==='engine'){const F=DK.files['engine-graph.json'];if(F)F.st=0;dkPaint()}else if(DK.view==='v4'){const F=DK.files['engine-v4.json'];if(F)F.st=0;dkPaint()}else{const F=DK.files[DK.scope];if(F)F.st=0;dkPaint();dkLoadScope(DK.scope)}return}
   // Today: the day, the kind of change, the area, the measure and month of the sales chart, the Forward list
   if(el=c('[data-dkday]')){DK.day=el.dataset.dkday;DK.tk='';DK.fx=`[data-dkday="${DK.day}"]`;if(DK.view!=='today'){DK.view='today';DK.sel='';DK.pane='';dkRender()}else dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0;return}
   if(el=c('[data-dktk]')){DK.tk=DK.tk===el.dataset.dktk?'':el.dataset.dktk;DK.fx=`[data-dktk="${DK.tk}"]`;dkPaint();return}
@@ -14741,7 +15575,8 @@ function dkClick(e){e.stopPropagation();const c=s=>e.target.closest&&e.target.cl
 }
 function dkInit(){
   if(document.getElementById('desk'))return;
-  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS;document.head.append(st);
+  const st=document.createElement('style');st.id='dkCss';st.textContent=DKCSS+DKTCSS+DKCCSS+DKECSS+DK4CSS+DKKCSS+DKMCSS+DK2CSS;   // DKKCSS (desk-kit.js): the Lens Visual Kit, last
+  if(!document.querySelector('link[data-dkfont]')){const fl=document.createElement('link');fl.rel='stylesheet';fl.dataset.dkfont='1';fl.href='https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap';document.head.append(fl)}document.head.append(st);
   const root=document.createElement('div');root.id='desk';root.hidden=true;root.tabIndex=-1;root.setAttribute('role','region');root.setAttribute('aria-label','Atlas Desk');document.body.append(root);
   const lg=dkStore('lang');if(lg==='ar'||lg==='en')DK.lang=lg;
   // the mood switch gains a fifth button, after the Lens's four, only with ?desk in the address (the Desk is behind ?desk on the
@@ -14751,8 +15586,8 @@ function dkInit(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-desk="open"]');if(b){if(DK.on)dkClose();else dkOpen()}});
   root.addEventListener('click',dkClick);
   root.addEventListener('mouseover',dkEgHover);root.addEventListener('focusin',dkEgHover);
-  root.addEventListener('input',e=>{if(e.target.id==='dkQ'){DK.q=e.target.value;DK.n=60;dkPaint()}});
-  root.addEventListener('change',e=>{if(e.target.id==='dkSort'){DK.sort=e.target.value;DK.n=60;dkPaint()}});
+  root.addEventListener('input',e=>{if(e.target.id==='dk2Q'){DK.q2=e.target.value;DK.c2=undefined;if(DK.view!=='today'){DK.view='today';dkRender();const q=document.getElementById('dk2Q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}else dkPaint()}else if(e.target.id==='dkQ'){DK.q=e.target.value;DK.n=60;dkPaint()}else if(e.target.id==='dk4Q'){DK.q4=e.target.value;DK.n4=60;dkPaint()}});
+  root.addEventListener('change',e=>{if(e.target.id==='dkSort'){DK.sort=e.target.value;DK.n=60;dkPaint()}else if(e.target.id==='dk4Sort'){DK.s4=e.target.value;DK.n4=60;dkPaint()}});
   // while the Desk is open the Lens underneath must not hear the wheel, touches or keys
   for(const t of ['wheel','touchstart','touchmove','touchend','pointerdown','pointermove','pointerup','mousedown','dblclick','contextmenu','keyup'])root.addEventListener(t,e=>e.stopPropagation(),{passive:true});
   addEventListener('keydown',e=>{if(!DK.on)return;e.stopImmediatePropagation();
@@ -14763,9 +15598,12 @@ function dkInit(){
     else if(DK.view==='today'&&/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea'))){
       DK.day=DKDAYS[+e.key-1][0];DK.tk='';dkPaint(true);const m=document.getElementById('dkMain');if(m)m.scrollTop=0}},true);
   // ?desk opens the Desk on Today; ?desk=stockyard (or another part) opens that part
-  const mv=/[?&]desk=([a-z]+)/.exec(location.search);if(mv&&DKVIEWS.some(v=>v[0]===mv[1]))DK.view=mv[1];
+  const mv=/[?&]desk=([a-z0-9]+)/.exec(location.search);if(mv&&DKVIEWS.some(v=>v[0]===mv[1]))DK.view=mv[1];
   const me=/[?&]eng=([a-z_]+)/.exec(location.search);if(me)DK.eng=me[1];   // ?desk=engine&eng=life opens a layer's page
   const mw=/[?&]why=([^&]+)/.exec(location.search),wv=mw?decodeURIComponent(mw[1].replace(/\+/g,' ')):'';if(/^[abp]:./.test(wv))DK.ew=wv;   // ?desk=engine&why=b:<key> opens why this score
+  // Desk v2: the map follows the window; the header clock ticks
+  let rz=0;addEventListener('resize',()=>{if(!DK.on||!DK.v2)return;clearTimeout(rz);rz=setTimeout(()=>{if(DK.view==='today')dkPaint();dk2MapFit()},180)});
+  setInterval(()=>{const k=document.getElementById('dk2Clk');if(k&&DK.on)k.textContent=dk2Clock()},30000);
   if(/[?&]desk\b/.test(location.search))dkOpen();
 }
 

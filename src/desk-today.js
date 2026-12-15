@@ -43,7 +43,7 @@ const DKFWD='forward-scores-dubai.csv';
 
 // ---- small parts ----
 function dkPost(o){return `<article class="dkpost${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''}><header class="ph"><span class="av ${o.av||''}">${o.ico}</span><div><b>${o.who||'Atlas Engine'}</b><span class="k">${o.when||''}</span></div>${o.tag||''}</header>${o.title?`<h2>${o.title}</h2>`:''}${o.body||''}${o.foot?`<footer>${o.foot}</footer>`:''}</article>`}
-function dkBrief(label,html,d,ag){return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p>${ag?`<p class="tx ag">${dkDemoTag()}${ag}</p>`:''}<p class="tx mk">${html}</p>
+function dkBrief(label,html,d,ag){if(DK.v2)ag='';return `<section class="dkbrief" aria-label="The brief"><p class="lb">${dkIco('spark')}The brief · ${dkE(label)}</p>${ag?`<p class="tx ag">${dkDemoTag()}${ag}</p>`:''}<p class="tx mk">${html}</p>
   <p class="mt">Atlas Engine · <code>engine-today.json</code> · made ${dkDate(d.made)} · data to ${dkDate(DK.man.data_as_of)}</p></section>`}
 const dkStat=(l,v,u,ch,chl)=>`<div class="dkst1"><span>${l}</span><b>${v}</b>${u?`<small>${u}</small>`:''}${dkHas(ch)?`<em class="${dkUD(ch)}">${dkPW(ch)}${chl?` <i>${chl}</i>`:''}</em>`:''}</div>`;
 const dkNoteP=t=>t?`<p class="dknt">${dkE(t)}</p>`:'';
@@ -101,12 +101,12 @@ function dkY(d){const y=d.yesterday||{},L=y.last_3_months||{},ms=y.months||[],M=
       <span class="br"><span class="bar"><i style="width:${(Math.max(0,+a.sales||0)/mx*100).toFixed(1)}%"></i></span><b>${dkW(a.sales)}</b><em class="${dkUD(a.sales_vs_last_year_pct)}">${dkPW(a.sales_vs_last_year_pct)}</em></span>
       <span class="pr"><b>${dkW(a.median_aed_sqm)}</b><em>AED/m² · <i class="${dkUD(a.price_vs_last_year_pct)}">${dkPW(a.price_vs_last_year_pct)}</i></em></span></div>`).join('')}</div>
       <p class="dknt">Sales and prices against the same months a year earlier.</p>`}):'';
-  return brief+dkRecap()+p1+p2+p3+p4}
+  return brief+(DK.v2?'':dkRecap())+p1+p2+p3+p4}
 
 // ---- Today: what changed since the earlier date ----
 function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),now=dkDate(DK.man.data_as_of),items=t.items||[];
   const brief=dkBrief('Today',`In the engine's three areas, between ${then} and ${now}, <b>${dkInt(C.rating_up)}</b> ratings went up and <b>${dkInt(C.rating_down)}</b> went down. <b>${dkInt(C.new_buy)}</b> projects became Buy and <b>${dkInt(C.buy_dropped)}</b> lost their Buy call. ${dkInt(C.newly_severe)} moved to Severe risk${dkHas(C.newly_scored)?` and ${dkInt(C.newly_scored)} ${C.newly_scored===1?'was':'were'} rated for the first time`:''}.`,d,dkAgBrief('today'));
-  const AO=dkOpenC('today'),ar=DK.cz?DKRA.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(AO.filter(c=>c.ring===k).length)}<i class="dm" aria-hidden="true"></i></span><span>${n}</span></button>`).join('')+'<span class="sep" aria-hidden="true"></span>':'';
+  const AO=dkOpenC('today'),ar=DK.cz&&!DK.v2?DKRA.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(AO.filter(c=>c.ring===k).length)}<i class="dm" aria-hidden="true"></i></span><span>${n}</span></button>`).join('')+'<span class="sep" aria-hidden="true"></span>':'';
   const rings=`<div class="dkrings" role="group" aria-label="Show one kind of case or change"><button type="button" data-dktk="" aria-pressed="${!DK.tk}" class="all"><span class="rg">${dkIco('spark')}</span><span>All</span></button>${ar}${DKKINDS.map(([k,n,cl])=>`<button type="button" data-dktk="${k}" aria-pressed="${DK.tk===k}" class="${cl}"><span class="rg">${dkInt(C[k])}</span><span>${n}</span></button>`).join('')}</div>`;
   const BA=t.by_area||[],tt=(a,b)=>`<span class="tn">${dkW(a)} <i>→</i> <b>${dkW(b)}</b></span>`;
   const tab=!DK.tk&&BA.length?dkPost({ico:dkIco('pin'),av:'cy',when:`${then} → ${now}`,title:'The three areas, then and now',
@@ -119,7 +119,7 @@ function dkT(d){const t=d.today||{},C=t.counts||{},then=dkDate(t.compared_with),
     return dkPost({ico:dkIco(cl),av:cl,when:`${n} · ${then} → ${now}`,title:head(+C[k]||0),
       body:rows.length?`<div class="dkits">${rows.map(dkItem).join('')}</div>`:`<p class="dknt">${all.length?`None of the projects the engine lists here is in ${dkE(DK.ta)}.`:'The engine lists no projects for this.'}</p>`,
       foot:`<span>Showing ${dkInt(rows.length)} of ${dkInt(C[k])}${t.items_note?` · ${dkE(t.items_note)}`:''}</span>${go?`<button type="button" class="dkbtn sm" data-dkgo="${dkE(go)}">Open Stockyard</button>`:''}`})}).join('');
-  const ag=!DK.tk||DK.tk.indexOf('a:')===0?dkAgFeed('today'):'';
+  const ag=!DK.v2&&(!DK.tk||DK.tk.indexOf('a:')===0)?dkAgFeed('today'):'';
   return brief+rings+dkAreaChips()+ag+tab+posts}
 
 // ---- the market phase (engine-today.json `phase`, engine 10 Dec 2026): the engine's phase rule and each area's phase reading ----
@@ -200,12 +200,12 @@ function dkM(d){const m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_area
       ${LT.length?`<div class="dkits">${LT.map(x=>`<div class="dkit la"><span class="nm"><b>${dkE(x.name)}</b><span class="sb">${dkE(x.dld_area||'')}${x.dld_project_no!=null?' · DLD '+dkE(x.dld_project_no):''}${x.engine_area?` · <span class="eg">${dkE(x.engine_area)}</span>`:''}</span></span>
         <span class="ch"><span class="dkna">First sale ${dkDate(x.first_sale)}</span></span><span class="ma"><span>${dkInt(x.sales)} sales</span><b>AED ${dkW(x.median_price_aed)}</b><em>median price</em></span></div>`).join('')}</div>`:''}
       <p class="dknt">${IE.length?`In the engine's three areas: ${IE.map(x=>dkE(x.name||x)).join(', ')}.`:'None of them is in the engine\'s three areas.'}</p>${dkNoteP(LA.basis)}`});
-  return brief+dkAgFeed('tomorrow')+dkPhase(d)+dkOutlook(d)+p1+p2+p3+p4}
+  return brief+(DK.v2?'':dkAgFeed('tomorrow'))+dkPhase(d)+dkOutlook(d)+p1+p2+p3+p4}
 
 // ---- the rail beside the feed ----
 function dkRail(d){const y=d.yesterday||{},L=y.last_3_months||{},C=(d.today||{}).counts||{},m=d.tomorrow||{},F=m.forward||{},H=m.handovers_engine_areas||[],E=DK.files['engine-today.json']||{};
   const ln=(day,l,v,em)=>`<button type="button" class="dkrl1" data-dkday="${day}"><span>${l}</span><b>${v}</b>${em||''}</button>`;
-  return `${dkAgRail()}<section class="dkrl"><h3>The numbers</h3>
+  return `${DK.v2?'':dkAgRail()}<section class="dkrl"><h3>The numbers</h3>
       ${ln('yesterday',`Flat sales, ${dkSpan(L.months)}`,dkW(L.sales),`<em class="${dkUD(L.sales_vs_last_year_pct)}">${dkPW(L.sales_vs_last_year_pct)} on a year</em>`)}
       ${ln('yesterday','Median price',`${dkW(L.median_aed_sqm)} <small>AED/m²</small>`,`<em class="${dkUD(L.price_vs_last_year_pct)}">${dkPW(L.price_vs_last_year_pct)} on a year</em>`)}
       ${ln('today','Ratings up / down',`${dkInt(C.rating_up)} / ${dkInt(C.rating_down)}`,`<em>since ${dkDate((d.today||{}).compared_with)}</em>`)}
