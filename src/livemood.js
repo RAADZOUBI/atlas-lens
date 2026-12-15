@@ -158,14 +158,53 @@ function lgvIn(){
   Object.assign(GV,{want:true,lv:true,ph:'lin',M:0,tw:null,next:'',after:null,from,az:(HROT-90)*D2R,man:false});
   GV.fit=gvFit();GV.lk=gvLK();Object.assign(GV,{e:GV.fit.e,n:GV.fit.n,d:GV.fit.d});gvApply();
   if(GV.pend){const d=GV.pend;GV.e=d.c[0];GV.n=d.c[1];Object.assign(GV,gvKeep(gvAt(d.c[0],d.c[1],GV.fit.d/2.6)));gvApply()}
-  LMD.back=readPose();LMD.off=LIVE.off;LMD.tw={t0:gvNow(),dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV)};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
-  lmStyle('gravity');GDX.cv.hidden=false;GDX.el.hidden=false;gvUI();liveUI();
+  const fx=!reduce&&lgvFxGo(1,()=>lmStyle('gravity'));   // the lens: a wave of light from the middle, the city dark and purple behind it
+  LMD.back=readPose();LMD.off=LIVE.off;LMD.tw={t0:gvNow()+(fx?LGV_FX*.86:0),dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV)};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
+  if(!fx)lmStyle('gravity');GDX.cv.hidden=false;GDX.el.hidden=false;gvUI();liveUI();
   say('Gravity: where money is moving across Dubai, from above. Press G or Escape to go back.');
 }
 function lgvOut(next){
   if(!GV.lv)return;GV.want=false;GV.next=next||GV.from||'real';
   LMD.tw={t0:gvNow(),dur:reduce?.01:LGV_OUT,a:lgvPose({e:GV.e,n:GV.n,d:GV.d}),b:LMD.back||readPose()};GV.ph='lout';gvUI();
 }
+// ---- the lens (Raed, 15 Dec 2026: the old way into Gravity "was closing and changing the map from real to dark and purple to the middle of
+// the screen and then turn over the camera ... light like a magical lens turn over"; the film's way: X-ray's wave of light from the home) ----
+// In: a ring of light runs out from the middle of the lens window, the city behind it dark and purple; once it has covered the screen the
+// map turns to night under it, the camera turns over and rises, the purple thins and Gravity's map takes the picture.
+// Out: when the camera is back down the lens opens from the middle onto the city.
+const LGV_FX=1.05;   // the ring's run, s
+function lgvFxGo(dir,covered){
+  let c=LMD.fx;if(!c){c=document.createElement('canvas');c.id='lgvfx';c.setAttribute('aria-hidden','true');const g=$('#geo');if(!g)return false;g.before(c);LMD.fx=c}
+  LMD.fxs={dir,t0:performance.now()/1000,cov:covered||null,done:false};c.hidden=false;
+  if(!LMD.fxr){const run=()=>{LMD.fxr=0;if(lgvFx())LMD.fxr=requestAnimationFrame(run)};LMD.fxr=requestAnimationFrame(run)}
+  return true;
+}
+function lgvFx(){
+  const F=LMD.fxs,c=LMD.fx;if(!F||!c)return false;
+  const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return false;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const t=performance.now()/1000-F.t0,[ox,oy]=gvWin(),R=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy))+60;
+  const w=clamp(t/LGV_FX,0,1),r=w<=0?0:8*Math.pow(R/8,w),ring=(rr,a)=>{if(a<=.01||rr<=1)return;const bw=Math.max(22,rr*.07),g=x.createRadialGradient(ox,oy,Math.max(0,rr-bw*1.7),ox,oy,rr+bw*.7);
+    g.addColorStop(0,'rgba(124,58,237,0)');g.addColorStop(.5,`rgba(167,139,250,${(.45*a).toFixed(3)})`);g.addColorStop(.74,`rgba(244,240,255,${(.95*a).toFixed(3)})`);g.addColorStop(.86,`rgba(196,181,253,${(.5*a).toFixed(3)})`);g.addColorStop(1,'rgba(124,58,237,0)');
+    x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.beginPath();x.arc(ox,oy,rr+bw,0,Math.PI*2);x.fill();x.restore()};
+  const dark=(a,inside,rr)=>{if(a<=.005)return;const g=x.createRadialGradient(ox,oy,0,ox,oy,R);g.addColorStop(0,`rgba(38,22,84,${a.toFixed(3)})`);g.addColorStop(1,`rgba(12,8,30,${a.toFixed(3)})`);
+    x.save();x.fillStyle=g;x.beginPath();if(inside)x.arc(ox,oy,rr,0,Math.PI*2);else{x.rect(0,0,W,H);x.arc(ox,oy,Math.max(0,rr),0,Math.PI*2,true)}x.fill('evenodd');x.restore()};
+  if(F.dir>0){
+    if(w>=1&&F.cov){const f=F.cov;F.cov=null;try{f()}catch(e){}}
+    // the purple: deep while the ring runs, thinner once the camera turns over, gone as Gravity's map comes in
+    const thin=clamp((t-LGV_FX)/.6,0,1),a=(.86-.5*thin*thin*(3-2*thin))*(1-(GV.M||0));
+    dark(a,true,w<1?r:R*2);ring(r,w<1?1:Math.max(0,1-(t-LGV_FX)/.35));
+    if(t<.45){const k=1-t/.45,g=x.createRadialGradient(ox,oy,0,ox,oy,140);g.addColorStop(0,`rgba(255,255,255,${(.55*k).toFixed(3)})`);g.addColorStop(1,'rgba(196,181,253,0)');x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(ox-140,oy-140,280,280);x.restore()}
+    if((GV.M||0)>=1||(!GV.lv&&t>LGV_FX+1.2)){x.clearRect(0,0,W,H);c.hidden=true;LMD.fxs=null;return false}
+  }else{
+    // out: the city opens from the middle, the purple drawn back to the edges
+    const a=.86*(1-clamp((t-LGV_FX)/.3,0,1));dark(a,false,r);ring(r,Math.max(0,1-Math.max(0,w-.7)/.3));
+    if(t>=LGV_FX+.3){x.clearRect(0,0,W,H);c.hidden=true;LMD.fxs=null;return false}
+  }
+  return true;
+}
+if(window.__lens)window.__lens.lgvFx=d=>lgvFxGo(d||1);   // tests: play the lens alone
 // every frame (from gvStep): the camera's way up and down; while on, gdx.js runs Gravity as it does over the film
 function lgvStep(now){
   const W=LMD.tw;if(!W){if(GV.ph==='lin')GV.ph='on';return}
@@ -182,9 +221,10 @@ function lgvEnd(){
   if(GDX.cv){GDX.cv.hidden=true;GDX.el.hidden=true;GDX.cv.style.opacity=''}
   GDX.pts.length=0;GDX.hov=null;GDX.ptr.clear();GDX.gest=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose();
   lmStyle(nx);gvUI();liveUI();dirty=true;if(af)af();
+  if(!reduce&&!LMD.noFx)lgvFxGo(-1);LMD.noFx=false;
 }
 // leaving the live map (the case study, the old 3D model): Real again, at once
 function lmReset(){
-  if(GV.lv){LMD.tw=null;GV.next='real';lgvEnd();return}
+  if(GV.lv){LMD.tw=null;GV.next='real';LMD.noFx=true;lgvEnd();return}
   if(LMD.m!=='real'&&LIVE.map)lmStyle('real');
 }
