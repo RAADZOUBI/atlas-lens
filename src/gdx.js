@@ -305,7 +305,7 @@ function gdxFrame(ts,man){
   if(PL&&PL.cs&&eng2On()){const zm=s>.03,lab=s>.06;x.lineWidth=1;
     for(const k of csAll()){const ll=k.ll;if(!ll)continue;const X=gdxX((ll[0]-LON0)*MLON),Y=gdxY((ll[1]-LAT0)*MLAT);if(out(X,Y,8))continue;
       const p=k.p,r=clamp(1.6+Math.sqrt(p.cs_deals)*(zm?.16:.08),2,zm?7.5:4.5);GDX.csp.push({X,Y,r,k});
-      x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=CSC(p.cs_successful_pct);x.fill();x.strokeStyle=FL.tap&&FL.tap.t==='cs'&&FL.tap.k===k?'#f5b83d':'rgba(4,12,22,.85)';x.stroke();
+      x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=CSC(p.cs_successful_pct);x.fill();x.strokeStyle=FL.tap&&FL.tap.t==='cs'&&FL.tap.k===k?'#60a5fa':'rgba(4,12,22,.85)';x.stroke();
       if(lab){x.font='600 9.5px "IBM Plex Mono",monospace';x.textAlign='left';x.fillStyle='rgba(237,233,254,.9)';x.fillText(`${Math.round(p.cs_successful_pct)}%`,X+r+3,Y+3)}}}
   gdxLabels(x,ph);gdxKey(x,ph);gdxYear(x,ph);
   x.restore();
@@ -360,7 +360,7 @@ function gdxLabels(x,ph){
   for(const q of GDX.isl||[]){if(!(q.o.rk<=3||q.n==='Creek Waters 2'))continue;const nm=((CISN[q.n]||q.n)+(q.n==='Creek Waters 2'?' · 4503':'')).toUpperCase().replace(/ /g,'\u2002'),v=engFmt(q.o.g);
     x.font='600 9px "IBM Plex Sans",sans-serif';const W=Math.round(x.measureText(nm).width+nm.length*1.1+46),H=20,at={x:q.X-W/2,y:q.Y-28-H,w:W,h:H};
     if(B.some(o=>at.x<o.x+o.w+4&&at.x+at.w+4>o.x&&at.y<o.y+o.h+4&&at.y+at.h+4>o.y)||at.x<LW.l+4||at.x+W>LW.r-4||at.y<LW.t+4)continue;B.push(at);
-    x.fillStyle='rgba(12,8,30,.86)';x.strokeStyle=q.n==='Creek Waters 2'?'#f5b83d':'rgba(196,181,253,.7)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,10):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
+    x.fillStyle='rgba(12,8,30,.86)';x.strokeStyle=q.n==='Creek Waters 2'?'#60a5fa':'rgba(196,181,253,.7)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(at.x,at.y,W,H,10):x.rect(at.x,at.y,W,H);x.fill();x.stroke();
     x.fillStyle=q.n==='Creek Waters 2'?'#f5c96b':'#ddd6fe';x.textAlign='left';if(x.letterSpacing!==undefined)x.letterSpacing='1.1px';x.fillText(nm,at.x+10,at.y+H/2+.5);if(x.letterSpacing!==undefined)x.letterSpacing='0px';
     x.font='700 13px Rajdhani,"IBM Plex Sans",sans-serif';x.fillStyle='#fff';x.textAlign='right';x.fillText(v,at.x+W-9,at.y+H/2+1)}
   GDX.boxes=B.filter(b=>b.h!==18);

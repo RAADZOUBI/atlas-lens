@@ -185,14 +185,14 @@ function flFocusList(){
     if(f.sw){const W=flWave();if(!W)return null;
       const yy=`${W.y0}${W.y1>W.y0?'–'+String(W.y1).slice(2):''}`;
       const fp=P.use==='flipper',n6=flWin();
-      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#C4B5FD',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
+      return {at:()=>[W.s.c[0],W.s.c[1],0],dy:-34,col:'#a78bfa',t:`Supply wave · ${yy}`,s:fp?`${n6} sites hand over within 6 months of 4503 · DEMO`:`${W.n} building sites hand over · DEMO years`,m:'v2tim',h:'Supply wave',v:yy,
         s2:fp?`${n6} sites hand over within 6 months of 4503 · they sell or let at the same time · DEMO`:undefined}}
     if(f.yl){const x=(flPx()||[]).find(x=>x.isl);if(!x)return null;const r=flGr(FLYREF)*(isPhone()?.8:1),o=Math.round(r*.74);
       return {at:()=>[x.c[0],x.c[1],0],dyf:Y=>-(flGaugeH(Y,r)+o),dx:o,hb:[-o,o,Math.round(r+6)],fl:1,col:'#FB923C',t:`Gross yield · Creek Harbour ${FLYREF}%`,s:'Resale · Q3 2026 · 294 deals',m:'dchQ3',
         h:'Gross yield, Creek Harbour',v:`${FLYREF}%`,s2:'Resale, Q3 2026 · sand tick on every gauge'}}
     if(f.m){const r=v2MetroRows().find(x=>x[0]==='Dubai Festival City')||V2MT0[0],w=r[3]?`${Math.max(1,Math.round(r[3]/80))} min on foot`:fmD(r[4]);
       const sh=P.blue?{dx:19,dy:-19,hb:[-19,19,26]}:{};
-      return {at:v2FestP,...sh,col:'#6f9cf0',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
+      return {at:v2FestP,...sh,col:'#22d3ee',t:P.inv?`Festival City station · ${S.t>=BLUE?'open':'2029'}`:'Metro · Festival City',s:`${w} · Blue Line opens 9 Sep 2029`,m:'blue',skip:'st:Dubai Festival City',
         h:P.inv?'Festival City station':'Metro, on foot',v:r[3]?`${Math.max(1,Math.round(r[3]/80))} min`:fmD(r[4]),s2:`Festival City · Blue Line opens 9 Sep 2029`}}
     const p=f.p,mn=f.dr?xmDrive(p.d):xmWalk(p.d),how=f.dr?'by car':'on foot';
     const SF=(isPhone()?FLSTP:FLST).fx,o=Math.round(SF.R*.74);   // not S: that is the lens's state, read above for the metro
@@ -205,21 +205,21 @@ function flFocusFree(){const L=flFocusList();return L?L.map(c=>Object.assign({},
 // the lens's own story points (not places): where each sits and what it says
 const FLX={
   gx1:()=>gdxStory('gx1'),gx2:()=>gdxStory('gx2'),gx3:()=>gdxStory('gx3'),
-  hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#f5b83d',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
+  hm:()=>{const pr=Math.round((H45PSF/MKT.m_dch[0]-1)*100),ou=`${Math.abs(pr)}% ${pr>=0?'over':'under'}`;return {at:()=>PI.unit.p,col:'#60a5fa',t:`4503 · AED ${fmI(H45PSF)}/ft² · value`,s:`${ou} Creek Harbour · AED ${(H45V/1e6).toFixed(2)}M · from sales`,m:'h45Price',
     h:'4503, value from sales',v:`AED ${fmI(H45PSF)}/ft²`,s2:`${ou} the Creek Harbour median · the tower's 3-bed sales`}},
-  ap:()=>({at:()=>PI.dxb.p,col:'#6f9cf0',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
+  ap:()=>({at:()=>PI.dxb.p,col:'#22d3ee',t:'DXB airport · 10–18 min by car',s:`${fmD(PI.dxb.d)} · ${fmB(PI.dxb.b)} · published drive times`,m:'drive',skip:'dxb',
     h:'DXB airport, by car',v:'10–18 min',s2:`${fmD(PI.dxb.d)} away · Emaar, Bayut, Engel & Völkers`}),
-  dt:()=>({at:()=>PI.burj.p,col:'#6f9cf0',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
+  dt:()=>({at:()=>PI.burj.p,col:'#22d3ee',t:'Downtown · 15–20 min by car',s:`Burj Khalifa ${fmD(PI.burj.d)} · ${fmB(PI.burj.b)}`,m:'drive',skip:'burj',
     h:'Downtown, by car',v:'15–20 min',s2:`Burj Khalifa ${fmD(PI.burj.d)} away · published drive times`}),
   sn:()=>{const me=v2Units().find(u=>u.no==='03'),lv=me.h21>=4?'high':me.h21>=3?'medium':'enough';
-    return {at:()=>PI.unit.p,col:'#FDE047',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
+    return {at:()=>PI.unit.p,col:'#facc15',t:`Sun on the glass · ${me.h21.toFixed(1)} h on 21 March`,s:`${lv} by the standard · summer heat ${me.E.toFixed(1)} kWh/m²`,m:'v2u03',
       h:'Sun on the glass',v:`${me.h21.toFixed(1)} h`,s2:`21 March · a summer afternoon ${me.E.toFixed(1)} kWh/m²`}},
   vw:()=>({at:()=>PI.burj.p,col:'#f5c96b',t:'In the view · Burj Khalifa',s:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} · from level 45`,m:'p:burj',skip:'burj',
     h:'In the view',v:'Burj Khalifa',s2:`${fmD(PI.burj.d)} · ${fmB(PI.burj.b)} from level 45`}),
   wd:()=>{const w=S.wx,b=w?w.wd:315,u=PI.unit,o=u.w||s2w(u.p[0],u.p[1]),q=w2s(o[0]+900*Math.sin(b*D2R),o[1]+900*Math.cos(b*D2R));
     return {at:()=>[q[0],q[1],0],col:'#CBD5E1',t:w?`Wind · ${Math.round(w.ws)} km/h from the ${card(b)}`:'Wind · from the Gulf',s:w?`live · ${w.t.toFixed(0)}°C, feels ${w.f.toFixed(0)}°C`:'live weather is loading',m:'wx',
       h:'Wind now',v:w?`${Math.round(w.ws)} km/h ${card(b)}`:'—',s2:w?`live · ${w.t.toFixed(0)}°C`:'loading'}},
-  fl:()=>{const ab=BN.above&&BN.above.length;return {at:()=>PI.unit.p,col:'#f5b83d',gold:1,t:'Your floor · level 45',s:`${H45Y} m up · west corner${ab?` · ${ab} towers above`:''}`,m:'h45Pos',skip:'bn:floor',
+  fl:()=>{const ab=BN.above&&BN.above.length;return {at:()=>PI.unit.p,col:'#60a5fa',gold:1,t:'Your floor · level 45',s:`${H45Y} m up · west corner${ab?` · ${ab} towers above`:''}`,m:'h45Pos',skip:'bn:floor',
     h:'Your floor',v:'Level 45',s2:`${H45Y} m up · west corner`}}
 };
 // screen paths: a ring on the ground round a point, a straight line on the ground, a polyline in 3D, a closed outline on the ground
@@ -278,7 +278,10 @@ const flFree=(b,B)=>!B.some(o=>b.x<o.x+o.w+3&&b.x+b.w+3>o.x&&b.y<o.y+o.h+3&&b.y+
 function flPxDefs(L,fl){
   if(!FL.pdf){FL.pdf=1;
     for(const x of L){if(x.nh)continue;const col=x.isl?'#E9DCC6':FLVC[x.cls][0],p=flSv('pattern',{id:'flht'+x.i,class:'flhtp '+x.cls,width:8,height:8,patternUnits:'userSpaceOnUse'});
-      p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}}
+      p.append(flSv('rect',{width:8,height:8,fill:col,'fill-opacity':.05}),flSv('circle',{cx:4,cy:4,r:x.dr.toFixed(2),fill:col,'fill-opacity':x.cls==='n'?.7:x.cls==='c2'||x.cls==='c1'?.85:.95}));FL.df.appendChild(p)}
+    // layout v2: the same classes as heat on the ground (the design system's heat field): strongest at the district's heart, gone at its edge
+    for(const x of L){if(x.nh)continue;const col=x.isl?'#E9DCC6':FLVC[x.cls][0],o=x.isl?.34:x.cls==='w2'?.62:x.cls==='w1'?.52:x.cls==='n'?.4:.36,g=flSv('radialGradient',{id:'flhg'+x.i});
+      g.append(flSv('stop',{offset:0,'stop-color':col,'stop-opacity':o}),flSv('stop',{offset:.55,'stop-color':col,'stop-opacity':(o*.45).toFixed(2)}),flSv('stop',{offset:1,'stop-color':col,'stop-opacity':0}));FL.df.appendChild(g)}}
   const f=Math.max(.6,fl);if(FL.pfl!==f){FL.pfl=f;for(const p of FL.df.querySelectorAll('.flhtp'))p.setAttribute('patternTransform',`scale(1 ${f})`)}
 }
 // a value tag (Map layers · 05): class diamond, name, DEMO, price, change since spring, the bar against Creek Harbour with its sand tick
@@ -307,7 +310,7 @@ function flDrawPx(C,P,B,fl,j){
   const L=P.price&&flPx();let n=0,m=0;
   if(L){flPxDefs(L,fl);
     for(const x of L){const r=flPoly(C,x.P);x._r=r;if(!r)continue;const el=FL.pxp[n]||flPool(FL.gx,FL.pxp,()=>flSv('path',{}));n++;
-      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;if(el._k!==k){el._k=k;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls));el.style.fill=x.nh?'url(#flhatch)':`url(#flht${x.i})`}flShowEl(el)}
+      el.setAttribute('d',r.d);const k=x.nh?'nh':x.cls+' '+x.i;const hv=!!window.__v3on;if(el._k!==k+hv){el._k=k+hv;el.setAttribute('class','flpx '+(x.nh?'nh':x.cls)+(hv?' v3h':''));el.style.fill=x.nh?'url(#flhatch)':hv?`url(#flhg${x.i})`:`url(#flht${x.i})`;if(hv&&!x.nh)el.style.setProperty('--hc',x.isl?'#E9DCC6':FLVC[x.cls][0])}flShowEl(el)}
     const isl=L.find(x=>x.isl);FL.pxr.setAttribute('d',isl&&isl._r?isl._r.d:'');
     // value tags: the nearest districts in view, clear of everything placed; at the district stop only a couple (Map layers · 02: value is the city's layer)
     const ph=isPhone(),sc=ph?.8:1,W=184*sc,Hh=62*sc,mx=j===0?(ph?2:4):(ph?1:2),story=P.order.includes('px');
@@ -411,7 +414,10 @@ function flGauge(){
 }
 function flGaugeSet(g,yv,demo,H,r,fl){
   const k=[yv,demo,H,r.toFixed(1),fl].join('|');if(g._k===k)return;g._k=k;
-  g.setAttribute('class','flyg '+(yv>=FLYREF?'up':'dn'));g._a.setAttribute('ry',(7*fl).toFixed(2));
+  g.setAttribute('class','flyg '+(yv>=FLYREF?'up':'dn'));
+  // layout v2: the foot is the yield ring (the design system's yield rings): wider and thicker with the yield
+  const rr=window.__v3on?Math.max(12,Math.min(30,12+(yv-4)*4)):7;g._a.setAttribute('rx',rr);g._a.setAttribute('ry',(rr*fl).toFixed(2));
+  if(rr!==7)g._a.style.strokeWidth=Math.max(2,Math.min(5,2+(yv-4)*1.2)).toFixed(1);
   g._h.setAttribute('transform',`translate(0,${-H})`);g._u.setAttribute('y2',(-(H-r-4)).toFixed(1));g._s.setAttribute('y2',(-(H-r-4)).toFixed(1));
   const R=+(r+4).toFixed(1);g._o.setAttribute('r',R);g._p.setAttribute('r',r.toFixed(1));
   g._t.setAttribute('d',flArc(0,0,R,-135,135));g._v.setAttribute('d',flArc(0,0,R,-135,-135+270*Math.min(yv/10,1)));
@@ -735,7 +741,7 @@ function flGlyphField(cls){const c=cls==='ref'?'#E9DCC6':FLVC[cls][0];let d='';f
 function flGlyphGauge(yv){const c=yv>=FLYREF?'#FB923C':'#A2B0C2',a=-135+270*FLYREF/10,p0=flPol(a,11),p1=flPol(a,18);
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><line x1="21" y1="44" x2="21" y2="34" stroke="${c}" stroke-width="1.2"></line><circle cx="21" cy="20" r="11" fill="#0a1626" stroke="${c}" stroke-opacity=".5"></circle>`+
     `<path d="${flArc(21,20,15,-135,135)}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2.6"></path><path d="${flArc(21,20,15,-135,-135+270*Math.min(yv/10,1))}" fill="none" stroke="${c}" stroke-width="2.6"></path>`+
-    `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#f5b83d" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
+    `<line x1="${(21+p0[0]).toFixed(1)}" y1="${(20+p0[1]).toFixed(1)}" x2="${(21+p1[0]).toFixed(1)}" y2="${(20+p1[1]).toFixed(1)}" stroke="#60a5fa" stroke-width="1.8"></line><text x="21" y="24" text-anchor="middle" fill="#eef3fa" style="font:700 11px Rajdhani,sans-serif">${yv.toFixed(1)}</text></svg>`}
 function flGlyphStation(open,o){const c=open?'#3b6bd8':'#6f9cf0';
   return `<svg width="42" height="48" viewBox="0 0 42 48" aria-hidden="true"><path d="M1 34 41 18" stroke="${c}" stroke-width="2.2" stroke-dasharray="${open?'none':'7 4'}" fill="none"></path>`+
     (o!=null?`<polygon transform="translate(21,26)" points="${flHex(15.5)}" fill="#0a1626" stroke="${MTH[o]}" stroke-width="2.2"></polygon>`:'')+
