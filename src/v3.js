@@ -85,7 +85,7 @@ function v3Lay(){
   const nv=$('#v2nav'),rd=$('#radar');if(nv&&rd){rd.classList.remove('v3hid');const p=nv.getBoundingClientRect(),q=rd.getBoundingClientRect();if(q.height&&p.height&&p.bottom+8>q.top)rd.classList.add('v3hid')}
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
-  cL.style.bottom='auto';try{measure()}catch(e){}
+  cL.style.bottom='auto';{const B2=document.body.classList,k=[cL.offsetLeft,cL.offsetWidth,B2.contains('v2fL'),B2.contains('v2fR'),($('#v2R')||{}).offsetLeft,($('#v2nav')||{}).offsetLeft,dk?dk.offsetTop:0,innerWidth,innerHeight].join('|');if(V3.mk!==k){V3.mk=k;try{measure()}catch(e){}}}   // only when the window's edges moved
   v3Fit();try{v3TopLay()}catch(e){}clearTimeout(V3.tlT);V3.tlT=setTimeout(()=>{try{v3TopLay()}catch(e){}},360);   // again once the tools have slid
 }
 // the chips keep to one row: the label goes first, then the last chips; with room for fewer than two, the row hides (the card keeps them all).

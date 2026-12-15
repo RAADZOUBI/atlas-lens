@@ -42,9 +42,9 @@ if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
 const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'day'};   // day by default (Raed, 14 Dec: no dusk); ?light=dusk still shows it
 const darkLight=()=>['dusk','night'].includes(lightPreset());
-// the base map's colours from the moods (livemood.js); if that file has not run, the day set, so the map still starts
-const liveCols=()=>{try{return lmCols('real')}catch(e){(window.__lensErr=window.__lensErr||[]).push('lmCols '+String(e).slice(0,120));
-  return {colorLand:'#ebe4d6',colorWater:'#6fb5d6',colorGreenspace:'#b3c792',colorRoads:'#f6f1e7',colorMotorways:'#f0d9ae',colorTrunks:'#f3e3c4'}}};
+// the base map's colours: land and water set once, as before the redesign (Raed, 15 Dec: the move to Gravity was better then);
+// a mood changes only the light and the theme (livemood.js), so the camera's way up is not held up by colour work
+const liveCols=()=>({colorLand:'#ebe4d6',colorWater:'#6fb5d6'});
 const BASEMAP=()=>{
   const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
     showAdminBoundaries:false,showPedestrianRoads:false};

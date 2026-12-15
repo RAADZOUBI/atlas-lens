@@ -2424,6 +2424,7 @@ body.lk2 #gflt .flvt .tk{fill:rgba(255,255,255,.12)}
 body.lk2 #radar{border-radius:18px;background:var(--glass)}
 body.lk2 #radar .rl{font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
 body.lk2 #radar .rl b{color:var(--ink-2)}
+body.gvm #v3chips{display:none!important}   /* Gravity: its own key sits above the dock */
 /* ===== end of the layout, version 2 ===== */
 </style>
 </head>
@@ -3227,9 +3228,9 @@ if(MAPSTD)document.body.classList.add('std');
 const LIGHTS=['dawn','day','dusk','night'];
 const lightPreset=()=>{const q=LQ.get('light')||'';return LIGHTS.includes(q)?q:MAPSAT?'dawn':'day'};   // day by default (Raed, 14 Dec: no dusk); ?light=dusk still shows it
 const darkLight=()=>['dusk','night'].includes(lightPreset());
-// the base map's colours from the moods (livemood.js); if that file has not run, the day set, so the map still starts
-const liveCols=()=>{try{return lmCols('real')}catch(e){(window.__lensErr=window.__lensErr||[]).push('lmCols '+String(e).slice(0,120));
-  return {colorLand:'#ebe4d6',colorWater:'#6fb5d6',colorGreenspace:'#b3c792',colorRoads:'#f6f1e7',colorMotorways:'#f0d9ae',colorTrunks:'#f3e3c4'}}};
+// the base map's colours: land and water set once, as before the redesign (Raed, 15 Dec: the move to Gravity was better then);
+// a mood changes only the light and the theme (livemood.js), so the camera's way up is not held up by colour work
+const liveCols=()=>({colorLand:'#ebe4d6',colorWater:'#6fb5d6'});
 const BASEMAP=()=>{
   const b={lightPreset:lightPreset(),showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false,
     showAdminBoundaries:false,showPedestrianRoads:false};
@@ -5607,7 +5608,7 @@ let cur=Math.max(0,hashIdx());
 // ---------- layout ----------
 function measure(){
   const r=stage.getBoundingClientRect(),W=r.width,H=r.height,sc=Math.max(W/16,H/9);
-  G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
+  G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){const k=W+'x'+H;if(LIVE.rk!==k){LIVE.rk=k;LIVE.map.resize();liveFov()}}liveGeom();   // resized only when its box changed: a panel's re-draw must not stall a camera move
   if(isPhone()){LW={l:8,t:104,r:W-8,b:H-10};
     // map first (liquid glass): the map fills the screen; the lens window runs from under the level scale to the sheet's peek
     if(lqPhone()){const lv=$('#v2lvl'),sh=$('#v2sheet'),t=lv&&lv.offsetParent?Math.round(lv.getBoundingClientRect().bottom)+8:104,b=sh?sh.offsetTop-12:H-10;
@@ -13197,13 +13198,6 @@ if(window.__lens){
 const LMD={m:'real',lx:0,lxk:'',tw:null,back:null,wm:new Map()};
 const lmLive=()=>!!(LIVE.act&&LIVE.map);
 // the base map per mood (Mapbox Standard's config; the satellite style takes only the light)
-// the base map's colours per mood: the design system's map tokens (map-land, map-water, map-green, map-road, map-motorway, map-trunk);
-// Real by day (?light=day) keeps the sand and blue it had
-const LMCOL={dusk:['#1b2431','#0d2c42','#1c3328','#2c3747','#4a4330','#36404f'],day:['#ebe4d6','#6fb5d6','#b3c792','#f6f1e7','#f0d9ae','#f3e3c4'],
-  xray:['#111a26','#0a2033','#12261d','#1f2a3a','#2e3a52','#263347'],bones:['#ecebe7','#dfe5ea','#e3e8df','#ffffff','#f4f3f0','#f7f6f3'],
-  gravity:['#0b1220','#06101c','#0b1a14','#141d2b','#1a2436','#162030']};
-function lmCols(m){const c=LMCOL[m==='real'?(typeof darkLight==='function'&&darkLight()?'dusk':'day'):m]||LMCOL.dusk;
-  return {colorLand:c[0],colorWater:c[1],colorGreenspace:c[2],colorRoads:c[3],colorMotorways:c[4],colorTrunks:c[5]}}
 const LMCFG={real:{lightPreset:'day',theme:'default'},bones:{lightPreset:'day',theme:'monochrome'},xray:{lightPreset:'night',theme:'monochrome'},gravity:{lightPreset:'night',theme:'monochrome'}};
 // the city's own buildings (our 'bld' layer) per mood
 const LMBLD={
@@ -13226,8 +13220,7 @@ function lmStyle(m){
   const C=LMCFG[m]||LMCFG.real,th=LQ.get('theme');document.body.classList.toggle('mlight',MAPSTD&&((m==='real'&&!darkLight())||m==='bones'));
   try{map.setConfigProperty('basemap','lightPreset',m==='real'?lightPreset():C.lightPreset)}catch(e){}   // Real: the light asked for (?light=)
   if(MAPSTD)try{map.setConfigProperty('basemap','theme',m==='real'&&['faded','monochrome'].includes(th)?th:C.theme)}catch(e){}
-  if(MAPSTD)for(const [k,v] of Object.entries(lmCols(m)))try{map.setConfigProperty('basemap',k,v)}catch(e){}
-  document.body.dataset.theme=m;   // the design system's theme follows the mood
+  clearTimeout(LMD.thT);LMD.thT=setTimeout(()=>{if(document.body.dataset.theme!==LMD.m)document.body.dataset.theme=LMD.m},m==='gravity'?LGV_IN*1000+120:0);   // the design system's theme follows the mood (for Gravity once the camera is up)
   const B=(m==='real'&&darkLight()?LMBLD.dusk:LMBLD[m])||LMBLD.real;
   if(map.getLayer('bld'))try{
     map.setPaintProperty('bld','fill-extrusion-color',['case',['boolean',['feature-state','select'],false],'#60a5fa',B.c]);
@@ -15072,7 +15065,7 @@ function v3Lay(){
   const nv=$('#v2nav'),rd=$('#radar');if(nv&&rd){rd.classList.remove('v3hid');const p=nv.getBoundingClientRect(),q=rd.getBoundingClientRect();if(q.height&&p.height&&p.bottom+8>q.top)rd.classList.add('v3hid')}
   const ch=$('#v3chips');if(ch){const l=B.classList.contains('v3nol')?(mo?mo.offsetLeft+mo.offsetWidth:24):cL.offsetLeft+cL.offsetWidth;ch.style.left=(l+20)+'px';ch.style.bottom=(innerHeight-(dk?dk.offsetTop:innerHeight-156)+12)+'px';
     const R=$('#v2R'),rd=$('#radar'),rr=rd&&rd.offsetWidth?innerWidth-rd.getBoundingClientRect().left+16:0,ro=Math.max(R&&!B.classList.contains('v2fR')?innerWidth-R.offsetLeft+20:96,rr);ch.style.right=ro+'px'}
-  cL.style.bottom='auto';try{measure()}catch(e){}
+  cL.style.bottom='auto';{const B2=document.body.classList,k=[cL.offsetLeft,cL.offsetWidth,B2.contains('v2fL'),B2.contains('v2fR'),($('#v2R')||{}).offsetLeft,($('#v2nav')||{}).offsetLeft,dk?dk.offsetTop:0,innerWidth,innerHeight].join('|');if(V3.mk!==k){V3.mk=k;try{measure()}catch(e){}}}   // only when the window's edges moved
   v3Fit();try{v3TopLay()}catch(e){}clearTimeout(V3.tlT);V3.tlT=setTimeout(()=>{try{v3TopLay()}catch(e){}},360);   // again once the tools have slid
 }
 // the chips keep to one row: the label goes first, then the last chips; with room for fewer than two, the row hides (the card keeps them all).

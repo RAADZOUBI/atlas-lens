@@ -238,7 +238,7 @@ let cur=Math.max(0,hashIdx());
 // ---------- layout ----------
 function measure(){
   const r=stage.getBoundingClientRect(),W=r.width,H=r.height,sc=Math.max(W/16,H/9);
-  G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){LIVE.map.resize();liveFov()}liveGeom();
+  G0={W,H,dw:16*sc,dh:9*sc,ox:(W-16*sc)/2,oy:(H-9*sc)/2};if(LIVE.map){const k=W+'x'+H;if(LIVE.rk!==k){LIVE.rk=k;LIVE.map.resize();liveFov()}}liveGeom();   // resized only when its box changed: a panel's re-draw must not stall a camera move
   if(isPhone()){LW={l:8,t:104,r:W-8,b:H-10};
     // map first (liquid glass): the map fills the screen; the lens window runs from under the level scale to the sheet's peek
     if(lqPhone()){const lv=$('#v2lvl'),sh=$('#v2sheet'),t=lv&&lv.offsetParent?Math.round(lv.getBoundingClientRect().bottom)+8:104,b=sh?sh.offsetTop-12:H-10;

@@ -8,13 +8,6 @@
 const LMD={m:'real',lx:0,lxk:'',tw:null,back:null,wm:new Map()};
 const lmLive=()=>!!(LIVE.act&&LIVE.map);
 // the base map per mood (Mapbox Standard's config; the satellite style takes only the light)
-// the base map's colours per mood: the design system's map tokens (map-land, map-water, map-green, map-road, map-motorway, map-trunk);
-// Real by day (?light=day) keeps the sand and blue it had
-const LMCOL={dusk:['#1b2431','#0d2c42','#1c3328','#2c3747','#4a4330','#36404f'],day:['#ebe4d6','#6fb5d6','#b3c792','#f6f1e7','#f0d9ae','#f3e3c4'],
-  xray:['#111a26','#0a2033','#12261d','#1f2a3a','#2e3a52','#263347'],bones:['#ecebe7','#dfe5ea','#e3e8df','#ffffff','#f4f3f0','#f7f6f3'],
-  gravity:['#0b1220','#06101c','#0b1a14','#141d2b','#1a2436','#162030']};
-function lmCols(m){const c=LMCOL[m==='real'?(typeof darkLight==='function'&&darkLight()?'dusk':'day'):m]||LMCOL.dusk;
-  return {colorLand:c[0],colorWater:c[1],colorGreenspace:c[2],colorRoads:c[3],colorMotorways:c[4],colorTrunks:c[5]}}
 const LMCFG={real:{lightPreset:'day',theme:'default'},bones:{lightPreset:'day',theme:'monochrome'},xray:{lightPreset:'night',theme:'monochrome'},gravity:{lightPreset:'night',theme:'monochrome'}};
 // the city's own buildings (our 'bld' layer) per mood
 const LMBLD={
@@ -37,8 +30,7 @@ function lmStyle(m){
   const C=LMCFG[m]||LMCFG.real,th=LQ.get('theme');document.body.classList.toggle('mlight',MAPSTD&&((m==='real'&&!darkLight())||m==='bones'));
   try{map.setConfigProperty('basemap','lightPreset',m==='real'?lightPreset():C.lightPreset)}catch(e){}   // Real: the light asked for (?light=)
   if(MAPSTD)try{map.setConfigProperty('basemap','theme',m==='real'&&['faded','monochrome'].includes(th)?th:C.theme)}catch(e){}
-  if(MAPSTD)for(const [k,v] of Object.entries(lmCols(m)))try{map.setConfigProperty('basemap',k,v)}catch(e){}
-  document.body.dataset.theme=m;   // the design system's theme follows the mood
+  clearTimeout(LMD.thT);LMD.thT=setTimeout(()=>{if(document.body.dataset.theme!==LMD.m)document.body.dataset.theme=LMD.m},m==='gravity'?LGV_IN*1000+120:0);   // the design system's theme follows the mood (for Gravity once the camera is up)
   const B=(m==='real'&&darkLight()?LMBLD.dusk:LMBLD[m])||LMBLD.real;
   if(map.getLayer('bld'))try{
     map.setPaintProperty('bld','fill-extrusion-color',['case',['boolean',['feature-state','select'],false],'#60a5fa',B.c]);
