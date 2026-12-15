@@ -32,7 +32,11 @@ Raed's rules for it (9 Dec 2026):
 Everything in `desk.js` is prefixed `dk` / `DK` and lives under `#desk`, a full-screen layer over the Lens. While it is open the Lens
 underneath does not hear the wheel, touches or keys. The Lens's files are not touched, so the two chats can work side by side.
 
-## Desk v2: the left menu and Today on one screen (15 Dec 2026, `desk` branch only)
+## Desk v2: the left menu and Today on one screen (15 Dec 2026; live on `main` behind `?desk` since 15 Dec, 9d5fab7)
+
+Raed, 15 Dec: "ok" to putting Desk v2 live. `main` was fast-forwarded to `desk` (so the Engine v4 page, the liquid glass, the photos and
+portraits went live behind `?desk` too) and the Replit app republished. The Lens without `?desk` is unchanged: the engine numbers it
+reads (`engine-today.json` today, yesterday, tomorrow and the phase) are the same; the newer files only add the money and Gravity parts.
 
 Raed, 15 Dec: "yes" to Today v2 from the design canvas *Atlas Desk · the feed* (https://claude.ai/artifact/CJ6j3ytVbYbXmkdYdzo7Jj),
 drawn in the Lens design system. `desk` was first merged with `main` (Lens Layout v2, one theme everywhere) at fff9193.
