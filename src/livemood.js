@@ -158,8 +158,8 @@ function lgvIn(){
   Object.assign(GV,{want:true,lv:true,ph:'lin',M:0,tw:null,next:'',after:null,from,az:(HROT-90)*D2R,man:false});
   GV.fit=gvFit();GV.lk=gvLK();Object.assign(GV,{e:GV.fit.e,n:GV.fit.n,d:GV.fit.d});gvApply();
   if(GV.pend){const d=GV.pend;GV.e=d.c[0];GV.n=d.c[1];Object.assign(GV,gvKeep(gvAt(d.c[0],d.c[1],GV.fit.d/2.6)));gvApply()}
-  const fx=!reduce&&lgvFxGo(1,()=>lmStyle('gravity'));   // the lens: a wave of light from the middle, the city dark and purple behind it
-  LMD.back=readPose();LMD.off=LIVE.off;LMD.tw={t0:gvNow()+(fx?LGV_FX*.86:0),dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV)};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
+  const fx=!reduce&&lgvFxGo(1,()=>lmStyle('gravity'));   // the lens: a ring on the ground closes onto Creek Harbour, the city dark and purple behind it
+  LMD.back=readPose();LMD.off=LIVE.off;LMD.tw={t0:gvNow()+(fx?LGV_FX+.1:0),dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV)};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
   if(!fx)lmStyle('gravity');GDX.cv.hidden=false;GDX.el.hidden=false;gvUI();liveUI();
   say('Gravity: where money is moving across Dubai, from above. Press G or Escape to go back.');
 }
@@ -167,42 +167,63 @@ function lgvOut(next){
   if(!GV.lv)return;GV.want=false;GV.next=next||GV.from||'real';
   LMD.tw={t0:gvNow(),dur:reduce?.01:LGV_OUT,a:lgvPose({e:GV.e,n:GV.n,d:GV.d}),b:LMD.back||readPose()};GV.ph='lout';gvUI();
 }
-// ---- the lens (Raed, 15 Dec 2026: the old way into Gravity "was closing and changing the map from real to dark and purple to the middle of
-// the screen and then turn over the camera ... light like a magical lens turn over"; the film's way: X-ray's wave of light from the home) ----
-// In: a ring of light runs out from the middle of the lens window, the city behind it dark and purple; once it has covered the screen the
-// map turns to night under it, the camera turns over and rises, the purple thins and Gravity's map takes the picture.
-// Out: when the camera is back down the lens opens from the middle onto the city.
-const LGV_FX=1.05;   // the ring's run, s
+// ---- the lens on the ground (Raed, 17 Dec 2026: "that was on the map level closing ring not flat on the screen; it comes like the ground
+// itself closed to the Creek Harbour area and then the camera changed"; as the film's X-ray did, on the ground round home 4503) ----
+// In: a ring of light lies on the ground round the whole view and closes onto Creek Harbour; the ground it leaves behind turns dark and
+// purple and the city's buildings go dark purple with it. At Creek Harbour a flash, the map turns to night under the dark, the camera turns
+// over and rises, the dark lifts and Gravity's map comes in. Out: when the camera is back down the ring opens from Creek Harbour and the
+// city comes back behind it.
+const LGV_FX=1.5,LGV_RMIN=180,LGV_PU='#140a2e';   // the ring's run (s), where it stops round Creek Harbour (m), the purple dark
+const lgvCirc=(r,n=120)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;P.push(lxLL(Math.cos(a)*r,Math.sin(a)*r))}return P};
+// the ring and the dark on the map: r the ring's radius (m), a how dark the ground outside it is, f the flash at Creek Harbour (0–1)
+function lgvGround(m,r,a,f,ring){
+  if(!m.getSource('lgvfx')){
+    m.addSource('lgvfx',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    m.addSource('lgvfc',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:lxLL(0,0)}}});
+    const mpp=z=>40075016.686*Math.cos(LAT0*D2R)/(512*2**z);
+    m.addLayer({id:'lgvfx-dark',type:'fill',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'d'],paint:{'fill-color':LGV_PU,'fill-opacity':0,'fill-emissive-strength':1}});
+    m.addLayer({id:'lgvfx-glow',type:'line',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'r'],layout:{'line-join':'round'},paint:{'line-color':'#a78bfa','line-width':26,'line-blur':18,'line-opacity':0,'line-emissive-strength':1}});
+    m.addLayer({id:'lgvfx-core',type:'line',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'r'],layout:{'line-join':'round'},paint:{'line-color':'#f5f3ff','line-width':3.5,'line-blur':.8,'line-opacity':0,'line-emissive-strength':1}});
+    m.addLayer({id:'lgvfx-flash',type:'circle',source:'lgvfc',slot:'middle',paint:{'circle-radius':['interpolate',['exponential',2],['zoom'],10,900/mpp(10),22,900/mpp(22)],'circle-color':'#c4b5fd','circle-blur':1,'circle-opacity':0,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
+  }
+  const big=60000,box=[lxLL(-big,-big),lxLL(big,-big),lxLL(big,big),lxLL(-big,big),lxLL(-big,-big)],c=lgvCirc(Math.max(1,r));
+  m.getSource('lgvfx').setData({type:'FeatureCollection',features:[
+    {type:'Feature',properties:{k:'d'},geometry:{type:'Polygon',coordinates:[box,c.slice().reverse()]}},
+    {type:'Feature',properties:{k:'r'},geometry:{type:'LineString',coordinates:c}}]});
+  m.setPaintProperty('lgvfx-dark','fill-opacity',+a.toFixed(3));
+  m.setPaintProperty('lgvfx-glow','line-opacity',+(.8*ring).toFixed(3));m.setPaintProperty('lgvfx-core','line-opacity',+ring.toFixed(3));
+  m.setPaintProperty('lgvfx-flash','circle-opacity',+(.85*f).toFixed(3));
+}
+function lgvGroundOff(m){try{if(m.getSource('lgvfx')){m.getSource('lgvfx').setData({type:'FeatureCollection',features:[]});for(const [l,p] of [['lgvfx-dark','fill-opacity'],['lgvfx-glow','line-opacity'],['lgvfx-core','line-opacity'],['lgvfx-flash','circle-opacity']])m.setPaintProperty(l,p,0)}}catch(e){}}
+// how far the ground in view reaches from Creek Harbour (m): where the ring starts on the way in and ends on the way out
+function lgvReach(m){
+  const cv=m.getCanvas(),w=cv.clientWidth,h=cv.clientHeight;let R=0;
+  for(const [x,y] of [[0,h],[w,h],[w/2,h],[0,h*.55],[w,h*.55],[w/2,h*.3],[0,h*.3],[w,h*.3]])try{const ll=m.unproject([x,y]),e=(ll.lng-LON0)*MLON,n=(ll.lat-LAT0)*MLAT;R=Math.max(R,Math.hypot(e,n))}catch(e){}
+  return clamp(R*1.08,2500,16000);   // past 16 km is the haze at the top: no need to start the ring there
+}
 function lgvFxGo(dir,covered){
-  let c=LMD.fx;if(!c){c=document.createElement('canvas');c.id='lgvfx';c.setAttribute('aria-hidden','true');const g=$('#geo');if(!g)return false;g.before(c);LMD.fx=c}
-  LMD.fxs={dir,t0:performance.now()/1000,cov:covered||null,done:false};c.hidden=false;
-  if(!LMD.fxr){const run=()=>{LMD.fxr=0;if(lgvFx())LMD.fxr=requestAnimationFrame(run)};LMD.fxr=requestAnimationFrame(run)}
+  const m=LIVE.map;if(!m)return false;
+  try{lgvGround(m,0,0,0,0)}catch(e){(window.__lensErr=window.__lensErr||[]).push('lens '+String(e).slice(0,140));return false}
+  LMD.fxs={dir,t0:performance.now()/1000,cov:covered||null,R:lgvReach(m),bd:false};
+  if(!LMD.fxr){const run=()=>{LMD.fxr=0;let go=false;try{go=lgvFx()}catch(e){(window.__lensErr=window.__lensErr||[]).push('lens '+String(e).slice(0,140))}if(go)LMD.fxr=requestAnimationFrame(run);else lgvGroundOff(m)};LMD.fxr=requestAnimationFrame(run)}
   return true;
 }
 function lgvFx(){
-  const F=LMD.fxs,c=LMD.fx;if(!F||!c)return false;
-  const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return false;
-  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
-  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-  const t=performance.now()/1000-F.t0,[ox,oy]=gvWin(),R=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy))+60;
-  const w=clamp(t/LGV_FX,0,1),r=w<=0?0:Math.max(24,R*Math.pow(ease(w),1.35)),ring=(rr,a)=>{if(a<=.01||rr<=1)return;const bw=Math.max(22,rr*.07),g=x.createRadialGradient(ox,oy,Math.max(0,rr-bw*1.7),ox,oy,rr+bw*.7);
-    g.addColorStop(0,'rgba(124,58,237,0)');g.addColorStop(.5,`rgba(167,139,250,${(.45*a).toFixed(3)})`);g.addColorStop(.74,`rgba(244,240,255,${(.95*a).toFixed(3)})`);g.addColorStop(.86,`rgba(196,181,253,${(.5*a).toFixed(3)})`);g.addColorStop(1,'rgba(124,58,237,0)');
-    x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.beginPath();x.arc(ox,oy,rr+bw,0,Math.PI*2);x.fill();x.restore()};
-  const dark=(a,inside,rr)=>{if(a<=.005)return;const g=x.createRadialGradient(ox,oy,0,ox,oy,R);g.addColorStop(0,`rgba(38,22,84,${a.toFixed(3)})`);g.addColorStop(1,`rgba(12,8,30,${a.toFixed(3)})`);
-    x.save();x.fillStyle=g;x.beginPath();if(inside)x.arc(ox,oy,rr,0,Math.PI*2);else{x.rect(0,0,W,H);x.arc(ox,oy,Math.max(0,rr),0,Math.PI*2,true)}x.fill('evenodd');x.restore()};
+  const F=LMD.fxs,m=LIVE.map;if(!F||!m)return false;
+  const t=performance.now()/1000-F.t0,w=clamp(t/LGV_FX,0,1),e=ease(w);
   if(F.dir>0){
-    if(w>=1&&F.cov){const f=F.cov;F.cov=null;try{f()}catch(e){}}
-    // the purple: deep while the ring runs, thinner once the camera turns over, gone as Gravity's map comes in
-    const thin=clamp((t-LGV_FX)/.6,0,1),a=(.86-.5*thin*thin*(3-2*thin))*(1-(GV.M||0));
-    dark(a,true,w<1?r:R*2);ring(r,w<1?1:Math.max(0,1-(t-LGV_FX)/.35));
-    if(t<.45){const k=1-t/.45,g=x.createRadialGradient(ox,oy,0,ox,oy,140);g.addColorStop(0,`rgba(255,255,255,${(.55*k).toFixed(3)})`);g.addColorStop(1,'rgba(196,181,253,0)');x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(ox-140,oy-140,280,280);x.restore()}
-    if((GV.M||0)>=1||(!GV.lv&&t>LGV_FX+1.2)){x.clearRect(0,0,W,H);c.hidden=true;LMD.fxs=null;return false}
-  }else{
-    // out: the city opens from the middle, the purple drawn back to the edges
-    const a=.86*(1-clamp((t-LGV_FX)/.3,0,1));dark(a,false,r);ring(r,Math.max(0,1-Math.max(0,w-.7)/.3));
-    if(t>=LGV_FX+.3){x.clearRect(0,0,W,H);c.hidden=true;LMD.fxs=null;return false}
+    // the city's buildings go dark purple as the ring closes
+    if(!F.bd&&m.getLayer('bld')){F.bd=true;try{m.setPaintProperty('bld','fill-extrusion-color-transition',{duration:LGV_FX*1000,delay:0});m.setPaintProperty('bld','fill-extrusion-color','#2a1a52');m.setPaintProperty('bld','fill-extrusion-emissive-strength',.18)}catch(x){}}
+    const r=LGV_RMIN*Math.pow(F.R/LGV_RMIN,1-e);
+    if(w>=1&&F.cov){const f=F.cov;F.cov=null;try{f()}catch(x){}}
+    const lift=clamp((t-LGV_FX-.15)/.7,0,1),a=.8*(1-ease(lift)),flash=t<LGV_FX?0:Math.max(0,1-(t-LGV_FX)/.6);
+    lgvGround(m,w<1?r:LGV_RMIN*(1+3*clamp((t-LGV_FX)/.6,0,1)),w<1?.8*Math.min(1,w*3):a,flash,w<1?Math.min(1,w*6):Math.max(0,1-(t-LGV_FX)/.25));
+    return t<LGV_FX+1;
   }
-  return true;
+  // out: the ring opens from Creek Harbour onto the city
+  const r=LGV_RMIN*Math.pow(F.R/LGV_RMIN,e),fade=clamp((t-LGV_FX)/.35,0,1);
+  lgvGround(m,r,.8*(1-fade),t<.5?1-t/.5:0,w<1?1:1-fade);
+  return t<LGV_FX+.4;
 }
 if(window.__lens)window.__lens.lgvFx=d=>lgvFxGo(d||1);   // tests: play the lens alone
 // every frame (from gvStep): the camera's way up and down; while on, gdx.js runs Gravity as it does over the film
