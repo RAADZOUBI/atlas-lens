@@ -147,102 +147,69 @@ function lxVis(){
 }
 
 // ---- Gravity on the live map: 2D, north up, straight down, all of Dubai; Gravity's own map (gdx.js) takes the picture ----
-const LGV_IN=2.4,LGV_OUT=1.8;
+const LGV_IN=2.6,LGV_OUT=1.7;   // the film's (gdx.js GV_IN, GV_OUT)
 function lgvPose(V){   // the map camera straight down over Gravity's view: the middle of the stage over (e, n), the same metres a pixel
   const m=LIVE.map,F=V||GV.fit,s=gvFoc()/(F.d*SCL),fov=(m.transform&&m.transform.fov||36.87)*D2R,H=m.getCanvas().clientHeight||innerHeight;
   return {e:F.e,n:F.n,alt:(H/2)/(s*Math.tan(fov/2)),brg:0,pit:0};
 }
+// The way in, as on the film (Raed, 17–18 Dec 2026: "it was very beautiful ... before we change the map"; chose "bring back the old
+// effect itself"): X-ray's glowing twin spreads out from home 4503 over the map in Gravity's violet and the sky closes over it
+// (xray.js, xrLive); under that cover the map turns to night and the camera turns over: first north and straight down round the
+// point it looks at (the twin's towers lie down), then it rises, and Gravity's map comes in on the way up.
 function lgvIn(){
   if(GV.ph&&GV.lv)return;stopTour();bselClear();closeCard();if(ISL.sel)islSelect(null);
   gdxEls();gdxLoad();const from=LMD.m==='gravity'?'real':LMD.m;
   Object.assign(GV,{want:true,lv:true,ph:'lin',M:0,tw:null,next:'',after:null,from,az:(HROT-90)*D2R,man:false});
   GV.fit=gvFit();GV.lk=gvLK();Object.assign(GV,{e:GV.fit.e,n:GV.fit.n,d:GV.fit.d});gvApply();
   if(GV.pend){const d=GV.pend;GV.e=d.c[0];GV.n=d.c[1];Object.assign(GV,gvKeep(gvAt(d.c[0],d.c[1],GV.fit.d/2.6)));gvApply()}
-  const fx=!reduce&&lgvFxGo(1,()=>lmStyle('gravity'));   // the lens: a ring on the ground closes onto Creek Harbour, the city dark and purple behind it
-  LMD.back=readPose();LMD.off=LIVE.off;LMD.tw={t0:gvNow()+(fx?LGV_FX+.1:0),dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV)};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
-  if(!fx)lmStyle('gravity');GDX.cv.hidden=false;GDX.el.hidden=false;gvUI();liveUI();
+  LMD.back=readPose();LMD.off=LIVE.off;const now=gvNow();
+  LMD.tw={t0:now,h0:now,dur:reduce?.01:LGV_IN,a:LMD.back,b:lgvPose(GV),cov:!reduce,go:false};LIVE.off=true;LIVE.blend=null;LIVE.spin=false;
+  LMD.xrq=!reduce;if(!reduce)xrLive(true,()=>LMD.xrq&&GV.lv&&GV.ph==='lin');   // the camera waits for the cover (lgvStep)
+  GDX.cv.hidden=false;GDX.el.hidden=false;gvUI();liveUI();
   say('Gravity: where money is moving across Dubai, from above. Press G or Escape to go back.');
 }
 function lgvOut(next){
   if(!GV.lv)return;GV.want=false;GV.next=next||GV.from||'real';
-  LMD.tw={t0:gvNow(),dur:reduce?.01:LGV_OUT,a:lgvPose({e:GV.e,n:GV.n,d:GV.d}),b:LMD.back||readPose()};GV.ph='lout';gvUI();
+  LMD.tw={t0:gvNow(),dur:reduce?.01:LGV_OUT,a:lgvPose({e:GV.e,n:GV.n,d:GV.d}),b:LMD.back||readPose(),go:true};GV.ph='lout';gvUI();
 }
-// ---- the lens on the ground (Raed, 17 Dec 2026: "that was on the map level closing ring not flat on the screen; it comes like the ground
-// itself closed to the Creek Harbour area and then the camera changed"; as the film's X-ray did, on the ground round home 4503) ----
-// In: a ring of light lies on the ground round the whole view and closes onto Creek Harbour; the ground it leaves behind turns dark and
-// purple and the city's buildings go dark purple with it. At Creek Harbour a flash, the map turns to night under the dark, the camera turns
-// over and rises, the dark lifts and Gravity's map comes in. Out: when the camera is back down the ring opens from Creek Harbour and the
-// city comes back behind it.
-const LGV_FX=1.5,LGV_RMIN=180,LGV_PU='#140a2e';   // the ring's run (s), where it stops round Creek Harbour (m), the purple dark
-const lgvCirc=(r,n=120)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;P.push(lxLL(Math.cos(a)*r,Math.sin(a)*r))}return P};
-// the ring and the dark on the map: r the ring's radius (m), a how dark the ground outside it is, f the flash at Creek Harbour (0–1)
-function lgvGround(m,r,a,f,ring){
-  if(!m.getSource('lgvfx')){
-    m.addSource('lgvfx',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    m.addSource('lgvfc',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:lxLL(0,0)}}});
-    const mpp=z=>40075016.686*Math.cos(LAT0*D2R)/(512*2**z);
-    m.addLayer({id:'lgvfx-dark',type:'fill',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'d'],paint:{'fill-color':LGV_PU,'fill-opacity':0,'fill-emissive-strength':1}});
-    m.addLayer({id:'lgvfx-glow',type:'line',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'r'],layout:{'line-join':'round'},paint:{'line-color':'#a78bfa','line-width':26,'line-blur':18,'line-opacity':0,'line-emissive-strength':1}});
-    m.addLayer({id:'lgvfx-core',type:'line',source:'lgvfx',slot:'middle',filter:['==',['get','k'],'r'],layout:{'line-join':'round'},paint:{'line-color':'#f5f3ff','line-width':3.5,'line-blur':.8,'line-opacity':0,'line-emissive-strength':1}});
-    m.addLayer({id:'lgvfx-flash',type:'circle',source:'lgvfc',slot:'middle',paint:{'circle-radius':['interpolate',['exponential',2],['zoom'],10,900/mpp(10),22,900/mpp(22)],'circle-color':'#c4b5fd','circle-blur':1,'circle-opacity':0,'circle-pitch-alignment':'map','circle-emissive-strength':1}});
-  }
-  const big=60000,box=[lxLL(-big,-big),lxLL(big,-big),lxLL(big,big),lxLL(-big,big),lxLL(-big,-big)],c=lgvCirc(Math.max(1,r));
-  m.getSource('lgvfx').setData({type:'FeatureCollection',features:[
-    {type:'Feature',properties:{k:'d'},geometry:{type:'Polygon',coordinates:[box,c.slice().reverse()]}},
-    {type:'Feature',properties:{k:'r'},geometry:{type:'LineString',coordinates:c}}]});
-  m.setPaintProperty('lgvfx-dark','fill-opacity',+a.toFixed(3));
-  m.setPaintProperty('lgvfx-glow','line-opacity',+(.8*ring).toFixed(3));m.setPaintProperty('lgvfx-core','line-opacity',+ring.toFixed(3));
-  m.setPaintProperty('lgvfx-flash','circle-opacity',+(.85*f).toFixed(3));
+// a pose as the ground point it looks at, how far away, its tilt and turn: so the camera can swing over that point, as the film's did
+function lgvTg(P){const p=clamp(P.pit,0,85)*D2R,b=P.brg*D2R,d=P.alt*Math.tan(p);return {e:P.e+d*Math.sin(b),n:P.n+d*Math.cos(b),L:P.alt/Math.cos(p),pit:clamp(P.pit,0,85),brg:P.brg}}
+// k1 the tilt and turn, k2 the point and the distance
+function lgvOrbit(W,k1,k2){
+  const A=W.ta||(W.ta=lgvTg(W.a)),B=W.tb||(W.tb=lgvTg(W.b)),db=((B.brg-A.brg)%360+540)%360-180;
+  const pit=lerp(A.pit,B.pit,k1),brg=A.brg+db*k1,e=lerp(A.e,B.e,k2),n=lerp(A.n,B.n,k2),L=Math.exp(lerp(Math.log(A.L),Math.log(B.L),k2)),p=pit*D2R,b=brg*D2R;
+  return {e:e-L*Math.sin(p)*Math.sin(b),n:n-L*Math.sin(p)*Math.cos(b),alt:L*Math.cos(p),pit,brg};
 }
-function lgvGroundOff(m){try{if(m.getSource('lgvfx')){m.getSource('lgvfx').setData({type:'FeatureCollection',features:[]});for(const [l,p] of [['lgvfx-dark','fill-opacity'],['lgvfx-glow','line-opacity'],['lgvfx-core','line-opacity'],['lgvfx-flash','circle-opacity']])m.setPaintProperty(l,p,0)}}catch(e){}}
-// how far the ground in view reaches from Creek Harbour (m): where the ring starts on the way in and ends on the way out
-function lgvReach(m){
-  const cv=m.getCanvas(),w=cv.clientWidth,h=cv.clientHeight;let R=0;
-  for(const [x,y] of [[0,h],[w,h],[w/2,h],[0,h*.55],[w,h*.55],[w/2,h*.3],[0,h*.3],[w,h*.3]])try{const ll=m.unproject([x,y]),e=(ll.lng-LON0)*MLON,n=(ll.lat-LAT0)*MLAT;R=Math.max(R,Math.hypot(e,n))}catch(e){}
-  return clamp(R*1.08,2500,16000);   // past 16 km is the haze at the top: no need to start the ring there
-}
-function lgvFxGo(dir,covered){
-  const m=LIVE.map;if(!m)return false;
-  try{lgvGround(m,0,0,0,0)}catch(e){(window.__lensErr=window.__lensErr||[]).push('lens '+String(e).slice(0,140));return false}
-  LMD.fxs={dir,t0:performance.now()/1000,cov:covered||null,R:lgvReach(m),bd:false};
-  if(!LMD.fxr){const run=()=>{LMD.fxr=0;let go=false;try{go=lgvFx()}catch(e){(window.__lensErr=window.__lensErr||[]).push('lens '+String(e).slice(0,140))}if(go)LMD.fxr=requestAnimationFrame(run);else lgvGroundOff(m)};LMD.fxr=requestAnimationFrame(run)}
-  return true;
-}
-function lgvFx(){
-  const F=LMD.fxs,m=LIVE.map;if(!F||!m)return false;
-  const t=performance.now()/1000-F.t0,w=clamp(t/LGV_FX,0,1),e=ease(w);
-  if(F.dir>0){
-    // the city's buildings go dark purple as the ring closes
-    if(!F.bd&&m.getLayer('bld')){F.bd=true;try{m.setPaintProperty('bld','fill-extrusion-color-transition',{duration:LGV_FX*1000,delay:0});m.setPaintProperty('bld','fill-extrusion-color','#2a1a52');m.setPaintProperty('bld','fill-extrusion-emissive-strength',.18)}catch(x){}}
-    const r=LGV_RMIN*Math.pow(F.R/LGV_RMIN,1-e);
-    if(w>=1&&F.cov){const f=F.cov;F.cov=null;try{f()}catch(x){}}
-    const lift=clamp((t-LGV_FX-.15)/.7,0,1),a=.8*(1-ease(lift)),flash=t<LGV_FX?0:Math.max(0,1-(t-LGV_FX)/.6);
-    lgvGround(m,w<1?r:LGV_RMIN*(1+3*clamp((t-LGV_FX)/.6,0,1)),w<1?.8*Math.min(1,w*3):a,flash,w<1?Math.min(1,w*6):Math.max(0,1-(t-LGV_FX)/.25));
-    return t<LGV_FX+1;
-  }
-  // out: the ring opens from Creek Harbour onto the city
-  const r=LGV_RMIN*Math.pow(F.R/LGV_RMIN,e),fade=clamp((t-LGV_FX)/.35,0,1);
-  lgvGround(m,r,.8*(1-fade),t<.5?1-t/.5:0,w<1?1:1-fade);
-  return t<LGV_FX+.4;
-}
-if(window.__lens)window.__lens.lgvFx=d=>lgvFxGo(d||1);   // tests: play the lens alone
+// the camera as asked, without the high-up tilt cap (setPose's): the twin follows this camera, so a cap would make it jump
+function lgvSet(P){const m=LIVE.map,fc=m.getFreeCameraOptions();fc.position=mapboxgl.MercatorCoordinate.fromLngLat(poseLL(P),Math.max(1.5,P.alt));fc.setPitchBearing(clamp(P.pit,0,85),P.brg);m.setFreeCameraOptions(fc)}
 // every frame (from gvStep): the camera's way up and down; while on, gdx.js runs Gravity as it does over the film
 function lgvStep(now){
   const W=LMD.tw;if(!W){if(GV.ph==='lin')GV.ph='on';return}
-  const k=clamp((now-W.t0)/W.dur,0,1),e=ease(k);
-  try{setPose(mixPose(W.a,W.b,e))}catch(x){}
-  if(GV.ph==='lin'){const t=clamp((k-.45)/.4,0,1);GV.M=t*t*(3-2*t);
+  if(GV.ph==='lin'&&!W.go){   // hold until the twin covers the map (X-ray builds on the first switch; up to 5 s)
+    const cv=XR.lg&&XR.P>=1;if(W.cov&&!cv&&now-W.h0<5){W.t0=now;return}
+    W.go=true;W.t0=now;LMD.xrq=false;if(!cv)xrLive(false);else XR.kf=0;lmStyle('gravity');
+  }
+  const k=clamp((now-W.t0)/W.dur,0,1);
+  if(GV.ph==='lin'){
+    const k1=ease(clamp(k/.38,0,1)),k2=ease(clamp((k-.2)/.8,0,1));
+    try{lgvSet(lgvOrbit(W,k1,k2))}catch(x){}gvFlat(1-k1);
+    const m=clamp((k-.4)/.38,0,1);GV.M=m*m*(3-2*m);
     if(k>=1){LMD.tw=null;GV.ph='on';GV.M=1;if(typeof v2Mood==='function')v2Mood();
       if(GV.pend){const d=GV.pend;GV.pend=null;GDX.sel=d;if(!(FL.tap&&FL.tap.x===d))flOpen({t:'gdx',x:d})}}}
-  else if(GV.ph==='lout'){const t=1-clamp(k/.4,0,1);GV.M=t*t*(3-2*t);if(k>=1){LMD.tw=null;lgvEnd()}}
+  else if(GV.ph==='lout'){   // back down the same way: the map gives way to the twin as the camera comes down, then it tilts back
+    const k2=ease(clamp(k/.75,0,1)),k1=ease(clamp((k-.5)/.5,0,1));
+    try{lgvSet(lgvOrbit(W,k1,k2))}catch(x){}gvFlat(Math.max(W.f0==null?(W.f0=XR.city?XR.city.scale.z:1):W.f0,k1));
+    const m=1-clamp(k/.4,0,1);GV.M=m*m*(3-2*m);if(k>=1){LMD.tw=null;lgvEnd()}}
 }
 function lgvEnd(){
   const nx=GV.next||'real',af=GV.after;LIVE.off=LMD.off!=null?LMD.off:LIVE.off;
   Object.assign(GV,{ph:'',want:false,lv:false,M:0,tw:null,pend:null,pendF:null,after:null});XF.C=null;
   if(GDX.cv){GDX.cv.hidden=true;GDX.el.hidden=true;GDX.cv.style.opacity=''}
   GDX.pts.length=0;GDX.hov=null;GDX.ptr.clear();GDX.gest=null;if(FL.tap&&(FL.tap.t==='gdx'||FL.tap.t==='gv'))flClose();
-  lmStyle(nx);gvUI();liveUI();dirty=true;if(af)af();
-  if(!reduce&&!LMD.noFx)lgvFxGo(-1);LMD.noFx=false;
+  lmStyle(nx);gvUI();liveUI();dirty=true;if(af)af();gvFlat(1);
+  // the twin draws back into home 4503 in Gravity's colours and the map comes out round it (at once when the live map is left)
+  if(XR.lg){if(LMD.noFx){XR.lw=false;XR.P=0}else{XR.gvHold=1;xrLive(false)}}
+  LMD.xrq=false;LMD.noFx=false;
 }
 // leaving the live map (the case study, the old 3D model): Real again, at once
 function lmReset(){

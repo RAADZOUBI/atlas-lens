@@ -273,28 +273,35 @@ function xrCam(C){
   c.setViewOffset(G.dw,G.dh,-G.ox,-G.oy,G.W,G.H);
   XR.U.uCam.value.set(C.x,C.y,C.z);XR.sky.position.set(C.x,C.y,C.z);
   // the film's seam warp near frame 240 moves the lens's tags: move the twin with them
-  const J=JOIN,p=C.p;let w=0;if(XF.C)w=0;else if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
+  const J=JOIN,p=C.p;let w=0;if(XF.C||C.live)w=0;else if(p>J.f-J.pre&&p<=J.f)w=ease((p-J.f+J.pre)/J.pre);else if(p>J.f&&p<J.f+J.post)w=1-ease((p-J.f)/J.post);
   const tf=w>0?`translate(${(J.dx*w/100*G.dw).toFixed(1)}px,${(J.dy*w/100*G.dh).toFixed(1)}px) scale(${(1+(J.s-1)*w).toFixed(4)})`:'';
   if(XR.cv.style.transform!==tf)XR.cv.style.transform=tf;
 }
 function xrFrame(ts){
   const now=window.__xrT!=null?window.__xrT:performance.now()/1000,dt=Math.min(.1,now-(XR.tl||now));XR.tl=now;   // __xrT: tests pin the clock
-  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(XR.want?dt*(XR.kf||XRK):-dt*XRK2),0,1);   // kf: Gravity covers the photo faster
+  const want=XR.lg?XR.lw:XR.want;   // over the live map (xrLive) its own switch, so none of X-ray's panels take it for X-ray
+  XR.P=window.__xrHold!=null?window.__xrHold:clamp(XR.P+(want?dt*(XR.kf||XRK):-dt*XRK2),0,1);   // kf: Gravity covers the photo faster
   // Gravity's colours: on while Gravity runs, and while the twin fades back to the photo after it; back to X-ray's as it comes down into X-ray or Bones
-  if(XR.gvHold&&XR.P<=0&&!XR.want){XR.gvHold=0;XR.gvK=0}
+  if(XR.gvHold&&XR.P<=0&&!want){XR.gvHold=0;XR.gvK=0}
   const gw=!!(GV&&GV.ph&&(GV.ph!=='out'||GV.next==='real'||(GV.ok||0)<.45))||!!XR.gvHold;
   XR.gvK=clamp((XR.gvK||0)+(gw?dt/.5:-dt/.8),0,1);XR.gvL=!!(GV&&GV.ph)||!!XR.gvHold;
   if(XR.gvPass){XR.gvPass.enabled=XR.gvK>0;XR.gvPass.uniforms.uK.value=ease(XR.gvK)}   // __xrHold: tests pin the switch
   xmFrame(now);
-  const P=XR.P,b=document.body.classList;
-  if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
-  if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();if(XR.ov){XR.ov=false;b.remove('xov')}return}
-  b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
+  const P=XR.P,b=document.body.classList,lg=XR.lg;
+  if(lg){   // over the live map, only as Gravity's way in and out (xrLive): none of X-ray's own screen
+    if(!LIVE.act){XR.lw=false;XR.P=0}   // the live map was left
+    if(XR.P<=0&&!XR.lw){XR.cv.hidden=true;XR.cv.style.visibility='';XR.lg=false;XR.gvHold=0;XR.gvK=0;gvFlat(1);return}
+  }else{
+    if(P>=1&&!XR.hinted){XR.hinted=1;xmHint(1)}
+    if(P<=0&&!XR.want){if(!XR.cv.hidden){XR.cv.hidden=true;b.remove('xr','xr2');xmChip()}bnOff();if(XR.ov){XR.ov=false;b.remove('xov')}return}
+    b.toggle('xr',XR.want||P>.3);b.toggle('xr2',P>=1);
+  }
   const U=XR.U;U.uReveal.value=xrR(clamp((P-.07)/.8,0,1));U.uSky.value=ease(clamp((P-.55)/.4,0,1));U.uTime.value=now%1000;
   const pt=(now%4.5)/4.5;U.uPulse.value=pt*3600;U.uPulseA.value=(1-pt)*(1-pt)*ease(clamp((P-.9)/.1,0,1))*(1-(XR.gvK||0));   // no home pulse in Gravity's colours
   XR.bloom.strength=.8*ease(clamp(P/.4,0,1));
   xsFrame();
-  const C=S.cam;if(!C)return;xrCam(C);
+  const C=lg?(LIVE.map?camLive(0):null):S.cam;if(!C)return;xrCam(C);   // over the live map: the map's own camera, this frame
+  if(lg){const gh=!!(GV&&GV.ph&&GV.M>=1),v=gh?'hidden':'';if(XR.cv.style.visibility!==v)XR.cv.style.visibility=v;if(!gh)XR.comp.render();return}   // Gravity's map covers it once up
   const m=bnStep(dt),ov=m>=1&&bnXL();
   const gh=!!(GV&&GV.ph&&GV.M>=1);if(gh!==!!XR.gh){XR.gh=gh;XR.cv.style.visibility=gh?'hidden':'';if(BN.cv)BN.cv.style.visibility=gh?'hidden':''}
   if(gh)return;   // Gravity's map (gdx.js) covers the whole picture: X-ray rests under it   // Bones (bones.js) fades over X-ray; with X-ray's layers on, they are drawn over Bones in ink
@@ -327,6 +334,24 @@ async function xrToggle(on){
   XR.want=on;if(on){XR.cv.hidden=false;XR.tl=performance.now()/1000;xrSize();XR.gvHold=0;if(!(GV&&GV.ph))XR.gvK=0}
   xrUI();if(shownL>=0)renderIntel(shownL,false);
   say(on?'X-ray on: the city as data. Press X to go back to the photo.':'X-ray off: back to the photo.');
+}
+// Gravity's way in and out on the live map, as it was on the film (Raed, 17–18 Dec 2026: "it was very beautiful ... before we change
+// the map"; chose "bring back the old effect itself"): X-ray's glowing twin spreads out from home 4503 over the map in Gravity's violet,
+// the sky closes over it, then the camera turns over; on the way back the twin draws back into home and the map comes out round it.
+// Drawn on X-ray's own canvas over the map with the map's camera; none of X-ray's panels or hints. on: true starts the cover,
+// false lets it fade (Gravity's colours held). still(): whether it is still wanted once built. Resolves false when it did not start.
+async function xrLive(on,still){
+  if(!on){if(XR.lg){XR.lw=false;XR.kf=0}return true}
+  if(!LIVE.map||XR.err)return false;
+  if(!XR.built){
+    if(XR.busy)return false;XR.busy=true;
+    try{await xrLoad();xrBuild()}catch(e){XR.err='X-ray needs a newer browser';(window.__lensErr=window.__lensErr||[]).push('xray '+String(e).slice(0,200))}
+    XR.busy=false;if(!XR.built)return false;
+  }
+  if(!LIVE.map||(still&&!still()))return false;   // no longer wanted (Gravity left, or it went on without the cover)
+  Object.assign(XR,{lg:true,lw:true,kf:1/1.1,gvK:1,gvHold:0,tl:performance.now()/1000});
+  if(XR.P<=0)XR.P=0;XR.cv.hidden=false;XR.cv.style.visibility='';XR.cv.style.transform='';XR.cv.style.opacity='';xrSize();gvFlat(1);
+  return true;
 }
 function xrUI(){
   const b=$('#xrB');if(!b)return;b.setAttribute('aria-pressed',XR.want&&!BN.want?'true':'false');bnUI();b.classList.toggle('busy',XR.busy);b.disabled=!!XR.err;

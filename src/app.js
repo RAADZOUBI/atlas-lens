@@ -680,7 +680,7 @@ function main(ts){
   if(S.hl&&!flying&&performance.now()-S.hl.t>4300){S.hl=null;dirty=true}
   lensFrame();
   if(!LIVE.act&&GV&&(GV.lv||LMD.m!=='real'))lmReset();   // off the live map: its moods end
-  if(XR.want||XR.P>0)xrFrame(ts);
+  if(XR.want||XR.P>0||XR.lg)xrFrame(ts);
   drawRadar(ts);twCTA();gdxFrame(ts);
   if(LK2)v2Nav(S.cam);   // the map tools' compass and states (shell.js)
 }
