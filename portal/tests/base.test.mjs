@@ -394,24 +394,6 @@ test('what is saved is still there after the server restarts', async () => {
   assert.equal((await again.get('/api/portal')).status, 200);
 });
 
-test('the server starts on a database whose tables were made for it, still empty', async () => {
-  // A host may copy the tables (not their rows) into a new database before the server first runs.
-  await dbc.end();
-  await stopServer();
-  const admin = new pg.Client({ connectionString: ADMIN });
-  await admin.connect();
-  await admin.query(`drop database if exists ${DB_NAME} with (force)`);
-  await admin.query(`create database ${DB_NAME}`);
-  await admin.end();
-  dbc = new pg.Client({ connectionString: DB_URL });
-  await dbc.connect();
-  await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', '001_base.sql'), 'utf8'));
-  await startServer();
-  assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 8);
-  assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, 1);
-  assert.equal((await browser().get('/api/setup')).json.open, true);
-});
-
 test('guessing a password is slowed down', async () => {
   const b = browser();
   let last;
@@ -431,4 +413,23 @@ test('a request that cannot be read is refused, not crashed on', async () => {
   assert.equal(res.status, 400);
   assert.equal((await fetch(BASE + '/api/no-such-address')).status, 401); // signed out: nothing is told about what exists
   assert.equal((await fetch(BASE + '/healthz')).status, 200);
+});
+
+// Last on purpose: it starts again from a new, empty database.
+test('the server starts on a database whose tables were made for it, still empty', async () => {
+  // A host may copy the tables (not their rows) into a new database before the server first runs.
+  await dbc.end();
+  await stopServer();
+  const admin = new pg.Client({ connectionString: ADMIN });
+  await admin.connect();
+  await admin.query(`drop database if exists ${DB_NAME} with (force)`);
+  await admin.query(`create database ${DB_NAME}`);
+  await admin.end();
+  dbc = new pg.Client({ connectionString: DB_URL });
+  await dbc.connect();
+  await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', '001_base.sql'), 'utf8'));
+  await startServer();
+  assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 8);
+  assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, 1);
+  assert.equal((await browser().get('/api/setup')).json.open, true);
 });
