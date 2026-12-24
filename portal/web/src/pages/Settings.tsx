@@ -7,13 +7,13 @@ import { Diamond } from '../shell/icons';
 import { Moods } from '../shell/Moods';
 import { PersonMenu } from '../shell/PersonMenu';
 
-// Settings for the base: your own password; and for the CEO the logins, the demo and what is
+// Settings for the base: your own PIN; and for the CEO the logins, the demo and what is
 // running. Brand kit, rules and the rest of the agency's choices come with the Studio (section 20).
 
-type Person = { id: string; name: string; role: 'ceo' | 'agent'; title: string | null; has_password?: boolean; password_set_at?: string | null };
+type Person = { id: string; name: string; role: 'ceo' | 'agent'; title: string | null; pin_changed_at?: string | null };
 type Status = {
   database: { ok: boolean; version: string; answered_in_ms: number; migrations: { name: string; applied_at: string }[] };
-  counts: { people: number; logins_set: number; buyers: number; listings: number; deals: number; pieces: number; events: number };
+  counts: { people: number; pins_changed: number; buyers: number; listings: number; deals: number; pieces: number; events: number };
   demo: { demo_day: string; seeded_at: string; resets: number; seed_version: number } | null;
   engine: {
     ok: boolean;
@@ -24,18 +24,22 @@ type Status = {
     problem: string | null;
     files: { file: string; ok: boolean; problem: string | null }[];
   };
-  secrets: { mapbox_token: boolean; setup_key: boolean; session_secret_from_host: boolean };
+  secrets: { mapbox_token: boolean; session_secret_from_host: boolean };
   version: string;
   node: string;
 };
+
+// A PIN is typed on the number pad of a phone, and a browser is not asked to remember it.
+const PIN_INPUT = { type: 'password', inputMode: 'numeric', autoComplete: 'off', maxLength: 4 } as const;
+const digits = (v: string) => v.replace(/\D/g, '').slice(0, 4);
 
 function message(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Something went wrong.';
 }
 
-function OwnPassword() {
+function OwnPin() {
   const [current, setCurrent] = useState('');
-  const [password, setPassword] = useState('');
+  const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -44,10 +48,10 @@ function OwnPassword() {
     setBusy(true);
     setNote(null);
     try {
-      await api('/me/password', { body: { current, password } });
+      await api('/me/pin', { body: { current, pin } });
       setCurrent('');
-      setPassword('');
-      setNote({ ok: true, text: 'Your password is changed. Other devices are signed out.' });
+      setPin('');
+      setNote({ ok: true, text: 'Your PIN is changed. Other devices are signed out.' });
     } catch (err) {
       setNote({ ok: false, text: message(err) });
     } finally {
@@ -56,16 +60,16 @@ function OwnPassword() {
   }
 
   return (
-    <form className="set-card" onSubmit={submit} noValidate aria-label="Your password">
-      <h2>Your password</h2>
+    <form className="set-card" onSubmit={submit} noValidate aria-label="Your PIN">
+      <h2>Your PIN</h2>
       <div className="set-inline">
         <label className="fld">
-          Current password
-          <input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+          Current PIN
+          <input {...PIN_INPUT} value={current} onChange={(e) => setCurrent(digits(e.target.value))} />
         </label>
         <label className="fld">
-          New password (at least 8 characters)
-          <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          New PIN (four digits)
+          <input {...PIN_INPUT} value={pin} onChange={(e) => setPin(digits(e.target.value))} />
         </label>
       </div>
       {note && (
@@ -74,8 +78,8 @@ function OwnPassword() {
         </div>
       )}
       <div>
-        <button className="go small" type="submit" disabled={busy || !current || password.length < 8}>
-          {busy ? 'Saving…' : 'Change my password'}
+        <button className="go small" type="submit" disabled={busy || current.length !== 4 || pin.length !== 4}>
+          {busy ? 'Saving…' : 'Change my PIN'}
         </button>
       </div>
     </form>
@@ -86,7 +90,7 @@ function Logins({ meId }: { meId: string }) {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [password, setPassword] = useState('');
+  const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -104,10 +108,10 @@ function Logins({ meId }: { meId: string }) {
     setBusy(true);
     setNote(null);
     try {
-      await api(`/people/${encodeURIComponent(p.id)}/password`, { body: { password } });
-      setNote({ ok: true, text: `${p.name}’s password is set. ${p.id === meId ? 'Your other devices are' : `${p.name} is`} signed out everywhere.` });
+      await api(`/people/${encodeURIComponent(p.id)}/pin`, { body: { pin } });
+      setNote({ ok: true, text: `${p.name}’s PIN is set. ${p.id === meId ? 'Your other devices are' : `${p.name} is`} signed out everywhere.` });
       setEditing(null);
-      setPassword('');
+      setPin('');
       load();
     } catch (err) {
       setNote({ ok: false, text: message(err) });
@@ -132,7 +136,7 @@ function Logins({ meId }: { meId: string }) {
   return (
     <section className="set-card" aria-label="Logins">
       <h2>Logins</h2>
-      <p>One login for each person. Only you set or change a password here; nobody can read one back.</p>
+      <p>One PIN for each person. Only you can change someone else’s, and nobody can read one back. The starting PIN is public: change it before anything real goes in.</p>
       {problem && (
         <div className="msg bad" role="alert">
           {problem}{' '}
@@ -147,23 +151,23 @@ function Logins({ meId }: { meId: string }) {
           <div className="who">
             <b>{p.name}</b>
             <span>
-              {p.title ?? p.role} · signs in as “{p.id}”
+              {p.title ?? p.role}
             </span>
           </div>
-          <div className="state">{p.has_password ? `Password set ${day(p.password_set_at)}` : 'No password yet: can’t sign in'}</div>
+          <div className="state">{p.pin_changed_at ? `PIN changed ${day(p.pin_changed_at)}` : 'Starting PIN'}</div>
           <div className="acts">
             <button
               className="go quiet small"
               type="button"
               onClick={() => {
                 setEditing(editing === p.id ? null : p.id);
-                setPassword('');
+                setPin('');
                 setNote(null);
               }}
             >
-              {p.has_password ? 'New password' : 'Set a password'}
+              New PIN
             </button>
-            {p.has_password && p.id !== meId && (
+            {p.id !== meId && (
               <button className="go quiet small" type="button" disabled={busy} onClick={() => void signOut(p)}>
                 Sign out everywhere
               </button>
@@ -178,10 +182,10 @@ function Logins({ meId }: { meId: string }) {
               }}
             >
               <label className="fld">
-                <span className="vh">New password for {p.name}</span>
-                <input type="password" autoComplete="new-password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+                <span className="vh">New PIN for {p.name}</span>
+                <input {...PIN_INPUT} placeholder="Four digits" value={pin} onChange={(e) => setPin(digits(e.target.value))} autoFocus />
               </label>
-              <button className="go small" type="submit" disabled={busy || password.length < 8}>
+              <button className="go small" type="submit" disabled={busy || pin.length !== 4}>
                 {busy ? 'Saving…' : 'Save'}
               </button>
             </form>
@@ -302,7 +306,11 @@ function Running({ tick }: { tick: number }) {
               events
             </dd>
             <dt>Logins</dt>
-            <dd>{yes(s.counts.logins_set === s.counts.people, `All ${s.counts.people} have a password`, `${s.counts.logins_set} of ${s.counts.people} have a password`)}</dd>
+            <dd>{yes(
+                s.counts.pins_changed === s.counts.people,
+                `All ${s.counts.people} have a PIN of their own`,
+                `${s.counts.people - s.counts.pins_changed} of ${s.counts.people} still use the starting PIN`,
+              )}</dd>
             <dt>The engine</dt>
             <dd>
               {yes(
@@ -356,7 +364,7 @@ export function Settings() {
           <PersonMenu />
         </header>
         <h1>Settings</h1>
-        <OwnPassword />
+        <OwnPin />
         {ceo && <Logins meId={portal.me.id} />}
         {ceo && (
           <Demo

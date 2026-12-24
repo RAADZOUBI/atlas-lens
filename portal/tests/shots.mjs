@@ -3,8 +3,7 @@
 //
 //   NODE_PATH=<where playwright is> node tests/shots.mjs http://127.0.0.1:5055 tests/shots
 //
-// It signs in with the local test passwords below, so it is only for a local server whose logins
-// were set with them (SHOTS_SETUP_KEY lets it run the first set-up itself).
+// It signs in with the starting PIN, so it is only for a fresh local server.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,8 +15,7 @@ const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5055';
 const OUT = path.resolve(process.argv[3] || 'tests/shots');
 if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(BASE)) throw new Error('shots.mjs only runs against a local server');
-const KEY = process.env.SHOTS_SETUP_KEY || '';
-const PW = { raed: 'local-raed-0001', sara: 'local-sara-0002', omar: 'local-omar-0003', dev: 'local-dev-00004', lina: 'local-lina-0005', james: 'local-james-006', noor: 'local-noor-0007' };
+const PIN = JSON.parse(fs.readFileSync(new URL('../server/seed/story.json', import.meta.url), 'utf8')).start_pin;
 
 const SIZES = {
   desk: { width: 1440, height: 900 },
@@ -63,50 +61,20 @@ const shot = async (page, name) => {
 
 async function signIn(page, id) {
   await page.goto(BASE + '/login');
-  await page.fill('input[name=username]', id);
-  await page.fill('input[name=password]', PW[id]);
-  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.click('button[type=submit]')]);
+  await page.click(`.who-btn:has-text("${NAMES[id]}")`);
+  // the fourth digit signs in by itself
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.locator('input[name=pin]').pressSequentially(PIN)]);
 }
+const NAMES = { raed: 'Raed', sara: 'Sara M.' };
 
-// 1. Before the set-up: the sign-in says so, and the set-up page.
-const status = await (await fetch(BASE + '/api/setup')).json();
-if (status.open) {
-  await open('desk', async (page) => {
-    await page.goto(BASE + '/login');
-    await page.waitForSelector('.msg.note');
-    await shot(page, '01-signin-before-setup-desk');
-    await page.goto(BASE + '/setup');
-    await page.waitForSelector('.rows');
-    await shot(page, '02-setup-desk');
-  }, 'setup');
-  await open('phone', async (page) => {
-    await page.goto(BASE + '/setup');
-    await page.waitForSelector('.rows');
-    await page.screenshot({ path: path.join(OUT, '02-setup-phone.png'), fullPage: true });
-  }, 'setup');
-  if (!KEY) throw new Error('the set-up is still open: give SHOTS_SETUP_KEY to run it');
-  await open('desk', async (page) => {
-    await page.goto(BASE + '/setup');
-    await page.waitForSelector('.rows');
-    await page.fill('.gate-card > form > label.fld input, .gate-card label.fld input', KEY);
-    const inputs = page.locator('.row input');
-    const ids = status.people.map((p) => p.id);
-    for (let i = 0; i < ids.length; i++) await inputs.nth(i).fill(PW[ids[i]]);
-    await Promise.all([page.waitForURL(/\/login\?ready=1/), page.click('button[type=submit]')]);
-    await shot(page, '03-signin-after-setup-desk');
-  }, 'setup');
-}
-
-// 2. The sign-in, and a wrong password.
+// 1. The sign-in, and a wrong PIN.
 for (const size of ['desk', 'phone'])
   await open(size, async (page) => {
     await page.goto(BASE + '/login');
-    await page.waitForSelector('.gate-card');
+    await page.waitForSelector('.who-btn');
     await shot(page, `04-signin-${size}`);
     if (size === 'desk') {
-      await page.fill('input[name=username]', 'raed');
-      await page.fill('input[name=password]', 'not-the-password');
-      await page.click('button[type=submit]');
+      await page.locator('input[name=pin]').pressSequentially('9999');
       await page.waitForSelector('.msg.bad');
       await shot(page, '05-signin-wrong-desk');
     }
@@ -186,7 +154,7 @@ for (const size of ['desk', 'phone'])
     await page.goto(BASE + '/settings');
     await page.waitForSelector('.set-card');
     const cards = await page.locator('.set-card h2').allTextContents();
-    if (cards.join(',') !== 'Your password') problems.push(`an agent's settings show ${cards.join(',')}`);
+    if (cards.join(',') !== 'Your PIN') problems.push(`an agent's settings show ${cards.join(',')}`);
     if (size === 'desk') await shot(page, '51-agent-settings-desk');
     // signing out really ends it
     await page.click('.pm-btn');

@@ -3,8 +3,9 @@ import type { NextFunction, Request, Response } from 'express';
 import { config } from './config';
 import { db } from './db';
 
-// One login for the whole portal. Passwords are stored only as scrypt hashes; nobody, this code
-// included, can read one back. A session is a signed cookie the browser cannot read or change.
+// One login for the whole portal: a name and a four-digit PIN. PINs are stored only as scrypt hashes;
+// nobody, this code included, can read one back. Four digits suit a demo with sample data only: real
+// buyers need a stronger login first. A session is a signed cookie the browser cannot read or change.
 
 export type Role = 'ceo' | 'agent';
 export type User = { id: string; name: string; role: Role; title: string | null; photo: string | null };
@@ -23,36 +24,32 @@ const R = 8;
 const P = 1;
 const KEYLEN = 64;
 
-function scrypt(password: string, salt: Buffer): Promise<Buffer> {
+function scrypt(pin: string, salt: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    crypto.scrypt(password.normalize('NFKC'), salt, KEYLEN, { N, r: R, p: P, maxmem: 96 * 1024 * 1024 }, (err, key) =>
+    crypto.scrypt(pin.normalize('NFKC'), salt, KEYLEN, { N, r: R, p: P, maxmem: 96 * 1024 * 1024 }, (err, key) =>
       err ? reject(err) : resolve(key),
     );
   });
 }
 
-export async function hashPassword(password: string): Promise<string> {
+export async function hashPin(pin: string): Promise<string> {
   const salt = crypto.randomBytes(16);
-  const key = await scrypt(password, salt);
+  const key = await scrypt(pin, salt);
   return ['scrypt', N, R, P, salt.toString('base64'), key.toString('base64')].join('$');
 }
 
-export async function verifyPassword(password: string, stored: string | null): Promise<boolean> {
+export async function verifyPin(pin: string, stored: string | null): Promise<boolean> {
   // With no stored hash the same work is still done, so the answer takes as long either way.
   const parts = (stored || '').split('$');
   const valid = parts.length === 6 && parts[0] === 'scrypt' && Number(parts[1]) === N;
   const salt = valid ? Buffer.from(parts[4], 'base64') : Buffer.alloc(16);
   const want = valid ? Buffer.from(parts[5], 'base64') : Buffer.alloc(KEYLEN);
-  const got = await scrypt(password, salt);
+  const got = await scrypt(pin, salt);
   return crypto.timingSafeEqual(got, want) && valid;
 }
 
-export const MIN_PASSWORD = 8;
-export function passwordProblem(p: unknown): string | null {
-  if (typeof p !== 'string') return 'A password is needed.';
-  if (p.length < MIN_PASSWORD) return `A password needs at least ${MIN_PASSWORD} characters.`;
-  if (p.length > 200) return 'That password is too long.';
-  return null;
+export function pinProblem(p: unknown): string | null {
+  return typeof p === 'string' && /^[0-9]{4}$/.test(p) ? null : 'A PIN is four digits.';
 }
 
 // --- the session secret -------------------------------------------------------------------------
@@ -221,10 +218,4 @@ export function countFailure(key: string, limit: number): void {
 
 export function clearFailures(key: string): void {
   hits.delete(key);
-}
-
-export function safeEqual(a: string, b: string): boolean {
-  const x = crypto.createHash('sha256').update(a).digest();
-  const y = crypto.createHash('sha256').update(b).digest();
-  return crypto.timingSafeEqual(x, y);
 }

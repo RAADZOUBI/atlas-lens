@@ -1,7 +1,8 @@
 {
-  "note": "DEMO. What the approved boards add to data/desk/demo-agency.json: the demo day, the CEO, each buyer's A.file share, the eight listings and the placeholder brand kit. Nothing here is a score: ratings, fair prices, yields and handover dates are read from the engine's files by the building key.",
+  "note": "DEMO. What the approved boards add to data/desk/demo-agency.json: the demo day, the CEO, each buyer's A.file share, the eight listings, the placeholder brand kit and the demo logins' starting PIN (Raed, 24 Dec 2026; public, for sample data only). Nothing here is a score: ratings, fair prices, yields and handover dates are read from the engine's files by the building key.",
   "seed_version": 1,
   "demo_day": "2026-12-19T11:43:00+04:00",
+  "start_pin": "0000",
   "sources": {
     "people_buyers_deals": "data/desk/demo-agency.json (12 Dec 2026); day 0 is the demo day",
     "buyers_afile": "Desk board 'HQ › Buyers · desktop' (approved 20 Dec 2026)",

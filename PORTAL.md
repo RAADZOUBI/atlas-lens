@@ -18,7 +18,7 @@ Raed's rules (they stay):
 - The portal reads only the engine's published files (`data/engine/`, dates from `engine-manifest.json`).
   It never calculates a score. What the engine does not publish shows as a dash.
 - Demo data is always labelled DEMO / "Sample data" on screen.
-- Tokens and passwords never appear in a chat, a page, a log, a repo or a shared folder.
+- Tokens never appear in a chat, a page, a log, a repo or a shared folder.
 - The Lens's files (`src/`, `index.html`, `build.py`) belong to the Lens chat. **The portal never edits them.**
 
 ## The build order (the brief, section 1)
@@ -39,7 +39,7 @@ Raed's rules (they stay):
 | Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
 | The approved styles | `portal/web/src/styles/ds/` (Lens design system), `styles/studio/` (the Studio's `card.css`, `states.css`), `styles/desk.css` (the Desk frame's rules), all copied unchanged from the design canvases |
-| Tests | `portal/tests/base.test.mjs` (16 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
+| Tests | `portal/tests/base.test.mjs` (17 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -52,7 +52,11 @@ Raed's rules (they stay):
   slim bar. Both need a signed-in person.
 - **One menu**: the "Atlas moods" switch of the approved boards (Lens · Desk · Studio), in the Desk's top bar,
   the Studio's top bar and the bar over the Lens.
-- **One login**: a person signs in with a name and a password. Passwords are kept only as scrypt hashes.
+- **One login**: a person picks their name and types a four-digit PIN (Raed, 24 Dec 2026; it replaced passwords and
+  the set-up page). Every demo login starts with the starting PIN in `server/seed/story.json`, which is public:
+  the test portal is open to anyone who has the address, and that is fine only while it holds sample data.
+  **Before real buyers: a stronger login, and no starting PIN.** PINs are kept only as scrypt hashes; the CEO
+  changes anyone's in Settings. Six wrong tries lock a name for five minutes.
   The session is a signed cookie the page cannot read. The CEO sees everything; an agent sees their own
   buyers and deals; listings and the market are for everyone; the Desk is the CEO's in the demo.
   Someone else's buyer answers exactly like a buyer who does not exist. The demo agency's own file
@@ -80,11 +84,7 @@ Raed's rules (they stay):
 |---|---|---|
 | `DATABASE_URL` | The PostgreSQL address | Replit, by itself |
 | `MAPBOX_TOKEN` | The Lens's public map token (`pk.…`) | Raed |
-| `SETUP_KEY` | Any phrase; typed once on `/setup` to set the passwords | Raed |
 | `SESSION_SECRET` | Optional. Without it the server makes one and keeps it in the database | — |
-
-The first set-up: `/setup` asks for the set-up key and the passwords (the CEO's is needed, an agent's can wait).
-It closes for good once the CEO has a password. After that, passwords are changed in Settings.
 
 ## Run, check, test
 
@@ -93,13 +93,13 @@ cd portal
 npm ci
 npm run typecheck
 npm run build                    # dist/web (the screens) and dist/server (the server)
-DATABASE_URL=postgres://… SETUP_KEY=… MAPBOX_TOKEN=… PORT=5000 npm start
+DATABASE_URL=postgres://… MAPBOX_TOKEN=… PORT=5000 npm start
 npm test                         # needs a local PostgreSQL the tests may create "atlas_test" in
                                  # (TEST_ADMIN_DATABASE_URL, default postgres://postgres@127.0.0.1:5433/postgres)
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (24 Dec 2026): 16 of 16 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
+Last run (24 Dec 2026): 17 of 17 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
 (390) with no page errors and nothing wider than the screen. The Lens ran inside the frame and read its files
 from the site.
 

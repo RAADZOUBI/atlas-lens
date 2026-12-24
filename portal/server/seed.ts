@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import type pg from 'pg';
+import { hashPin } from './auth';
 import { config } from './config';
 import { engineKeys } from './engine';
 
@@ -53,6 +54,7 @@ type DemoFile = {
 type Story = {
   seed_version: number;
   demo_day: string;
+  start_pin: string;
   agency: { id: string; name: string; mark: string; city: string; currency: string };
   ceo: { id: string; name: string; title: string };
   buyers: Record<string, { afile_pct: number; is_client: boolean }>;
@@ -102,7 +104,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   };
 
   if (opts.reset) {
-    // Children first. Logins (person) are kept, with their passwords.
+    // Children first. Logins (person) are kept, with their PINs.
     await c.query(
       'truncate table event, approval, piece_version, piece, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity',
     );
@@ -239,4 +241,13 @@ export async function seedIfEmpty(c: pg.PoolClient): Promise<boolean> {
   if (has.rowCount) return false;
   await seedDemo(c, { reset: false });
   return true;
+}
+
+// Every demo login without a PIN gets the starting one. A PIN that was changed is never touched, and a
+// real person (not demo) never gets it.
+export async function giveStartPin(c: pg.PoolClient): Promise<void> {
+  const r = await c.query('select id from person where demo and password_hash is null');
+  if (!r.rowCount) return;
+  const pin = readStory().start_pin;
+  for (const p of r.rows) await c.query('update person set password_hash = $2 where id = $1', [p.id, await hashPin(pin)]);
 }

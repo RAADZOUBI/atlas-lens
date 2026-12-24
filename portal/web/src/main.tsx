@@ -6,7 +6,6 @@ import { Desk } from './pages/Desk';
 import { Lens } from './pages/Lens';
 import { Login } from './pages/Login';
 import { Settings } from './pages/Settings';
-import { Setup } from './pages/Setup';
 import { Studio } from './pages/Studio';
 import './styles/base.css';
 import './styles/ds/tokens.css';
@@ -36,7 +35,6 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/setup" element={<Setup />} />
         <Route element={<Inside />}>
           <Route path="/" element={<Home />} />
           <Route path="/lens" element={<Lens />} />

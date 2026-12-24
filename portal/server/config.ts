@@ -25,7 +25,6 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL || '',
   // Secrets. None of them is ever written to a page, a log or the repo.
   sessionSecretEnv: process.env.SESSION_SECRET || '',
-  setupKey: process.env.SETUP_KEY || '',
   mapboxToken: (process.env.MAPBOX_TOKEN || '').trim(),
   // What is running: the commit, when the host tells us.
   commit: (process.env.ATLAS_COMMIT || builtCommit()).slice(0, 7),

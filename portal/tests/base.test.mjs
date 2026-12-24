@@ -20,12 +20,14 @@ const DB_NAME = 'atlas_test';
 const DB_URL = ADMIN.replace(/\/[^/]*$/, '/' + DB_NAME);
 const PORT = 5600 + Math.floor(Math.random() * 300);
 const BASE = `http://127.0.0.1:${PORT}`;
-const SETUP_KEY = 'test-only-setup-key';
 const TOKEN = 'pk.test-only-map-token';
-// Test-only passwords, made up here and used nowhere else.
-const PW = { raed: 'test-raed-0001', sara: 'test-sara-0002', omar: 'test-omar-0003' };
+// Every demo login starts with the starting PIN; a test that changes one changes it here too.
+const START = JSON.parse(fs.readFileSync(path.join(here, '..', 'server', 'seed', 'story.json'), 'utf8')).start_pin;
+const PIN = { raed: START, sara: START, omar: START };
 
 assert.ok(/127\.0\.0\.1|localhost/.test(ADMIN), 'the tests only run against a local database');
+
+const MIGRATIONS = fs.readdirSync(path.join(here, '..', 'server', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
 
 let server;
 let log = '';
@@ -34,7 +36,7 @@ let dbc;
 async function startServer() {
   log = '';
   server = spawn(process.execPath, [path.join(here, '..', 'dist', 'server', 'index.js')], {
-    env: { ...process.env, PORT: String(PORT), DATABASE_URL: DB_URL, SETUP_KEY, MAPBOX_TOKEN: TOKEN, NODE_ENV: 'test' },
+    env: { ...process.env, PORT: String(PORT), DATABASE_URL: DB_URL, MAPBOX_TOKEN: TOKEN, NODE_ENV: 'test' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   server.stdout.on('data', (d) => (log += d));
@@ -83,7 +85,7 @@ function browser() {
     post: (url, body = {}, extra) => call('POST', url, body, extra),
     cookie: () => cookie,
     setCookie: (c) => (cookie = c),
-    login: async (id, password) => call('POST', '/api/auth/login', { id, password }),
+    login: async (id, pin) => call('POST', '/api/auth/login', { id, pin }),
   };
 }
 
@@ -115,8 +117,6 @@ test('the database starts with the demo agency in place, on the demo day', async
   const layla = (await dbc.query(`select d.next_due::text, d.listing_id, l.name, l.asking_aed::int from deal d join listing l on l.id = d.listing_id where d.buyer_id = 'layla'`)).rows[0];
   assert.deepEqual(layla, { next_due: '2026-12-19', listing_id: 'l08', name: 'The Cove II Building 10', asking_aed: 2950000 });
   assert.equal((await dbc.query(`select count(*)::int n from deal where stage <> 'closed'`)).rows[0].n, 19);
-  // No password exists before the owner sets them.
-  assert.equal((await dbc.query(`select count(*)::int n from person where password_hash is not null`)).rows[0].n, 0);
 });
 
 test('signed out: nothing but the sign-in is given out', async () => {
@@ -135,57 +135,42 @@ test('signed out: nothing but the sign-in is given out', async () => {
   const page = await b.get('/desk');
   assert.equal(page.status, 200);
   assert.match(page.text, /<div id="root">/);
-  assert.ok(!page.text.includes(TOKEN) && !page.text.includes(SETUP_KEY));
+  assert.ok(!page.text.includes(TOKEN));
+  assert.match(page.headers.get('x-robots-tag') || '', /noindex/); // not for search engines
   assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'self'/);
   assert.equal(page.headers.get('x-frame-options'), 'SAMEORIGIN');
   assert.equal((await b.get('/p/some-buyers-page')).status, 404);
 });
 
-test('the first set-up needs the key, sets the passwords once, then closes', async () => {
-  const b = browser();
-  const open = await b.get('/api/setup');
-  assert.equal(open.json.open, true);
-  assert.equal(open.json.key_set, true);
-  assert.equal(open.json.people.length, 7);
-  assert.ok(!JSON.stringify(open.json).includes('password_hash'));
-
-  assert.equal((await b.post('/api/setup', { key: SETUP_KEY, passwords: PW }, { 'x-atlas': null })).status, 403); // not from the portal
-  assert.equal((await b.post('/api/setup', { key: 'a guess', passwords: PW })).status, 403);
-  const short = await b.post('/api/setup', { key: SETUP_KEY, passwords: { raed: 'short' } });
-  assert.equal(short.status, 400);
-  const noCeo = await b.post('/api/setup', { key: SETUP_KEY, passwords: { sara: PW.sara } });
-  assert.equal(noCeo.status, 400);
-  assert.equal((await dbc.query(`select count(*)::int n from person where password_hash is not null`)).rows[0].n, 0);
-
-  const ok = await b.post('/api/setup', { key: SETUP_KEY, passwords: PW });
-  assert.equal(ok.status, 200);
-  assert.deepEqual(ok.json.set.sort(), ['omar', 'raed', 'sara']);
-  const hashes = (await dbc.query(`select id, password_hash from person where password_hash is not null order by id`)).rows;
-  assert.equal(hashes.length, 3);
-  for (const h of hashes) {
-    assert.match(h.password_hash, /^scrypt\$/);
-    assert.ok(!h.password_hash.includes(PW[h.id])); // stored scrambled, never as typed
-  }
-  assert.equal((await b.get('/api/setup')).json.open, false);
-  assert.equal((await b.post('/api/setup', { key: SETUP_KEY, passwords: { raed: 'another-password' } })).status, 403);
+test('every login starts with the starting PIN, kept only scrambled', async () => {
+  const r = (await browser().get('/api/signin')).json; // what the sign-in page shows: names, nothing more
+  assert.deepEqual(r.people.map((p) => p.id), ['raed', 'omar', 'sara', 'dev', 'lina', 'james', 'noor']);
+  assert.deepEqual(Object.keys(r.people[0]).sort(), ['id', 'name', 'role', 'title']);
+  assert.match(START, /^[0-9]{4}$/);
+  const rows = (await dbc.query('select password_hash, password_set_at from person')).rows;
+  assert.equal(rows.length, 7);
+  assert.ok(rows.every((x) => x.password_hash.startsWith('scrypt$') && x.password_set_at === null));
+  assert.equal(new Set(rows.map((x) => x.password_hash)).size, 7); // the same PIN never looks the same
+  for (const p of r.people) assert.equal((await browser().login(p.id, START)).status, 200, p.id);
+  assert.equal((await browser().get('/api/setup')).status, 401); // the old set-up address is gone
+  await dbc.query(`delete from event where kind = 'signed_in'`);
 });
 
-test('signing in: only the right name and password, and a session the page cannot read', async () => {
+test('signing in: only the right name and PIN, and a session the page cannot read', async () => {
   const b = browser();
-  const wrong = await b.login('raed', 'not-the-password');
+  const wrong = await b.login('raed', '9999');
   assert.equal(wrong.status, 401);
-  const nobody = await b.login('nobody', 'not-the-password');
+  const nobody = await b.login('nobody', '9999');
   assert.equal(nobody.status, 401);
   assert.equal(nobody.json.message, wrong.json.message); // the same answer, so a name can't be probed
-  assert.equal((await b.login('dev', '')).status, 401); // an agent with no password yet
-  assert.equal((await b.login('dev', 'anything-at-all')).status, 401);
+  assert.equal((await b.login('dev', '')).status, 401);
+  assert.equal((await b.login('dev', START + '0')).status, 401);
 
-  const ok = await b.login('  Raed ', PW.raed);
+  const ok = await b.login('  Raed ', PIN.raed);
   assert.equal(ok.status, 200);
   assert.equal(ok.json.me.role, 'ceo');
   assert.match(ok.setCookie, /HttpOnly/);
   assert.match(ok.setCookie, /SameSite=Lax/);
-  assert.ok(!ok.setCookie.includes(PW.raed));
   assert.equal((await dbc.query(`select count(*)::int n from event where kind = 'signed_in' and actor_id = 'raed'`)).rows[0].n, 1);
 
   // A cookie that was changed by hand is worth nothing.
@@ -202,7 +187,7 @@ test('signing in: only the right name and password, and a session the page canno
 
 test('the CEO sees the whole agency', async () => {
   const b = browser();
-  await b.login('raed', PW.raed);
+  await b.login('raed', PIN.raed);
   const p = (await b.get('/api/portal')).json;
   assert.equal(p.me.desk, true);
   assert.deepEqual(
@@ -219,20 +204,20 @@ test('the CEO sees the whole agency', async () => {
   assert.equal((await b.get('/api/buyers/khalid')).json.buyer.name, 'Khalid A.');
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
-  assert.equal(people.filter((x) => x.has_password).length, 3);
+  assert.ok(people.every((x) => x.pin_changed_at === null)); // all still on the starting PIN
   assert.ok(!JSON.stringify(people).includes('scrypt'));
 
   const s = (await b.get('/api/status')).json;
   assert.equal(s.database.ok, true);
   assert.equal(s.engine.ok, true);
   assert.equal(s.engine.files.length, 13);
-  assert.deepEqual(s.secrets, { mapbox_token: true, setup_key: true, session_secret_from_host: false });
-  assert.ok(!JSON.stringify(s).includes(TOKEN) && !JSON.stringify(s).includes(SETUP_KEY)); // never a value
+  assert.deepEqual(s.secrets, { mapbox_token: true, session_secret_from_host: false });
+  assert.ok(!JSON.stringify(s).includes(TOKEN)); // never a value
 });
 
 test('an agent sees only their own buyers and deals; the server checks, not the screen', async () => {
   const b = browser();
-  await b.login('sara', PW.sara);
+  await b.login('sara', PIN.sara);
   const p = (await b.get('/api/portal')).json;
   assert.equal(p.me.role, 'agent');
   assert.equal(p.me.desk, false);
@@ -249,18 +234,18 @@ test('an agent sees only their own buyers and deals; the server checks, not the 
   assert.equal((await b.get('/api/listings')).json.listings.length, 8); // listings are for everyone
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
-  assert.ok(people.every((x) => !('has_password' in x)));
+  assert.ok(people.every((x) => !('pin_changed_at' in x)));
   // What is the CEO's stays the CEO's.
   assert.equal((await b.get('/api/status')).status, 403);
   assert.equal((await b.post('/api/demo/reset', { confirm: 'reset' })).status, 403);
-  assert.equal((await b.post('/api/people/omar/password', { password: 'another-password' })).status, 403);
+  assert.equal((await b.post('/api/people/omar/pin', { pin: '1234' })).status, 403);
   assert.equal((await b.post('/api/people/raed/signout')).status, 403);
   assert.equal((await dbc.query(`select count(*)::int n from event where kind = 'demo_reset'`)).rows[0].n, 0);
 });
 
 test('the Lens and the engine’s files come from the server, only when signed in', async () => {
   const b = browser();
-  await b.login('omar', PW.omar);
+  await b.login('omar', PIN.omar);
   const lens = await b.get('/lens-app/', { accept: 'text/html' });
   assert.equal(lens.status, 200);
   assert.match(lens.headers.get('content-type'), /text\/html/);
@@ -289,7 +274,7 @@ test('the Lens and the engine’s files come from the server, only when signed i
 
 test('the agency’s own file is the CEO’s: an agent cannot read other buyers there', async () => {
   const agent = browser();
-  await agent.login('omar', PW.omar);
+  await agent.login('omar', PIN.omar);
   for (const u of [
     '/data/desk/demo-agency.json',
     '/lens-app/data/desk/demo-agency.json',
@@ -310,51 +295,51 @@ test('the agency’s own file is the CEO’s: an agent cannot read other buyers 
   assert.equal((await agent.get('/lens-app/?desk=hq&lens=home')).headers.get('location'), '/lens-app/?lens=home');
   assert.equal((await agent.get('/lens-app/?lens=home')).status, 200);
   const ceo = browser();
-  await ceo.login('raed', PW.raed);
+  await ceo.login('raed', PIN.raed);
   assert.equal((await ceo.get('/data/desk/demo-agency.json')).status, 200);
 });
 
 test('a change must come from the portal’s own pages', async () => {
   const b = browser();
-  await b.login('raed', PW.raed);
+  await b.login('raed', PIN.raed);
   assert.equal((await b.post('/api/demo/reset', { confirm: 'reset' }, { 'x-atlas': null })).status, 403);
   assert.equal((await b.post('/api/demo/reset', { confirm: 'reset' }, { origin: 'https://elsewhere.example' })).status, 403);
   assert.equal((await dbc.query(`select resets from demo_state`)).rows[0].resets, 0);
 });
 
-test('passwords: the CEO sets one for an agent; the old sessions stop at once', async () => {
+test('PINs: the CEO sets one for an agent; the old sessions stop at once', async () => {
   const ceo = browser();
-  await ceo.login('raed', PW.raed);
+  await ceo.login('raed', PIN.raed);
   const sara = browser();
-  await sara.login('sara', PW.sara);
+  await sara.login('sara', PIN.sara);
   assert.equal((await sara.get('/api/portal')).status, 200);
 
-  assert.equal((await ceo.post('/api/people/sara/password', { password: 'short' })).status, 400);
-  assert.equal((await ceo.post('/api/people/nobody/password', { password: 'long-enough-one' })).status, 404);
-  assert.equal((await ceo.post('/api/people/sara/password', { password: 'test-sara-new-0004' })).status, 200);
+  for (const bad of ['123', '12345', 'abcd', '', null, 1234, '١٢٣٤']) assert.equal((await ceo.post('/api/people/sara/pin', { pin: bad })).status, 400, String(bad));
+  assert.equal((await ceo.post('/api/people/nobody/pin', { pin: '7319' })).status, 404);
+  assert.equal((await ceo.post('/api/people/sara/pin', { pin: '7319' })).status, 200);
   assert.equal((await sara.get('/api/portal')).status, 401); // signed out everywhere
-  assert.equal((await sara.login('sara', PW.sara)).status, 401); // the old one is gone
-  assert.equal((await sara.login('sara', 'test-sara-new-0004')).status, 200);
-  PW.sara = 'test-sara-new-0004';
+  assert.equal((await sara.login('sara', PIN.sara)).status, 401); // the old one is gone
+  assert.equal((await sara.login('sara', '7319')).status, 200);
 
-  // Her own change needs her current password, and keeps this device signed in.
-  assert.equal((await sara.post('/api/me/password', { current: 'wrong-current', password: 'test-sara-own-0005' })).status, 403);
-  assert.equal((await sara.post('/api/me/password', { current: PW.sara, password: 'test-sara-own-0005' })).status, 200);
-  PW.sara = 'test-sara-own-0005';
+  // Her own change needs her current PIN, and keeps this device signed in.
+  assert.equal((await sara.post('/api/me/pin', { current: '1111', pin: '8264' })).status, 403);
+  assert.equal((await sara.post('/api/me/pin', { current: '7319', pin: '8264' })).status, 200);
+  PIN.sara = '8264';
   assert.equal((await sara.get('/api/portal')).status, 200);
+  assert.equal((await ceo.get('/api/people')).json.people.filter((x) => x.pin_changed_at).length, 1);
 
   // The CEO signs an agent out everywhere.
   const omar = browser();
-  await omar.login('omar', PW.omar);
+  await omar.login('omar', PIN.omar);
   assert.equal((await ceo.post('/api/people/omar/signout')).status, 200);
   assert.equal((await omar.get('/api/portal')).status, 401);
-  assert.equal((await omar.login('omar', PW.omar)).status, 200);
+  assert.equal((await omar.login('omar', PIN.omar)).status, 200);
   assert.equal((await ceo.get('/api/portal')).status, 200);
 });
 
 test('“Reset the demo” brings the start back and keeps the logins', async () => {
   const ceo = browser();
-  await ceo.login('raed', PW.raed);
+  await ceo.login('raed', PIN.raed);
   // Things happen after the demo day…
   await dbc.query(`update listing set asking_aed = 2700000 where id = 'l01'`);
   await dbc.query(`update buyer set news_ok = true, news_ok_on = current_date where id = 'layla'`);
@@ -371,21 +356,21 @@ test('“Reset the demo” brings the start back and keeps the logins', async ()
   const n = (await dbc.query(`select (select count(*) from buyer)::int buyers, (select count(*) from listing)::int listings, (select count(*) from deal)::int deals`)).rows[0];
   assert.deepEqual(n, { buyers: 8, listings: 8, deals: 20 });
   assert.equal((await dbc.query(`select count(*)::int n from event where kind = 'demo_reset' and actor_id = 'raed'`)).rows[0].n, 1);
-  // The logins are kept: the same session and the same passwords still work.
+  // The logins are kept: the same session and the same PINs still work, the changed one too.
   assert.equal((await ceo.get('/api/portal')).status, 200);
-  assert.equal((await browser().login('sara', PW.sara)).status, 200);
+  assert.equal((await browser().login('sara', PIN.sara)).status, 200);
 });
 
 test('what is saved is still there after the server restarts', async () => {
   const before = browser();
-  await before.login('raed', PW.raed);
+  await before.login('raed', PIN.raed);
   const cookie = before.cookie();
   await stopServer();
   await startServer();
   assert.ok(!log.includes('the demo agency was put in place')); // an existing database is left as it is
   assert.ok(!log.includes('database changes applied'));
   const b = browser();
-  assert.equal((await b.login('sara', PW.sara)).status, 200);
+  assert.equal((await b.login('sara', PIN.sara)).status, 200);
   assert.deepEqual((await b.get('/api/buyers')).json.buyers.map((x) => x.id), ['layla']);
   assert.equal((await dbc.query(`select resets from demo_state`)).rows[0].resets, 1);
   // A session from before the restart is still good: the secret that signs it is kept.
@@ -394,18 +379,19 @@ test('what is saved is still there after the server restarts', async () => {
   assert.equal((await again.get('/api/portal')).status, 200);
 });
 
-test('guessing a password is slowed down', async () => {
+test('guessing a PIN is slowed down', async () => {
   const b = browser();
   let last;
-  for (let i = 0; i < 7; i++) last = await b.login('james', 'guess-number-' + i);
+  for (let i = 0; i < 7; i++) last = await b.login('james', '900' + i);
   assert.equal(last.status, 429);
   assert.match(last.json.message, /Too many tries/);
   // Another person is not locked out by it.
-  assert.equal((await browser().login('raed', PW.raed)).status, 200);
+  assert.equal((await browser().login('raed', PIN.raed)).status, 200);
 });
 
 test('nothing secret is written to the log', async () => {
-  for (const s of [SETUP_KEY, TOKEN, ...Object.values(PW)]) assert.ok(!log.includes(s));
+  assert.ok(!log.includes(TOKEN));
+  assert.ok(!/\bpin\b.*\d{4}/i.test(log));
 });
 
 test('a request that cannot be read is refused, not crashed on', async () => {
@@ -427,9 +413,27 @@ test('the server starts on a database whose tables were made for it, still empty
   await admin.end();
   dbc = new pg.Client({ connectionString: DB_URL });
   await dbc.connect();
-  await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', '001_base.sql'), 'utf8'));
+  for (const f of MIGRATIONS) await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', f), 'utf8'));
   await startServer();
   assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 8);
-  assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, 1);
-  assert.equal((await browser().get('/api/setup')).json.open, true);
+  assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, MIGRATIONS.length);
+  assert.equal((await browser().login('raed', START)).status, 200);
+});
+
+test('a database from before the PIN: old passwords and sessions end, the starting PIN works', async () => {
+  // Put the database back to how the first version left it, with one password set.
+  const old = browser();
+  await old.login('raed', START);
+  assert.equal((await old.get('/api/portal')).status, 200);
+  await stopServer();
+  await dbc.query(`delete from schema_migration where name = '002_pin.sql'`);
+  await dbc.query(`update person set password_hash = null`);
+  await dbc.query(`update person set password_hash = 'scrypt$32768$8$1$AAAA$AAAA', password_set_at = now() where id = 'raed'`);
+  await dbc.query(`update listing set asking_aed = 2700000 where id = 'l01'`); // something saved by a person
+  await startServer();
+  assert.match(log, /002_pin\.sql/);
+  assert.equal((await old.get('/api/portal')).status, 401);
+  assert.equal((await browser().login('raed', START)).status, 200);
+  assert.equal((await browser().login('noor', START)).status, 200);
+  assert.equal((await dbc.query(`select asking_aed::int a from listing where id = 'l01'`)).rows[0].a, 2700000); // untouched
 });

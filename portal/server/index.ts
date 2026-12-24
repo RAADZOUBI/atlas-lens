@@ -5,7 +5,7 @@ import { config } from './config';
 import { closeDb, db, migrate } from './db';
 import { engineStatus } from './engine';
 import { api } from './routes';
-import { seedIfEmpty } from './seed';
+import { giveStartPin, seedIfEmpty } from './seed';
 import { mountStatic } from './static';
 
 // The Atlas portal's server: one login, one database, one menu over the Lens, the Desk and the Studio.
@@ -19,6 +19,7 @@ async function main(): Promise<void> {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow'); // not for search engines
     if (config.prod) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     next();
   });
@@ -57,6 +58,7 @@ async function main(): Promise<void> {
       // Two copies of the server may start at the same moment: only one of them fills an empty database.
       await c.query('select pg_advisory_xact_lock(815002)');
       const seeded = await seedIfEmpty(c);
+      await giveStartPin(c);
       await c.query('commit');
       if (seeded) console.log('[portal] the demo agency was put in place');
     } catch (e) {
@@ -71,7 +73,6 @@ async function main(): Promise<void> {
       `[portal] engine ${eng.engine ?? '—'}, data to ${eng.data_as_of ?? '—'}: ${eng.files.filter((f) => f.ok).length} of ${eng.files.length} files match the manifest`,
     );
     if (!config.mapboxToken) console.log('[portal] MAPBOX_TOKEN is not set: the Lens runs without its live map');
-    if (!config.setupKey) console.log('[portal] SETUP_KEY is not set: the passwords cannot be set yet');
     ready = true;
     console.log('[portal] ready');
   } catch (e) {

@@ -3,15 +3,14 @@ import {
   clearFailures,
   clearSessionCookie,
   countFailure,
-  hashPassword,
+  hashPin,
   lockedFor,
-  passwordProblem,
+  pinProblem,
   requireCeo,
   requireOwnRequest,
   requireUser,
-  safeEqual,
   setSessionCookie,
-  verifyPassword,
+  verifyPin,
   type User,
 } from './auth';
 import { config } from './config';
@@ -47,98 +46,23 @@ function me(u: User) {
   return { id: u.id, name: u.name, role: u.role, title: u.title, photo: u.photo, desk: canOpenDesk(u) };
 }
 
-// --- first set-up: the passwords -----------------------------------------------------------------
-// Open only until the CEO has a password, and only with the SETUP_KEY secret the owner typed into
-// the host himself. After that, passwords are changed inside the portal.
-
-async function setupOpen(): Promise<boolean> {
-  const r = await db().query(`select password_hash is null as open from person where role = 'ceo' order by sort limit 1`);
-  return r.rows[0]?.open === true;
-}
-
-api.get(
-  '/setup',
-  wrap(async (_req, res) => {
-    const open = await setupOpen();
-    if (!open) {
-      res.json({ open: false, key_set: true, people: [] });
-      return;
-    }
-    const people = await db().query(
-      'select id, name, role, title, password_hash is not null as has_password from person where active order by sort',
-    );
-    res.json({ open: true, key_set: config.setupKey.length > 0, people: people.rows });
-  }),
-);
-
-api.post(
-  '/setup',
-  wrap(async (req, res) => {
-    const who = 'setup|' + ip(req);
-    const wait = lockedFor(who);
-    if (wait) {
-      res.status(429).json({ error: 'slow_down', message: `Too many tries. Try again in ${Math.ceil(wait / 60)} minutes.` });
-      return;
-    }
-    if (!(await setupOpen())) {
-      res.status(403).json({ error: 'closed', message: 'The set-up is done. Sign in, and change passwords in Settings.' });
-      return;
-    }
-    if (!config.setupKey) {
-      res.status(503).json({ error: 'no_key', message: 'The SETUP_KEY secret is not set on the host yet.' });
-      return;
-    }
-    const key = typeof req.body?.key === 'string' ? req.body.key : '';
-    if (!safeEqual(key, config.setupKey)) {
-      countFailure(who, 8);
-      res.status(403).json({ error: 'wrong_key', message: 'That is not the set-up key.' });
-      return;
-    }
-    const passwords = (req.body?.passwords ?? {}) as Record<string, unknown>;
-    const people = (await db().query('select id, role, name from person where active order by sort')).rows as {
-      id: string;
-      role: string;
-      name: string;
-    }[];
-    const ceo = people.find((p) => p.role === 'ceo');
-    const todo: { id: string; password: string }[] = [];
-    for (const p of people) {
-      const pw = passwords[p.id];
-      if (pw === undefined || pw === '') {
-        if (p.id === ceo?.id) {
-          res.status(400).json({ error: 'bad_password', message: `${p.name} needs a password.`, person: p.id });
-          return;
-        }
-        continue;
-      }
-      const problem = passwordProblem(pw);
-      if (problem) {
-        res.status(400).json({ error: 'bad_password', message: `${p.name}: ${problem}`, person: p.id });
-        return;
-      }
-      todo.push({ id: p.id, password: pw as string });
-    }
-    const hashed = await Promise.all(todo.map(async (t) => ({ id: t.id, hash: await hashPassword(t.password) })));
-    await tx(async (c) => {
-      for (const h of hashed)
-        await c.query('update person set password_hash = $2, password_set_at = now(), session_version = session_version + 1 where id = $1', [
-          h.id,
-          h.hash,
-        ]);
-      await c.query(`insert into event (kind, data) values ('setup_done', $1)`, [JSON.stringify({ logins: hashed.map((h) => h.id) })]);
-    });
-    clearFailures(who);
-    res.json({ ok: true, set: hashed.map((h) => h.id) });
-  }),
-);
-
 // --- signing in and out ---------------------------------------------------------------------------
+
+// Who can sign in: the names on the sign-in page. Nothing else about them is given out here.
+api.get(
+  '/signin',
+  wrap(async (_req, res) => {
+    const agency = (await db().query('select name, demo from agency limit 1')).rows[0] ?? null;
+    const people = (await db().query('select id, name, role, title from person where active order by sort')).rows;
+    res.json({ agency, people });
+  }),
+);
 
 api.post(
   '/auth/login',
   wrap(async (req, res) => {
     const id = typeof req.body?.id === 'string' ? req.body.id.trim().toLowerCase().slice(0, 60) : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const pin = typeof req.body?.pin === 'string' ? req.body.pin.slice(0, 20) : '';
     const keys = ['login|' + ip(req), 'login|' + id];
     const wait = Math.max(lockedFor(keys[0]), lockedFor(keys[1]));
     if (wait) {
@@ -150,11 +74,11 @@ api.post(
       [id],
     );
     const p = r.rows[0];
-    const ok = (await verifyPassword(password, p?.active ? p.password_hash : null)) && !!p;
+    const ok = (await verifyPin(pin, p?.active ? p.password_hash : null)) && !!p;
     if (!ok) {
       countFailure(keys[0], 20);
       countFailure(keys[1], 6);
-      res.status(401).json({ error: 'no_match', message: 'That name and password don’t match.' });
+      res.status(401).json({ error: 'no_match', message: 'That PIN is not right.' });
       return;
     }
     clearFailures(keys[1]);
@@ -225,24 +149,24 @@ api.get(
   wrap(async (req, res) => {
     const u = req.user as User;
     const cols = isCeo(u)
-      ? 'id, name, role, title, photo, active, password_hash is not null as has_password, password_set_at'
+      ? 'id, name, role, title, photo, active, password_set_at as pin_changed_at'
       : 'id, name, role, title, photo';
     res.json({ people: (await db().query(`select ${cols} from person where active order by sort`)).rows });
   }),
 );
 
-// The CEO sets anyone's password. The person is signed out everywhere and signs in with the new one.
+// The CEO sets anyone's PIN. The person is signed out everywhere and signs in with the new one.
 api.post(
-  '/people/:id/password',
+  '/people/:id/pin',
   requireCeo,
   wrap(async (req, res) => {
     const u = req.user as User;
-    const problem = passwordProblem(req.body?.password);
+    const problem = pinProblem(req.body?.pin);
     if (problem) {
-      res.status(400).json({ error: 'bad_password', message: problem });
+      res.status(400).json({ error: 'bad_pin', message: problem });
       return;
     }
-    const hash = await hashPassword(req.body.password as string);
+    const hash = await hashPin(req.body.pin as string);
     const r = await db().query(
       `update person set password_hash = $2, password_set_at = now(), session_version = session_version + 1
        where id = $1 and active returning id, role, session_version`,
@@ -253,7 +177,7 @@ api.post(
       return;
     }
     if (r.rows[0].id === u.id) setSessionCookie(req, res, r.rows[0]);
-    await logEvent('password_set', u.id, { person: r.rows[0].id });
+    await logEvent('pin_set', u.id, { person: r.rows[0].id });
     res.json({ ok: true });
   }),
 );
@@ -276,9 +200,9 @@ api.post(
   }),
 );
 
-// Anyone changes their own password, with the current one.
+// Anyone changes their own PIN, with the current one.
 api.post(
-  '/me/password',
+  '/me/pin',
   wrap(async (req, res) => {
     const u = req.user as User;
     const who = 'pw|' + u.id;
@@ -288,24 +212,24 @@ api.post(
       return;
     }
     const cur = (await db().query('select password_hash from person where id = $1', [u.id])).rows[0];
-    if (!(await verifyPassword(typeof req.body?.current === 'string' ? req.body.current : '', cur?.password_hash ?? null))) {
+    if (!(await verifyPin(typeof req.body?.current === 'string' ? req.body.current : '', cur?.password_hash ?? null))) {
       countFailure(who, 6);
-      res.status(403).json({ error: 'no_match', message: 'That is not your current password.' });
+      res.status(403).json({ error: 'no_match', message: 'That is not your current PIN.' });
       return;
     }
-    const problem = passwordProblem(req.body?.password);
+    const problem = pinProblem(req.body?.pin);
     if (problem) {
-      res.status(400).json({ error: 'bad_password', message: problem });
+      res.status(400).json({ error: 'bad_pin', message: problem });
       return;
     }
-    const hash = await hashPassword(req.body.password as string);
+    const hash = await hashPin(req.body.pin as string);
     const r = await db().query(
       `update person set password_hash = $2, password_set_at = now(), session_version = session_version + 1
        where id = $1 returning id, role, session_version`,
       [u.id, hash],
     );
     setSessionCookie(req, res, r.rows[0]);
-    await logEvent('password_set', u.id, { person: u.id });
+    await logEvent('pin_set', u.id, { person: u.id });
     res.json({ ok: true });
   }),
 );
@@ -390,7 +314,7 @@ api.get(
     const counts = (
       await db().query(
         `select (select count(*) from person where active)::int as people,
-                (select count(*) from person where active and password_hash is not null)::int as logins_set,
+                (select count(*) from person where active and password_set_at is not null)::int as pins_changed,
                 (select count(*) from buyer)::int as buyers,
                 (select count(*) from listing)::int as listings,
                 (select count(*) from deal)::int as deals,
@@ -407,7 +331,6 @@ api.get(
       // Only whether each secret is there. A value is never sent.
       secrets: {
         mapbox_token: config.mapboxToken.length > 0,
-        setup_key: config.setupKey.length > 0,
         session_secret_from_host: config.sessionSecretEnv.length >= 32,
       },
       version: config.commit || 'dev',
