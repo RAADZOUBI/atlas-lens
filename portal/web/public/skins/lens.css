@@ -13,6 +13,6 @@
 .v3a { font-size: 21px !important; line-height: 31px !important; }
 .v2hif .pri { background: #7c5cff !important; color: #fff !important; }
 /* What is on is white with dark words, as everywhere in Atlas. */
-html body #v2moodp button[aria-pressed="true"], html body #v2lvl button[aria-pressed="true"], html body #v2nav .nvl button[aria-pressed="true"] {
+html body #v2moodp#v2moodp button[aria-pressed="true"], html body #v2lvl#v2lvl button[aria-pressed="true"], html body #v2nav#v2nav .nvl button[aria-pressed="true"] {
   background: #f5f4f8 !important; color: #0b0b11 !important; border-color: #f5f4f8 !important; box-shadow: none !important; font-weight: 600;
 }
