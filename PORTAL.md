@@ -1,0 +1,123 @@
+# Atlas portal — handoff
+
+Read this first when picking up the portal in a new chat. The plan and every decision are in the Claude
+project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
+in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
+
+Last updated: 24 Dec 2026 (step 1, the base).
+
+## What the portal is
+
+The Lens, the Desk and the Studio in one system: **one login, one database, one menu**.
+It lives in this repo in the folder `portal/`, on the branch **`portal`**.
+
+Raed's rules (they stay):
+
+- Ask before building anything. A proposal waits for his yes. Short, direct answers.
+- **Nothing goes to `main` (the live site, atlas-lens.replit.app) without his explicit go.**
+- The portal reads only the engine's published files (`data/engine/`, dates from `engine-manifest.json`).
+  It never calculates a score. What the engine does not publish shows as a dash.
+- Demo data is always labelled DEMO / "Sample data" on screen.
+- Tokens and passwords never appear in a chat, a page, a log, a repo or a shared folder.
+- The Lens's files (`src/`, `index.html`, `build.py`) belong to the Lens chat. **The portal never edits them.**
+
+## The build order (the brief, section 1)
+
+1. **The base** — built and tested on this branch; the test address is being set up; waiting for Raed's yes.
+2. One full path, end to end: pick a building in the Lens → Layla H. in the Desk → her proposal in the
+   Studio → sent as a page on a phone → her opening shows in her Deal Room.
+3. The rest, page by page: the Desk first, then the Studio.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The portal's code | `portal/` (this branch only) |
+| The server | `portal/server/` — Node, Express, PostgreSQL. `index.ts` starts it |
+| The database's tables | `portal/server/migrations/*.sql`, run once each at start, in name order |
+| The demo agency | `data/desk/demo-agency.json` + `portal/server/seed/story.json`, put in place by `server/seed.ts` |
+| Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
+| The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
+| The approved styles | `portal/web/src/styles/ds/` (Lens design system), `styles/studio/` (the Studio's `card.css`, `states.css`), `styles/desk.css` (the Desk frame's rules), all copied unchanged from the design canvases |
+| Tests | `portal/tests/base.test.mjs` (15 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
+| The test address | A second Replit app with its own database, a copy of the live one. It fetches and builds the `portal` branch with `portal/tools/host-build.sh` |
+| The live site | atlas-lens.replit.app, untouched: it still serves `main` |
+
+## How it works
+
+- **One server** gives out everything: the portal's screens, `/api`, the Lens's page and the data files.
+- **The Lens is untouched.** The server sends the repo's own `index.html` at `/lens-app/`, with the Mapbox
+  token put in from the host's secret, and serves `data/` under it. The Lens asks for its files by relative
+  address, finds them on the site, and never falls back to GitHub. The portal shows it in a frame under one
+  slim bar. Both need a signed-in person.
+- **One menu**: the "Atlas moods" switch of the approved boards (Lens · Desk · Studio), in the Desk's top bar,
+  the Studio's top bar and the bar over the Lens.
+- **One login**: a person signs in with a name and a password. Passwords are kept only as scrypt hashes.
+  The session is a signed cookie the page cannot read. The CEO sees everything; an agent sees their own
+  buyers and deals; listings and the market are for everyone; the Desk is the CEO's in the demo.
+  Someone else's buyer answers exactly like a buyer who does not exist. The demo agency's own file
+  (`data/desk/demo-agency.json`) holds every buyer, so the server gives it to the CEO only.
+- **One database**: one record of each thing — agency, person, buyer (with the A.file), listing, deal, task,
+  meeting, piece, version of a piece (the frozen copy that was sent), event, approval, brand kit, rule.
+  A building is not a table: the engine's key is its record.
+- **The demo** starts on Sat 19 Dec 2026, 11:43 (Dubai) with its story in place. What people do after that is
+  saved with its real time. "Reset the demo" (Settings, CEO) brings the start back and keeps the logins.
+- **The database sleeps** when nobody uses it (it is billed by the hour awake). So: no timers that touch it,
+  connections closed after 10 idle seconds, and pages, the Lens and data files are served without it.
+
+## Secrets (on the host only)
+
+| Name | What | Who sets it |
+|---|---|---|
+| `DATABASE_URL` | The PostgreSQL address | Replit, by itself |
+| `MAPBOX_TOKEN` | The Lens's public map token (`pk.…`) | Raed |
+| `SETUP_KEY` | Any phrase; typed once on `/setup` to set the passwords | Raed |
+| `SESSION_SECRET` | Optional. Without it the server makes one and keeps it in the database | — |
+
+The first set-up: `/setup` asks for the set-up key and the passwords (the CEO's is needed, an agent's can wait).
+It closes for good once the CEO has a password. After that, passwords are changed in Settings.
+
+## Run, check, test
+
+```
+cd portal
+npm ci
+npm run typecheck
+npm run build                    # dist/web (the screens) and dist/server (the server)
+DATABASE_URL=postgres://… SETUP_KEY=… MAPBOX_TOKEN=… PORT=5000 npm start
+npm test                         # needs a local PostgreSQL the tests may create "atlas_test" in
+                                 # (TEST_ADMIN_DATABASE_URL, default postgres://postgres@127.0.0.1:5433/postgres)
+NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
+```
+
+Last run (24 Dec 2026): 15 of 15 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
+(390) with no page errors and nothing wider than the screen. The Lens ran inside the frame and read its files
+from the site.
+
+## Working beside the other chats
+
+- The **Lens chat** keeps `main` and `layers`. To take its latest work: `git merge origin/main` into `portal`
+  (the portal adds only `portal/` and this file, so there is nothing to clash).
+- The **engine chat** delivers files into `data/engine/` with their manifest entries, as before.
+- `portal` already holds `desk`'s one extra commit (`engine-parts.json`). `main` does not.
+
+## Going live (only on Raed's go)
+
+Not decided yet how: either the live app is pointed at the `portal` branch, or `portal` is merged into
+`main` and the live app is given the portal's server. Either way the live app then needs a database and the
+secrets above, and once it serves the data itself both repos can go private (Raed does that).
+
+## To correct or decide (collected in step 1)
+
+- **Layla's deal** is in the pipeline at AED 2.75M (demo file and the Deals board), while the listing she is
+  viewing asks AED 2.95M (Stockyard and every Studio board). Kept as on the boards; to settle before step 2.
+- **The Cove II's size**: the listing says 1,180 ft² (the boards); the project book says 1,312 ft². Open point 1
+  of the brief; the boards' number is in the database until Raed decides.
+- **A.files**: the database has each buyer's A.file share (65%, 30%, …) from the Buyers board, but not the ten
+  answers. Layla's are needed for step 2 (and for engine ask 4).
+- **Listings**: days on the market, leads and viewings are empty where the boards give none (One by Binghatti,
+  The Cove II). Whether a home is ready or off-plan is not stored: it is read from the engine by the key.
+- **The bar over the Lens** costs 44 px of height. It names the agency, because the Lens shows its own name
+  right under it. To judge by eye.
+- **Going back to the Lens** reloads it (the frame is closed when you leave), so a picked tower is lost.
+  Step 2 needs the Lens to hand a picked building to the portal; that needs one agreed hook with the Lens chat.

@@ -1,0 +1,42 @@
+{
+  "note": "DEMO. What the approved boards add to data/desk/demo-agency.json: the demo day, the CEO, each buyer's A.file share, the eight listings and the placeholder brand kit. Nothing here is a score: ratings, fair prices, yields and handover dates are read from the engine's files by the building key.",
+  "seed_version": 1,
+  "demo_day": "2026-12-19T11:43:00+04:00",
+  "sources": {
+    "people_buyers_deals": "data/desk/demo-agency.json (12 Dec 2026); day 0 is the demo day",
+    "buyers_afile": "Desk board 'HQ › Buyers · desktop' (approved 20 Dec 2026)",
+    "listings": "Desk board 'Stockyard › Our listings · desktop' (approved 20 Dec 2026)",
+    "brand_kit": "Studio brief, section 20 (24 Dec 2026): DA and the teal are placeholders"
+  },
+  "agency": { "id": "agency", "name": "Demo Agency", "mark": "DA", "city": "Dubai", "currency": "AED" },
+  "ceo": { "id": "raed", "name": "Raed", "title": "CEO" },
+  "buyers": {
+    "layla": { "afile_pct": 65, "is_client": false },
+    "mei": { "afile_pct": 30, "is_client": false },
+    "chen": { "afile_pct": 25, "is_client": false },
+    "ahmed": { "afile_pct": 40, "is_client": false },
+    "khalid": { "afile_pct": 85, "is_client": false },
+    "priya": { "afile_pct": 80, "is_client": false },
+    "hassan": { "afile_pct": 70, "is_client": true },
+    "fatima": { "afile_pct": 90, "is_client": true }
+  },
+  "listings": [
+    { "id": "l01", "building_key": "ATL-B-thrr7kzmu", "name": "Creek Waters 2 Tower", "area": "Creek Island", "unit_type": "2 bed", "size_ft2": 1210, "asking_aed": 2750000, "days_on_market": 12, "leads": 9, "viewings": 3 },
+    { "id": "l02", "building_key": "ATL-P-thrq834vg", "name": "Sapphire 32", "area": "Jumeirah Village Circle", "unit_type": "1 bed", "size_ft2": 690, "asking_aed": 860000, "days_on_market": 19, "leads": 5, "viewings": 1 },
+    { "id": "l03", "building_key": "ATL-P-thrq8358u", "name": "Q Gardens Lofts 2", "area": "Jumeirah Village Circle", "unit_type": "Studio", "size_ft2": 420, "asking_aed": 520000, "days_on_market": 33, "leads": 4, "viewings": 0 },
+    { "id": "l04", "building_key": "ATL-B-thrr7mmec", "name": "Creek Edge Tower 1", "area": "Creek Island", "unit_type": "2 bed", "size_ft2": 1080, "asking_aed": 3050000, "days_on_market": 64, "leads": 2, "viewings": null },
+    { "id": "l05", "building_key": "ATL-B-thrr7kkvy", "name": "Harbour Views Tower 1", "area": "Creek Island", "unit_type": "1 bed", "size_ft2": 710, "asking_aed": 1750000, "days_on_market": 74, "leads": 1, "viewings": null },
+    { "id": "l06", "building_key": "ATL-B-thrr389ch", "name": "One by Binghatti", "area": "Business Bay", "unit_type": "1 bed", "size_ft2": 1020, "asking_aed": 2350000, "days_on_market": null, "leads": null, "viewings": null },
+    { "id": "l07", "building_key": "ATL-P-thrq82jb5", "name": "Samana Waves", "area": "Jumeirah Village Circle", "unit_type": "1 bed", "size_ft2": 800, "asking_aed": 1320000, "days_on_market": 52, "leads": 2, "viewings": null },
+    { "id": "l08", "building_key": "ATL-B-thrr77fbg", "name": "The Cove II Building 10", "area": "Creek Island", "unit_type": "2 bed", "size_ft2": 1180, "asking_aed": 2950000, "days_on_market": null, "leads": null, "viewings": null, "agent": "omar", "deal": "d04" }
+  ],
+  "brand_kit": {
+    "name": "Demo Agency",
+    "mark": "DA",
+    "colour": "#0F766E",
+    "colour_on_dark": "#14B8A6",
+    "placeholder": true,
+    "office_no": null,
+    "licence_numbers": "sample numbers"
+  }
+}

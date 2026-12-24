@@ -1,0 +1,44 @@
+/* The Desk's frame. The rules inside .desk-ui are copied unchanged from the approved boards
+   (Desk canvas: "Today · desktop", "HQ › Buyers · desktop" and the shared states kit, 20 Dec 2026).
+   They sit under .desk-ui so the Desk's short class names never touch the Studio or the Lens.
+   Each Desk page brings its own rules when it is built. */
+.desk-ui {
+  a{color:var(--lens-home-ink)}a:hover{color:var(--ink)}
+  .av{border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--glass-line);display:block}
+  .sp{flex:1}
+  .lab{font-family:var(--font-mono);font-size:10.5px;line-height:14px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .mut{color:var(--ink-2)}
+  .dim{color:var(--ink-3)}
+  .tg{font-family:var(--font-mono);font-size:10px;line-height:13px;letter-spacing:.06em;padding:2px 6px;border-radius:var(--radius-6);display:inline-block;white-space:nowrap;flex:none}
+  .tg-demo{background:var(--demo-fill);color:var(--demo-ink)}
+  .tg-eng{background:var(--lens-home-soft);color:var(--lens-home-ink)}
+  .tg-soon{background:var(--raised-hover);color:var(--ink-2)}
+  .mood{height:30px;padding:0 10px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;color:var(--ink-2);font-size:12.5px;text-decoration:none}
+  .mood[aria-current="page"]{background:var(--selected);color:var(--ink);font-weight:600}
+  .c-note{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:var(--radius-pill);background:var(--demo-fill);color:var(--demo-ink);font-size:12.5px;white-space:nowrap}
+  .s-top{display:flex;align-items:center;gap:16px;height:60px;padding:0 12px 0 20px;border-radius:var(--radius-pill);box-sizing:border-box}
+  .s-search{flex:0 1 440px;display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:var(--radius-pill);background:var(--raised);border:1px solid var(--glass-line);box-sizing:border-box;color:var(--ink-3);font-size:14px}
+  .s-ib{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:none;border:0;color:var(--ink-2)}
+  .s-ib:hover{background:var(--raised);color:var(--ink)}
+  .s-badge{position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c62828;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;box-sizing:border-box;border:2px solid var(--map-ground)}
+  .s-box{border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);box-sizing:border-box}
+  .s-menu{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:var(--ink-2);text-decoration:none;font-size:15px}
+  .s-menu:hover{background:var(--raised);color:var(--ink)}
+  .s-menu[aria-current="page"]{background:var(--lens-home-soft);color:var(--ink);font-weight:600}
+  .s-menu .ct{margin-left:auto;font-size:12px;color:var(--ink-3)}
+  .s-sec{font-size:12.5px;font-weight:600;color:var(--ink-3);padding:0 12px;margin:18px 0 6px}
+  .s-go{height:38px;padding:0 16px;border-radius:var(--radius-pill);background:var(--lens-home);color:var(--on-lens-home);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .s-go:hover{background:var(--lens-home-ink)}
+  .s-b{height:38px;padding:0 14px;border-radius:var(--radius-pill);background:var(--raised);color:var(--ink);border:1px solid var(--glass-line);font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .s-b:hover{background:var(--raised-hover)}
+  .w{border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-glass);padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .w-h{display:flex;align-items:center;gap:8px}
+  .w-h h2{margin:0;font-size:15.5px;line-height:20px;font-weight:600}
+  .bp-tile{border-radius:12px;background:var(--raised);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .bp-tile.miss{background:none;border:1px dashed var(--glass-line)}
+  .bp-tile .l{font-size:12px;line-height:16px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+  .bp-tile .v{font-size:14px;line-height:19px;font-weight:600}
+  .eic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .stt{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;font-weight:600}
+  .stt i{width:7px;height:7px;border-radius:50%;display:block}
+}
