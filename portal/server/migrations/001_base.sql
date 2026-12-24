@@ -3,13 +3,13 @@
 -- A building is not a table: the engine's key is its record, and its facts live in the engine's
 -- published files (data/engine/). The portal stores the key and never a score.
 
-create table portal_secret (
+create table if not exists portal_secret (
   name        text primary key,
   value       text not null,
   created_at  timestamptz not null default now()
 );
 
-create table agency (
+create table if not exists agency (
   id                 text primary key,
   name               text not null,
   mark               text,                       -- the two letters in the corner ("DA")
@@ -23,7 +23,7 @@ create table agency (
 );
 
 -- A person is one login. The CEO sees everything; an agent sees their own buyers and deals.
-create table person (
+create table if not exists person (
   id               text primary key,             -- the sign-in name
   name             text not null,
   role             text not null check (role in ('ceo', 'agent')),
@@ -42,7 +42,7 @@ create table person (
 );
 
 -- A buyer, with what they told us. Seen only by the buyer's agent and the CEO.
-create table buyer (
+create table if not exists buyer (
   id           text primary key,
   name         text not null,
   kind         text not null,                    -- End user, Investor
@@ -64,10 +64,10 @@ create table buyer (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
-create index buyer_agent on buyer (agent_id);
+create index if not exists buyer_agent on buyer (agent_id);
 
 -- One of our listings: a home in a building the engine knows by its key.
-create table listing (
+create table if not exists listing (
   id             text primary key,
   building_key   text not null,                  -- the engine's key
   name           text not null,
@@ -87,9 +87,9 @@ create table listing (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
-create index listing_building on listing (building_key);
+create index if not exists listing_building on listing (building_key);
 
-create table deal (
+create table if not exists deal (
   id             text primary key,
   buyer_id       text references buyer (id),
   client_name    text,                           -- a client who is not one of the profiled buyers
@@ -107,10 +107,10 @@ create table deal (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
-create index deal_agent on deal (agent_id);
-create index deal_buyer on deal (buyer_id);
+create index if not exists deal_agent on deal (agent_id);
+create index if not exists deal_buyer on deal (buyer_id);
 
-create table task (
+create table if not exists task (
   id        text primary key,
   title     text not null,
   owner_id  text not null references person (id),
@@ -122,7 +122,7 @@ create table task (
   demo      boolean not null default false
 );
 
-create table meeting (
+create table if not exists meeting (
   id            text primary key,
   day           date not null,
   time          text,
@@ -135,7 +135,7 @@ create table meeting (
 );
 
 -- The agency's own log of the day ("Moved Ahmed R. to offer").
-create table agency_log (
+create table if not exists agency_log (
   id         bigserial primary key,
   day        date not null,
   person_id  text references person (id),
@@ -144,7 +144,7 @@ create table agency_log (
 );
 
 -- Every version of the brand kit is kept.
-create table brand_kit (
+create table if not exists brand_kit (
   version   int primary key,
   data      jsonb not null,
   saved_by  text references person (id),
@@ -152,7 +152,7 @@ create table brand_kit (
 );
 
 -- A rule a sum uses (the DLD fee, our fee), with where it comes from and when it was checked.
-create table rule (
+create table if not exists rule (
   id          text primary key,
   label       text not null,
   value       jsonb not null,
@@ -164,7 +164,7 @@ create table rule (
 
 -- A piece the Studio makes. A buyer's piece is seen only by the buyer's agent and the CEO;
 -- listing and market pieces are seen by everyone.
-create table piece (
+create table if not exists piece (
   id             uuid primary key default gen_random_uuid(),
   kind           text not null,
   audience       text not null check (audience in ('buyer', 'listing', 'market')),
@@ -179,11 +179,11 @@ create table piece (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
-create index piece_buyer on piece (buyer_id);
-create index piece_owner on piece (owner_id);
+create index if not exists piece_buyer on piece (buyer_id);
+create index if not exists piece_owner on piece (owner_id);
 
 -- A sent piece is frozen: a copy with every number and its date. Later changes never touch it.
-create table piece_version (
+create table if not exists piece_version (
   id               uuid primary key default gen_random_uuid(),
   piece_id         uuid not null references piece (id) on delete cascade,
   version          int not null,
@@ -198,7 +198,7 @@ create table piece_version (
 );
 
 -- What happened: signed in, sent, opened, part read, question, answer, viewing asked.
-create table event (
+create table if not exists event (
   id          bigserial primary key,
   at          timestamptz not null default now(),
   kind        text not null,
@@ -210,11 +210,11 @@ create table event (
   data        jsonb not null default '{}',
   demo        boolean not null default false
 );
-create index event_at on event (at desc);
-create index event_buyer on event (buyer_id);
-create index event_piece on event (piece_id);
+create index if not exists event_at on event (at desc);
+create index if not exists event_buyer on event (buyer_id);
+create index if not exists event_piece on event (piece_id);
 
-create table approval (
+create table if not exists approval (
   id          uuid primary key default gen_random_uuid(),
   piece_id    uuid not null references piece (id) on delete cascade,
   asked_by    text not null references person (id),
@@ -224,10 +224,10 @@ create table approval (
   decided_at  timestamptz,
   note        text
 );
-create index approval_waiting on approval (status) where status = 'waiting';
+create index if not exists approval_waiting on approval (status) where status = 'waiting';
 
 -- The demo starts on one day with its story in place. "Reset the demo" brings that start back.
-create table demo_state (
+create table if not exists demo_state (
   id            boolean primary key default true check (id),
   demo_day      timestamptz not null,
   seed_version  int not null,

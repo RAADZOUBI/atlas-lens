@@ -39,8 +39,8 @@ Raed's rules (they stay):
 | Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
 | The approved styles | `portal/web/src/styles/ds/` (Lens design system), `styles/studio/` (the Studio's `card.css`, `states.css`), `styles/desk.css` (the Desk frame's rules), all copied unchanged from the design canvases |
-| Tests | `portal/tests/base.test.mjs` (15 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
-| The test address | A second Replit app with its own database, a copy of the live one. It fetches and builds the `portal` branch with `portal/tools/host-build.sh` |
+| Tests | `portal/tests/base.test.mjs` (16 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
+| The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
 ## How it works
@@ -64,6 +64,15 @@ Raed's rules (they stay):
   saved with its real time. "Reset the demo" (Settings, CEO) brings the start back and keeps the logins.
 - **The database sleeps** when nobody uses it (it is billed by the hour awake). So: no timers that touch it,
   connections closed after 10 idle seconds, and pages, the Lens and data files are served without it.
+
+## The database on Replit
+
+- The app has two databases: one for development and one for the published address. They never share rows.
+- The server makes its own tables at start (`server/migrations/`). Replit would otherwise rewrite the published
+  database to match the development one at every publish, so that is switched off in the Replit app's `.replit`:
+  `[deployment.database]` `replitManagedMigrations = false`. Keep it off.
+- Write every migration so that it can run over tables that already exist (`if not exists`), and never edit one
+  that has run: add a new file.
 
 ## Secrets (on the host only)
 
@@ -90,7 +99,7 @@ npm test                         # needs a local PostgreSQL the tests may create
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (24 Dec 2026): 15 of 15 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
+Last run (24 Dec 2026): 16 of 16 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
 (390) with no page errors and nothing wider than the screen. The Lens ran inside the frame and read its files
 from the site.
 

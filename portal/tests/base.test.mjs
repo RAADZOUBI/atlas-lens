@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -391,6 +392,24 @@ test('what is saved is still there after the server restarts', async () => {
   const again = browser();
   again.setCookie(cookie);
   assert.equal((await again.get('/api/portal')).status, 200);
+});
+
+test('the server starts on a database whose tables were made for it, still empty', async () => {
+  // A host may copy the tables (not their rows) into a new database before the server first runs.
+  await dbc.end();
+  await stopServer();
+  const admin = new pg.Client({ connectionString: ADMIN });
+  await admin.connect();
+  await admin.query(`drop database if exists ${DB_NAME} with (force)`);
+  await admin.query(`create database ${DB_NAME}`);
+  await admin.end();
+  dbc = new pg.Client({ connectionString: DB_URL });
+  await dbc.connect();
+  await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', '001_base.sql'), 'utf8'));
+  await startServer();
+  assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 8);
+  assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, 1);
+  assert.equal((await browser().get('/api/setup')).json.open, true);
 });
 
 test('guessing a password is slowed down', async () => {
