@@ -1,0 +1,45 @@
+/* Section 22, Ready for you: what happened, and the table behind its button. Loaded after lib2.css. */
+.po-cols.rk-three{grid-template-columns:312px minmax(0,1fr) 288px}
+.po-cols.rk-one{grid-template-columns:minmax(0,1fr)}
+.st3 .rk-sm{font-weight:500;letter-spacing:0;text-transform:none}
+.st3 .rk-ev{margin:0;padding:0;list-style:none}
+.st3 .rk-ev li{position:relative;display:grid;grid-template-columns:52px 14px 104px;column-gap:12px;box-sizing:border-box;height:112px;margin-bottom:6px;padding:17px 0 0 12px;border-radius:16px;border:1px solid transparent}
+.st3 .rk-ev li.on{border-color:var(--acc);background:rgba(124,92,255,.13)}
+.st3 .rk-ev small{font-size:12px;line-height:17px;color:var(--mute)}
+.st3 .rk-ev small b{display:block;font-size:13.5px;line-height:19px;font-weight:600;color:var(--ink)}
+.st3 .rk-ev .on small b{color:var(--acc2)}
+.st3 .rk-ev i{position:relative;width:12px;height:12px;margin-top:4px;border-radius:50%;background:#2a2938;box-shadow:inset 0 0 0 2px #6b6884}
+.st3 .rk-ev .on i{background:var(--acc);box-shadow:0 0 0 4px rgba(124,92,255,.28)}
+.st3 .rk-ev li:not(:last-child) i::after{content:"";position:absolute;left:5px;top:18px;width:2px;height:94px;background:rgba(255,255,255,.14)}
+.st3 .rk-ev span b{display:block;font-size:13.5px;line-height:18px;font-weight:600}
+.st3 .rk-ev span em{display:block;margin-top:4px;font-style:normal;font-size:12.5px;line-height:17px;color:var(--acc2)}
+.st3 .gb.rk-tb{height:36px;margin:-6px 0 -6px auto;padding:0 17px 0 14px;gap:8px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.st3 .gb.rk-tb[aria-pressed="true"]{background:var(--ink);color:#0b0b11}
+.st3 .pk-h h1{white-space:nowrap}
+.st3 .rk-why{position:absolute;left:24px;right:24px;top:52px;margin:0;font-size:14px;line-height:21px;color:var(--mute)}
+.st3 .rk-why b{font-weight:600;color:var(--ink)}
+.rk-ln{position:absolute;left:0;top:0;pointer-events:none}
+.st3 .rk-taps{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:center;gap:10px}
+.st3 .rk-taps .cta{height:52px;margin:0}
+.st3 .rk-taps .gb{height:52px;padding:0 26px;font-size:15px}
+.rk-msg{box-sizing:border-box;width:320px;height:262px;padding:18px 20px;border-radius:18px 18px 18px 5px;background:#fff;color:#1e293b;font-family:Inter,system-ui,sans-serif}
+.rk-msg small{display:block;margin-bottom:10px;font-size:13px;line-height:18px;color:#64748b}
+.rk-msg p{margin:0 0 9px;font-size:16.5px;line-height:25px}
+.rk-msg em{font-style:normal;font-size:16px}
+/* the table */
+.st3 .rk-hl{position:absolute;left:24px;right:24px;height:2px;background:rgba(255,255,255,.16)}
+.st3 .rk-dt{position:absolute;width:14px;height:14px;border-radius:50%;background:#2a2938;box-shadow:inset 0 0 0 2px #6b6884,0 0 0 6px #0b0b11}
+.st3 .rk-dt.on{background:var(--acc);box-shadow:0 0 0 4px rgba(124,92,255,.3)}
+.st3 .rk-tm{position:absolute;font-size:13px;line-height:20px;color:var(--mute);white-space:nowrap}
+.st3 .rk-tm b{margin-right:7px;font-size:14px;color:var(--ink)}
+.st3 .rk-c{position:absolute;border-radius:18px;background:rgba(124,92,255,.1);border:1px solid var(--acc)}
+.st3 .rk-e{position:absolute;margin:0;font-size:15px;line-height:20px;font-weight:600}
+.st3 .rk-n{position:absolute;font-size:13.5px;line-height:19px;color:var(--mute)}
+.st3 .rk-n b{display:block;font:700 16px/22px var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.st3 .rk-ac{position:absolute}
+.st3 .rk-ac>a{justify-content:center;width:100%;height:42px;margin:0;padding:0;font-size:14px}
+.st3 .rk-ac span{display:flex;justify-content:space-between;margin-top:13px;padding:0 6px}
+.st3 .rk-ac span a{font-size:13px;line-height:19px;font-weight:600;color:var(--acc2);text-decoration:none}
+.st3 .rk-ft{position:absolute;left:24px;right:24px;bottom:18px;display:flex;gap:34px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:19px;color:var(--mute)}
+.st3 .rk-ft b{font-weight:600;color:var(--ink)}
+.st3 .rk-ft a{margin-left:auto;font-weight:600;color:var(--acc2);text-decoration:none}

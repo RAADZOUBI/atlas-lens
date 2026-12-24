@@ -106,7 +106,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   if (opts.reset) {
     // Children first. Logins (person) are kept, with their PINs.
     await c.query(
-      'truncate table event, approval, piece_version, piece, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity',
+      'truncate table act, event, approval, piece_version, piece, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity',
     );
   }
 

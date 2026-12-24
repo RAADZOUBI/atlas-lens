@@ -5,3 +5,5 @@ dist/
 *.log
 tests/shots/
 .commit
+web/public/sheets/
+web/public/fonts/

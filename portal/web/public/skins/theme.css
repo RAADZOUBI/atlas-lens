@@ -1,0 +1,27 @@
+/* One look for all of Atlas: the Studio's (Raed, 24 Dec 2026). The Desk and the Lens are drawn with
+   tokens, so they take the Studio's near-black, its one violet and its type from here. */
+:root, :host, [data-theme="real"] {
+  --map-ground: #07070b;
+  --glass: #0b0b11;
+  --glass-strong: #0e0e15;
+  --glass-line: rgba(255,255,255,.1);
+  --raised: #14141c;
+  --raised-hover: #1c1c27;
+  --selected: rgba(255,255,255,.14);
+  --ink: #f5f4f8;
+  --ink-2: #a7a4b8;
+  --ink-3: #8a879c;
+  --brand-lock: #b6a8ff;
+  --hud: #d9d2ff;
+  --focus: #b6a8ff;
+  --lens-home: #7c5cff;
+  --lens-home-ink: #b6a8ff;
+  --lens-home-soft: rgba(124,92,255,.2);
+  --on-lens-home: #fff;
+  --shadow-glass: none;
+  --shadow-tag: 0 6px 18px rgba(0,0,0,.45);
+  --radius-18: 22px;
+  --disp: "Unbounded", "IBM Plex Sans", system-ui, sans-serif;
+  --acc: #7c5cff;
+  --acc2: #b6a8ff;
+}

@@ -8,14 +8,14 @@ import { Login } from './pages/Login';
 import { Settings } from './pages/Settings';
 import { Studio } from './pages/Studio';
 import './styles/base.css';
-import './styles/ds/tokens.css';
-import './styles/ds/bundle.css';
-import './styles/desk.css';
-import './styles/studio/card.css';
-import './styles/studio/states.css';
+import '../../boards/studio/card.css';
+import '../../boards/studio/states.css';
+import './styles/frame.css';
 import './styles/portal.css';
+import './styles/desk.css';
+import './styles/studio.css';
 
-// The Atlas portal: the Lens, the Desk and the Studio behind one login, with one menu.
+// The Atlas portal: the Lens, the Desk and the Studio behind one login, in one look, under one bar.
 
 function Home() {
   const { portal } = usePortal();
@@ -38,8 +38,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
         <Route element={<Inside />}>
           <Route path="/" element={<Home />} />
           <Route path="/lens" element={<Lens />} />
-          <Route path="/desk" element={<Desk />} />
-          <Route path="/desk/:part" element={<Desk />} />
+          <Route path="/desk/*" element={<Desk />} />
           <Route path="/studio/*" element={<Studio />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Home />} />

@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 24 Dec 2026 (step 1, the base).
+Last updated: 24 Dec 2026, night (one look over all three; the approved Desk pages in; the Studio works).
 
 ## What the portal is
 
@@ -23,7 +23,8 @@ Raed's rules (they stay):
 
 ## The build order (the brief, section 1)
 
-1. **The base** — built and tested on this branch; the test address is being set up; waiting for Raed's yes.
+1. **The base** — done. On Raed's word (24 Dec, 22:07) it went further at once: one look for all three (the Studio's),
+   the approved Desk pages with their data, a Studio that works, the Engine page as designed. Waiting for his yes.
 2. One full path, end to end: pick a building in the Lens → Layla H. in the Desk → her proposal in the
    Studio → sent as a page on a phone → her opening shows in her Deal Room.
 3. The rest, page by page: the Desk first, then the Studio.
@@ -38,8 +39,12 @@ Raed's rules (they stay):
 | The demo agency | `data/desk/demo-agency.json` + `portal/server/seed/story.json`, put in place by `server/seed.ts` |
 | Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
-| The approved styles | `portal/web/src/styles/ds/` (Lens design system), `styles/studio/` (the Studio's `card.css`, `states.css`), `styles/desk.css` (the Desk frame's rules), all copied unchanged from the design canvases |
-| Tests | `portal/tests/base.test.mjs` (17 checks), `portal/tests/shots.mjs` (screenshots on four sizes) |
+| The approved boards | `portal/boards/{desk,studio,engine}`: the design canvases' own files, unchanged. `portal/tools/boards.mjs` turns each into `dist/boards/<area>/<Name>.json` at build |
+| One look | `portal/web/public/skins/`: `theme.css` (the Studio's colours and type over the Desk's and the Lens's tokens), `desk.css`, `studio.css`, `lens.css` (added to the Lens's page when it is served), `page.css` + `page.js` (the buyer's page) |
+| What the buttons do | `portal/web/src/shell/wire.ts` (one rule per button), `Dialogs.tsx`, `sums.ts` (the calculators' sliders), `shot.ts` (PNG, PDF and .zip made in the browser) |
+| The Studio's own pages | `portal/web/src/studio/`: workbench, building, create, editor, send, piece, library, calculators |
+| A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
+| Tests | `portal/tests/base.test.mjs` and `work.test.mjs` (26 checks), `shots.mjs` (every page on four sizes), `clicks.mjs` (clicks every button) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -68,6 +73,18 @@ Raed's rules (they stay):
   saved with its real time. "Reset the demo" (Settings, CEO) brings the start back and keeps the logins.
 - **The database sleeps** when nobody uses it (it is billed by the hour awake). So: no timers that touch it,
   connections closed after 10 idle seconds, and pages, the Lens and data files are served without it.
+
+- **The Desk's pages are the approved boards.** Each is mounted in its own shadow root inside the shared frame, with
+  its own bar and menu taken off. A buyer, deal or building the boards were not drawn for gets the same page from the
+  database and the engine's files (`pages/Desk.tsx`). What a board shows is the approved demo story; what is added or
+  done (a deal, a listing, a task, an approval, a note) is saved and shown beside it.
+- **Real, end to end**: pick a building (408) or a buyer → create a proposal, comparison or price offer from the
+  engine's files → change words, order, angle, tone → the check → send as a link → the buyer opens `/p/<token>`, moves
+  the fees, asks → the agent answers; the Deal Room shows it. An agent's price offer waits for the CEO's OK.
+- **Approved boards for Creek Waters 2, with working buttons and downloads**: listing pack, posts, reel (its scenes, not
+  a video file), brochure, listing text, market brief, PIX, photos and map, brand kit, the sample library.
+- **Says plainly that it is not there yet**: Ask Studio, Holmes and voice (the AI key), new PIX pictures (Higgsfield credits),
+  connections to other tools, file uploads, the reel as a video.
 
 ## The database on Replit
 
@@ -99,9 +116,7 @@ npm test                         # needs a local PostgreSQL the tests may create
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (24 Dec 2026): 17 of 17 tests passed; screenshots on desktop (1440), iPad (1024 and 820) and phone
-(390) with no page errors and nothing wider than the screen. The Lens ran inside the frame and read its files
-from the site.
+Last run (24 Dec 2026, night): 26 of 26 tests passed; every page looked at on desktop, iPad and phone, no page errors.
 
 ## Working beside the other chats
 
@@ -126,7 +141,4 @@ secrets above, and once it serves the data itself both repos can go private (Rae
   answers. Layla's are needed for step 2 (and for engine ask 4).
 - **Listings**: days on the market, leads and viewings are empty where the boards give none (One by Binghatti,
   The Cove II). Whether a home is ready or off-plan is not stored: it is read from the engine by the key.
-- **The bar over the Lens** costs 44 px of height. It names the agency, because the Lens shows its own name
-  right under it. To judge by eye.
-- **Going back to the Lens** reloads it (the frame is closed when you leave), so a picked tower is lost.
-  Step 2 needs the Lens to hand a picked building to the portal; that needs one agreed hook with the Lens chat.
+- **The Studio's tool boards on a phone** are only shown small (Raed: no phone for the Studio for now). Its own pages do fit.

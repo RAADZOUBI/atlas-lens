@@ -1,0 +1,35 @@
+/* Section 4, the boards for several homes, a comparison and a price offer. Loaded after edit2.css and tpl.css. */
+.egx .tp-sw.ed-pick3{outline:3px solid #7c5cff;outline-offset:2px}
+.st3 .e3g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0 3px 22px;border-top:1px solid var(--line);font-size:11.5px;line-height:15px;color:var(--dim)}
+.st3 .e3g b{font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.st3 .emh+.e3g{border-top:0;padding-top:0}
+.st3 .e3g+.er{border-top:0}
+.st3 .how .sh2{align-items:baseline}
+.st3 .how .sh2 h3{color:var(--ink)}
+.st3 .how .sh2 span{font-size:12px;color:var(--dim)}
+.st3 .e3hs{display:flex;flex-direction:column;gap:6px}
+.st3 .e3h{display:flex;align-items:center;gap:9px;padding:7px 8px 7px 4px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.st3 .e3h i{flex:none;width:14px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--acc2);text-align:center}
+.st3 .e3h img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover}
+.st3 .e3h span{min-width:0;display:flex;flex-direction:column}
+.st3 .e3h b{font-size:13.5px;line-height:18px;font-weight:600}
+.st3 .e3h small{font-size:12px;line-height:16px;color:var(--mute)}
+.st3 .e3h .x{flex:none;margin-left:auto;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer}
+.st3 .en.need b,.st3 .en.need em{color:#fda4af}
+.st3 .en .src a{color:var(--acc2);font-weight:600;text-decoration:none}
+.st3 .e3c{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.st3 .e3c .h{display:grid;place-items:center;height:22px;font-size:11.5px;color:var(--dim)}
+.st3 .e3c button{height:34px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink);font:500 13px/1 var(--font-sans);cursor:pointer}
+.st3 .e3c .off{color:#55536b}
+.st3 .e3c .to{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.st3 .e3c .in{background:rgba(124,92,255,.16)}
+.st3 .e3c .on{background:var(--acc);color:#fff;font-weight:700}
+.st3 .e3s{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(124,92,255,.12);font-size:13px;line-height:18px}
+.st3 .e3s svg{flex:none;color:var(--acc2)}
+.st3 .e3s b{font-weight:600}
+.st3 .e3s.no{background:rgba(253,164,175,.08)}
+.st3 .e3s.no b,.st3 .e3s.no svg{color:#fda4af}
+.st3 .cta.sm.off{opacity:.4;box-shadow:none}
+.egx.pg.e3-of .eg-card.tight{gap:10px}
+.egx.pg.e3-of .of-st li{padding:4px 0}
+.egx.pg.e3-of .eg-t td,.egx.pg.e3-of .eg-t th{padding-top:6px;padding-bottom:6px}

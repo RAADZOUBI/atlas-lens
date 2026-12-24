@@ -1,0 +1,340 @@
+/* The engine's design language for a buyer piece: dark glass, a dial with ticks, bars, JetBrains Mono numbers, the rating's own colour.
+   Taken from the Engine tab. .egx.dark is the screen form; .egx.day is the same on paper. Loaded after blk.css. */
+.egx{--e-ink:#EEF2F8;--e-ink2:#A3AEC0;--e-ink3:#76849A;--e-edge:rgba(255,255,255,.09);--e-soft:rgba(255,255,255,.055);--e-card:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 65%);--e-out:#3FD8F0;--e-pass:#2FD39A;--e-dim:rgba(255,255,255,.14);--e-brand:#14B8A6;
+position:relative;box-sizing:border-box;width:390px;color:var(--e-ink);font:14px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(420px 300px at 10% 0%,rgba(155,123,255,.17),rgba(0,0,0,0) 70%),radial-gradient(380px 300px at 100% 34%,rgba(63,216,240,.09),rgba(0,0,0,0) 70%),#04060C}
+.egx.day{--e-ink:#0B1220;--e-ink2:#475569;--e-ink3:#6B7789;--e-edge:rgba(11,18,32,.11);--e-soft:rgba(11,18,32,.045);--e-card:#F5F7FB;--e-out:#0891B2;--e-pass:#059669;--e-dim:rgba(11,18,32,.14);--e-brand:#0F766E;background:#fff}
+.egx *{box-sizing:border-box}
+.egx.pg{width:620px;zoom:.72}
+.eg-pdf{width:446px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.6)}
+.egx .eg-top{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--e-edge)}
+.egx .eg-da{width:30px;height:30px;border-radius:8px;background:var(--e-brand);color:#fff;display:grid;place-items:center;font:700 11.5px "JetBrains Mono",monospace}
+.egx .eg-top b{font-weight:600}
+.egx .eg-top .for{margin-left:auto;font:500 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--e-ink3)}
+.egx .eg-pad{padding:12px 12px 16px}
+.egx .eg-pad.wide{padding:22px 26px 28px}
+.egx .eg-card{display:flex;flex-direction:column;gap:15px;padding:16px;border-radius:20px;background:var(--e-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px var(--e-edge)}
+.egx.day .eg-card{box-shadow:inset 0 0 0 1px var(--e-edge)}
+.egx.pg .eg-card{gap:18px;padding:22px}
+.egx .eg-k{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 10.5px/14px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--e-ink3);white-space:nowrap}
+.egx .eg-k .n{color:var(--e-out)}
+.egx .eg-row{display:flex;align-items:center;gap:16px}
+.egx .eg-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.egx .eg-g{position:relative;flex:none;display:grid;place-items:center}
+.egx .eg-g svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.egx .eg-g line{stroke:var(--e-dim);stroke-width:1.4;stroke-linecap:round}
+.egx .eg-g line.on{stroke:var(--c)}
+.egx .eg-g path{fill:none}
+.egx .eg-g .tr{stroke:var(--e-soft);stroke-width:7;stroke-linecap:round}
+.egx .eg-g .bd{stroke:var(--c);stroke-opacity:.32;stroke-width:14}
+.egx .eg-g .fl{stroke:var(--c);stroke-width:7;stroke-linecap:round}
+.egx.dark .eg-g .fl{filter:drop-shadow(0 0 6px var(--c))}
+.egx .eg-g .dot{fill:#fff;stroke:var(--c);stroke-width:2.5}
+.egx .eg-g .in{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+.egx .eg-g .in b{font:600 30px/1 "JetBrains Mono",monospace;letter-spacing:-.04em}
+.egx.pg .eg-g .in b{font-size:36px}
+.egx.dark .eg-g .in b{text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.egx .eg-g .in em{margin-top:5px;font:500 9.5px/1 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:var(--e-ink3)}
+.egx .eg-seal{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:9px;background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--c);color:var(--c);font:700 17px "JetBrains Mono",monospace}
+.egx .eg-seal.big{height:36px;padding:0 13px;font-size:21px}
+.egx .eg-h{margin:0;font-size:17px;line-height:23px;font-weight:600;letter-spacing:-.01em}
+.egx .eg-h.big{font-size:21px;line-height:27px}
+.egx .eg-s{margin:0;font-size:13px;line-height:19px;color:var(--e-ink2)}
+.egx .eg-s.sm{font-size:12px;line-height:17px}
+.egx .eb4{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:end}
+.egx .eb4 .l{font-size:12.5px;line-height:17px;color:var(--e-ink2)}
+.egx .eb4 b{font:600 17px/20px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--c)}
+.egx .eb4.big b{font-size:24px;line-height:26px}
+.egx .eb4 .t{grid-column:1 / 3;position:relative;height:8px;border-radius:4px;background:var(--e-soft)}
+.egx .eb4 .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c)}
+.egx.dark .eb4 .t i{box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.egx .eb4 .t u{position:absolute;left:50%;top:-4px;bottom:-4px;width:1.5px;background:var(--e-ink3)}
+.egx .eg-even{margin-top:-9px;font:500 9.5px/13px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--e-ink3);text-align:center}
+.egx .eg-chips{display:flex;gap:8px;flex-wrap:wrap}
+.egx .eg-chip{display:flex;flex-direction:column;gap:1px;min-width:74px;padding:7px 12px;border-radius:12px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge)}
+.egx .eg-chip small{font-size:11px;line-height:15px;color:var(--e-ink3)}
+.egx .eg-chip b{font:600 15px/20px "JetBrains Mono",monospace;letter-spacing:-.02em;white-space:nowrap}
+.egx .eg-more{font-size:13px;line-height:18px;font-weight:600;color:var(--e-out);text-decoration:none}
+.egx .eg-src{font:500 9.5px/14px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eng{color:var(--e-ink3)}
+.egx .eg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.egx .eg-pan{display:flex;flex-direction:column;gap:13px;padding:14px;border-radius:16px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge);min-width:0}
+.egx .eg-pan .eg-k{font-size:9.5px;letter-spacing:.1em}
+.egx .eg-hist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:118px}
+.egx .eg-hist span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.egx .eg-hist i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--e-dim)}
+.egx .eg-hist em{font:500 10.5px/13px "JetBrains Mono",monospace;font-style:normal;color:var(--e-ink3)}
+.egx .eg-hist b{font:600 11px/14px "JetBrains Mono",monospace;color:var(--e-ink2)}
+.egx .eg-hist .on i{background:var(--c)}
+.egx.dark .eg-hist .on i{box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.egx .eg-hist .on b,.egx .eg-hist .on em{color:var(--c)}
+.egx .eg-h.sc{font-size:16.5px;line-height:22px}
+.egx .eg-h{text-wrap:balance}
+
+/* Group 1 in the engine's language: more parts for .egx. A buyer piece can hold several cards; states are drawn at .8. */
+.egx{--e-fail:#FF4D5E;--e-warn:#FFB020;--e-life:#2FD39A;--e-ring:#0A0D14;--e-on:#04121A}
+.egx.day{--e-fail:#DC2626;--e-warn:#B45309;--e-life:#059669;--e-ring:#F5F7FB;--e-on:#fff}
+.egx.st{width:492px;zoom:.8}
+.egx.pg.z8{zoom:.8}
+.eg-pdf.w8{width:496px}
+.egx.pg.page{height:877px;overflow:hidden}
+.egx .eg-pad{display:flex;flex-direction:column;gap:10px}
+.egx .eg-pad.wide{gap:14px}
+.egx .eg-card.tight{gap:13px;padding:18px 20px}
+.egx .eg-foot{position:absolute;left:26px;right:26px;bottom:14px;display:flex;justify-content:space-between;padding-top:9px;border-top:1px solid var(--e-edge);font:500 9.5px/13px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-foot b{font-weight:600;color:var(--e-ink2)}
+.egx .eg-hero{position:relative;overflow:hidden;background:#04060C}
+.egx .eg-hero img{display:block;width:100%;height:100%;object-fit:cover}
+.egx .eg-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.2) 0%,rgba(4,6,12,0) 26%,rgba(4,6,12,.6) 62%,rgba(4,6,12,.93) 100%)}
+.egx .eg-tx{position:absolute;left:16px;right:16px;bottom:13px;z-index:1;display:flex;flex-direction:column;gap:3px;color:#EEF2F8}
+.egx.pg .eg-tx{left:26px;right:26px;bottom:16px}
+.egx .eg-tx .k{font:500 10.5px/14px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#3FD8F0}
+.egx .eg-tx h1{margin:0;font-size:23px;line-height:29px;font-weight:600;letter-spacing:-.015em}
+.egx.pg .eg-tx h1{font-size:27px;line-height:33px}
+.egx .eg-tx p{margin:0;font-size:13px;line-height:18px;color:rgba(238,242,248,.84)}
+.egx .eg-lead,.egx .eg-tag{position:absolute;top:11px;z-index:1;display:inline-flex;align-items:center;height:28px;border-radius:9px;background:rgba(4,6,12,.74);font:500 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#EEF2F8}
+.egx .eg-lead{left:12px;gap:8px;padding:0 10px 0 4px}
+.egx .eg-tag{right:12px;height:22px;padding:0 8px;border-radius:7px;color:#FFB020;font-size:9px}
+.egx.pg .eg-lead{left:22px}
+.egx.pg .eg-tag{right:22px}
+.egx .eg-seal.sm{height:20px;padding:0 6px;border-radius:6px;font-size:11.5px;box-shadow:inset 0 0 0 1px var(--c)}
+.egx .eg-h.nt{font-size:18px;line-height:25px}
+.egx .eg-p{margin:0;font-size:14px;line-height:22px;color:var(--e-ink2)}
+.egx .eg-s b{font-weight:600;color:var(--e-ink)}
+.egx .eg-num{font:600 .93em "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink);white-space:nowrap;border-bottom:1px dashed var(--e-ink3)}
+.egx .eg-who{display:flex;align-items:center;gap:11px}
+.egx .eg-who img,.egx .eg-ini{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover}
+.egx .eg-who.lg img,.egx .eg-who.lg .eg-ini{width:56px;height:56px}
+.egx .eg-who.xl img{width:72px;height:72px}
+.egx .eg-who.xl{gap:16px}
+.egx .eg-ini{display:grid;place-items:center;background:color-mix(in srgb,var(--e-brand) 24%,transparent);color:var(--e-brand);font:600 17px "JetBrains Mono",monospace}
+.egx .eg-who>span:last-child{display:flex;flex-direction:column;font-size:13px;line-height:18px;color:var(--e-ink2)}
+.egx .eg-who b{font-size:14px;line-height:19px;font-weight:600;color:var(--e-ink)}
+.egx .eg-who.lg b{font-size:16px;line-height:22px}
+.egx .eg-who.xl b{font-size:19px;line-height:26px}
+.egx .eg-demo,.egx .eg-held{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--e-warn);color:var(--e-warn);font:600 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.1em}
+.egx .eg-ck{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 11px/1 Inter,system-ui,sans-serif}
+.egx .eg-ck.y{background:color-mix(in srgb,var(--e-pass) 18%,transparent);color:var(--e-pass)}
+.egx .eg-ck.n{background:color-mix(in srgb,var(--e-fail) 18%,transparent);color:var(--e-fail)}
+.egx .eg-cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.egx .eg-cells.c3{grid-template-columns:1fr 1fr 1fr}
+.egx .eg-cell{display:flex;align-items:center;gap:8px;padding:9px 11px 9px 12px;border-radius:12px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge);min-width:0}
+.egx .eg-cell.miss{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-fail) 60%,transparent)}
+.egx .eg-cv{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.egx .eg-cv small{font:500 9.5px/13px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--e-ink3);white-space:nowrap}
+.egx .eg-cv b{font-size:14.5px;line-height:20px;font-weight:600}
+.egx .eg-cv b.m{font-family:"JetBrains Mono",monospace;letter-spacing:-.03em}
+.egx .eg-segw{display:flex;flex-direction:column;gap:8px}
+.egx .eg-segh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-segh b{font:600 18px/20px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink)}
+.egx .eg-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.egx .eg-seg span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.egx .eg-seg i{display:block;height:8px;border-radius:4px;background:var(--e-pass)}
+.egx.dark .eg-seg .y i{box-shadow:0 0 10px color-mix(in srgb,var(--e-pass) 50%,transparent)}
+.egx .eg-seg .n i{background:var(--e-fail)}
+.egx .eg-seg em{font:500 9px/12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3);text-align:center;white-space:nowrap}
+.egx .eg-seg .n em{color:var(--e-fail)}
+.egx .eg-ask{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-dash{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;border:1px dashed var(--e-ink3);color:var(--e-ink2)}
+.egx .eg-btns{display:flex;gap:8px}
+.egx .eg-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 15px;border-radius:11px;background:var(--e-brand);color:var(--e-on);font-size:13.5px;line-height:1;font-weight:600;text-decoration:none;white-space:nowrap}
+.egx .eg-btn.alt{background:none;box-shadow:inset 0 0 0 1.5px var(--e-brand);color:var(--e-brand)}
+.egx .eg-btn.f{flex:1;height:44px}
+.egx .eg-bar{display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--e-edge);background:rgba(4,6,12,.6)}
+.egx .eg-ctr{align-self:center;margin:2px 0}
+.egx .eg-lis{display:flex;flex-direction:column}
+.egx .eg-li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--e-edge)}
+.egx .eg-li:last-child{padding-bottom:0}
+.egx .eg-lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:19px}
+.egx .eg-lt small{font:500 9px/12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-ls{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.egx .eg-ls b{font:600 19px/21px "JetBrains Mono",monospace;letter-spacing:-.04em}
+.egx .eg-ls em{font:500 8.5px/11px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-t{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.egx .eg-t th,.egx .eg-t td{padding:8px 10px 8px 0;text-align:left;vertical-align:middle;border-top:1px solid var(--e-edge);font-weight:400}
+.egx .eg-t thead th{border-top:0;padding-top:0;font:500 9.5px/13px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-t tbody th{color:var(--e-ink2)}
+.egx .eg-t td b{font-weight:600}
+.egx .eg-t .m{font-family:"JetBrains Mono",monospace;letter-spacing:-.03em}
+.egx .eg-t td.c{width:22px;padding-right:0}
+.egx .eg-t .eg-ck{vertical-align:-4px}
+.egx .eg-t .eg-seal{vertical-align:-5px}
+.egx .eg-track{position:relative;height:8px;margin:10px 0 -6px;border-radius:4px;background:var(--e-dim)}
+.egx .eg-track .ok{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px;background:color-mix(in srgb,var(--e-pass) 55%,transparent)}
+.egx .eg-track u{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;border-radius:1px;background:var(--e-pass)}
+.egx .eg-track s{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2.5px var(--e-ring)}
+.egx .eg-ends{display:flex;justify-content:space-between;font:500 9px/12px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--e-ink3)}
+.egx .eg-leg{display:flex;flex-direction:column;gap:6px}
+.egx .eg-leg span{display:flex;align-items:center;gap:8px;font-size:12px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-leg i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--k)}
+.egx .eg-leg i.ln{width:2px;height:13px;border-radius:1px;margin:0 3.5px}
+.egx .eg-leg b{margin-left:auto;font:600 13px/17px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink)}
+.egx .eg-hist.tall{height:128px}
+.egx .eg-hist .in i{background:color-mix(in srgb,var(--c) 42%,transparent)}
+.egx .eg-hist .in b{color:var(--c)}
+.egx .eg-hist u{font:600 8px/10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--c)}
+.egx .eg-qrow{display:flex;align-items:center;gap:18px}
+.egx .eg-qrow.wide{gap:22px}
+.egx .eg-qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;font:500 9px/12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-qr svg{padding:6px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px var(--e-edge);box-sizing:content-box}
+.egx .eg-toc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;font-size:13px;line-height:19px}
+.egx .eg-toc span{display:flex;gap:9px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--e-edge)}
+.egx .eg-toc b{width:13px;font:600 11px/1 "JetBrains Mono",monospace;color:var(--e-out)}
+.egx .eg-toc i{margin-left:auto;font:500 10.5px/1 "JetBrains Mono",monospace;font-style:normal;color:var(--e-ink3)}
+.egx .eg-qs{display:flex;gap:6px;flex-wrap:wrap}
+.egx button.eg-q{height:30px;padding:0 11px;border:0;border-radius:15px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge);color:var(--e-ink);font:500 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.egx .eg-in{display:block}
+.egx .eg-in input{width:100%;height:40px;padding:0 13px;border-radius:11px;border:1px solid var(--e-edge);background:rgba(0,0,0,.28);color:var(--e-ink);font:400 13.5px Inter,system-ui,sans-serif;outline:0}
+.egx .eg-in input::placeholder{color:var(--e-ink3)}
+.egx .eg-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.egx .eg-card.hold{box-shadow:inset 0 0 0 1.5px var(--e-warn)}
+.egx .eg-src.miss{color:var(--e-warn)}
+/* on her phone the small lines are larger and in normal letters, so they can be read (audit, 23 Dec) */
+.egx.dark .eg-src{font-size:11px;line-height:15px;letter-spacing:.01em;text-transform:none;color:#8794AA}
+.egx.dark .eg-src.miss{color:var(--e-warn)}
+.egx.dark .eg-even,.egx.dark .eg-g .in em{font-size:10.5px}
+.egx.dark .eg-ls em,.egx.dark .eg-nm em{font-size:10px;letter-spacing:.05em}
+.egx.dark .eg-t thead th,.egx.dark .eg-cv small,.egx.dark .eg-ends,.egx.dark .eg-lv em{font-size:10.5px;letter-spacing:.06em}
+.egx.dark .eg-demo,.egx.dark .eg-held,.egx.dark .eg-tag,.egx.dark .eg-lead{font-size:10px}
+.egx.dark .eb4 .l small{font-size:10.5px;line-height:15px;letter-spacing:.02em;text-transform:none}
+.egx.dark .eg-pt,.egx.dark .eg-mapn{font-size:9.5px;letter-spacing:.06em}
+
+/* Group 2: the blocks about the home */
+.egx{--m-land:#0A111D;--m-water:#0F2F4E;--m-green:#0E3A2E;--m-road:rgba(255,255,255,.14);--m-bld:rgba(255,255,255,.2)}
+.egx.day{--m-land:#EEF1F5;--m-water:#CBE2F6;--m-green:#CDEBD8;--m-road:#fff;--m-bld:#C3CBD6}
+.egx .eg-rates{display:flex;flex-direction:column;gap:13px}
+.egx .eb4 .l .eg-seal{margin-right:8px;vertical-align:-4px}
+.egx .eb4 .l small{display:block;font:500 9px/13px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-ck.w{background:color-mix(in srgb,var(--e-warn) 20%,transparent);color:var(--e-warn)}
+.egx .eg-stats{display:flex;gap:24px;align-items:flex-end}
+.egx .eg-stat{display:flex;flex-direction:column;gap:2px;min-width:0}
+.egx .eg-stat small{font-size:12px;line-height:16px;color:var(--e-ink3)}
+.egx .eg-stat b{font:600 18px/24px "JetBrains Mono",monospace;letter-spacing:-.03em;white-space:nowrap}
+.egx .eg-stat.big b{font-size:30px;line-height:34px;letter-spacing:-.045em}
+.egx.pg .eg-stat.big b{font-size:36px;line-height:40px}
+.egx.dark .eg-stat.big b{text-shadow:0 0 22px color-mix(in srgb,var(--e-out) 60%,transparent)}
+.egx .eg-stat em{font:500 10px/14px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--e-warn)}
+.egx .eg-track.pr{margin:14px 0 -6px}
+.egx .eg-track .rg{position:absolute;top:-5px;bottom:-5px;border-radius:9px;background:color-mix(in srgb,var(--e-out) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-out) 75%,transparent)}
+.egx .eg-leg i.bx{width:14px;height:9px;margin:0 -2.5px;border-radius:3px;background:color-mix(in srgb,var(--e-out) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-out) 75%,transparent)}
+.egx .eg-dv{display:flex;flex-direction:column;gap:5px}
+.egx .eg-dh{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font:500 9px/12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-dh span:nth-child(2){color:var(--e-pass)}
+.egx .eg-dh span:last-child{text-align:right}
+.egx .eg-dv .r{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;height:16px;margin-bottom:6px}
+.egx .eg-dv .r::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--e-pass)}
+.egx .eg-dv .lft{display:flex;justify-content:flex-end;padding-right:1px}
+.egx .eg-dv .rgt{display:flex;padding-left:1px}
+.egx .eg-dv i{display:block;height:9px}
+.egx .eg-dv .lft i{border-radius:5px 0 0 5px;background:var(--e-pass)}
+.egx .eg-dv .rgt i{border-radius:0 5px 5px 0;background:var(--e-fail)}
+.egx .eg-dv .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-dv .cap b{font:600 12.5px/17px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink)}
+.egx .eg-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.egx .eg-nums.c3{grid-template-columns:repeat(3,1fr)}
+.egx .eg-nums.c1{grid-template-columns:1fr}
+.egx .eg-nm{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge);min-width:0}
+.egx .eg-pan .eg-nm{padding:0;background:none;box-shadow:none}
+.egx .eg-nm>b{flex:none;font:600 22px/24px "JetBrains Mono",monospace;letter-spacing:-.045em;white-space:nowrap}
+.egx .eg-nm>b small{margin-left:3px;font-size:10.5px;letter-spacing:0;color:var(--e-ink3)}
+.egx .eg-nm>span{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:12px;line-height:16px;color:var(--e-ink2)}
+.egx .eg-nm em{font:500 8.5px/12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.egx .eg-lv span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.egx .eg-lv i{display:block;height:8px;border-radius:4px;background:var(--e-dim)}
+.egx .eg-lv .on i{background:var(--k)}
+.egx.dark .eg-lv .on i{box-shadow:0 0 12px color-mix(in srgb,var(--k) 55%,transparent)}
+.egx .eg-lv em{font:500 9.5px/12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--e-ink3)}
+.egx .eg-lv .on em{font-weight:600;color:var(--k)}
+.egx .eg-split{display:flex;gap:3px;height:10px}
+.egx .eg-split i{display:block;min-width:4px;border-radius:3px;background:var(--k)}
+.egx .eg-keys{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-keys span{display:inline-flex;align-items:center;gap:6px}
+.egx .eg-keys i{width:8px;height:8px;border-radius:2px;background:var(--k)}
+.egx .eg-keys b{font:600 12.5px/17px "JetBrains Mono",monospace;letter-spacing:-.02em;color:var(--e-ink)}
+.egx .eg-map{position:relative;border-radius:14px;overflow:hidden;background:var(--m-land);box-shadow:inset 0 0 0 1px var(--e-edge)}
+.egx .eg-map svg{position:absolute;inset:0;width:100%;height:100%}
+.egx .eg-map .w{fill:var(--m-water)}
+.egx .eg-map .g{fill:var(--m-green)}
+.egx .eg-map .rd{stroke:var(--m-road);stroke-width:7;fill:none}
+.egx .eg-map .bl{fill:var(--m-bld)}
+.egx .eg-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--e-out);box-shadow:0 0 0 3px var(--m-land),0 0 0 10px color-mix(in srgb,var(--e-out) 30%,transparent);transform:translate(-50%,-50%)}
+.egx .eg-mt{position:absolute;transform:translate(-50%,-50%);padding:2px 7px;border-radius:6px;background:rgba(4,6,12,.74);color:#EEF2F8;font:500 10.5px/15px Inter,system-ui,sans-serif;white-space:nowrap}
+.egx.day .eg-mt{background:rgba(255,255,255,.92);color:#0B1220;box-shadow:0 0 0 1px rgba(11,18,32,.1)}
+.egx .eg-mt.me{font-weight:600}
+.egx .mpv{--mp-far:#101A2C;--mp-sea:#0A1220;--mp-land:#1B2740;--mp-edge:#30425F;--mp-b:#3C4D6B;--mp-bl:#53678A;--mp-me:#2DD4BF;--mp-ring:#2DD4BF}
+.egx.day .mpv{--mp-far:#eceae3;--mp-sea:#dbe7ec;--mp-land:#f6f4ee;--mp-edge:#c9c4b6;--mp-b:#d9d4c7;--mp-bl:#c3bdac;--mp-me:#0f766e;--mp-ring:#0f766e}
+.egx .eg-mapn{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:rgba(4,6,12,.76);color:#FFB020;font:500 8.5px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.egx .eg-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.egx .eg-gal.g2{grid-template-columns:repeat(2,1fr)}
+.egx .eg-pic{position:relative;display:block;height:78px;overflow:hidden;border-radius:12px;background:var(--e-soft);box-shadow:inset 0 0 0 1px var(--e-edge)}
+.egx .eg-pic.eg-wide{grid-column:1 / 4;height:176px}
+.egx .eg-gal.g2 .eg-pic{height:150px}
+.egx .eg-gal.g3 .eg-pic{height:108px}
+.egx .eg-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.egx .eg-pt{position:absolute;left:7px;bottom:7px;display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:rgba(4,6,12,.78);color:#EEF2F8;font:500 8.5px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.egx .eg-pt.w{color:#FFB020}
+.egx .eg-skel{background:linear-gradient(100deg,var(--e-soft) 30%,var(--e-dim) 50%,var(--e-soft) 70%)}
+.egx .eg-grp{display:flex;flex-direction:column;gap:9px}
+.egx .eg-slot{display:grid;place-items:center;min-height:54px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--e-ink3);color:var(--e-ink3);font-size:12.5px;line-height:18px;text-align:center}
+.egx .eg-slot.tall{min-height:120px}
+.egx .eg-flr{display:block;height:114px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(15,23,42,.1)}
+.egx .eg-flr img{display:block;width:100%;height:100%;box-sizing:border-box;padding:5px;object-fit:contain}
+
+.egx.pg.page .eg-card.tight .eg-t th,.egx.pg.page .eg-card.tight .eg-t td{padding-top:6px;padding-bottom:6px}
+.egx .eg-calc{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;background:rgba(0,0,0,.26);box-shadow:inset 0 0 0 1px var(--e-edge)}
+.egx .eg-sl{display:flex;flex-direction:column;gap:4px}
+.egx .eg-slh{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-slh b{font:600 17px/20px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink)}
+.egx .eg-tr{position:relative;height:28px}
+.egx .eg-tr::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:var(--e-dim)}
+.egx .eg-tr::after{content:"";position:absolute;left:0;top:11px;width:calc((100% - 24px)*var(--x) + 12px);height:6px;border-radius:3px;background:var(--e-out);box-shadow:0 0 12px color-mix(in srgb,var(--e-out) 55%,transparent)}
+.egx .eg-tr i{position:absolute;z-index:1;top:2px;left:calc((100% - 24px)*var(--x));width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--e-out) 38%,transparent),0 4px 10px rgba(0,0,0,.5)}
+.egx .eg-ends{display:flex;justify-content:space-between;font:500 9.5px/12px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--e-ink3)}
+.egx .eg-back{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--e-edge);font-size:12px;line-height:17px;color:var(--e-ink2)}
+.egx .eg-back span{min-width:0}
+.egx .eg-back b{font:600 12.5px/17px "JetBrains Mono",monospace;letter-spacing:-.02em;color:var(--e-ink);white-space:nowrap}
+.egx .eg-back a{flex:none;margin-left:auto;font-size:12.5px;font-weight:600;color:var(--e-out);text-decoration:none;white-space:nowrap}
+/* Group 3: money and market */
+.egx{--f1:#4C8DFF;--f2:#3FD8F0;--f3:#9B7BFF;--f4:#FF7AA8}
+.egx.day{--f1:#2563EB;--f2:#0891B2;--f3:#7C3AED;--f4:#DB2777}
+.egx .eg-stack{display:flex;gap:3px;height:14px}
+.egx .eg-stack i{display:block;min-width:6px;border-radius:4px;background:var(--k)}
+.egx.dark .eg-stack i:first-child{box-shadow:0 0 14px color-mix(in srgb,var(--k) 45%,transparent)}
+.egx .eg-rule{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--e-ink3);color:var(--e-ink3);font:600 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.egx .eg-demo,.egx .eg-held{text-transform:uppercase;white-space:nowrap}
+.egx .eg-t .r{text-align:right}
+.egx .eg-t td.c2{width:54px;padding-right:0;text-align:right}
+.egx .eg-t tfoot th,.egx .eg-t tfoot td{border-top:1.5px solid var(--e-ink3);font-weight:600;color:var(--e-ink)}
+.egx .eg-plan{display:flex;gap:4px}
+.egx .eg-plan>span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.egx .eg-plan b{font:600 14px/17px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--k)}
+.egx .eg-plan i{display:flex;gap:2px;height:12px}
+.egx .eg-plan u{flex:1;border-radius:3px;background:var(--k)}
+.egx.dark .eg-plan u{box-shadow:0 0 10px color-mix(in srgb,var(--k) 40%,transparent)}
+.egx .eg-plan em{font:500 9px/12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3);white-space:nowrap}
+.egx .eg-nums.col .eg-nm{flex-direction:column;align-items:flex-start;gap:3px}
+.egx .eg-hist.c8{grid-template-columns:repeat(8,minmax(0,1fr))}
+.egx .eg-hist.c13{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+.egx .eg-hist.c13 em{font-size:9.5px;letter-spacing:-.04em;white-space:nowrap}
+.egx .eg-hist.c13 span:first-child em{align-self:flex-start}
+.egx .eg-hist.c13 span:last-child em{align-self:flex-end}
+.egx .eg-hist .soft i{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
+.egx .eg-cmp{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr))}
+.egx .eg-cmp.c4{grid-template-columns:64px repeat(4,minmax(0,1fr))}
+.egx.pg .eg-cmp{grid-template-columns:118px repeat(3,minmax(0,1fr))}
+.egx .eg-cmp>*{padding:9px 10px 9px 0;border-top:1px solid var(--e-edge);min-width:0}
+.egx .eg-cmp>.hd{border-top:0;padding-top:0}
+.egx .eg-cmp .rl{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;font-size:12px;line-height:16px;color:var(--e-ink2)}
+.egx .eg-cmp .hm{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:15px;font-weight:600}
+.egx.pg .eg-cmp .hm{font-size:14px;line-height:18px}
+.egx .eg-cmp .hm small{font:500 8.5px/11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--e-ink3)}
+.egx .eg-cv2{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}
+.egx .eg-cv2 b{font:600 14px/18px "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink2)}
+.egx .eg-cv2 small{margin-top:-4px;font:500 10.5px/13px "JetBrains Mono",monospace;letter-spacing:-.02em;color:var(--e-ink3);white-space:nowrap}
+.egx .eg-cmp .hm small.ld{color:var(--e-ink2)}
+.egx.dark .eg-cmp .hm small{font:500 11px/14px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+.egx .eg-cv2 .t{align-self:stretch;height:5px;border-radius:3px;background:var(--e-soft)}
+.egx .eg-cv2 .t i{display:block;height:100%;border-radius:3px;background:var(--e-ink3)}
+.egx .eg-cv2.best b{color:var(--e-pass)}
+.egx .eg-cv2.best .t i{background:var(--e-pass)}
+.egx.dark .eg-cv2.best .t i{box-shadow:0 0 10px color-mix(in srgb,var(--e-pass) 55%,transparent)}

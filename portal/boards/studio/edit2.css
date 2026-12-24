@@ -1,0 +1,37 @@
+/* Section 4 brought up to date with the blocks (22 Dec). The phone shows the link in the engine's language (.egx), the PDF pages are light,
+   and each row of the bar carries two marks: on the link, in the PDF. Loaded after edit.css and eng.css. */
+.st3 .echk.pw-am{background:rgba(252,211,77,.08);border-color:rgba(252,211,77,.34);color:#fcd34d}
+.ed-screen.dk{background:#04060C}
+.ed-screen.dk .ed-thumb{background:rgba(255,255,255,.36)}
+.egx.ed-pz{transform:scale(.9);transform-origin:0 0}
+.egx.ed-cta2 .eg-btn{height:44px;padding:0 13px}
+.egx.ed-cta2{position:absolute;left:0;top:auto;bottom:0;width:390px;transform:scale(.9);transform-origin:0 100%;display:flex;gap:8px;padding:10px 12px 20px;background:#070A12;border-top:1px solid var(--e-edge)}
+.egx .eg-card.ed-pick{outline:3px solid #7c5cff;outline-offset:1px}
+.egx .eg-card.ed-hold{outline:3px solid #FF4D5E;outline-offset:1px}
+.egx .ed-tbw{position:relative;height:0;margin-bottom:-10px;z-index:5}
+.egx .ed-tb{position:absolute;left:2px;bottom:8px;display:inline-flex;border-radius:11px;background:#7c5cff;box-shadow:0 12px 28px rgba(0,0,0,.65);overflow:hidden;white-space:nowrap}
+.egx .ed-tb button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-right:1px solid rgba(255,255,255,.28);background:none;color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.egx .ed-tb button:last-child{border-right:0}
+.egx .ed-tb button[aria-pressed="true"]{background:#5b3fe0}
+.egx .ed-sel{background:rgba(124,92,255,.5);color:inherit;border-radius:2px}
+.egx .ed-caret{display:inline-block;width:2px;height:1.05em;margin:0 0 -3px 1px;background:#b6a8ff;vertical-align:baseline}
+.egx .ed-lockn{display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.11);font:600 .93em "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--e-ink);white-space:nowrap}
+.egx .ed-sk{display:block;flex:none;border-radius:6px;background:rgba(255,255,255,.1);animation:wbpulse 1.1s ease-in-out infinite alternate}
+.egx .ed-rw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;line-height:17px;font-weight:600;color:#b6a8ff}
+.egx .ed-spin{flex:none;display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid rgba(182,168,255,.3);border-top-color:#b6a8ff;animation:edspin .9s linear infinite}
+.egx .ed-hero{position:relative}
+.egx .ed-hero::after{content:"";position:absolute;inset:0;z-index:2;box-shadow:inset 0 0 0 4px #7c5cff;pointer-events:none}
+.egx .ed-hero .ed-tb{left:12px;top:50px;bottom:auto;z-index:3}
+.egx .ed-drop{position:relative;height:0;margin:1px 0;border-top:3px solid #7c5cff;border-radius:2px}
+.egx .ed-drop span{position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:#7c5cff;color:#fff;font-size:11.5px;line-height:16px;font-weight:600;white-space:nowrap}
+.ed-page2{position:absolute;width:420px;height:594px;overflow:hidden;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 26px 60px rgba(0,0,0,.72)}
+.egx.pg.page.ed-pg{zoom:.6774}
+.st3 .hsep{flex:none;width:1px;height:24px;margin:0 4px;background:var(--line)}
+.st3 .emh{display:flex;justify-content:flex-end;gap:1px;height:12px;font-size:8.5px;line-height:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.st3 .emh span{width:24px;text-align:center}
+.st3 .emk{flex:none;display:flex;gap:1px;margin-left:4px}
+.st3 .emk>*{width:24px;height:23px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:none;color:var(--acc2)}
+.st3 .emk button{cursor:pointer}
+.st3 .emk .off{color:#4d4b63}
+.st3 .eo .emk>*{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.egx .ed-spin,.egx .ed-sk{animation:none}}

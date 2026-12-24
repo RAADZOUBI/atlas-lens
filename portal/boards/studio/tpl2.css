@@ -1,0 +1,60 @@
+/* Sections 8 to 10, the states: two and four homes, no picture, the price offer over time, and what the agent sees around it. Loaded after tpl.css. */
+.egx .tp-h3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.egx .tp-h3.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.egx.dark .tp-h3.n4 .tp-hx{left:8px;right:4px;bottom:10px}
+.egx.dark .tp-h3.n4 .tp-hx b{font-size:13px;line-height:16px}
+.egx.dark .tp-h3.n4 .tp-hx small{font-size:11px;line-height:14px}
+.egx.dark .tp-h3.n4 .tp-hx em{font-size:9px;letter-spacing:0}
+.egx.dark .tp-h3.n4 .eg-seal{left:8px}
+.egx .eg-cmp.c2{grid-template-columns:104px repeat(2,minmax(0,1fr))}
+.egx.dark .eg-cmp.c4{grid-template-columns:58px repeat(4,minmax(0,1fr))}
+.egx.dark .eg-cmp.c4>*{padding-right:6px}
+.egx.dark .eg-cmp.c4 .hm{font-size:12px;line-height:15px;letter-spacing:-.01em}
+.egx.dark .eg-cmp.c4 .hm small{font-size:10.5px;letter-spacing:-.02em}
+.egx.dark .eg-cmp.c4 .rl{font-size:12px;line-height:15px}
+.egx.dark .eg-cmp.c4 .eg-cv2 b{font-size:13px}
+.egx.dark .eg-cmp.c4 .eg-cv2 small{font-size:10px;letter-spacing:-.06em}
+.egx.pg.tp-big.c4 .eg-pad.wide{gap:8px;padding-top:10px}
+.egx.pg.tp-big.c4 .eg-card.tight{padding:10px 20px}
+.egx.pg.tp-big.c4 .tp-hx b{font-size:14px;line-height:18px}
+.egx.pg .eg-cmp.c4{grid-template-columns:98px repeat(4,minmax(0,1fr))}
+.egx .eg-cv2.na b{color:var(--e-ink3)}
+.egx .tp-sw.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.egx .tp-sw.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.egx.dark .tp-t.t4 thead th{white-space:normal;font-size:11.5px;line-height:15px;vertical-align:bottom}
+.egx.dark .tp-t.t4 thead th small{font-size:10.5px}
+.egx.dark .tp-t.t4 td,.egx.dark .tp-t.t4 th{padding-right:2px;font-size:11.5px}
+.egx.dark .tp-t.t4{table-layout:fixed}
+.egx.dark .tp-t.t4 thead th:first-child{width:72px}
+.egx.dark .tp-t.t4 td .eg-ck{margin-left:-2px}
+.egx.dark .tp-t.t4 td .m{letter-spacing:-.06em}
+.egx .eg-hero.np{background:linear-gradient(160deg,#1A2233,#0B0F19 70%)}
+.egx .by-newer.end{background:color-mix(in srgb,var(--e-warn) 13%,transparent);border-bottom-color:color-mix(in srgb,var(--e-warn) 45%,transparent)}
+.egx .by-newer.end .eg-btn{background:var(--e-warn);color:#0B0F19}
+.egx .of-days.last{--c:var(--e-warn);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-warn) 45%,transparent)}
+.egx .of-days.last .eg-s b{color:var(--e-warn);font-weight:600}
+.st3 .edsave.t2-bk{border-style:solid;border-color:rgba(253,164,175,.45);color:#fda4af}
+.st3 .t2-wait{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:18px;background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.4)}
+.st3 .t2-wait svg{color:var(--acc2)}
+.st3 .t2-wait h3{margin:2px 0 0;font-family:var(--disp);font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.02em}
+.st3 .t2-wait p{margin:0;font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .t2-wait.back{background:rgba(253,164,175,.07);border-color:rgba(253,164,175,.36)}
+.st3 .t2-wait.back svg{color:#fda4af}
+.st3 .t2-desk{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:13px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.2);font-size:12.5px;line-height:17px;color:var(--mute)}
+.st3 .t2-desk .k{font-size:12px;color:var(--dim)}
+.st3 .t2-desk b{font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.st3 .t2-desk .b{display:flex;gap:6px;margin-top:7px}
+.st3 .t2-desk .b i{padding:4px 11px;border-radius:999px;border:1px solid var(--line);font-style:normal;font-size:12px;line-height:16px;color:var(--mute)}
+.st3 .sd-ck.cl svg{color:var(--acc2)}
+.st3 .t2-say{margin-top:10px;background:#0e0e16;border-color:var(--line)}
+.st3 .t2-say span{color:var(--mute)}
+.st3 .t2-say p{font-size:16px;line-height:23px}
+.st3 .t2-ch{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.34);font-size:13.5px;line-height:19px}
+.st3 .t2-ch span{flex:1}
+.st3 .t2-ch b{display:block;font-size:12px;line-height:17px;font-weight:500;color:var(--mute)}
+.st3 .t2-ch svg{flex:none;color:var(--acc2)}
+.st3 .t2-w{font-style:normal;font-size:13.5px;line-height:20px;color:var(--ink)}
+.st3 .t2-own{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#0e0e16;border:1px solid var(--line);font-size:13px;line-height:19px;color:var(--mute)}
+.st3 .t2-own p{margin:0}
+.st3 .t2-own b{color:var(--ink);font-weight:600}
+.st3 .t2-own .gb{flex:none;height:36px}

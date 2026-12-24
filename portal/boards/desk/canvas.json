@@ -1,0 +1,1235 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-09T09:50:00Z"
+ },
+ "title": "Atlas Desk · the feed",
+ "launch": {
+  "view": "canvas",
+  "page": "eng3"
+ },
+ "pages": [
+  {
+   "id": "feed",
+   "name": "1 · Today and HQ"
+  },
+  {
+   "id": "buyers",
+   "name": "2 · HQ › Buyers, A.file and Holmes"
+  },
+  {
+   "id": "clients",
+   "name": "3 · HQ › Clients and Replies"
+  },
+  {
+   "id": "deals",
+   "name": "4 · HQ › Deals and the Deal Room"
+  },
+  {
+   "id": "calendar",
+   "name": "5 · HQ › Calendar and tasks"
+  },
+  {
+   "id": "team",
+   "name": "6 · HQ › Team"
+  },
+  {
+   "id": "finance",
+   "name": "7 · HQ › Finance"
+  },
+  {
+   "id": "profiles",
+   "name": "8 · Building, project, developer"
+  },
+  {
+   "id": "lifeopts",
+   "name": "9 · Life around it, option B"
+  },
+  {
+   "id": "market",
+   "name": "10 · Stockyard: Our listings and The market"
+  },
+  {
+   "id": "compare",
+   "name": "11 · Stockyard › Compare and watchlist"
+  },
+  {
+   "id": "calc",
+   "name": "12 · Calculators in context"
+  },
+  {
+   "id": "integ",
+   "name": "13 · Integrations, dashroom, Engine tab"
+  },
+  {
+   "id": "news",
+   "name": "14 · Market › Newsroom"
+  },
+  {
+   "id": "lic",
+   "name": "15 · HQ › Team › Licences"
+  },
+  {
+   "id": "import",
+   "name": "16 · Integrations › Agency import"
+  },
+  {
+   "id": "states",
+   "name": "17 · Shared states: empty, loading, error, no data"
+  },
+  {
+   "id": "eng1",
+   "name": "18 · Engine Room: visual language"
+  },
+  {
+   "id": "eng2",
+   "name": "19 · Engine Room: 3 directions"
+  },
+  {
+   "id": "eng3",
+   "name": "20 · Engine Room: the Atlas Engine dashboard"
+  },
+  {
+   "id": "archsy",
+   "name": "Archive · Stockyard before shelves"
+  },
+  {
+   "id": "archnews",
+   "name": "Archive · Newsroom before redesign"
+  },
+  {
+   "id": "calm",
+   "name": "Archive · Calm Desk (rejected)"
+  },
+  {
+   "id": "desk3",
+   "name": "Archive · New Desk, 17 Dec"
+  },
+  {
+   "id": "v2",
+   "name": "Archive · Desk v2 (rejected)"
+  }
+ ],
+ "boards": {
+  "Phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today · phone",
+   "page": "v2"
+  },
+  "Stockyard.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 2100,
+   "title": "Stockyard · desktop",
+   "expand": "fill",
+   "page": "v2"
+  },
+  "HQ.dc.html": {
+   "x": 0,
+   "y": 3240,
+   "w": 1440,
+   "h": 2000,
+   "title": "HQ · desktop",
+   "expand": "fill",
+   "page": "v2"
+  },
+  "Market.dc.html": {
+   "x": 0,
+   "y": 5360,
+   "w": 1440,
+   "h": 2300,
+   "title": "Integration Market · desktop",
+   "expand": "fill",
+   "page": "v2"
+  },
+  "Today2.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today · desktop",
+   "page": "v2"
+  },
+  "Today3.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today · desktop",
+   "page": "desk3",
+   "expand": "fill"
+  },
+  "TodayPhone3.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2835,
+   "title": "Today · phone",
+   "page": "desk3"
+  },
+  "HQ3.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "HQ · desktop",
+   "page": "desk3",
+   "expand": "fill"
+  },
+  "HQPhone3.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 390,
+   "h": 1868,
+   "title": "HQ · phone",
+   "page": "desk3"
+  },
+  "Stockyard3.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Stockyard · desktop",
+   "page": "desk3",
+   "expand": "fill"
+  },
+  "StockyardPhone3.dc.html": {
+   "x": 2460,
+   "y": 0,
+   "w": 390,
+   "h": 2149,
+   "title": "Stockyard · phone",
+   "page": "desk3"
+  },
+  "TodayCalm.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today · desktop",
+   "page": "calm",
+   "expand": "fill"
+  },
+  "TodayCalmPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1870,
+   "title": "Today · phone",
+   "page": "calm"
+  },
+  "TodayFeed.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3900,
+   "title": "Today · desktop",
+   "page": "feed",
+   "expand": "fill"
+  },
+  "TodayFeedPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 4640,
+   "title": "Today · phone",
+   "page": "feed"
+  },
+  "StoryBrief.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Story · Morning brief",
+   "page": "feed"
+  },
+  "AlertsPanel.dc.html": {
+   "x": 2460,
+   "y": 0,
+   "w": 420,
+   "h": 640,
+   "title": "Alerts open",
+   "page": "feed"
+  },
+  "TimeMorning.dc.html": {
+   "x": 1990,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Morning · 08:10",
+   "page": "feed"
+  },
+  "TimeMidday.dc.html": {
+   "x": 2460,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Midday · 13:30",
+   "page": "feed"
+  },
+  "TimeEvening.dc.html": {
+   "x": 2930,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Evening · 19:30",
+   "page": "feed"
+  },
+  "HQFeed.dc.html": {
+   "x": 0,
+   "y": 5060,
+   "w": 1440,
+   "h": 1800,
+   "title": "HQ · desktop",
+   "page": "feed",
+   "expand": "fill"
+  },
+  "HQFeedPhone.dc.html": {
+   "x": 1520,
+   "y": 5060,
+   "w": 390,
+   "h": 2280,
+   "title": "HQ · phone",
+   "page": "feed"
+  },
+  "StockFeed.dc.html": {
+   "x": 0,
+   "y": 2330,
+   "w": 1440,
+   "h": 1560,
+   "title": "Stockyard · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "StockFeedPhone.dc.html": {
+   "x": 1520,
+   "y": 2330,
+   "w": 390,
+   "h": 1400,
+   "title": "Stockyard · phone",
+   "page": "archsy"
+  },
+  "ListingSheet.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Listing · phone sheet",
+   "page": "market"
+  },
+  "BuyerProfile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2480,
+   "title": "HQ › Buyer profile · desktop",
+   "page": "buyers",
+   "expand": "fill"
+  },
+  "BuyerProfilePhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 2220,
+   "title": "HQ › Buyer profile · phone",
+   "page": "buyers"
+  },
+  "HolmesPhone.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Holmes · phone",
+   "page": "buyers"
+  },
+  "BuyerList.dc.html": {
+   "x": 0,
+   "y": 2860,
+   "w": 1440,
+   "h": 920,
+   "title": "HQ › Buyers · desktop",
+   "page": "buyers",
+   "expand": "fill"
+  },
+  "DealRoom.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1800,
+   "title": "HQ › Deal Room · desktop",
+   "page": "deals",
+   "expand": "fill"
+  },
+  "DealRoomPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1270,
+   "title": "HQ › Deal Room · phone",
+   "page": "deals"
+  },
+  "DealsBoard.dc.html": {
+   "x": 0,
+   "y": 2180,
+   "w": 1440,
+   "h": 1500,
+   "title": "HQ › Deals · desktop",
+   "page": "deals",
+   "expand": "fill"
+  },
+  "DealsPhone.dc.html": {
+   "x": 1520,
+   "y": 2180,
+   "w": 390,
+   "h": 1020,
+   "title": "HQ › Deals · phone",
+   "page": "deals"
+  },
+  "BuildingProfile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3260,
+   "title": "Building profile · desktop",
+   "page": "profiles",
+   "expand": "fill"
+  },
+  "BuildingPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1330,
+   "title": "Building profile · phone",
+   "page": "profiles"
+  },
+  "ProjectProfile.dc.html": {
+   "x": 0,
+   "y": 3640,
+   "w": 1440,
+   "h": 2740,
+   "title": "Off-plan project · desktop",
+   "page": "profiles",
+   "expand": "fill"
+  },
+  "ProjectPhone.dc.html": {
+   "x": 1520,
+   "y": 3640,
+   "w": 390,
+   "h": 1260,
+   "title": "Off-plan project · phone",
+   "page": "profiles"
+  },
+  "DeveloperProfile.dc.html": {
+   "x": 0,
+   "y": 6760,
+   "w": 1440,
+   "h": 1010,
+   "title": "Developer profile · desktop",
+   "page": "profiles",
+   "expand": "fill"
+  },
+  "LifePhone.dc.html": {
+   "x": 1990,
+   "y": 0,
+   "w": 390,
+   "h": 2330,
+   "title": "Life around it · phone",
+   "page": "profiles"
+  },
+  "LifeOptB.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 780,
+   "h": 660,
+   "title": "Option B · Above or below (chosen)",
+   "page": "lifeopts"
+  },
+  "Client360.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "HQ › Client 360 · desktop",
+   "page": "clients",
+   "expand": "fill"
+  },
+  "ClientPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1020,
+   "title": "HQ › Client 360 · phone",
+   "page": "clients"
+  },
+  "RepliesInbox.dc.html": {
+   "x": 0,
+   "y": 1940,
+   "w": 1440,
+   "h": 1230,
+   "title": "HQ › Buyers › Replies · desktop",
+   "page": "clients",
+   "expand": "fill"
+  },
+  "TeamDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1580,
+   "title": "HQ › Team · desktop",
+   "page": "team",
+   "expand": "fill"
+  },
+  "TeamPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "HQ › Team · phone",
+   "page": "team"
+  },
+  "FinanceDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1610,
+   "title": "HQ › Finance · desktop",
+   "page": "finance",
+   "expand": "fill"
+  },
+  "FinancePhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 980,
+   "title": "HQ › Finance · phone",
+   "page": "finance"
+  },
+  "MarketDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2030,
+   "title": "Stockyard › The market · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "MarketPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1320,
+   "title": "Stockyard › The market · phone",
+   "page": "archsy"
+  },
+  "CompareDesk.dc.html": {
+   "x": 0,
+   "y": 4300,
+   "w": 1440,
+   "h": 1680,
+   "title": "Stockyard › Compare · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "ComparePhone.dc.html": {
+   "x": 1520,
+   "y": 4300,
+   "w": 390,
+   "h": 2240,
+   "title": "Stockyard › Compare · phone",
+   "page": "archsy"
+  },
+  "WatchDesk.dc.html": {
+   "x": 0,
+   "y": 6700,
+   "w": 1440,
+   "h": 1060,
+   "title": "Stockyard › Watchlist · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "CalDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1570,
+   "title": "HQ › Calendar · desktop",
+   "page": "calendar",
+   "expand": "fill"
+  },
+  "CalPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1130,
+   "title": "HQ › Calendar · phone",
+   "page": "calendar"
+  },
+  "IntegDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1810,
+   "title": "Integration Market · desktop",
+   "page": "integ",
+   "expand": "fill"
+  },
+  "DashDesk.dc.html": {
+   "x": 0,
+   "y": 2190,
+   "w": 1440,
+   "h": 1060,
+   "title": "Portals dashroom · desktop",
+   "page": "integ",
+   "expand": "fill"
+  },
+  "EngineDesk.dc.html": {
+   "x": 0,
+   "y": 3630,
+   "w": 1440,
+   "h": 1360,
+   "title": "Engine tab · desktop",
+   "page": "integ",
+   "expand": "fill"
+  },
+  "EnginePhone.dc.html": {
+   "x": 1520,
+   "y": 3630,
+   "w": 390,
+   "h": 1000,
+   "title": "Engine tab · phone",
+   "page": "integ"
+  },
+  "CalcDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1790,
+   "title": "Calculators · Layla H. × The Cove II B10 · desktop",
+   "page": "calc",
+   "expand": "fill"
+  },
+  "CalcPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 860,
+   "title": "Calculators · phone",
+   "page": "calc"
+  },
+  "PlanDesk.dc.html": {
+   "x": 0,
+   "y": 2170,
+   "w": 1440,
+   "h": 1100,
+   "title": "Payment plan and yield · Khalid A. × Creek Waters 2 · desktop",
+   "page": "calc",
+   "expand": "fill"
+  },
+  "NewsDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1820,
+   "title": "Newsroom · desktop",
+   "page": "archnews",
+   "expand": "fill"
+  },
+  "NewsPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Newsroom · phone",
+   "page": "archnews"
+  },
+  "ShelfListings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Stockyard › Our listings · desktop",
+   "page": "market",
+   "expand": "fill"
+  },
+  "ShelfListingsPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1130,
+   "title": "Stockyard › Our listings · phone",
+   "page": "market"
+  },
+  "ShelfMarket.dc.html": {
+   "x": 0,
+   "y": 1780,
+   "w": 1440,
+   "h": 2910,
+   "title": "Stockyard › The market · desktop",
+   "page": "market",
+   "expand": "fill"
+  },
+  "ShelfMarketPhone.dc.html": {
+   "x": 1520,
+   "y": 1780,
+   "w": 390,
+   "h": 1500,
+   "title": "Stockyard › The market · phone",
+   "page": "market"
+  },
+  "Compare2Desk.dc.html": {
+   "x": 0,
+   "y": 8200,
+   "w": 1440,
+   "h": 1900,
+   "title": "Stockyard › Compare · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "Compare2Phone.dc.html": {
+   "x": 1520,
+   "y": 8200,
+   "w": 390,
+   "h": 1900,
+   "title": "Stockyard › Compare · phone",
+   "page": "archsy"
+  },
+  "Watch2Desk.dc.html": {
+   "x": 0,
+   "y": 1840,
+   "w": 1440,
+   "h": 1220,
+   "title": "Stockyard › Watchlist · desktop",
+   "page": "compare",
+   "expand": "fill"
+  },
+  "Compare3Desk.dc.html": {
+   "x": 0,
+   "y": 10000,
+   "w": 1440,
+   "h": 1520,
+   "title": "Stockyard › Compare · desktop",
+   "page": "archsy",
+   "expand": "fill"
+  },
+  "Compare3Phone.dc.html": {
+   "x": 1520,
+   "y": 10000,
+   "w": 390,
+   "h": 1400,
+   "title": "Stockyard › Compare · phone",
+   "page": "archsy"
+  },
+  "CardOptA.dc.html": {
+   "x": 0,
+   "y": 11700,
+   "w": 820,
+   "h": 1190,
+   "title": "Compare card · option A",
+   "page": "archsy"
+  },
+  "CardOptB.dc.html": {
+   "x": 900,
+   "y": 11700,
+   "w": 820,
+   "h": 1040,
+   "title": "Compare card · option B",
+   "page": "archsy"
+  },
+  "CardOptC.dc.html": {
+   "x": 1800,
+   "y": 11700,
+   "w": 820,
+   "h": 1050,
+   "title": "Compare card · option C",
+   "page": "archsy"
+  },
+  "Compare4Desk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1440,
+   "title": "Stockyard › Compare · desktop",
+   "page": "compare",
+   "expand": "fill"
+  },
+  "Compare4Phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1340,
+   "title": "Stockyard › Compare · phone",
+   "page": "compare"
+  },
+  "News2Desk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2020,
+   "title": "Newsroom · desktop",
+   "page": "news",
+   "expand": "fill"
+  },
+  "News2Phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1640,
+   "title": "Newsroom · phone",
+   "page": "news"
+  },
+  "LicDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1850,
+   "title": "Licences · desktop",
+   "page": "lic",
+   "expand": "fill"
+  },
+  "LicPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "Licences · phone",
+   "page": "lic"
+  },
+  "ImportDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1730,
+   "title": "Agency import · desktop",
+   "page": "import",
+   "expand": "fill"
+  },
+  "ImportPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Agency import · phone",
+   "page": "import"
+  },
+  "StatesKit.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "Shared states · the kit",
+   "page": "states"
+  },
+  "StatesPhone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Shared states · on a phone",
+   "page": "states"
+  },
+  "EngineLanguage.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3220,
+   "title": "Engine Room · visual language v1",
+   "page": "eng1"
+  },
+  "DirReactor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · The Reactor",
+   "page": "eng2"
+  },
+  "DirBrain.dc.html": {
+   "x": 0,
+   "y": 980,
+   "w": 1440,
+   "h": 900,
+   "title": "B · Dubai’s Brain",
+   "page": "eng2"
+  },
+  "DirTable.dc.html": {
+   "x": 0,
+   "y": 1960,
+   "w": 1440,
+   "h": 900,
+   "title": "C · The Hologram Table",
+   "page": "eng2"
+  },
+  "EngineDash.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1945,
+   "title": "The Atlas Engine · Building 10 · desktop",
+   "page": "eng3"
+  }
+ },
+ "order": [
+  "Today2.dc.html",
+  "Phone.dc.html",
+  "Stockyard.dc.html",
+  "HQ.dc.html",
+  "Market.dc.html",
+  "Today3.dc.html",
+  "TodayPhone3.dc.html",
+  "HQ3.dc.html",
+  "HQPhone3.dc.html",
+  "Stockyard3.dc.html",
+  "StockyardPhone3.dc.html",
+  "TodayCalm.dc.html",
+  "TodayCalmPhone.dc.html",
+  "TodayFeed.dc.html",
+  "TodayFeedPhone.dc.html",
+  "StoryBrief.dc.html",
+  "AlertsPanel.dc.html",
+  "TimeMorning.dc.html",
+  "TimeMidday.dc.html",
+  "TimeEvening.dc.html",
+  "HQFeed.dc.html",
+  "HQFeedPhone.dc.html",
+  "StockFeed.dc.html",
+  "StockFeedPhone.dc.html",
+  "ListingSheet.dc.html",
+  "BuyerProfile.dc.html",
+  "BuyerProfilePhone.dc.html",
+  "HolmesPhone.dc.html",
+  "BuyerList.dc.html",
+  "DealRoom.dc.html",
+  "DealRoomPhone.dc.html",
+  "DealsBoard.dc.html",
+  "DealsPhone.dc.html",
+  "BuildingProfile.dc.html",
+  "BuildingPhone.dc.html",
+  "ProjectProfile.dc.html",
+  "ProjectPhone.dc.html",
+  "DeveloperProfile.dc.html",
+  "LifePhone.dc.html",
+  "LifeOptB.dc.html",
+  "Client360.dc.html",
+  "ClientPhone.dc.html",
+  "RepliesInbox.dc.html",
+  "TeamDesk.dc.html",
+  "TeamPhone.dc.html",
+  "FinanceDesk.dc.html",
+  "FinancePhone.dc.html",
+  "MarketDesk.dc.html",
+  "MarketPhone.dc.html",
+  "CompareDesk.dc.html",
+  "ComparePhone.dc.html",
+  "WatchDesk.dc.html",
+  "CalDesk.dc.html",
+  "CalPhone.dc.html",
+  "IntegDesk.dc.html",
+  "DashDesk.dc.html",
+  "EngineDesk.dc.html",
+  "EnginePhone.dc.html",
+  "CalcDesk.dc.html",
+  "CalcPhone.dc.html",
+  "PlanDesk.dc.html",
+  "NewsDesk.dc.html",
+  "NewsPhone.dc.html",
+  "ShelfListings.dc.html",
+  "ShelfListingsPhone.dc.html",
+  "ShelfMarket.dc.html",
+  "ShelfMarketPhone.dc.html",
+  "Compare2Desk.dc.html",
+  "Compare2Phone.dc.html",
+  "Watch2Desk.dc.html",
+  "Compare3Desk.dc.html",
+  "Compare3Phone.dc.html",
+  "CardOptA.dc.html",
+  "CardOptB.dc.html",
+  "CardOptC.dc.html",
+  "Compare4Desk.dc.html",
+  "Compare4Phone.dc.html",
+  "News2Desk.dc.html",
+  "News2Phone.dc.html",
+  "LicDesk.dc.html",
+  "LicPhone.dc.html",
+  "ImportDesk.dc.html",
+  "ImportPhone.dc.html",
+  "StatesKit.dc.html",
+  "StatesPhone.dc.html",
+  "EngineLanguage.dc.html",
+  "DirReactor.dc.html",
+  "DirBrain.dc.html",
+  "DirTable.dc.html",
+  "EngineDash.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Atlas Desk in the Lens design system",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "v2"
+  },
+  "title3": {
+   "x": 0,
+   "y": -300,
+   "text": "New Desk: Today, HQ and Stockyard",
+   "kind": "title1",
+   "maxW": 2850,
+   "page": "desk3"
+  },
+  "titleCalm": {
+   "x": 0,
+   "y": -300,
+   "text": "Calm Desk: Today",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "calm"
+  },
+  "titleFeed": {
+   "x": 0,
+   "y": -300,
+   "text": "Social Desk: Today",
+   "kind": "title1",
+   "maxW": 3320,
+   "page": "feed"
+  },
+  "titleFeedHQ": {
+   "x": 0,
+   "y": 4760,
+   "text": "Social Desk: HQ",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "feed"
+  },
+  "titleBuyers": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Buyers: profile, Holmes and the list",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "buyers"
+  },
+  "titleBuyerList": {
+   "x": 0,
+   "y": 2560,
+   "text": "HQ › Buyers",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "buyers"
+  },
+  "titleDealRoom": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Deals: the Deal Room",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "deals"
+  },
+  "titleDeals": {
+   "x": 0,
+   "y": 1880,
+   "text": "HQ › Deals: the pipeline",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "deals"
+  },
+  "titleBld": {
+   "x": 0,
+   "y": -300,
+   "text": "Building profile: The Cove II Building 10",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "profiles"
+  },
+  "titlePrj": {
+   "x": 0,
+   "y": 3340,
+   "text": "Off-plan project: Creek Waters 2",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "profiles"
+  },
+  "titleDev": {
+   "x": 0,
+   "y": 6460,
+   "text": "Developer: The Lagoons Phase One L.L.C",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "profiles"
+  },
+  "titleLifeOpts": {
+   "x": 0,
+   "y": -300,
+   "text": "Life around it: option B, chosen",
+   "kind": "title1",
+   "maxW": 780,
+   "page": "lifeopts"
+  },
+  "titleClient": {
+   "x": 0,
+   "y": -300,
+   "text": "Client 360 and Client Moments: Fatima Z.",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "clients"
+  },
+  "titleReplies": {
+   "x": 0,
+   "y": 1640,
+   "text": "Buyer Replies: drafted, approved by a person, then sent",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "clients"
+  },
+  "titleTeam": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Team: who needs help, who has room",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "team"
+  },
+  "titleFinance": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Finance: is money coming in on time, and what is owed",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "finance"
+  },
+  "titleMarket": {
+   "x": 0,
+   "y": -300,
+   "text": "Stockyard › Our listings: what to do with each one",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "market"
+  },
+  "titleCompare": {
+   "x": 0,
+   "y": -300,
+   "text": "Stockyard › Compare: the engine’s scores, home against home",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "compare"
+  },
+  "titleWatch": {
+   "x": 0,
+   "y": 1640,
+   "text": "Stockyard › Watchlist: projects we follow, and what changed",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "compare"
+  },
+  "titleCal": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Calendar and tasks: what is due today, and what is late",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "calendar"
+  },
+  "titleInteg": {
+   "x": 0,
+   "y": -300,
+   "text": "Integration Market: what is connected, and what each one feeds",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "integ"
+  },
+  "titleDash": {
+   "x": 0,
+   "y": 1890,
+   "text": "A dashroom: the Portals one, what listing spend brings in",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "integ"
+  },
+  "titleEngine": {
+   "x": 0,
+   "y": 3330,
+   "text": "Engine tab: can the numbers be trusted?",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "integ"
+  },
+  "titleCalc": {
+   "x": 0,
+   "y": -300,
+   "text": "Calculators in context: can this buyer afford this home?",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "calc"
+  },
+  "titlePlan": {
+   "x": 0,
+   "y": 1870,
+   "text": "For an investor, off-plan: payment plan and what it earns",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "calc"
+  },
+  "titleNews": {
+   "x": 0,
+   "y": -300,
+   "text": "Market › Newsroom: a lead story, the engine’s check on every story, and who to tell",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "news"
+  },
+  "titleShelfMarket": {
+   "x": 0,
+   "y": 1480,
+   "text": "Stockyard › The market: one shelf for each question",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "market"
+  },
+  "titleArchSY": {
+   "x": 0,
+   "y": -300,
+   "text": "Before the shelves (19 Dec)",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "archsy"
+  },
+  "titleLic": {
+   "x": 0,
+   "y": -300,
+   "text": "HQ › Team › Licences: every broker card and advert permit, and when it ends",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "lic"
+  },
+  "titleImport": {
+   "x": 0,
+   "y": -300,
+   "text": "Integrations › Agency import: the agency’s own records from a CSV file, checked against the engine",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "import"
+  },
+  "titleStates": {
+   "x": 0,
+   "y": -300,
+   "text": "Shared states: one kit for every page",
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "states"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Atlas Lens design system",
+   "namespace": "atlas-lens",
+   "artifact": "https://claude.ai/artifact/PsuNJ4eyc57ojVZNuUarTn",
+   "version": "1797261366-4609",
+   "copiedAt": "2026-12-15T06:43:09Z"
+  }
+ ]
+}

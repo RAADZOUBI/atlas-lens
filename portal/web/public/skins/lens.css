@@ -1,0 +1,18 @@
+/* The shared look, laid over the Lens when it runs inside the portal. The Lens's own files are not touched.
+   Its six lens colours stay: they carry meaning on the map. */
+@import url("/fonts/fonts.css");
+:root, body, #app {
+  --bg: #07070b !important; --ink: #f5f4f8 !important; --mute: #a7a4b8 !important; --dim: #8a879c !important; --hud: #d9d2ff !important; --lock: #b6a8ff !important;
+  --glass-old: rgba(11,11,17,.9) !important; --glass: rgba(11,11,17,.9) !important; --glass2: rgba(11,11,17,.95) !important; --glass-strong: rgba(14,14,21,.96) !important;
+  --edge: rgba(255,255,255,.1) !important; --edge2: rgba(255,255,255,.2) !important; --glass-line: rgba(255,255,255,.1) !important;
+  --ink-2: #a7a4b8 !important; --ink-3: #8a879c !important; --selected: rgba(255,255,255,.18) !important; --focus: #b6a8ff !important; --brand-lock: #b6a8ff !important;
+}
+#top .brand { display: none !important; }
+.gl.br::before, .gl.br::after { display: none; }
+.v3a, .v2hih { font-family: "Unbounded", "IBM Plex Sans", sans-serif !important; font-weight: 700 !important; letter-spacing: -.02em !important; }
+.v3a { font-size: 21px !important; line-height: 31px !important; }
+.v2hif .pri { background: #7c5cff !important; color: #fff !important; }
+/* What is on is white with dark words, as everywhere in Atlas. */
+html body #v2moodp button[aria-pressed="true"], html body #v2lvl button[aria-pressed="true"], html body #v2nav .nvl button[aria-pressed="true"] {
+  background: #f5f4f8 !important; color: #0b0b11 !important; border-color: #f5f4f8 !important; box-shadow: none !important; font-weight: 600;
+}

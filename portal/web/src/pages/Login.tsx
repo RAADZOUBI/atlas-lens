@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, ApiError, type Me } from '../lib/api';
-import { DeskBackdrop } from '../shell/DeskBackdrop';
 import { Diamond } from '../shell/icons';
 
 type Person = { id: string; name: string; role: 'ceo' | 'agent'; title: string | null };
@@ -80,7 +79,6 @@ export function Login() {
 
   return (
     <div className="desk-ui">
-      <DeskBackdrop />
       <main className="gate">
         <form className="gate-card al-glass al-glass-strong" onSubmit={submit} noValidate>
           <div className="gate-brand">

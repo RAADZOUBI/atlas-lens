@@ -1,0 +1,71 @@
+/* Section 19, the calculators. Loaded after pix2.css. */
+.st3 .ca-way{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;padding:18px 18px 0;border-radius:16px;background:#12121a;border:1px solid var(--line)}
+.st3 .ca-way.on{border-color:transparent;background:#15122a;box-shadow:0 0 0 2px var(--acc),0 0 40px rgba(124,92,255,.18)}
+.st3 .ca-way h2{margin:0;font:700 19px/25px "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.st3 .ca-way>p{margin:2px 0 12px;font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .ca-sl{flex:none;display:grid;grid-template-columns:1fr auto;height:58px;align-content:start;font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .ca-sl b{color:var(--ink);font-weight:600}
+.st3 .ca-sl i{position:relative;grid-column:1/-1;height:4px;margin:7px 8px 0;border-radius:2px;background:rgba(255,255,255,.16)}
+.st3 .ca-sl u{position:absolute;z-index:1;top:-6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc);text-decoration:none}
+.st3 .ca-sl s{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:var(--acc)}
+.st3 .ca-sl small{grid-column:1/-1;margin-top:7px;font-size:11.5px;line-height:14px;color:var(--dim)}
+.st3 .ca-sl.off{opacity:.4}
+.st3 .ca-sl.off u{box-shadow:0 0 0 3px #55536a}
+.st3 .ca-tw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-top:6px;border-bottom:2px solid rgba(255,255,255,.22)}
+.st3 .ca-tw b{font:700 21px/27px "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.st3 .ca-tw small{margin-bottom:9px;font-size:12.5px;line-height:17px;color:var(--mute)}
+.st3 .ca-tw span{display:flex;flex-direction:column;gap:2px;width:112px}
+.st3 .ca-tw i{display:block;min-height:3px}
+.st3 .ca-tw i:first-child{border-radius:5px 5px 0 0}
+.st3 .ca-way .a,.st3 .ca-leg .a{background:#7c5cff}
+.st3 .ca-way .b,.st3 .ca-leg .b{background:#a997ff}
+.st3 .ca-way .c,.st3 .ca-leg .c{background:#d6ceff}
+.st3 .ca-way .d,.st3 .ca-leg .d{background:#6e6b85}
+.st3 .ca-way:not(.on) .a{background:#5d4bb0}
+.st3 .ca-way:not(.on) .b{background:#7f73b8}
+.st3 .ca-way:not(.on) .c{background:#a39cc4}
+.st3 .ca-r{padding:11px 0 13px}
+.st3 .ca-r+.ca-r{border-top:1px solid var(--line)}
+.st3 .ca-r small{display:block;font-size:12.5px;line-height:17px;color:var(--mute)}
+.st3 .ca-r b{display:block;font-size:20px;line-height:26px;font-weight:700;color:var(--ink)}
+.st3 .ca-r i{display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.st3 .ca-r u{display:block;height:100%;border-radius:3px;background:#77748f}
+.st3 .ca-r.low b,.st3 .ca-tw.low b{color:#b6a8ff}
+.st3 .ca-leg{position:absolute;display:flex;align-items:center;gap:20px;width:800px;font-size:12.5px;line-height:18px;color:var(--mute)}
+.st3 .ca-leg span{display:flex;align-items:center;gap:8px}
+.st3 .ca-leg i{width:11px;height:11px;border-radius:3px}
+.st3 .ca-leg em{margin-left:auto;font-style:normal;color:var(--dim)}
+.st3 .ca-rate label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:600}
+.st3 .ca-rate input{margin-left:auto;width:70px;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:#0e0e16;color:var(--ink);font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif;text-align:center}
+.st3 .ca-rate small{display:block;margin-top:3px;font-size:12px;line-height:16px;color:var(--mute)}
+/* two homes */
+.px-im.ca-ph{border-radius:14px}
+.px-im.ca-ph.on{box-shadow:0 0 0 2.5px #7c5cff}
+.px-im.ca-ph:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(180deg,rgba(7,7,11,0),rgba(7,7,11,.9))}
+.px-im.ca-ph>em{left:12px;top:12px;bottom:auto;font-size:11.5px;line-height:15px}
+.ca-hm{position:absolute;z-index:1;left:16px;right:16px;bottom:13px;color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.ca-hm b{display:block;font:700 22px/28px "Unbounded",system-ui,sans-serif;letter-spacing:-.02em}
+.ca-hm small{display:block;margin-top:2px;font-size:13px;line-height:18px;color:#d9d7e4}
+.ca-seal{position:absolute;z-index:1;right:12px;top:12px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(7,10,18,.78);font:700 13px/1 "Unbounded",system-ui,sans-serif}
+.ca-seal.aaa{color:#3fd8f0;box-shadow:0 0 0 1px rgba(63,216,240,.5)}
+.ca-seal.bbb{color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,.5)}
+.ca-vs{position:absolute;display:grid;place-items:center;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#1b1b27;box-shadow:0 0 0 1px rgba(255,255,255,.14);color:#c9c7d8;font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif}
+.st3 .ca-ln{position:absolute;left:24px;width:800px;height:1px;background:var(--line)}
+.st3 .ca-ln:first-of-type{background:none}
+.st3 .ca-q{position:absolute;text-align:center}
+.st3 .ca-q b{display:block;font-size:14.5px;line-height:20px;font-weight:600}
+.st3 .ca-q small{display:block;margin-top:2px;font-size:12px;line-height:16px;color:var(--mute)}
+.st3 .ca-s{position:absolute}
+.st3 .ca-s.l{text-align:right}
+.st3 .ca-s>b{display:block;font:700 23px/29px "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.st3 .ca-s>small{display:block;margin-top:2px;font-size:12.5px;line-height:17px;color:var(--mute)}
+.st3 .ca-s>i{display:flex;height:7px;margin-top:9px;border-radius:4px;background:rgba(255,255,255,.07)}
+.st3 .ca-s.l>i{justify-content:flex-end}
+.st3 .ca-s>i u{height:100%;border-radius:4px;background:#66637c}
+.st3 .ca-s.low>b{color:#b6a8ff}
+.st3 .ca-s.low>i u,.st3 .ca-s.low .ca-pl i{background:#7c5cff}
+.st3 .ca-pl{display:flex;align-items:flex-end;gap:5px;height:61px;margin-top:-5px}
+.st3 .ca-pl span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.st3 .ca-pl i{width:100%;border-radius:3px 3px 0 0;background:#66637c}
+.st3 .ca-pl em{height:15px;font-style:normal;font-size:11px;line-height:16px;color:var(--dim);box-shadow:0 -1px 0 rgba(255,255,255,.16);width:calc(100% + 5px);text-align:center}
+.st3 .ca-say p{font-size:13.5px;line-height:19px}

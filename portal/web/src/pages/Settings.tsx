@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { api, ApiError, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
-import { DeskBackdrop } from '../shell/DeskBackdrop';
-import { Diamond } from '../shell/icons';
-import { Moods } from '../shell/Moods';
-import { PersonMenu } from '../shell/PersonMenu';
+import { Frame } from '../shell/Frame';
 
 // Settings for the base: your own PIN; and for the CEO the logins, the demo and what is
 // running. Brand kit, rules and the rest of the agency's choices come with the Studio (section 20).
@@ -346,23 +342,9 @@ export function Settings() {
   const [tick, setTick] = useState(0);
   const ceo = portal.me.role === 'ceo';
 
-  useEffect(() => {
-    document.title = 'Settings · Atlas';
-  }, []);
-
   return (
-    <div className="set-ui desk-ui">
-      <DeskBackdrop />
+    <Frame mood="settings" title="Settings">
       <div className="set-wrap">
-        <header className="set-top al-glass">
-          <Link className="desk-brand" to="/" style={{ width: 'auto' }} aria-label="Atlas">
-            <Diamond />
-            <span>ATLAS</span>
-          </Link>
-          <span className="sp" />
-          <Moods wrapClass="desk-moods" />
-          <PersonMenu />
-        </header>
         <h1>Settings</h1>
         <OwnPin />
         {ceo && <Logins meId={portal.me.id} />}
@@ -376,6 +358,6 @@ export function Settings() {
         )}
         {ceo && <Running tick={tick} />}
       </div>
-    </div>
+    </Frame>
   );
 }

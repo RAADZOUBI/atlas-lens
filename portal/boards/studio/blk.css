@@ -1,0 +1,44 @@
+/* Section 5: the blocks, one by one, each in two forms: short for the link, full for the PDF. Loaded after edit.css (the kit's rules for .pzw). */
+.bk{--bk-disp:"Unbounded","IBM Plex Sans",system-ui,sans-serif;position:relative;box-sizing:border-box;width:1440px;padding:36px 40px 40px;background:#07070b;color:#f5f4f8;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:21px;overflow:hidden}
+.bk *{box-sizing:border-box}
+.bk-h{display:flex;align-items:center;gap:20px;margin-bottom:28px}
+.bk-n{font-family:var(--bk-disp);font-weight:800;font-size:54px;line-height:56px;letter-spacing:-.03em;color:#7c5cff;flex:none}
+.bk-h h1{margin:0;font-family:var(--bk-disp);font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em}
+.bk-h p{margin:4px 0 0;max-width:520px;font-size:15px;line-height:22px;color:#a7a4b8}
+.bk-facts{margin-left:auto;display:flex;gap:8px;flex:none}
+.bk-fact{display:flex;flex-direction:column;gap:3px;width:212px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0e0e16}
+.bk-fact .k{font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8a879c}
+.bk-fact .v{font-size:13px;line-height:18px}
+.bk-g{display:grid;grid-template-columns:390px 496px minmax(0,1fr);gap:40px;align-items:start}
+.bk-c{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bk-c>h2{margin:0;display:flex;align-items:baseline;gap:10px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b6a8ff}
+.bk-c>h2 small{font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:#8a879c}
+.bk-link{width:390px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.6)}
+.bk .pzw.raw{transform:none}
+.bk .pzw.lk{display:flex;flex-direction:column;gap:8px;padding:12px 12px 14px}
+.bk-pdf{width:496px;border-radius:4px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.6)}
+.bk .pzw.pp{zoom:.8;width:620px;padding:28px 26px;background:#fff}
+.bk .pzw.pp.full{height:877px;padding:0}
+.bk .pzw.pp .pc{border:1px solid var(--glass-line)}
+.bk-st{display:flex;flex-direction:column;gap:8px}
+.bk-st+.bk-st{margin-top:6px}
+.bk-st .cap{margin:0;font-size:13px;line-height:18px}
+.bk-st .cap b{font-weight:600}
+.bk-st .cap span{color:#a7a4b8}
+.bk-sm{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.bk .pzw.z8{zoom:.8;width:492px}
+.bk-hole{display:grid;place-items:center;height:64px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.2);font-size:13px;color:#8a879c}
+.pzw .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pzw .pc-chip.dash{background:none;border:1px dashed var(--ink-3);color:var(--ink-2)}
+.pzw .pc-btn.sm4{height:36px;padding:0 14px;font-size:13px}
+.pzw .more4{font-size:13px;line-height:18px;font-weight:600;color:var(--brand);text-decoration:none}
+.pzw button.q4{border:0;font:inherit;font-size:12.5px;cursor:pointer}
+.pzw .ask4{display:block}
+.pzw .ask4 input{width:100%;height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--glass-line);background:#fff;color:var(--ink);font:inherit;font-size:13.5px;outline:0}
+.pzw .toc4{display:grid;grid-template-columns:1fr 1fr;gap:5px 26px;font-size:13px;line-height:19px}
+.pzw .toc4 span{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--glass-line);padding-bottom:4px}
+.pzw .toc4 b{width:12px;font-weight:600;color:var(--brand)}
+.pzw .toc4 i{margin-left:auto;font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+.pzw .qrow4{display:flex;align-items:center;gap:16px}
+.pzw .qr4{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--font-mono);font-size:9.5px;line-height:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.pzw .qr4 svg{padding:5px;border-radius:8px;border:1px solid var(--glass-line);background:#fff;box-sizing:content-box}

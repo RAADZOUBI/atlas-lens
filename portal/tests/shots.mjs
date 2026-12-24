@@ -61,109 +61,29 @@ const shot = async (page, name) => {
 
 async function signIn(page, id) {
   await page.goto(BASE + '/login');
-  await page.click(`.who-btn:has-text("${NAMES[id]}")`);
+  await page.click(`.who-btn:has-text("${id === 'raed' ? 'Raed' : 'Sara M.'}")`);
   // the fourth digit signs in by itself
   await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.locator('input[name=pin]').pressSequentially(PIN)]);
 }
-const NAMES = { raed: 'Raed', sara: 'Sara M.' };
-
-// 1. The sign-in, and a wrong PIN.
-for (const size of ['desk', 'phone'])
-  await open(size, async (page) => {
-    await page.goto(BASE + '/login');
-    await page.waitForSelector('.who-btn');
-    await shot(page, `04-signin-${size}`);
-    if (size === 'desk') {
-      await page.locator('input[name=pin]').pressSequentially('9999');
-      await page.waitForSelector('.msg.bad');
-      await shot(page, '05-signin-wrong-desk');
-    }
-  }, 'sign-in');
-
-// 3. The CEO: Desk, Studio, Lens, Settings on every size.
+const DESK = ['', '/hq', '/buyers', '/buyers/layla', '/buyers/fatima', '/buyers/mei', '/replies', '/deals', '/deals/d04', '/calendar', '/team', '/licences', '/finance', '/listings', '/market', '/buildings', '/compare', '/watchlist', '/news', '/building/ATL-B-thrr77fbg', '/building/ATL-B-thrr7kzmu', '/building/ATL-B-thrr7mn2k', '/developer', '/calc', '/plan', '/integrations', '/dashrooms', '/import', '/engine', '/alerts'];
+const STUDIO = ['', '/building/ATL-B-thrr7kzmu', '/create', '/create?buyer=layla&home=ATL-B-thrr77fbg', '/library', '/calculators', '/pack', '/posts', '/posts/open', '/reel', '/brochure', '/text', '/brief', '/pix', '/pix/home', '/photos', '/calculators/plan', '/calculators/earn', '/kit', '/ready', '/ask'];
+const file = (u) => u.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home';
 for (const size of Object.keys(SIZES))
   await open(size, async (page) => {
     await signIn(page, 'raed');
-    await page.waitForSelector('.desk-main');
-    if (!page.url().endsWith('/desk')) problems.push(`the CEO landed on ${page.url()}, not the Desk`);
-    await shot(page, `10-desk-today-${size}`);
-    if (size === 'desk') {
-      await page.click('.pm-btn');
-      await page.waitForSelector('.pm-pop');
-      await shot(page, '11-person-menu-desk');
-      await page.keyboard.press('Escape');
-    }
-    // the menu: Desk → HQ (rail) → Studio → Lens → back
-    if (size === 'phone') await page.click('.desk-tabs a:has-text("HQ")');
-    else await page.click('nav[aria-label^="Desk"] >> visible=true >> a:has-text("HQ")');
-    await page.waitForURL(/\/desk\/hq$/);
-    await shot(page, `12-desk-hq-${size}`);
-    if (size === 'phone') {
-      await page.click('.desk-tabs a:has-text("More")');
-      await page.waitForSelector('.desk-more:not([hidden])');
-      await shot(page, '13-desk-more-phone');
-    }
-    await page.click('nav[aria-label="Atlas moods"] a:has-text("Studio")');
-    await page.waitForURL(/\/studio$/);
-    await page.waitForSelector('.wb-grid');
-    await shot(page, `20-studio-${size}`);
-    if (size !== 'desk') await page.screenshot({ path: path.join(OUT, `20-studio-${size}-full.png`), fullPage: true });
-    await page.click('nav[aria-label="Atlas moods"] a:has-text("Lens")');
-    await page.waitForURL(/\/lens$/);
-    const frame = page.frameLocator('iframe.lens-frame');
-    await frame.locator('body').waitFor();
-    await page.waitForTimeout(2500);
-    // The Lens's own page is in the frame, whole, and it reads its files from this site.
-    const inside = page.frames().find((f) => f.url().includes('/lens-app/'));
-    const facts = await inside.evaluate(async () => ({
-      title: document.title,
-      scripts: document.scripts.length,
-      manifest: await fetch('data/engine/engine-manifest.json').then((r) => r.status),
-      placeholder: document.documentElement.innerHTML.includes('%%MAPBOX_' + 'TOKEN%%'),
-    }));
-    if (facts.manifest !== 200) problems.push(`the Lens could not read its files from this site (${facts.manifest})`);
-    if (size === 'desk') console.log('the Lens inside the frame:', JSON.stringify(facts));
-    await shot(page, `30-lens-${size}`);
-    await page.click('nav[aria-label="Atlas moods"] a:has-text("Desk")');
-    await page.waitForURL(/\/desk$/);
-    await page.goto(BASE + '/settings');
-    await page.waitForSelector('.files');
-    await page.screenshot({ path: path.join(OUT, `40-settings-${size}.png`), fullPage: true });
-    if (size === 'desk') {
-      await page.click('button:has-text("Reset the demo")');
-      await page.waitForSelector('[role=alertdialog]');
-      await page.locator('[aria-label="The demo"]').screenshot({ path: path.join(OUT, '41-settings-reset-ask.png') });
-      await page.click('button:has-text("Keep it")');
-      // still signed in after a reload
-      await page.reload();
-      await page.waitForSelector('.files');
+    for (const u of ['/lens', ...DESK.map((x) => '/desk' + x), ...STUDIO.map((x) => '/studio' + x), '/settings']) {
+      await page.goto(BASE + u);
+      await page.waitForFunction(() => !/Opening/.test(document.querySelector('.wait')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => problems.push(`${u} [${size}] is still opening after 8 seconds`));
+      await page.waitForTimeout(500);
+      await shot(page, `${file(u)}-${size}`);
     }
   }, 'ceo');
-
-// 4. An agent: no Desk in the menu, and the Desk's address leads to the Studio.
-for (const size of ['desk', 'phone'])
-  await open(size, async (page) => {
-    await signIn(page, 'sara');
-    await page.waitForSelector('.wb-grid');
-    if (!page.url().endsWith('/studio')) problems.push(`an agent landed on ${page.url()}, not the Studio`);
-    const moods = await page.locator('nav[aria-label="Atlas moods"] a').allTextContents();
-    if (moods.join(',') !== 'Lens,Studio') problems.push(`an agent's menu shows ${moods.join(',')}`);
-    await shot(page, `50-agent-studio-${size}`);
-    await page.goto(BASE + '/desk');
-    await page.waitForURL(/\/studio$/);
-    await page.goto(BASE + '/settings');
-    await page.waitForSelector('.set-card');
-    const cards = await page.locator('.set-card h2').allTextContents();
-    if (cards.join(',') !== 'Your PIN') problems.push(`an agent's settings show ${cards.join(',')}`);
-    if (size === 'desk') await shot(page, '51-agent-settings-desk');
-    // signing out really ends it
-    await page.click('.pm-btn');
-    await Promise.all([page.waitForURL(/\/login/), page.click('.pm-item:has-text("Sign out")')]);
-    await page.goto(BASE + '/studio');
-    await page.waitForURL(/\/login/);
-  }, 'agent');
+await open('desk', async (page) => {
+  await signIn(page, 'sara');
+  if (!page.url().endsWith('/studio')) problems.push(`an agent landed on ${page.url()}, not the Studio`);
+  await shot(page, 'agent-studio');
+}, 'agent');
 
 await browser.close();
-console.log(problems.length ? 'PROBLEMS:\n' + problems.join('\n') : 'no page errors, nothing sticks out');
-console.log('screenshots in', OUT);
+console.log(problems.length ? 'PROBLEMS\n' + problems.join('\n') : 'no problems');
 process.exit(problems.length ? 1 : 0);

@@ -1,0 +1,89 @@
+/* Section 23, Ask Studio: three answers, then the talk. Loaded after ready2.css. */
+.po-cols.ak-three{grid-template-columns:372px minmax(0,1fr) 270px}
+/* the page it makes */
+.egx.pg.page.ak-a4{zoom:1}
+.egx.ak-a4 .eg-pad.wide{gap:11px;padding-top:14px}
+.egx.ak-a4 .eg-card.tight{gap:10px;padding:14px 20px}
+.egx.ak-a4 .tp-hs .eg-seal{left:auto;right:10px;top:10px}
+.egx.ak-a4 .tp-hx b{font-size:18px;line-height:23px}
+.egx.ak-a4 .eg-cmp>*{padding:6px 10px 6px 0}
+.egx.ak-a4 .eg-cmp .hd{padding-top:0}
+.ak-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ak-sc>span{display:flex;align-items:center;gap:12px}
+.ak-sc>span>b{font:700 40px/44px "JetBrains Mono",monospace;letter-spacing:-.04em;color:var(--e-brand)}
+.ak-sc em{display:block;font-style:normal;font-size:14px;line-height:19px;font-weight:600}
+.ak-sc i{display:flex;gap:4px;margin-top:4px}
+.ak-sc u{width:9px;height:9px;border-radius:50%;background:var(--e-brand)}
+.ak-me{display:flex;align-items:center;gap:18px}
+.ak-me .eg-src{flex:1;text-align:right}
+.ak-mk{border-radius:20px}
+.ak-mk.on{box-shadow:0 0 0 3px #7c5cff}
+/* one after the other */
+.egx.ak-w .eg-pad.wide{gap:12px;padding-top:10px}
+.ak-h{margin:0;font:700 31px/38px Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.ak-p{margin:-8px 0 0;font-size:15px;line-height:22px;color:var(--e-ink2)}
+.ak-r{position:relative;display:grid;grid-template-columns:292px 1fr;height:186px;border-radius:16px;overflow:hidden;background:var(--e-card)}
+.ak-r img{width:292px;height:186px;object-fit:cover}
+.ak-r .tg{position:absolute;left:12px;bottom:10px;padding:2px 7px;border-radius:5px;background:rgba(5,8,14,.72);font:500 9px/14px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#FFD08A}
+.ak-r .tx{position:relative;display:flex;flex-direction:column;padding:15px 18px}
+.ak-r .nm{font-size:14px;line-height:19px;color:var(--e-ink2)}
+.ak-r .nm b{display:block;font-size:19px;line-height:24px;font-weight:700;letter-spacing:-.02em;color:var(--e-ink)}
+.ak-r .eg-seal{position:absolute;right:16px;top:16px}
+.ak-r .fx{margin-top:8px;font-size:13px;line-height:19px;color:var(--e-ink2)}
+.ak-r .fx b{display:block;font:600 16px/22px "JetBrains Mono",monospace;color:var(--e-ink)}
+.ak-r .sc{display:flex;align-items:center;gap:11px;margin-top:auto;font-size:12.5px;line-height:16px;color:var(--e-ink2)}
+.ak-r .sc b{font:700 34px/34px "JetBrains Mono",monospace;color:var(--e-brand)}
+/* a letter */
+.egx.ak-l .eg-pad.wide{gap:15px;padding:44px 62px 0}
+.ak-l p{margin:0;font-size:16.5px;line-height:27px;color:var(--e-ink)}
+.ak-l p b{font-weight:600}
+.ak-l p b.m{font-family:"JetBrains Mono",monospace;font-size:15.5px}
+.ak-l .hi{margin-bottom:4px;font-size:27px;line-height:34px;font-weight:700;letter-spacing:-.02em}
+.ak-l .eg-who{margin-top:4px}
+.ak-st{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.ak-st span{font-size:12.5px;line-height:17px;color:var(--e-ink2)}
+.ak-st img{display:block;width:100%;height:150px;margin-bottom:9px;border-radius:12px;object-fit:cover}
+.ak-st b{display:block;font-size:14px;line-height:19px;color:var(--e-ink)}
+/* three answers */
+.st3 .ak-se{position:absolute;left:0;right:0;top:14px;margin:0;text-align:center;font:700 23px/40px var(--disp);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.st3 .ak-wd{padding:0;border:0;border-bottom:2px dashed rgba(167,148,255,.65);background:none;color:var(--acc2);font:inherit;letter-spacing:inherit;line-height:34px;cursor:pointer}
+.st3 .ak-su{position:absolute;left:0;right:0;top:55px;margin:0;text-align:center;font-size:13.5px;line-height:20px;color:var(--mute)}
+.st3 .ak-pk{position:absolute;border-radius:24px;border:1px solid var(--acc);background:rgba(124,92,255,.12)}
+.st3 .ak-cp{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center}
+.st3 .ak-cp h2{margin:0;font:700 17px/24px var(--disp);letter-spacing:-.02em}
+.st3 .ak-cp p{margin:0 0 9px;font-size:13.5px;line-height:19px;color:var(--mute)}
+.st3 .ak-cp .cta,.st3 .ak-cp .gb{height:42px;margin:0;padding:0 24px;font-size:14.5px}
+.st3 .ak-ft{position:absolute;left:24px;right:24px;bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px}
+.st3 .ak-q{display:flex;align-items:center;gap:12px;height:54px;box-sizing:border-box;padding:0 8px 0 18px;border-radius:27px;border:1px solid rgba(255,209,71,.42);background:rgba(255,209,71,.07);color:#ffd147}
+.st3 .ak-q p{flex:1;margin:0;font-size:13.5px;line-height:19px;color:var(--mute);white-space:nowrap}
+.st3 .ak-q p b{margin-right:4px;font-weight:600;color:var(--ink)}
+.st3 .ak-q span{display:flex;gap:6px}
+.st3 .ak-q button,.st3 .ak-ch button{height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--line2,rgba(255,255,255,.2));background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.st3 .ak-q button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#0b0b11}
+.st3 .ak-in{display:flex;align-items:center;gap:4px;box-sizing:border-box;height:54px;padding:0 7px 0 22px;border-radius:27px;border:1.5px solid var(--acc);background:#0f0f18}
+.st3 .ak-in input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:15px}
+.st3 .ak-in input::placeholder{color:var(--mute);opacity:1}
+.st3 .ak-in button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+.st3 .ak-in .go{background:var(--acc);color:#fff}
+/* the talk */
+.st3 .ak-li{display:flex;flex-direction:column;gap:13px;margin:12px 0 0;padding:0;list-style:none}
+.st3 .ak-li .you{align-self:flex-end;max-width:272px;padding:10px 15px;border-radius:18px 18px 5px 18px;background:#2a2550;font-size:14px;line-height:20px}
+.st3 .ak-li .st{display:flex;gap:13px}
+.st3 .ak-li .st>i{flex:none;width:13px;height:13px;margin:4px 0 0 4px;background:var(--acc);transform:rotate(45deg);border-radius:2px}
+.st3 .ak-li p{margin:0;font-size:14px;line-height:20px;color:#cfccdd}
+.st3 .ak-li p b{font-weight:600;color:var(--ink)}
+.st3 .ak-li .ak-bk{display:inline-block;margin-top:3px;font-size:13px;line-height:18px;font-weight:600;color:var(--acc2);text-decoration:none}
+.st3 .ak-th{display:block;height:112px}
+.ak-dim{opacity:.42}
+.st3 .ak-ch{display:flex;gap:7px;margin-top:10px}
+.st3 .ak-ch button{height:34px;padding:0 14px}
+.st3 .ak-un{margin-left:auto}
+.st3 .ak-pin{position:absolute;width:176px;padding:0 0 0 16px;border-left:3px solid rgba(124,92,255,.5);font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .ak-pin.on{border-color:var(--acc)}
+.st3 .ak-pin b{display:block;font-size:15px;line-height:21px;font-weight:600;color:var(--ink)}
+.st3 .ak-us{margin:0;padding:0;list-style:none}
+.st3 .ak-us li{padding:10px 0 11px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .ak-us b{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.st3 .ak-us small{display:block;font-size:12px;line-height:17px;color:var(--acc2)}
+.st3 .ak-kt{align-self:center;margin-bottom:14px;font-size:14px;line-height:20px;font-weight:600;color:var(--acc2);text-decoration:none}
+.st3 .gb.ak-wide{justify-content:center;height:46px;margin-bottom:10px}

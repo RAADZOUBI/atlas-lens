@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { requireSession } from './auth';
 import { config } from './config';
+import { mountPage } from './page';
 
 // The Lens stays as it is coded. The server gives out its own index.html, untouched, puts the
 // Mapbox token in from the host's secret, and serves the data files the page asks for. Both need
@@ -16,7 +18,12 @@ function lensPage(): string | null {
     const st = fs.statSync(config.lensPage);
     if (!lens || lens.mtimeMs !== st.mtimeMs) {
       const raw = fs.readFileSync(config.lensPage, 'utf8');
-      lens = { html: config.mapboxToken ? raw.split(TOKEN_MARK).join(config.mapboxToken) : raw, mtimeMs: st.mtimeMs };
+      const html = config.mapboxToken ? raw.split(TOKEN_MARK).join(config.mapboxToken) : raw;
+      // One look over all three (Raed, 24 Dec): the portal's own sheet is added after the Lens's styles.
+      // The Lens's file itself is not touched.
+      const skin = '<link rel="stylesheet" href="/skins/lens.css">';
+      const at = html.lastIndexOf('</head>');
+      lens = { html: at > 0 ? html.slice(0, at) + skin + html.slice(at) : html + skin, mtimeMs: st.mtimeMs };
     }
     return lens.html;
   } catch {
@@ -86,16 +93,38 @@ export function mountStatic(app: express.Express): void {
   // The same files for the portal's own screens (the engine's files, people's photos).
   app.use('/data', requireSession, guardAgencyFiles, files, notFound);
 
-  // A buyer's page has its own long random address and needs no sign-in. It is built in step 2;
-  // until then every such address answers "not found", like one that was stopped.
-  app.use('/p', (_req, res) => {
-    res.status(404).setHeader('X-Robots-Tag', 'noindex');
-    res.type('html').send(
-      '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available</title>' +
-        '<body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#070a11;color:#eef3fa;font:16px/1.5 system-ui,sans-serif">' +
-        '<p style="margin:24px;text-align:center">This page is not available.</p>',
-    );
+  // A project's marketing pictures. They also stand on a buyer's page, which needs no sign-in.
+  app.use('/ph', express.static(path.join(config.dataDir, 'photos'), { index: false, dotfiles: 'deny', maxAge: '7d', fallthrough: true }), notFound);
+
+  // The Engine page, exactly as it was designed and approved. Only its fonts come from this server
+  // instead of an outside one. It is part of the Desk, so it is the CEO's.
+  const engDir = path.join(config.root, 'boards', 'engine');
+  let eng: { html: string; csp: string } | null = null;
+  app.get('/engine-app', requireSession, (req, res) => {
+    if (req.session?.r !== 'ceo') return notFound(req, res);
+    if (req.originalUrl.split('?')[0] === '/engine-app') return res.redirect(302, '/engine-app/');
+    if (!eng) {
+      const raw = fs.readFileSync(path.join(engDir, 'index.html'), 'utf8');
+      const html = raw.replace(/<link rel="preconnect"[^>]*>\s*/g, '').replace(/<link href="https:\/\/fonts\.googleapis[^>]*>/, '<link rel="stylesheet" href="/fonts/fonts.css">');
+      const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+      eng = {
+        html,
+        csp: `default-src 'self'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'`,
+      };
+    }
+    res.setHeader('Content-Security-Policy', eng.csp);
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.type('html').send(eng.html);
   });
+  app.get('/engine-app/data.json', requireSession, (req, res) => {
+    if (req.session?.r !== 'ceo') return notFound(req, res);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.sendFile(path.join(engDir, 'data.json'));
+  });
+  app.use('/engine-app', notFound);
+
+  // What a buyer opens. No sign-in: its own long random address.
+  mountPage(app);
 
   // The portal's own screens.
   const csp = [

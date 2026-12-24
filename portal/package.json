@@ -9,12 +9,13 @@
   },
   "scripts": {
     "dev:web": "vite",
-    "build": "npm run build:web && npm run build:server",
+    "build": "npm run build:boards && npm run build:web && npm run build:server",
     "build:web": "vite build",
     "build:server": "esbuild server/index.ts --bundle --platform=node --target=node20 --format=esm --packages=external --sourcemap --outfile=dist/server/index.js",
     "start": "node dist/server/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
-    "test": "node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs"
+    "test": "node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs",
+    "build:boards": "node tools/boards.mjs"
   },
   "dependencies": {
     "compression": "^1.8.2",
@@ -24,6 +25,8 @@
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",
     "@types/compression": "^1.8.1",
     "@types/express": "^4.17.25",

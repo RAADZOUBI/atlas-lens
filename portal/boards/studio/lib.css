@@ -1,0 +1,64 @@
+/* Section 21, the Library: three tabs beside "Library". Loaded after kit.css, buy.css and tpl.css. */
+.st3 .lb-kd{display:flex;gap:6px}
+.st3 .lb-kd .wchip.sm{height:36px;padding:0 15px;font-size:13.5px}
+.lb-clip{position:absolute;overflow:hidden;border-radius:21px;pointer-events:none}
+.lb-clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(11,11,17,0),#0b0b11)}
+.lb-day{position:absolute;background:none!important;font-size:13px!important;line-height:20px!important;color:var(--mute)!important;white-space:nowrap}
+.lb-day b{margin-right:9px;font-size:14px;font-weight:600;color:var(--ink)}
+.lb-cp{position:absolute;display:flex;flex-direction:column;background:none!important}
+.lb-cp b{font-size:13px;line-height:17px;font-weight:600;white-space:nowrap}
+.lb-cp small{font-size:12px;line-height:16px;color:var(--mute);white-space:nowrap}
+.lb-cp.gh b{color:var(--mute);font-weight:500}
+.lb-cp.gh small{color:var(--dim)}
+.lb-tg{position:absolute;z-index:3;padding:1px 9px;border-radius:999px;background:#0b0b11;color:#f5f4f8;box-shadow:0 0 0 1px rgba(255,255,255,.28);font:600 12px/19px "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap}
+.lb-tg.w{background:#fcd34d;color:#3b2a00;box-shadow:none}
+.lb-tg.g{background:#a7f3d0;color:#063b2a;box-shadow:none}
+.pk-at.lb-on{border-radius:6px;box-shadow:0 0 0 4px #0b0b11,0 0 0 6.5px #7c5cff,0 0 40px 6px rgba(124,92,255,.35)}
+.pk-at.ki-ph.lb-on{border-radius:16px}
+.egx .eg-hero.lb-hx{background:radial-gradient(120% 90% at 85% 0,#3b6fb0,rgba(59,111,176,0) 60%),linear-gradient(160deg,#234a78,#0f2038)}
+.lb-rm{position:relative;width:400px;height:400px;overflow:hidden;border-radius:10px}
+.lb-rm img{width:100%;height:100%;object-fit:cover}
+.st3 .lb-or{margin-left:auto}
+.st3 .pk-h .lb-or .po-chips{margin:-5px 0;gap:6px}
+.st3 .lb-in{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:#0e0e16;border:1px solid rgba(255,255,255,.2);color:var(--mute)}
+.st3 .lb-in input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13.5px;outline:0}
+.st3 .lb-in input::placeholder{color:var(--mute);opacity:1}
+.st3 .lb-n{padding:1px 8px;border-radius:999px;background:#fcd34d;color:#3b2a00;font-style:normal;font-size:12px;line-height:16px}
+.st3 .lb-nd b{font-weight:500}
+.st3 .lb-nd small{color:#fcd34d}
+/* the one you picked */
+.st3 .lb-h2{margin:2px 0 0;font:700 21px/28px var(--disp);letter-spacing:-.03em}
+.st3 .lb-s{margin:5px 0 0;font-size:13px;line-height:19px;color:var(--mute)}
+.st3 .lb-tl{margin:16px 0 0;padding:0;list-style:none}
+.st3 .lb-tl li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:0 0 13px;font-size:13px;line-height:19px}
+.st3 .lb-tl small{font-size:12px;line-height:19px;color:var(--mute);white-space:nowrap}
+.st3 .lb-tl li::before{content:"";position:absolute;left:-1px;top:0;width:0}
+.st3 .lb-tl span{padding-left:14px;border-left:1.5px solid rgba(255,255,255,.16);color:var(--mute)}
+.st3 .lb-tl .on span{border-left-color:var(--acc);color:var(--ink)}
+.st3 .lb-tl .on b{display:block;font-weight:600;color:#fcd34d}
+.st3 .lb-kv{border-top:1px solid var(--line)}
+.st3 .lb-kv .ki-r{height:36px;font-size:13px}
+.st3 .lb-ac{display:flex;gap:18px;margin-top:13px}
+.st3 .lb-ac a{font-size:13px;font-weight:600;color:var(--acc2);text-decoration:none}
+/* the shelves */
+.st3 .lb-sf{position:absolute;left:24px;right:24px;height:7px;border-radius:2px;background:linear-gradient(#3a3950,#1c1b2a);box-shadow:0 10px 18px -4px rgba(0,0,0,.8)}
+.st3 .lb-nm{position:absolute;left:28px;width:180px}
+.st3 .lb-nm h2{margin:0;font:700 16px/22px var(--disp);letter-spacing:-.02em}
+.st3 .lb-nm small{display:block;margin-top:3px;font-size:13px;line-height:18px;color:var(--mute)}
+.st3 .lb-nm u{text-decoration:none;font-weight:600}.st3 .lb-nm .aaa{color:#3fd8f0}.st3 .lb-nm .aa{color:#2fd39a}
+.st3 .lb-nm .gb{height:32px;margin-top:11px;padding:0 14px;font-size:13px}
+.lb-gh{position:absolute;display:grid;place-items:center;border-radius:8px;background:none!important;border:1.5px dashed rgba(255,255,255,.28);color:var(--mute)!important;font-size:20px!important;text-decoration:none}
+/* the days */
+.st3 .lb-dy{position:absolute;padding:12px 13px;border-radius:15px;background:#0e0e15;border:1px solid var(--line)}
+.st3 .lb-dy.on{background:#13111f;border-color:rgba(124,92,255,.55)}
+.st3 .lb-dy h2{display:flex;align-items:baseline;justify-content:space-between;margin:0;font-size:14px;line-height:20px;font-weight:600}
+.st3 .lb-dy small{font-size:12.5px;font-weight:500;color:var(--acc2)}
+.st3 .lb-wh{position:absolute;margin:0;font-size:12.5px;line-height:18px;color:var(--mute)}
+.st3 .lb-bk{position:absolute;left:24px;display:flex;align-items:center;gap:10px;font-size:13px;line-height:18px;font-weight:600}
+.st3 .lb-wk{position:absolute;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;height:66px;padding:9px 13px;border-radius:13px;background:#0e0e15;border:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.st3 .lb-wk b{font-size:13px;line-height:18px;font-weight:600}
+.st3 .lb-wk small{order:2;font-size:12.5px;line-height:18px;color:var(--mute)}
+.st3 .lb-wk i{order:3;display:flex;gap:3px;width:100%}
+.st3 .lb-wk u{flex:none;width:6px;height:15px;border-radius:2px;background:#55536a}
+.st3 .lb-wk.on{border-color:var(--acc);background:rgba(124,92,255,.14)}
+.st3 .lb-wk.on u{background:var(--acc)}

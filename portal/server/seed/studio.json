@@ -1,0 +1,28 @@
+{
+  "note": "What the approved Studio boards say about the demo buyers and nothing in the Desk's file holds yet. Life Match is sample data until the engine publishes it.",
+  "buyers": {
+    "layla": {
+      "stage": "Viewing today 16:30", "where": "The Cove II Building 10", "limit_aed": 2830000,
+      "chips": ["Up to AED 2.83M", "2 bed", "Ready", "Creek Island", "BB or better", "On the water, near a park"],
+      "blockers": 1, "blocker": "Afraid of buying at the top", "blocker_src": "Holmes, 17 Dec", "viewing": "16:30", "angle": "Lifestyle",
+      "asked_twice": "whether prices will fall", "missing": ["How you get around", "How much risk you accept"],
+      "matches": [
+        { "find": "Harbour Gate Tower 1", "score": 88, "yes": "AED 280k under the limit, ready now", "no": "Rated BB" },
+        { "find": "The Cove II Building 10", "score": 79, "yes": "On the water, as asked", "no": "Asking is AED 120k over the limit",
+          "reasons": [["y", "On the water, as you asked", "", ""], ["y", "Schools and clinics close by", "4", "within 2 km"], ["n", "Fewer shops than you’d like", "7", "10-min walk"]] },
+        { "find": "Creek Horizon Tower 2", "score": 74, "yes": "AED 180k under the limit", "no": "About half the flats are rented out" },
+        { "find": "Creek Residence North Tower 3", "score": 61, "yes": "Bigger, and rated A", "no": "AED 660k over the limit" }
+      ]
+    },
+    "mei": { "stage": "Offer · quiet 9 days", "where": "Rise Residences", "chips": ["Up to AED 1,300 / ft²", "Studio", "Ready", "JVC", "First home"], "blockers": 2, "blocker": null, "angle": "Safety", "matches": [{ "find": "Emirates Garden II - Magnolia 1", "score": 72, "yes": "Under the limit per square foot", "no": null }] },
+    "chen": { "stage": "Offer · answer the seller tomorrow", "where": "Chic Tower", "chips": ["Up to AED 2,100 / ft²", "1 bed", "Business Bay", "Close to the canal"], "blockers": 1, "blocker": null, "angle": "Investment", "matches": [{ "find": "Mayfair Residency", "score": 70, "yes": "Near the canal, about half the asking price per foot", "no": null }] },
+    "ahmed": { "stage": "Offer · second viewing tomorrow", "where": "Regalia by Deyaar", "chips": ["Up to AED 1,800 / ft²", "1 bed", "Ready", "Business Bay", "To rent out"], "blockers": 0, "blocker": null, "viewing": "Sun 11:00", "angle": "Investment", "matches": [{ "find": "Ontario Tower", "score": 76, "yes": "Ready, and rated AAA", "no": null }] },
+    "khalid": { "stage": "Reservation · SPA in 3 days", "where": "One by Binghatti", "chips": ["Up to AED 2,500 / ft²", "2 bed", "Off-plan", "Business Bay, Creek Island", "With a view"], "blockers": 0, "blocker": null, "angle": "Investment", "matches": [{ "find": "Creek Waters 2 Tower", "score": 91, "yes": "Off-plan, inside his price per foot", "no": null, "reasons": [["y", "Off-plan, as you asked", "", ""], ["y", "Inside your price per square foot", "2,273", "AED / ft²"], ["y", "Rated above what you asked for", "AAA", "Outlook"]] }] },
+    "priya": { "stage": "Looking · no deal yet", "where": "3 off-plan homes sent", "chips": ["Up to AED 1,700 / ft²", "1 bed", "Off-plan", "JVC", "BB or better"], "blockers": 0, "blocker": null, "angle": "Investment", "matches": [{ "find": "Maison Elysee III", "score": 86, "yes": "Off-plan on a payment plan", "no": null }, { "find": "Sapphire 32", "score": null, "yes": "Rated AA", "no": "54% chance of a late handover" }, { "find": "Q Gardens Lofts 2", "score": null, "yes": "Under the limit", "no": null }] },
+    "hassan": { "stage": "SPA signed · handover next", "where": "Zenith Tower J1", "chips": ["Bought with us"], "blockers": 0, "blocker": null, "angle": "Safety", "matches": [] },
+    "fatima": { "stage": "SPA signed · handover next", "where": "Sapphire 32", "chips": ["Bought with us"], "blockers": 0, "blocker": null, "angle": "Safety", "matches": [] }
+  },
+  "order": ["layla", "mei", "chen", "ahmed", "khalid", "priya", "hassan", "fatima"],
+  "today": ["Maison Elysee III", "The Cove II Building 10", "Creek Horizon Tower 2", "ATL-B-thrr7kzmu", "Harbour Gate Tower 1", "Sapphire 32", "Q Gardens Lofts 2"],
+  "plan": { "ATL-B-thrr7kzmu": { "stages": [["On booking", 10], ["While it is built", 60], ["At handover", 30]], "handover": "31 Dec 2027", "parts": 6 } }
+}

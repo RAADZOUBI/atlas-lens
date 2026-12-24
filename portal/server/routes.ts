@@ -18,6 +18,7 @@ import { db, tx } from './db';
 import { engineStatus } from './engine';
 import { canOpenDesk, canSeeBuyer, isCeo } from './policy';
 import { seedDemo } from './seed';
+import { work } from './work';
 
 export const api = express.Router();
 
@@ -338,6 +339,8 @@ api.get(
     });
   }),
 );
+
+api.use(work);
 
 api.use((_req, res) => {
   res.status(404).json({ error: 'not_found', message: 'No such address.' });

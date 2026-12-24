@@ -1,0 +1,91 @@
+/* Section 22, Ready for you: its states. Loaded after ready.css. */
+.rk-off .pk-at{opacity:.4}
+.st3 .rk-ev .ok i{display:grid;place-items:center;background:rgba(167,243,208,.18);box-shadow:none;color:#a7f3d0;width:18px;height:18px;margin:1px 0 0 -3px}
+.st3 .rk-ev .ok i::after,.st3 .rk-ev .ok:not(:last-child) i::after{left:8px!important;top:22px!important;height:90px!important}
+.st3 .rk-ev .ok:not(.on) span b{color:var(--mute);font-weight:500}
+.st3 .rk-ev .ok small b{color:#a7f3d0}
+.st3 .rk-ev .ok em{color:var(--mute)}
+.st3 .rk-ev .wts small b{color:#fcd34d}
+.st3 .rk-ev .wts i{background:#fcd34d;box-shadow:none}
+.st3 .rk-ev .wts.on i{box-shadow:0 0 0 4px rgba(252,211,77,.25)}
+.st3 .rk-ev .new small b{color:#fcd34d}
+.st3 .rk-ev .new:not(.on){background:rgba(252,211,77,.07);border-color:rgba(252,211,77,.5)}
+.st3 .rk-ev .new i{background:#fcd34d;box-shadow:0 0 0 4px rgba(252,211,77,.25)}
+.st3 .rk-ev s{color:var(--dim);font-weight:500}
+.st3 .rk-bx{position:absolute;border-radius:16px;background:#12111c;border:1px solid var(--line)}
+.st3 .rk-bx.say{display:flex;align-items:center;gap:18px;padding:0 24px;background:#15122a;border-color:rgba(124,92,255,.45)}
+.st3 .rk-bx.say .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--acc);color:#fff}
+.st3 .rk-bx.say p{margin:0;font-size:13.5px;line-height:20px;color:var(--mute)}
+.st3 .rk-bx.say b{display:block;font-size:15.5px;line-height:22px;color:var(--ink)}
+.st3 .rk-bar{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;justify-content:center;gap:10px}
+.st3 .rk-bar .cta{height:52px;margin:0}.st3 .rk-bar .gb{height:52px;padding:0 26px;font-size:15px}
+.st3 .kx-ul li>b{display:block;font-size:13.5px;line-height:19px}
+/* a quiet day */
+.st3 .rk-calm{position:absolute;left:24px;right:24px;top:118px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.st3 .rk-sun{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#7c5cff 0 34%,rgba(124,92,255,.28) 35% 58%,rgba(124,92,255,.1) 59% 100%)}
+.st3 .rk-calm h2{margin:26px 0 0;font:700 30px/40px var(--disp);letter-spacing:-.03em}
+.st3 .rk-calm p{width:470px;margin:10px 0 0;font-size:15px;line-height:23px;color:var(--mute)}
+.st3 .rk-mk{position:absolute;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;height:128px;padding:0 12px 0 124px;border-radius:16px;background:#12111c;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.st3 .rk-mk b{font-size:15px;line-height:21px}.st3 .rk-mk small{font-size:12.5px;line-height:18px;color:var(--mute)}
+/* all done */
+.st3 .rk-big{position:absolute;left:24px;top:92px;display:flex;align-items:baseline;gap:16px}
+.st3 .rk-big b{font:700 44px/54px var(--disp);letter-spacing:-.04em}
+.st3 .rk-big span{font-size:14px;color:var(--mute)}
+.st3 .rk-rs{position:absolute;margin:0;font-size:12.5px;line-height:18px;color:var(--mute)}
+.st3 .rk-4{padding-top:18px;border-top:1px solid var(--line)}
+/* not this, later */
+.st3 .rk-rz{position:absolute;display:flex;flex-direction:column;gap:9px}
+.st3 .rk-rz h2,.st3 .rk-cg h2{margin:0 0 5px;font:700 19px/26px var(--disp);letter-spacing:-.02em}
+.st3 .rk-rz button{display:flex;align-items:center;justify-content:space-between;gap:10px;height:54px;padding:0 17px;border-radius:14px;background:#12111c;border:1px solid rgba(255,255,255,.16);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.st3 .rk-rz b{font-size:14.5px;font-weight:600;white-space:nowrap}
+.st3 .rk-rz small{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.st3 .rk-rz [aria-pressed="true"]{border-color:var(--acc);background:rgba(124,92,255,.16)}
+.st3 .rk-rz [aria-pressed="true"] small{color:var(--acc2)}
+.st3 .rk-rz p{margin:9px 0 0;font-size:13px;line-height:19px;color:var(--mute)}
+/* sent from here */
+.st3 .rk-ms{position:absolute;box-sizing:border-box;padding:16px 19px 9px;border-radius:16px 16px 16px 5px;background:#fff;color:#1e293b;font-family:Inter,system-ui,sans-serif}
+.st3 .rk-ms small{display:block;margin-bottom:8px;font-size:12.5px;line-height:17px;color:#64748b}
+.st3 .rk-ms p{margin:0 0 8px;font-size:14.5px;line-height:21px}
+.st3 .rk-cd{position:absolute;left:24px;right:24px;display:flex;align-items:center;gap:20px;height:96px;padding:0 24px;border-radius:20px;background:var(--acc);color:#fff}
+.st3 .rk-cd p{flex:1;margin:0;font-size:13.5px;line-height:20px;color:rgba(255,255,255,.88)}
+.st3 .rk-cd b{display:block;font:700 18px/26px var(--disp);letter-spacing:-.02em;color:#fff}
+.st3 .rk-cd .gb{height:52px;padding:0 34px;background:#fff;border-color:#fff;color:#2b1a86;font-size:16px;font-weight:700}
+.st3 .rk-cd text{font-family:var(--disp)}
+/* waiting for the OK */
+.st3 .rk-sp{position:absolute;margin:0;padding:0;list-style:none}
+.st3 .rk-sp li{position:relative;display:flex;gap:16px;min-height:78px;font-size:13px;line-height:19px;color:var(--mute)}
+.st3 .rk-sp i{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f1f2c;color:#a7f3d0}
+.st3 .rk-sp li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:rgba(255,255,255,.14)}
+.st3 .rk-sp .dn i{background:rgba(167,243,208,.18)}
+.st3 .rk-sp .nw i{background:#fcd34d;box-shadow:0 0 0 5px rgba(252,211,77,.2)}
+.st3 .rk-sp b{display:block;font-size:15px;line-height:23px;font-weight:600;color:var(--ink)}
+.st3 .rk-w{display:inline-flex;align-items:center;gap:11px;height:52px;padding:0 26px;border-radius:999px;background:rgba(252,211,77,.14);color:#fcd34d;font-size:15px;font-weight:600}
+/* something changed */
+.rk-m{padding:1px 4px;border-radius:4px;background:#fcd34d;color:#1c1400}
+.st3 .rk-cg{position:absolute}
+.st3 .rk-cg ul{margin:0 0 24px;padding:0;list-style:none}
+.st3 .rk-cg li{padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
+.st3 .rk-cg small{display:block;font-size:12.5px;line-height:18px;color:var(--mute)}
+.st3 .rk-cg s{margin-right:9px;color:var(--dim)}
+.st3 .rk-cg li b{color:#fcd34d;font-weight:600}
+.st3 .rk-cg p{margin:0;font-size:13.5px;line-height:20px;color:var(--mute)}
+/* what makes a draft */
+.st3 .rk-wc{position:absolute;box-sizing:border-box;padding:20px 20px;border-radius:18px;background:#12111c;border:1px solid var(--line)}
+.st3 .rk-wc h2{margin:0;padding-right:54px;font:700 17px/23px var(--disp);letter-spacing:-.02em}
+.st3 .rk-wc p{margin:5px 0 0;font-size:13.5px;line-height:19px;color:var(--mute)}
+.st3 .rk-wc .wn{position:absolute;left:20px;bottom:20px;max-width:112px;font-size:13px;line-height:18px;font-weight:600;color:var(--acc2)}
+.st3 .rk-wc>i{position:absolute;right:20px;top:20px;width:42px;height:25px;border-radius:13px;background:var(--acc)}
+.st3 .rk-wc>i::after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.st3 .rk-wc.off>i{background:#3a3950}.st3 .rk-wc.off>i::after{right:auto;left:3px;background:#a7a4b8}
+.st3 .rk-wc.off h2{color:var(--mute)}.st3 .rk-wc.off .wn{color:var(--dim)}
+.st3 .rk-wc.add{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:none;border:1.5px dashed rgba(255,255,255,.24)}
+.st3 .rk-wc.add .gb{height:42px;margin-top:18px;padding:0 22px}
+.rk-rl{position:relative;width:432px;height:768px;overflow:hidden}.rk-rl img{width:100%;height:100%;object-fit:cover}
+.rk-msg.rk-lt{border-radius:6px}
+/* a new one */
+.st3 .rk-nw{position:absolute;left:24px;right:24px;display:flex;align-items:center;gap:16px;height:78px;padding:0 22px;border-radius:18px;background:#2a2410;border:1px solid rgba(252,211,77,.55)}
+.st3 .rk-nw .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fcd34d;color:#2a1f00}
+.st3 .rk-nw p{flex:1;margin:0;font-size:13.5px;line-height:19px;color:#d8cfa8}
+.st3 .rk-nw b{display:block;font-size:15.5px;line-height:22px;color:var(--ink)}
+.st3 .rk-nw a:last-child{font-size:13.5px;font-weight:600;color:#fcd34d;text-decoration:none;white-space:nowrap}
+.st3 .rk-nw .gb.wh{height:42px;padding:0 24px;background:#f5f4f8;color:#0b0b11}

@@ -1,0 +1,3476 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Bench.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "0 · The workbench at rest",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BldBuyers.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "5 · The Buyers tab",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "BldFacts.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "4 · The Facts tab",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "BldHistory.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "6 · The History tab",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "BldLoading.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "9 · Loading",
+      "w": 1440,
+      "x": 3040,
+      "y": 2040
+    },
+    "BldNoList.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "7 · No listing, and two towers",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "BldNoPic.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "8 · No picture yet",
+      "w": 1440,
+      "x": 1520,
+      "y": 2040
+    },
+    "BldNoRate.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "10 · Not rated yet (117 of the 408 buildings)",
+      "w": 1440,
+      "x": 0,
+      "y": 3060
+    },
+    "BldPage.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "1 · The building",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BldPick.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "3 · The unit picker, open",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "BldUnit.dc.html": {
+      "h": 900,
+      "page": "bldlook",
+      "title": "2 · The unit",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BldWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · In the workbench",
+      "w": 1320,
+      "x": 0,
+      "y": 13932
+    },
+    "BldWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · Its own page, one screen",
+      "w": 1320,
+      "x": 1400,
+      "y": 13932
+    },
+    "BldWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · Its own page, scrolling",
+      "w": 1320,
+      "x": 2800,
+      "y": 13932
+    },
+    "BlkAgent.dc.html": {
+      "h": 790,
+      "page": "blk1",
+      "title": "04 · Agent card",
+      "w": 1440,
+      "x": 1520,
+      "y": 1060
+    },
+    "BlkBrief.dc.html": {
+      "h": 940,
+      "page": "blk1",
+      "title": "02 · Her brief",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BlkCompare.dc.html": {
+      "h": 890,
+      "page": "blk3",
+      "title": "12 · Comparison table",
+      "w": 1440,
+      "x": 0,
+      "y": 1230
+    },
+    "BlkCover.dc.html": {
+      "h": 940,
+      "page": "blk1",
+      "title": "01 · Cover note",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BlkEngine.dc.html": {
+      "h": 1000,
+      "page": "archive",
+      "title": "The test: the score card, the engine’s way (its look was picked, 22 Dec)",
+      "w": 1440,
+      "x": 1520,
+      "y": 20028
+    },
+    "BlkFair.dc.html": {
+      "h": 970,
+      "page": "blk2",
+      "title": "06 · Fair price",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BlkFees.dc.html": {
+      "h": 1130,
+      "page": "blk3",
+      "title": "10 · Fees",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BlkMap.dc.html": {
+      "h": 960,
+      "page": "blk2",
+      "title": "08 · Map snapshot",
+      "w": 1440,
+      "x": 1520,
+      "y": 1130
+    },
+    "BlkMarket.dc.html": {
+      "h": 960,
+      "page": "blk3",
+      "title": "13 · Market moment",
+      "w": 1440,
+      "x": 1520,
+      "y": 1230
+    },
+    "BlkMatch.dc.html": {
+      "h": 800,
+      "page": "blk1",
+      "title": "03 · Life Match",
+      "w": 1440,
+      "x": 0,
+      "y": 1060
+    },
+    "BlkOffer.dc.html": {
+      "h": 1010,
+      "page": "tpllook",
+      "title": "14 · The price offer (new block)",
+      "w": 1440,
+      "x": 1520,
+      "y": 1310
+    },
+    "BlkPhotos.dc.html": {
+      "h": 900,
+      "page": "blk2",
+      "title": "09 · Photos and PIX",
+      "w": 1440,
+      "x": 0,
+      "y": 2190
+    },
+    "BlkPlan.dc.html": {
+      "h": 940,
+      "page": "blk3",
+      "title": "11 · Payment plan",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BlkRisk.dc.html": {
+      "h": 910,
+      "page": "blk2",
+      "title": "07 · Risk facts",
+      "w": 1440,
+      "x": 0,
+      "y": 1130
+    },
+    "BlkScore.dc.html": {
+      "h": 1030,
+      "page": "blk2",
+      "title": "05 · Score card",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BlockKit.dc.html": {
+      "h": 3060,
+      "page": "archive",
+      "title": "The block kit · desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 9508
+    },
+    "BlocksPhone.dc.html": {
+      "h": 3500,
+      "page": "archive",
+      "title": "The blocks on a buyer’s phone",
+      "w": 390,
+      "x": 1520,
+      "y": 9508
+    },
+    "BriefAfter.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "8 · After sending: who opened, who replied",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "BriefArea.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "3 · One area only",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "BriefHold.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "5 · A promise in the headline: held",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "BriefLead.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "2 · Another number leads",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BriefLoading.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "10 · Loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "BriefMonth.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "9 · A new month landed",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "BriefNoData.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "4 · An area with no numbers yet",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "BriefPage.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "1 · The front page, filled",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BriefSend.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "7 · Sending it, each from their own agent",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "BriefShapes.dc.html": {
+      "h": 900,
+      "page": "mblook",
+      "title": "6 · The three shapes at full size",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "BriefWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · In the editor",
+      "w": 1320,
+      "x": 0,
+      "y": 300
+    },
+    "BriefWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · The front page",
+      "w": 1320,
+      "x": 1400,
+      "y": 300
+    },
+    "BriefWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · One for each area",
+      "w": 1320,
+      "x": 2800,
+      "y": 300
+    },
+    "BroDesigns.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "1 · Brochure: three designs, pick one",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BroHold.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "8 · The check holds it",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "BroMaking.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "4 · Being made",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "BroNoPic.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "7 · No picture yet",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "BroOpen.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "2 · Brochure: one design, open",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BroPrice.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "11 · The price changed after it was sent",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "BroPrint.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "9 · The printer’s file",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "BroRating.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "5 · A page added: the rating",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "BroReady.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "6 · A ready home: what it costs",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "BroSent.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "10 · Sent, and what happened",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "BroWireA.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Brochure A · Three designs",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "BroWireB.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Brochure B · The open book",
+      "w": 1320,
+      "x": 1400,
+      "y": 0
+    },
+    "BroWireC.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Brochure C · All the pages",
+      "w": 1320,
+      "x": 2800,
+      "y": 0
+    },
+    "BuyAfter.dc.html": {
+      "h": 962,
+      "page": "buylook",
+      "title": "4 · After she answers, and the full file",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "BuyAgDone.dc.html": {
+      "h": 900,
+      "page": "buylook",
+      "title": "9 · The agent’s side: her question answered",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "BuyAgNone.dc.html": {
+      "h": 900,
+      "page": "buylook",
+      "title": "7 · The agent’s side: not opened yet",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "BuyAgQuiet.dc.html": {
+      "h": 900,
+      "page": "buylook",
+      "title": "8 · The agent’s side: opened, nothing done",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "BuyAgVers.dc.html": {
+      "h": 900,
+      "page": "buylook",
+      "title": "10 · The agent’s side: two versions sent",
+      "w": 1440,
+      "x": 0,
+      "y": 3184
+    },
+    "BuyAgent.dc.html": {
+      "h": 900,
+      "page": "archive",
+      "title": "The agent’s side, first version (not picked, 23 Dec)",
+      "w": 1440,
+      "x": 3040,
+      "y": 20028
+    },
+    "BuyAgent2.dc.html": {
+      "h": 900,
+      "page": "buylook",
+      "title": "3 · What the agent sees",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "BuyAsk.dc.html": {
+      "h": 962,
+      "page": "buylook",
+      "title": "2 · She asks, and she acts",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BuyPage.dc.html": {
+      "h": 962,
+      "page": "buylook",
+      "title": "1 · Her page, opened",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BuyTime.dc.html": {
+      "h": 962,
+      "page": "buylook",
+      "title": "6 · The page over time",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "BuyView.dc.html": {
+      "h": 962,
+      "page": "buylook",
+      "title": "5 · The viewing",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "BuyWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · One page, tools in their blocks",
+      "w": 1320,
+      "x": 0,
+      "y": 6676
+    },
+    "BuyWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · Four tabs",
+      "w": 1320,
+      "x": 1400,
+      "y": 6676
+    },
+    "BuyWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · One page and a helper",
+      "w": 1320,
+      "x": 2800,
+      "y": 6676
+    },
+    "BuyWireD.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "What the agent sees (the same for A, B and C)",
+      "w": 1320,
+      "x": 4200,
+      "y": 6676
+    },
+    "CalcEarn.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "7 · What it earns, open",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "CalcHers.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "5 · What the buyer gets",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "CalcHomes.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "2 · Two homes",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "CalcMiss.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "9 · A number is missing",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "CalcOld.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "11 · A rule is old: the check holds it",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "CalcOne.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "4 · Only one question",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "CalcPlan.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "6 · The payment plan, open",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "CalcPrice.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "10 · The price changed in the Desk",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "CalcPull.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "3 · A slider being pulled",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "CalcRule.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "8 · The bank’s rule stops a slider",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "CalcWays.dc.html": {
+      "h": 900,
+      "page": "calclook",
+      "title": "1 · Three ways to pay",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "CalcWireA.dc.html": {
+      "h": 954,
+      "page": "calcwire",
+      "title": "Calculators A · Four answers, one sheet",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "CalcWireB.dc.html": {
+      "h": 954,
+      "page": "calcwire",
+      "title": "Calculators B · The sentence",
+      "w": 1320,
+      "x": 1400,
+      "y": 0
+    },
+    "CalcWireC.dc.html": {
+      "h": 954,
+      "page": "calcwire",
+      "title": "Calculators C · Side by side",
+      "w": 1320,
+      "x": 2800,
+      "y": 0
+    },
+    "Card.dc.html": {
+      "h": 800,
+      "page": "archive",
+      "title": "The card: rules and states",
+      "w": 1440,
+      "x": 0,
+      "y": 4176
+    },
+    "EditCmp.dc.html": {
+      "h": 900,
+      "page": "editmore",
+      "title": "14 · A comparison",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "EditDrag.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "8 · Dragging a row",
+      "w": 1440,
+      "x": 1520,
+      "y": 2040
+    },
+    "EditHide.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "7 · A block left out",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "EditHold.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "10 · The check holds the piece",
+      "w": 1440,
+      "x": 0,
+      "y": 3060
+    },
+    "EditHomes.dc.html": {
+      "h": 900,
+      "page": "editmore",
+      "title": "13 · A proposal with several homes",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "EditLoading.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "11 · Loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 3060
+    },
+    "EditNum.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "9 · A number hidden",
+      "w": 1440,
+      "x": 3040,
+      "y": 2040
+    },
+    "EditOffer.dc.html": {
+      "h": 900,
+      "page": "editmore",
+      "title": "15 · A price offer: the date it stands until",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "EditOfferNo.dc.html": {
+      "h": 900,
+      "page": "editmore",
+      "title": "16 · A price offer with no date yet",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "EditPage.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "1 · The filled draft",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "EditPdf.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "3 · As a PDF",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "EditPdfOnly.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "12 · For the PDF only",
+      "w": 1440,
+      "x": 3040,
+      "y": 3060
+    },
+    "EditPick.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "2 · A block picked",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "EditRewrite.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "5 · A rewrite in progress",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "EditSwap.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "6 · Swapping a picture",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "EditType.dc.html": {
+      "h": 900,
+      "page": "editlook",
+      "title": "4 · Typing on her page",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "EditWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · Three panes",
+      "w": 1320,
+      "x": 0,
+      "y": 10304
+    },
+    "EditWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · On the piece",
+      "w": 1320,
+      "x": 1400,
+      "y": 10304
+    },
+    "EditWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · The right bar stays",
+      "w": 1320,
+      "x": 2800,
+      "y": 10304
+    },
+    "FanA.dc.html": {
+      "h": 880,
+      "page": "archive",
+      "title": "A · The wheel",
+      "w": 1320,
+      "x": 0,
+      "y": 5696
+    },
+    "FanB.dc.html": {
+      "h": 880,
+      "page": "archive",
+      "title": "B · The carousel",
+      "w": 1320,
+      "x": 1400,
+      "y": 5696
+    },
+    "FanC.dc.html": {
+      "h": 880,
+      "page": "archive",
+      "title": "C · The hand",
+      "w": 1320,
+      "x": 2800,
+      "y": 5696
+    },
+    "FanCard.dc.html": {
+      "h": 880,
+      "page": "archive",
+      "title": "The fan, made of the card",
+      "w": 1440,
+      "x": 0,
+      "y": 3176
+    },
+    "Home.dc.html": {
+      "h": 2456,
+      "page": "archive",
+      "title": "Home · the fan and everything under it",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "HomeAgent.dc.html": {
+      "expand": "fill",
+      "h": 2200,
+      "page": "archive",
+      "title": "Studio home · agent · desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 17388
+    },
+    "HomeAgentPhone.dc.html": {
+      "h": 2380,
+      "page": "archive",
+      "title": "Studio home · agent · phone",
+      "w": 390,
+      "x": 1520,
+      "y": 17388
+    },
+    "HomePhone.dc.html": {
+      "h": 3240,
+      "page": "archive",
+      "title": "Studio home · CEO · phone",
+      "w": 390,
+      "x": 1520,
+      "y": 13728
+    },
+    "KitBoard.dc.html": {
+      "x": 1990,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 · The board",
+      "page": "kitlook"
+    },
+    "KitBrand.dc.html": {
+      "x": 5030,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 · The brand",
+      "page": "kitlook"
+    },
+    "KitDesign.dc.html": {
+      "x": 3510,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 · The design",
+      "page": "kitlook"
+    },
+    "KitWireA.dc.html": {
+      "h": 954,
+      "page": "kitwire",
+      "title": "Brand kit A · On real pieces",
+      "w": 1320,
+      "x": 1990,
+      "y": 0
+    },
+    "KitWireB.dc.html": {
+      "h": 954,
+      "page": "kitwire",
+      "title": "Brand kit B · The board",
+      "w": 1320,
+      "x": 3390,
+      "y": 0
+    },
+    "KitWireC.dc.html": {
+      "h": 954,
+      "page": "kitwire",
+      "title": "Brand kit C · Step by step",
+      "w": 1320,
+      "x": 4790,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 2760,
+      "page": "archive",
+      "title": "Studio home · CEO · desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 13728
+    },
+    "OfferBack.dc.html": {
+      "h": 900,
+      "page": "tplstates",
+      "title": "10 · Price offer: sent back by the CEO",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "OfferReply.dc.html": {
+      "h": 900,
+      "page": "tplstates",
+      "title": "10 · Price offer: her reply, on the agent’s side",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "OfferWait.dc.html": {
+      "h": 900,
+      "page": "tplstates",
+      "title": "10 · Price offer: waiting for the CEO’s OK",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "PackCeo.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "6 · Waiting for the CEO’s OK",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "PackFollow.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "2 · One change, the pack follows",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "PackHold.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "5 · The check holds it: no permit",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "PackLoading.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "11 · Loading",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "PackMaking.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "4 · Being made",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "PackNoPic.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "9 · No picture yet",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "PackOut.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "7 · A piece left out",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "PackPage.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "1 · The table, all ready",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PackPrice.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "3 · The price changed in the Desk",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "PackReady.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "8 · A ready home: six pieces",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "PackWent.dc.html": {
+      "h": 900,
+      "page": "packlook",
+      "title": "10 · It has gone out: leads by place",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "PackWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · The table",
+      "w": 1320,
+      "x": 0,
+      "y": 1974
+    },
+    "PackWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · One large, the rest in a strip",
+      "w": 1320,
+      "x": 1400,
+      "y": 1974
+    },
+    "PackWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · By where it goes",
+      "w": 1320,
+      "x": 2800,
+      "y": 1974
+    },
+    "PixAnyone.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "12 · No buyer",
+      "w": 1440,
+      "x": 4560,
+      "y": 2164
+    },
+    "PixHold.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "14 · The check holds it",
+      "w": 1440,
+      "x": 1520,
+      "y": 3246
+    },
+    "PixHome.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "2 · PIX: the home, from above",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "PixKeep.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "4 · PIX: keep it in the library",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "PixLib.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "1 · PIX: the styles this plan has",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PixMaking.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "8 · Being made",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "PixNoPlan.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "13 · No floor plan",
+      "w": 1440,
+      "x": 0,
+      "y": 3246
+    },
+    "PixNone.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "7 · No style for this plan yet",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "PixNotMe.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "11 · “Not me”",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "PixPicked.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "10 · She picked her picture",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "PixRoom.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "3 · PIX: one room, open",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "PixTenant.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "9 · An investor: furnished to let",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "PixWireA.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "PIX A · The room and the brief",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "PixWireB.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "PIX B · The plan comes alive",
+      "w": 1320,
+      "x": 1400,
+      "y": 0
+    },
+    "PixWireC.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "PIX C · Three homes",
+      "w": 1320,
+      "x": 2800,
+      "y": 0
+    },
+    "PostArea.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "6 · An area",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "PostDay.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "11 · The day: download, copy, post",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "PostHold.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "9 · The check holds it",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "PostLike.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "4 · More like this",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "PostMaking.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "3 · Being made, nothing picked yet",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "PostNoPic.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "8 · No picture yet, rating below A",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "PostNumber.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "7 · A market number",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "PostOks.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "10 · The OKs: given, waiting, sent back",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "PostOpen.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "2 · One post, open: every size, and the swipe post",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "PostOut.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "12 · Posted, and the leads it brought",
+      "w": 1440,
+      "x": 4560,
+      "y": 2164
+    },
+    "PostPrice.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "13 · The price changed in the Desk",
+      "w": 1440,
+      "x": 0,
+      "y": 3246
+    },
+    "PostSold.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "5 · Just sold",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "PostWall.dc.html": {
+      "h": 900,
+      "page": "postlook",
+      "title": "1 · The wall: eight posts, pick one",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PostWireA.dc.html": {
+      "h": 954,
+      "page": "post",
+      "title": "A · One post, large",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "PostWireB.dc.html": {
+      "h": 954,
+      "page": "post",
+      "title": "B · The week",
+      "w": 1320,
+      "x": 1400,
+      "y": 0
+    },
+    "PostWireC.dc.html": {
+      "h": 954,
+      "page": "post",
+      "title": "C · The wall",
+      "w": 1320,
+      "x": 2800,
+      "y": 0
+    },
+    "ReelArea.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "6 · An area",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "ReelCuts.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "1 · Three cuts, playing: pick one",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "ReelDay.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "12 · The day: download, copy, post",
+      "w": 1440,
+      "x": 4560,
+      "y": 2164
+    },
+    "ReelHold.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "11 · The check holds it: the music",
+      "w": 1440,
+      "x": 3040,
+      "y": 2164
+    },
+    "ReelLike.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "4 · More like this",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "ReelMaking.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "3 · Being made",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "ReelNoPic.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "10 · No picture yet",
+      "w": 1440,
+      "x": 1520,
+      "y": 2164
+    },
+    "ReelNumber.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "7 · A market number",
+      "w": 1440,
+      "x": 3040,
+      "y": 1082
+    },
+    "ReelOpen.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "2 · One cut, open: the storyboard",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "ReelPrice.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "13 · The price changed in the Desk",
+      "w": 1440,
+      "x": 0,
+      "y": 3246
+    },
+    "ReelScene.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "8 · Changing a scene",
+      "w": 1440,
+      "x": 4560,
+      "y": 1082
+    },
+    "ReelSold.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "5 · Just sold",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "ReelVoice.dc.html": {
+      "h": 900,
+      "page": "reellook",
+      "title": "9 · Recording your voice",
+      "w": 1440,
+      "x": 0,
+      "y": 2164
+    },
+    "ReelWireA.dc.html": {
+      "h": 954,
+      "page": "reel",
+      "title": "A · The timeline",
+      "w": 1320,
+      "x": 0,
+      "y": 0
+    },
+    "ReelWireB.dc.html": {
+      "h": 954,
+      "page": "reel",
+      "title": "B · The storyboard",
+      "w": 1320,
+      "x": 1400,
+      "y": 0
+    },
+    "ReelWireC.dc.html": {
+      "h": 954,
+      "page": "reel",
+      "title": "C · Three cuts",
+      "w": 1320,
+      "x": 2800,
+      "y": 0
+    },
+    "SendBusy.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "9 · Sending",
+      "w": 1440,
+      "x": 3040,
+      "y": 2040
+    },
+    "SendCeo.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "4 · It needs the CEO’s OK",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "SendCopy.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "6 · A copied link",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "SendDone.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "2 · Sent",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "SendEmail.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "5 · By email",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "SendFail.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "10 · The send failed",
+      "w": 1440,
+      "x": 0,
+      "y": 3060
+    },
+    "SendHold.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "3 · The check holds the piece",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "SendLoading.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "11 · Loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 3060
+    },
+    "SendNoNumber.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "8 · No number in the Desk",
+      "w": 1440,
+      "x": 1520,
+      "y": 2040
+    },
+    "SendNoPdf.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "7 · Without the PDF",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "SendPage.dc.html": {
+      "h": 900,
+      "page": "sendlook",
+      "title": "1 · Ready to send",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "SendWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · In the bar",
+      "w": 1320,
+      "x": 0,
+      "y": 8490
+    },
+    "SendWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · A send screen",
+      "w": 1320,
+      "x": 1400,
+      "y": 8490
+    },
+    "SendWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · A sheet, three steps",
+      "w": 1320,
+      "x": 2800,
+      "y": 8490
+    },
+    "StEmpty.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "11 · Empty: no listings yet",
+      "w": 1440,
+      "x": 3040,
+      "y": 3060
+    },
+    "StFilter.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "3 · Filters",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "StGrid.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "6 · All 408 as a grid",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "StLoading.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "10 · Loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 3060
+    },
+    "StMaking.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "8 · Making the whole pack",
+      "w": 1440,
+      "x": 3040,
+      "y": 2040
+    },
+    "StNone.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "5 · Search finds nothing",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "StPick.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "2 · A new pick",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "StPoint.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "1 · Pointing at a card",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "StReady.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "9 · The pack is ready",
+      "w": 1440,
+      "x": 0,
+      "y": 3060
+    },
+    "StSearch.dc.html": {
+      "h": 900,
+      "page": "bench",
+      "title": "4 · Search",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "StTool.dc.html": {
+      "h": 900,
+      "page": "archive",
+      "title": "A buyer tool asked who it is for on the workbench. Not used: section 3 took its place",
+      "w": 1440,
+      "x": 0,
+      "y": 20028
+    },
+    "StudioHome.dc.html": {
+      "h": 1792,
+      "page": "archive",
+      "title": "Studio home · creative direction · desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 6996
+    },
+    "TextFacts.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "3 · Listing text: the text and its facts",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "TextHold.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "14 · Something we cannot prove",
+      "w": 1440,
+      "x": 1520,
+      "y": 3246
+    },
+    "TextLong.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "12 · The short and the long text",
+      "w": 1440,
+      "x": 4560,
+      "y": 2164
+    },
+    "TextOld.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "15 · Copied, and now old",
+      "w": 1440,
+      "x": 3040,
+      "y": 3246
+    },
+    "TextOwner.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "13 · The owner answered",
+      "w": 1440,
+      "x": 0,
+      "y": 3246
+    },
+    "TextPrice.dc.html": {
+      "h": 900,
+      "page": "brolook",
+      "title": "16 · The price changed",
+      "w": 1440,
+      "x": 4560,
+      "y": 3246
+    },
+    "TplAngle.dc.html": {
+      "h": 962,
+      "page": "tplstates",
+      "title": "8 · Proposal: no buyer, and led by Investment",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "TplCmp.dc.html": {
+      "h": 962,
+      "page": "tpllook",
+      "title": "9 · Comparison",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "TplCmp4.dc.html": {
+      "h": 962,
+      "page": "tplstates",
+      "title": "9 · Comparison, four homes",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "TplHomes.dc.html": {
+      "h": 962,
+      "page": "tplstates",
+      "title": "8 · Proposal: two homes, four homes, a number missing",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "TplOffer.dc.html": {
+      "h": 962,
+      "page": "tpllook",
+      "title": "10 · Price offer",
+      "w": 1440,
+      "x": 0,
+      "y": 1310
+    },
+    "TplOfferTime.dc.html": {
+      "h": 962,
+      "page": "tplstates",
+      "title": "10 · Price offer: she replied, one day left, ended",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "TplPdf.dc.html": {
+      "h": 1190,
+      "page": "tpllook",
+      "title": "8 · Proposal, three homes: the PDF",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "TplProp.dc.html": {
+      "h": 962,
+      "page": "tpllook",
+      "title": "8 · Proposal, three homes: her page",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "TplWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "Proposal, several homes: A · Home by home",
+      "w": 1320,
+      "x": 0,
+      "y": 3788
+    },
+    "TplWireAngle.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "What the angle changes",
+      "w": 1320,
+      "x": 2800,
+      "y": 4862
+    },
+    "TplWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "Proposal, several homes: B · Block by block",
+      "w": 1320,
+      "x": 1400,
+      "y": 3788
+    },
+    "TplWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "Proposal, several homes: C · The table first, then one home at a time",
+      "w": 1320,
+      "x": 2800,
+      "y": 3788
+    },
+    "TplWireCmp.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "9 · Comparison: the short piece",
+      "w": 1320,
+      "x": 0,
+      "y": 4862
+    },
+    "TplWireOffer.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "10 · Offer: the order, with one new block",
+      "w": 1320,
+      "x": 1400,
+      "y": 4862
+    },
+    "TxtWire1.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Listing text 1 · Three lengths",
+      "w": 1320,
+      "x": 0,
+      "y": 1400
+    },
+    "TxtWire2.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Listing text 2 · The text and its facts",
+      "w": 1320,
+      "x": 1400,
+      "y": 1400
+    },
+    "TxtWire3.dc.html": {
+      "h": 954,
+      "page": "brotxt",
+      "title": "Listing text 3 · As people see it",
+      "w": 1320,
+      "x": 2800,
+      "y": 1400
+    },
+    "ViewMap.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "18 · A map in a proposal",
+      "w": 1440,
+      "x": 1520,
+      "y": 4328
+    },
+    "ViewNoPdf.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "16 · No PDF for this building",
+      "w": 1440,
+      "x": 4560,
+      "y": 3246
+    },
+    "ViewOpen.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "6 · Photos and map: one picture, open",
+      "w": 1440,
+      "x": 1520,
+      "y": 1082
+    },
+    "ViewOwn.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "17 · Our own photo takes its place",
+      "w": 1440,
+      "x": 0,
+      "y": 4328
+    },
+    "ViewRead.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "15 · A project PDF being read",
+      "w": 1440,
+      "x": 3040,
+      "y": 3246
+    },
+    "ViewSheet.dc.html": {
+      "h": 900,
+      "page": "pixlook",
+      "title": "5 · Photos and map: the contact sheet",
+      "w": 1440,
+      "x": 0,
+      "y": 1082
+    },
+    "ViewWire1.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "3D view and map 1 · The viewfinder",
+      "w": 1320,
+      "x": 0,
+      "y": 1400
+    },
+    "ViewWire2.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "3D view and map 2 · The contact sheet",
+      "w": 1320,
+      "x": 1400,
+      "y": 1400
+    },
+    "ViewWire3.dc.html": {
+      "h": 954,
+      "page": "pixwire",
+      "title": "3D view and map 3 · View and map together",
+      "w": 1320,
+      "x": 2800,
+      "y": 1400
+    },
+    "WhoCompare.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "3 · Three homes, one proposal",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "WhoFits.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "2 · One home picked",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "WhoLoading.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "11 · Loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 3060
+    },
+    "WhoNew.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "4 · A buyer who is not in the Desk",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "WhoNoBlock.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "6 · A buyer with no blocker",
+      "w": 1440,
+      "x": 3040,
+      "y": 1020
+    },
+    "WhoNoBuyer.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "8 · No buyer: a general piece",
+      "w": 1440,
+      "x": 1520,
+      "y": 2040
+    },
+    "WhoNone.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "9 · Nothing fits",
+      "w": 1440,
+      "x": 3040,
+      "y": 2040
+    },
+    "WhoOffer.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "5 · A price offer",
+      "w": 1440,
+      "x": 1520,
+      "y": 1020
+    },
+    "WhoPage.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "1 · Create: pick the buyer",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "WhoSearch.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "10 · Searching the buyers",
+      "w": 1440,
+      "x": 0,
+      "y": 3060
+    },
+    "WhoThin.dc.html": {
+      "h": 900,
+      "page": "wholook",
+      "title": "7 · An A.file under half",
+      "w": 1440,
+      "x": 0,
+      "y": 2040
+    },
+    "WhoWireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · A side sheet",
+      "w": 1320,
+      "x": 0,
+      "y": 12118
+    },
+    "WhoWireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · A setup screen",
+      "w": 1320,
+      "x": 1400,
+      "y": 12118
+    },
+    "WhoWireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · In the editor",
+      "w": 1320,
+      "x": 2800,
+      "y": 12118
+    },
+    "WireA.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "A · The workbench",
+      "w": 1320,
+      "x": 0,
+      "y": 15606
+    },
+    "WireB.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "B · Tool first",
+      "w": 1320,
+      "x": 0,
+      "y": 16666
+    },
+    "WireC.dc.html": {
+      "h": 954,
+      "page": "wiresold",
+      "title": "C · The split",
+      "w": 1320,
+      "x": 0,
+      "y": 17726
+    },
+    "KitFirst.dc.html": {
+      "x": 6550,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4 · The first day",
+      "page": "kitlook"
+    },
+    "KitLogo.dc.html": {
+      "x": 1990,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · A new logo",
+      "page": "kitlook"
+    },
+    "KitColour.dc.html": {
+      "x": 3510,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "6 · A colour nobody can read",
+      "page": "kitlook"
+    },
+    "KitPeople.dc.html": {
+      "x": 5030,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "7 · The people",
+      "page": "kitlook"
+    },
+    "KitNumber.dc.html": {
+      "x": 6550,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "8 · The missing office number",
+      "page": "kitlook"
+    },
+    "KitFee.dc.html": {
+      "x": 1990,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "9 · Our fee, changed",
+      "page": "kitlook"
+    },
+    "KitPhotos.dc.html": {
+      "x": 3510,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "10 · A developer’s photos",
+      "page": "kitlook"
+    },
+    "KitAgent.dc.html": {
+      "x": 5030,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "11 · An agent opens it",
+      "page": "kitlook"
+    },
+    "KitSave.dc.html": {
+      "x": 6550,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "12 · Before you save",
+      "page": "kitlook"
+    },
+    "LibWireA.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Library A · The wall",
+      "page": "libwire"
+    },
+    "LibWireB.dc.html": {
+      "x": 1400,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Library B · The shelves",
+      "page": "libwire"
+    },
+    "LibWireC.dc.html": {
+      "x": 2800,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Library C · The days",
+      "page": "libwire"
+    },
+    "LibWall.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 · The wall",
+      "page": "liblook"
+    },
+    "LibShelves.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 · The shelves",
+      "page": "liblook"
+    },
+    "LibDays.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 · The days",
+      "page": "liblook"
+    },
+    "LibEmpty.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4 · The first day",
+      "page": "liblook"
+    },
+    "LibFind.dc.html": {
+      "x": 0,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · Nothing found",
+      "page": "liblook"
+    },
+    "LibBuyer.dc.html": {
+      "x": 1520,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "6 · In order of buyer",
+      "page": "liblook"
+    },
+    "LibWorked.dc.html": {
+      "x": 3040,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "7 · What worked",
+      "page": "liblook"
+    },
+    "LibVersions.dc.html": {
+      "x": 4560,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "8 · The versions of one piece",
+      "page": "liblook"
+    },
+    "LibCopy.dc.html": {
+      "x": 0,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "9 · A copy for another buyer",
+      "page": "liblook"
+    },
+    "LibFix.dc.html": {
+      "x": 1520,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "10 · An old price, fixed in one go",
+      "page": "liblook"
+    },
+    "LibPictures.dc.html": {
+      "x": 3040,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "11 · The pictures",
+      "page": "liblook"
+    },
+    "LibStyles.dc.html": {
+      "x": 4560,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "12 · The PIX styles",
+      "page": "liblook"
+    },
+    "LibAway.dc.html": {
+      "x": 0,
+      "y": 3246,
+      "w": 1440,
+      "h": 900,
+      "title": "13 · Put away",
+      "page": "liblook"
+    },
+    "ReadyWireA.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ready for you A · One at a time",
+      "page": "readywire"
+    },
+    "ReadyWireB.dc.html": {
+      "x": 1400,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ready for you B · The table",
+      "page": "readywire"
+    },
+    "ReadyWireC.dc.html": {
+      "x": 2800,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ready for you C · What happened",
+      "page": "readywire"
+    },
+    "ReadyDay.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 · What happened",
+      "page": "readylook"
+    },
+    "ReadyTable.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 · The table, behind its button",
+      "page": "readylook"
+    },
+    "ReadyQuiet.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 · A quiet day",
+      "page": "readylook"
+    },
+    "ReadyDone.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4 · All five done",
+      "page": "readylook"
+    },
+    "ReadyNot.dc.html": {
+      "x": 0,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · Not this",
+      "page": "readylook"
+    },
+    "ReadyLater.dc.html": {
+      "x": 1520,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "6 · Later",
+      "page": "readylook"
+    },
+    "ReadySent.dc.html": {
+      "x": 3040,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "7 · Sent from here",
+      "page": "readylook"
+    },
+    "ReadyOk.dc.html": {
+      "x": 4560,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "8 · Waiting for the OK",
+      "page": "readylook"
+    },
+    "ReadyChanged.dc.html": {
+      "x": 0,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "9 · Something changed",
+      "page": "readylook"
+    },
+    "ReadyWhat.dc.html": {
+      "x": 1520,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "10 · What makes a draft",
+      "page": "readylook"
+    },
+    "ReadyNew.dc.html": {
+      "x": 3040,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "11 · A new one arrives",
+      "page": "readylook"
+    },
+    "AskWireA.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ask Studio A · The talk",
+      "page": "askwire"
+    },
+    "AskWireB.dc.html": {
+      "x": 1400,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ask Studio B · One line",
+      "page": "askwire"
+    },
+    "AskWireC.dc.html": {
+      "x": 2800,
+      "y": 0,
+      "w": 1320,
+      "h": 954,
+      "title": "Ask Studio C · Three answers",
+      "page": "askwire"
+    },
+    "AskThree.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 · Three answers",
+      "page": "asklook"
+    },
+    "AskTalk.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 · The talk",
+      "page": "asklook"
+    },
+    "AskBar.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 · The bar on the workbench",
+      "page": "asklook"
+    },
+    "AskVoice.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4 · Speaking a wish",
+      "page": "asklook"
+    },
+    "AskWord.dc.html": {
+      "x": 0,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · A violet word tapped",
+      "page": "asklook"
+    },
+    "AskMaking.dc.html": {
+      "x": 1520,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "6 · Being made",
+      "page": "asklook"
+    },
+    "AskNew.dc.html": {
+      "x": 3040,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "7 · What no template makes",
+      "page": "asklook"
+    },
+    "AskNames.dc.html": {
+      "x": 4560,
+      "y": 1082,
+      "w": 1440,
+      "h": 900,
+      "title": "8 · The names you add",
+      "page": "asklook"
+    },
+    "AskCredits.dc.html": {
+      "x": 0,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "9 · A wish that costs credits",
+      "page": "asklook"
+    },
+    "AskNo.dc.html": {
+      "x": 1520,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "10 · It says no",
+      "page": "asklook"
+    },
+    "AskKeep.dc.html": {
+      "x": 3040,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "11 · Keep it as a template",
+      "page": "asklook"
+    },
+    "AskBeside.dc.html": {
+      "x": 4560,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "12 · Beside an open piece",
+      "page": "asklook"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-21T17:03:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/PsuNJ4eyc57ojVZNuUarTn",
+      "copiedAt": "2026-12-21T17:03:05Z",
+      "namespace": "atlas-lens",
+      "title": "Atlas Lens design system",
+      "version": "1797261366-4609"
+    }
+  ],
+  "launch": {
+    "page": "bench",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titleHome",
+    "titleAgent",
+    "titleBlocks",
+    "titleFan",
+    "titleCard",
+    "titleWire",
+    "titleBench",
+    "titleBld",
+    "titleBldLook",
+    "titleWho",
+    "titleWhoLook",
+    "titleEdit",
+    "titleEditLook",
+    "titleBlk1",
+    "titleBlk2",
+    "titleBlk3",
+    "titleSend",
+    "titleSendLook",
+    "titleBuy",
+    "titleBuyLook",
+    "titleTpl",
+    "titleTplLook",
+    "titleEditMore",
+    "titleTplStates",
+    "titlePack",
+    "titlePackLook",
+    "titleMb",
+    "titleMbLook",
+    "titlePost",
+    "titlePostLook",
+    "titleReel",
+    "titleReelLook",
+    "titleBro",
+    "titleTxt",
+    "titleBroLook",
+    "titlePix",
+    "titleView",
+    "titlePixLook",
+    "titleCalc",
+    "titleCalcLook",
+    "titleKit",
+    "titleKitLook",
+    "titleLib",
+    "titleLibLook",
+    "titleReady",
+    "titleReadyLook",
+    "titleAskWire",
+    "titleAskLook"
+  ],
+  "notes": {
+    "titleAgent": {
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "archive",
+      "text": "Studio home: what an agent sees (Sara M.)",
+      "w": 240,
+      "x": 0,
+      "y": 17088
+    },
+    "titleBench": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "bench",
+      "text": "Section 1 · The workbench and its states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleBld": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 2 · The Building page: three wireframes, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 13492
+    },
+    "titleBldLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "bldlook",
+      "text": "Section 2 · The Building page, layout B: two levels, four tabs, and its states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleBlk1": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "blk1",
+      "text": "Section 5 · The blocks, group 1, about her, in the engine’s language: the link dark, the PDF light",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleBlk2": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "blk2",
+      "text": "Section 5 · The blocks, group 2, about the home, in the engine’s language: the link dark, the PDF light",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleBlk3": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "blk3",
+      "text": "Section 5 · The blocks, group 3, money and market, in the engine’s language: the link dark, the PDF light",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleBlocks": {
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "archive",
+      "text": "The block kit: 12 blocks, designed once",
+      "w": 240,
+      "x": 0,
+      "y": 9208
+    },
+    "titleBro": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "brotxt",
+      "text": "Section 15 · Brochure: pick A, B or C",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleBroLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "brolook",
+      "text": "Sections 15 and 16 · Brochure and listing text, in the look, with their states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleBuy": {
+      "kind": "title1",
+      "maxW": 5520,
+      "page": "wiresold",
+      "text": "Section 7 · The buyer’s page and tracking: three wireframes for her page, and the agent’s side",
+      "w": 240,
+      "x": 0,
+      "y": 6236
+    },
+    "titleBuyLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "buylook",
+      "text": "Section 7 · The buyer’s page (A) and what the agent sees: three main boards, then their states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleCalc": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "calcwire",
+      "text": "Section 19 · The calculators: pick A, B or C",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleCalcLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "calclook",
+      "text": "Section 19 · The calculators, side by side: the two boards and their nine states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleCard": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "archive",
+      "text": "Section 1 · Round 3: one card, one picture style",
+      "w": 240,
+      "x": 0,
+      "y": 2876
+    },
+    "titleEdit": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 4 · The editor: three wireframes, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 9864
+    },
+    "titleEditLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "editlook",
+      "text": "Section 4 · The editor, layout C, and its states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleEditMore": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "editmore",
+      "text": "Section 4 · The editor for several homes, a comparison and a price offer",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleFan": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "archive",
+      "text": "Section 1 · Home: the fan. Three ways to do it, pick one",
+      "w": 240,
+      "x": 0,
+      "y": 5396
+    },
+    "titleHome": {
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "archive",
+      "text": "Studio home: what the CEO sees",
+      "w": 240,
+      "x": 0,
+      "y": 13428
+    },
+    "titleKit": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "kitwire",
+      "text": "Section 20 · The brand kit: the three wireframes, all kept",
+      "w": 240,
+      "x": 1990,
+      "y": -300
+    },
+    "titleKitLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "kitlook",
+      "text": "Section 20 · The brand kit: three tabs and their nine states",
+      "w": 240,
+      "x": 1990,
+      "y": -300
+    },
+    "titleMb": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 12 · The market brief: three layouts, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "titleMbLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "mblook",
+      "text": "Section 12 · The market brief: the front page (1 and 2) and its eight states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titlePack": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 11 · The listing pack: three layouts, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 1674
+    },
+    "titlePackLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "packlook",
+      "text": "Section 11 · The listing pack: the table (1 and 2) and its nine states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titlePix": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "pixwire",
+      "text": "Section 17 · PIX with Holmes: pick A, B or C",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titlePixLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "pixlook",
+      "text": "Sections 17 and 18 · PIX with its style library, photos and map: the boards and their states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titlePost": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "post",
+      "text": "Section 13 · Posts: three layouts, structure only",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titlePostLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "postlook",
+      "text": "Section 13 · Posts: the wall (1 and 2) and its states",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleReel": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "reel",
+      "text": "Section 14 · Reel: three layouts, structure only",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleReelLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "reellook",
+      "text": "Section 14 · Reel: three cuts (1 and 2) and their states. Press Play to watch them move.",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleSend": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 6 · Check and send: three wireframes, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 8050
+    },
+    "titleSendLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "sendlook",
+      "text": "Section 6 · Check and send, layout B: the send screen and its states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleTpl": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Sections 8 to 10 · Buyer templates: three ways to show several homes in a proposal, then the comparison, the offer, and what the angle changes",
+      "w": 240,
+      "x": 0,
+      "y": 3348
+    },
+    "titleTplLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "tpllook",
+      "text": "Sections 8 to 10 · Buyer templates: the proposal with three homes (C), the comparison, the offer and its new block",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleTplStates": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "tplstates",
+      "text": "Sections 8 to 10 · The states of the proposal, the comparison and the price offer",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleTxt": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "brotxt",
+      "text": "Section 16 · Listing text: pick 1, 2 or 3",
+      "w": 240,
+      "x": 0,
+      "y": 1100
+    },
+    "titleView": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "pixwire",
+      "text": "Section 18 · 3D view and map snapshot: pick 1, 2 or 3",
+      "w": 240,
+      "x": 0,
+      "y": 1100
+    },
+    "titleWho": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "wiresold",
+      "text": "Section 3 · Who it's for: three wireframes, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 11678
+    },
+    "titleWhoLook": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "wholook",
+      "text": "Section 3 · Create for a buyer: the setup screen and its states",
+      "w": 240,
+      "x": 0,
+      "y": -440
+    },
+    "titleWire": {
+      "kind": "title1",
+      "maxW": 1320,
+      "page": "wiresold",
+      "text": "Section 1 · The layout of the Studio home: three wireframes, structure only",
+      "w": 240,
+      "x": 0,
+      "y": 15306
+    },
+    "titleLib": {
+      "kind": "title1",
+      "maxW": 4120,
+      "page": "libwire",
+      "text": "Section 21 · The Library: the three wireframes, all kept",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleLibLook": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "liblook",
+      "text": "Section 21 · The Library: three tabs and their ten state boards",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleReady": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "readywire",
+      "text": "Section 22 · Ready for you: C picked, with B behind a button",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "titleReadyLook": {
+      "kind": "title1",
+      "w": 240,
+      "x": 0,
+      "y": -300,
+      "page": "readylook",
+      "text": "Section 22 · Ready for you: what happened, the table, and their nine states",
+      "maxW": 6000
+    },
+    "titleAskWire": {
+      "kind": "title1",
+      "w": 240,
+      "x": 0,
+      "y": -300,
+      "page": "askwire",
+      "text": "Section 23 · Ask Studio: three ways to lay it out",
+      "maxW": 4120
+    },
+    "titleAskLook": {
+      "kind": "title1",
+      "w": 240,
+      "x": 0,
+      "y": -300,
+      "page": "asklook",
+      "text": "Section 23 · Ask Studio: a wish brings three answers, then you talk with the one you take; and ten states",
+      "maxW": 6000
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HomePhone.dc.html",
+    "HomeAgent.dc.html",
+    "HomeAgentPhone.dc.html",
+    "BlockKit.dc.html",
+    "BlocksPhone.dc.html",
+    "StudioHome.dc.html",
+    "FanA.dc.html",
+    "FanB.dc.html",
+    "FanC.dc.html",
+    "FanCard.dc.html",
+    "Card.dc.html",
+    "Home.dc.html",
+    "WireA.dc.html",
+    "WireB.dc.html",
+    "WireC.dc.html",
+    "Bench.dc.html",
+    "StPoint.dc.html",
+    "StPick.dc.html",
+    "StFilter.dc.html",
+    "StSearch.dc.html",
+    "StNone.dc.html",
+    "StGrid.dc.html",
+    "StTool.dc.html",
+    "StMaking.dc.html",
+    "StReady.dc.html",
+    "StLoading.dc.html",
+    "StEmpty.dc.html",
+    "BldWireA.dc.html",
+    "BldWireB.dc.html",
+    "BldWireC.dc.html",
+    "BldPage.dc.html",
+    "BldUnit.dc.html",
+    "BldPick.dc.html",
+    "BldFacts.dc.html",
+    "BldBuyers.dc.html",
+    "BldHistory.dc.html",
+    "BldNoList.dc.html",
+    "BldNoPic.dc.html",
+    "BldLoading.dc.html",
+    "WhoWireA.dc.html",
+    "WhoWireB.dc.html",
+    "WhoWireC.dc.html",
+    "WhoPage.dc.html",
+    "WhoFits.dc.html",
+    "WhoCompare.dc.html",
+    "WhoNew.dc.html",
+    "WhoOffer.dc.html",
+    "WhoNoBlock.dc.html",
+    "WhoThin.dc.html",
+    "WhoNoBuyer.dc.html",
+    "WhoNone.dc.html",
+    "WhoSearch.dc.html",
+    "WhoLoading.dc.html",
+    "EditWireA.dc.html",
+    "EditWireB.dc.html",
+    "EditWireC.dc.html",
+    "EditPage.dc.html",
+    "EditPick.dc.html",
+    "EditPdf.dc.html",
+    "EditType.dc.html",
+    "EditRewrite.dc.html",
+    "EditSwap.dc.html",
+    "EditHide.dc.html",
+    "EditDrag.dc.html",
+    "EditNum.dc.html",
+    "EditHold.dc.html",
+    "EditLoading.dc.html",
+    "BlkCover.dc.html",
+    "BlkBrief.dc.html",
+    "BlkMatch.dc.html",
+    "BlkAgent.dc.html",
+    "BlkEngine.dc.html",
+    "BlkScore.dc.html",
+    "BlkFair.dc.html",
+    "BlkRisk.dc.html",
+    "BlkMap.dc.html",
+    "BlkPhotos.dc.html",
+    "BlkFees.dc.html",
+    "BlkPlan.dc.html",
+    "BlkCompare.dc.html",
+    "BlkMarket.dc.html",
+    "EditPdfOnly.dc.html",
+    "SendWireA.dc.html",
+    "SendWireB.dc.html",
+    "SendWireC.dc.html",
+    "SendPage.dc.html",
+    "SendDone.dc.html",
+    "SendHold.dc.html",
+    "SendCeo.dc.html",
+    "SendEmail.dc.html",
+    "SendCopy.dc.html",
+    "SendNoPdf.dc.html",
+    "SendNoNumber.dc.html",
+    "SendBusy.dc.html",
+    "SendFail.dc.html",
+    "SendLoading.dc.html",
+    "BuyWireA.dc.html",
+    "BuyWireB.dc.html",
+    "BuyWireC.dc.html",
+    "BuyWireD.dc.html",
+    "BuyPage.dc.html",
+    "BuyAsk.dc.html",
+    "BuyAgent.dc.html",
+    "BuyAfter.dc.html",
+    "BuyView.dc.html",
+    "BuyTime.dc.html",
+    "BuyAgNone.dc.html",
+    "BuyAgQuiet.dc.html",
+    "BuyAgDone.dc.html",
+    "BuyAgVers.dc.html",
+    "BuyAgent2.dc.html",
+    "TplWireA.dc.html",
+    "TplWireB.dc.html",
+    "TplWireC.dc.html",
+    "TplWireCmp.dc.html",
+    "TplWireOffer.dc.html",
+    "TplWireAngle.dc.html",
+    "TplProp.dc.html",
+    "TplPdf.dc.html",
+    "TplCmp.dc.html",
+    "TplOffer.dc.html",
+    "BlkOffer.dc.html",
+    "BldNoRate.dc.html",
+    "EditHomes.dc.html",
+    "EditCmp.dc.html",
+    "EditOffer.dc.html",
+    "EditOfferNo.dc.html",
+    "TplHomes.dc.html",
+    "TplAngle.dc.html",
+    "TplCmp4.dc.html",
+    "TplOfferTime.dc.html",
+    "OfferWait.dc.html",
+    "OfferBack.dc.html",
+    "OfferReply.dc.html",
+    "PackWireA.dc.html",
+    "PackWireB.dc.html",
+    "PackWireC.dc.html",
+    "PackPage.dc.html",
+    "PackFollow.dc.html",
+    "PackPrice.dc.html",
+    "PackMaking.dc.html",
+    "PackHold.dc.html",
+    "PackCeo.dc.html",
+    "PackOut.dc.html",
+    "PackReady.dc.html",
+    "PackNoPic.dc.html",
+    "PackWent.dc.html",
+    "PackLoading.dc.html",
+    "BriefWireA.dc.html",
+    "BriefWireB.dc.html",
+    "BriefWireC.dc.html",
+    "BriefPage.dc.html",
+    "BriefLead.dc.html",
+    "BriefArea.dc.html",
+    "BriefNoData.dc.html",
+    "BriefHold.dc.html",
+    "BriefShapes.dc.html",
+    "BriefSend.dc.html",
+    "BriefAfter.dc.html",
+    "BriefMonth.dc.html",
+    "BriefLoading.dc.html",
+    "PostWireA.dc.html",
+    "PostWireB.dc.html",
+    "PostWireC.dc.html",
+    "PostWall.dc.html",
+    "PostOpen.dc.html",
+    "PostMaking.dc.html",
+    "PostLike.dc.html",
+    "PostSold.dc.html",
+    "PostArea.dc.html",
+    "PostNumber.dc.html",
+    "PostNoPic.dc.html",
+    "PostHold.dc.html",
+    "PostOks.dc.html",
+    "PostDay.dc.html",
+    "PostOut.dc.html",
+    "PostPrice.dc.html",
+    "ReelWireA.dc.html",
+    "ReelWireB.dc.html",
+    "ReelWireC.dc.html",
+    "ReelCuts.dc.html",
+    "ReelOpen.dc.html",
+    "ReelMaking.dc.html",
+    "ReelLike.dc.html",
+    "ReelSold.dc.html",
+    "ReelArea.dc.html",
+    "ReelNumber.dc.html",
+    "ReelScene.dc.html",
+    "ReelVoice.dc.html",
+    "ReelNoPic.dc.html",
+    "ReelHold.dc.html",
+    "ReelDay.dc.html",
+    "ReelPrice.dc.html",
+    "BroWireA.dc.html",
+    "BroWireB.dc.html",
+    "BroWireC.dc.html",
+    "TxtWire1.dc.html",
+    "TxtWire2.dc.html",
+    "TxtWire3.dc.html",
+    "BroDesigns.dc.html",
+    "BroOpen.dc.html",
+    "TextFacts.dc.html",
+    "BroMaking.dc.html",
+    "BroRating.dc.html",
+    "BroReady.dc.html",
+    "BroNoPic.dc.html",
+    "BroHold.dc.html",
+    "BroPrint.dc.html",
+    "BroSent.dc.html",
+    "BroPrice.dc.html",
+    "TextLong.dc.html",
+    "TextOwner.dc.html",
+    "TextHold.dc.html",
+    "TextOld.dc.html",
+    "TextPrice.dc.html",
+    "PixWireA.dc.html",
+    "PixWireB.dc.html",
+    "PixWireC.dc.html",
+    "ViewWire1.dc.html",
+    "ViewWire2.dc.html",
+    "ViewWire3.dc.html",
+    "PixLib.dc.html",
+    "PixHome.dc.html",
+    "PixRoom.dc.html",
+    "PixKeep.dc.html",
+    "ViewSheet.dc.html",
+    "ViewOpen.dc.html",
+    "PixNone.dc.html",
+    "PixMaking.dc.html",
+    "PixTenant.dc.html",
+    "PixPicked.dc.html",
+    "PixNotMe.dc.html",
+    "PixAnyone.dc.html",
+    "PixNoPlan.dc.html",
+    "PixHold.dc.html",
+    "ViewRead.dc.html",
+    "ViewNoPdf.dc.html",
+    "ViewOwn.dc.html",
+    "ViewMap.dc.html",
+    "CalcWireA.dc.html",
+    "CalcWireB.dc.html",
+    "CalcWireC.dc.html",
+    "CalcWays.dc.html",
+    "CalcHomes.dc.html",
+    "CalcPull.dc.html",
+    "CalcOne.dc.html",
+    "CalcHers.dc.html",
+    "CalcPlan.dc.html",
+    "CalcEarn.dc.html",
+    "CalcRule.dc.html",
+    "CalcMiss.dc.html",
+    "CalcPrice.dc.html",
+    "CalcOld.dc.html",
+    "KitWireA.dc.html",
+    "KitWireB.dc.html",
+    "KitWireC.dc.html",
+    "KitBoard.dc.html",
+    "KitDesign.dc.html",
+    "KitBrand.dc.html",
+    "KitFirst.dc.html",
+    "KitLogo.dc.html",
+    "KitColour.dc.html",
+    "KitPeople.dc.html",
+    "KitNumber.dc.html",
+    "KitFee.dc.html",
+    "KitPhotos.dc.html",
+    "KitAgent.dc.html",
+    "KitSave.dc.html",
+    "LibWireA.dc.html",
+    "LibWireB.dc.html",
+    "LibWireC.dc.html",
+    "LibWall.dc.html",
+    "LibShelves.dc.html",
+    "LibDays.dc.html",
+    "LibEmpty.dc.html",
+    "LibFind.dc.html",
+    "LibBuyer.dc.html",
+    "LibWorked.dc.html",
+    "LibVersions.dc.html",
+    "LibCopy.dc.html",
+    "LibFix.dc.html",
+    "LibPictures.dc.html",
+    "LibStyles.dc.html",
+    "LibAway.dc.html",
+    "ReadyWireA.dc.html",
+    "ReadyWireB.dc.html",
+    "ReadyWireC.dc.html",
+    "ReadyDay.dc.html",
+    "ReadyTable.dc.html",
+    "ReadyQuiet.dc.html",
+    "ReadyDone.dc.html",
+    "ReadyNot.dc.html",
+    "ReadyLater.dc.html",
+    "ReadySent.dc.html",
+    "ReadyOk.dc.html",
+    "ReadyChanged.dc.html",
+    "ReadyWhat.dc.html",
+    "ReadyNew.dc.html",
+    "AskWireA.dc.html",
+    "AskWireB.dc.html",
+    "AskWireC.dc.html",
+    "AskThree.dc.html",
+    "AskTalk.dc.html",
+    "AskBar.dc.html",
+    "AskVoice.dc.html",
+    "AskWord.dc.html",
+    "AskMaking.dc.html",
+    "AskNew.dc.html",
+    "AskNames.dc.html",
+    "AskCredits.dc.html",
+    "AskNo.dc.html",
+    "AskKeep.dc.html",
+    "AskBeside.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "asklook",
+      "name": "S23 · Ask Studio: the two boards and their states (approved, 24 Dec)"
+    },
+    {
+      "id": "askwire",
+      "name": "S23 · Ask Studio: wireframes (C and A picked, 24 Dec)"
+    },
+    {
+      "id": "readylook",
+      "name": "S22 · Ready for you: the two boards and their states (approved, 24 Dec)"
+    },
+    {
+      "id": "readywire",
+      "name": "S22 · Ready for you: wireframes (C picked, with B behind a button, 24 Dec)"
+    },
+    {
+      "id": "liblook",
+      "name": "S21 · Library: three tabs and their states (approved, 24 Dec)"
+    },
+    {
+      "id": "libwire",
+      "name": "S21 · Library: wireframes (all three kept, 24 Dec)"
+    },
+    {
+      "id": "kitlook",
+      "name": "S20 · Brand kit: three tabs and their states (approved, 24 Dec)"
+    },
+    {
+      "id": "kitwire",
+      "name": "S20 · Brand kit: wireframes (all three kept, 24 Dec)"
+    },
+    {
+      "id": "calclook",
+      "name": "S19 · Calculators: side by side and its states (approved, 24 Dec)"
+    },
+    {
+      "id": "calcwire",
+      "name": "S19 · Calculators: wireframes (C picked, 24 Dec)"
+    },
+    {
+      "id": "pixlook",
+      "name": "S17–18 · PIX, photos and map: the boards and their states (approved, 24 Dec)"
+    },
+    {
+      "id": "pixwire",
+      "name": "S17–18 · PIX with Holmes, 3D view and map: wireframes (B and 2 picked, 24 Dec)"
+    },
+    {
+      "id": "brolook",
+      "name": "S15–16 · Brochure and listing text: the boards and their states (24 Dec: three approved, 13 states to confirm)"
+    },
+    {
+      "id": "brotxt",
+      "name": "S15–16 · Brochure and listing text: wireframes (A and 2 picked, 24 Dec)"
+    },
+    {
+      "id": "reellook",
+      "name": "S14 · Reel: three cuts and the states (approved, 24 Dec)"
+    },
+    {
+      "id": "reel",
+      "name": "S14 · Reel: wireframes (C picked, 24 Dec)"
+    },
+    {
+      "id": "postlook",
+      "name": "S13 · Posts: the wall and its states (approved, 24 Dec)"
+    },
+    {
+      "id": "post",
+      "name": "S13 · Posts: wireframes (C picked, 24 Dec)"
+    },
+    {
+      "id": "mblook",
+      "name": "S12 · The market brief: the front page and its states (approved, 24 Dec)"
+    },
+    {
+      "id": "wiresold",
+      "name": "Wireframes · sections 1 to 12, all in one"
+    },
+    {
+      "id": "packlook",
+      "name": "S11 · The listing pack: the table and its states (approved, 23 Dec)"
+    },
+    {
+      "id": "tplstates",
+      "name": "S8–10 · Buyer templates: their states (approved, 23 Dec)"
+    },
+    {
+      "id": "editmore",
+      "name": "S4 · The editor: several homes, comparison, price offer (approved, 23 Dec)"
+    },
+    {
+      "id": "tpllook",
+      "name": "S8–10 · Buyer templates: proposal, comparison, price offer (approved, 23 Dec)"
+    },
+    {
+      "id": "buylook",
+      "name": "S7 · The buyer’s page and tracking: her page (A), the agent’s side (3b), and their states (the four agent states to confirm)"
+    },
+    {
+      "id": "sendlook",
+      "name": "S6 · Check and send: the send screen and its states (approved 23 Dec)"
+    },
+    {
+      "id": "editlook",
+      "name": "S4 · The editor: layout C and its states (approved 23 Dec)"
+    },
+    {
+      "id": "blk3",
+      "name": "S5 · The blocks, group 3: money and market (approved 22 Dec)"
+    },
+    {
+      "id": "blk2",
+      "name": "S5 · The blocks, group 2: about the home (approved 22 Dec)"
+    },
+    {
+      "id": "blk1",
+      "name": "S5 · The blocks, group 1: about her (approved 22 Dec)"
+    },
+    {
+      "id": "wholook",
+      "name": "S3 · Create for a buyer: the setup screen and its states (approved, 22 Dec)"
+    },
+    {
+      "id": "bldlook",
+      "name": "S2 · Building page: levels, tabs and states (approved, 22 Dec)"
+    },
+    {
+      "id": "bench",
+      "name": "S1 · The workbench and its states (up to date, 24 Dec)"
+    },
+    {
+      "id": "archive",
+      "name": "Archive · the first homes, fans, cards and block kit"
+    }
+  ],
+  "title": "Atlas Studio · design canvas"
+}
