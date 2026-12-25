@@ -19,6 +19,8 @@ function builtCommit(): string {
   }
 }
 
+const usd = (v: string | undefined, or: number): number => (v !== undefined && v.trim() !== '' && Number(v) >= 0 ? Number(v) : or);
+
 export const config = {
   port: Number(process.env.PORT || 5000),
   prod: process.env.NODE_ENV === 'production',
@@ -26,6 +28,12 @@ export const config = {
   // Secrets. None of them is ever written to a page, a log or the repo.
   sessionSecretEnv: process.env.SESSION_SECRET || '',
   mapboxToken: (process.env.MAPBOX_TOKEN || '').trim(),
+  // The AI's key. It lives in the host's secrets, goes to the AI's own address and nowhere else. Without it the ready
+  // answers stay. The two limits are in US dollars, for the whole agency.
+  aiKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
+  aiUrl: (process.env.NODE_ENV !== 'production' && process.env.ATLAS_AI_URL) || 'https://api.anthropic.com',
+  aiMonthUsd: usd(process.env.AI_MONTH_USD, 50),
+  aiDayUsd: usd(process.env.AI_DAY_USD, 5),
   // What is running: the commit, when the host tells us.
   commit: (process.env.ATLAS_COMMIT || builtCommit()).slice(0, 7),
   portalDir,

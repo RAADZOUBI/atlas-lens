@@ -40,11 +40,23 @@ const SYSTEMS: [string, Sys[]][] = [
     { id: 'docusign', mark: 'DS', name: 'DocuSign', what: 'Form F, SPA, offer letters', feeds: 'the Deal Room', how: 'ask' },
   ]],
   ['Studio', [
-    { id: 'ai', mark: 'AI', name: 'AI for Holmes and Today.ai', what: 'Free questions, in Arabic and English', feeds: 'Holmes, Today.ai, Ask Studio', how: 'ask', now: 'Until then they answer by rule, from your records and the engine.' },
     { id: 'higgsfield', mark: 'HF', name: 'Higgsfield', what: 'New made-up rooms and videos', feeds: 'the Studio’s PIX and reels', how: 'ask', now: 'It costs credits. Nothing is made without a yes to the cost.' },
     { id: 'instagram', mark: 'IG', name: 'Instagram and LinkedIn', what: 'Posting straight from the plan', feeds: 'Posts', how: 'ask', now: 'Until then, download the post and its caption.' },
   ]],
 ];
+type AiState = { on: boolean; why: string | null; say: string | null; model: string; month: number; day: number; questions: number; month_limit: number; day_limit: number; trouble: { say: string; at: string } | null };
+function AiCard() {
+  const [s, setS] = useState<AiState | null>(null);
+  useEffect(() => { let on = true; void api<AiState>('/ai').then((x) => on && setS(x), () => {}); return () => { on = false; }; }, []);
+  const usd = (v: number) => '$' + v.toFixed(2);
+  return (
+    <Card>
+      <div className="row"><span className="rt" style={{ height: 36, minWidth: 40 }}>AI</span><span className="sp"><b>AI for Holmes, Today.ai and Ask Studio</b><br /><span className="mut sm">Free questions, from your records and the engine only</span></span><span className={'chip ' + (s?.on ? (s.trouble ? 'y' : 'g') : '')}>{!s ? '…' : s.on ? (s.trouble ? 'Look at it' : 'Connected') : 'Not yet'}</span></div>
+      {s && s.model && <p className="mut sm">{s.why === 'no_key' ? `It runs on ${s.model}. It needs your own key, kept in the host’s secrets under the name ANTHROPIC_API_KEY. Never write the key here or in a chat. Until then the ready answers stay.` : s.say ?? `It runs on ${s.model}.`}{s.trouble ? ` Last trouble: ${s.trouble.say}` : ''}</p>}
+      {s && s.model && s.why !== 'no_key' && <><Bar v={s.month} of={s.month_limit || 1} /><p className="sm">{usd(s.month)} of {usd(s.month_limit)} this month, {usd(s.day)} of {usd(s.day_limit)} today, {s.questions} question{s.questions === 1 ? '' : 's'}. At the limit it stops, and the ready answers take over.</p></>}
+    </Card>
+  );
+}
 const ics = (d: Desk) => 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Atlas//Desk//EN\r\n' + d.meetings.filter((m) => !m.done_on && m.time).map((m) => { const s = new Date(`${m.day}T${m.time}:00+04:00`), f = (x: Date) => x.toISOString().replace(/[-:]|\.\d+/g, ''); return `BEGIN:VEVENT\r\nUID:${m.id}@atlas\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(s)}\r\nDTEND:${f(new Date(s.getTime() + m.minutes * 6e4))}\r\nSUMMARY:${m.title.replace(/[,;]/g, ' ')}\r\nLOCATION:${(home(d, m.building_key)?.name ?? '').replace(/[,;]/g, ' ')}\r\nEND:VEVENT\r\n`; }).join('') + 'END:VCALENDAR\r\n';
 export function Integrations() {
   const [t, setT] = useState('');
@@ -60,6 +72,7 @@ export function Integrations() {
             <Tabs of="links" d={d} />
             <div className="g4"><Fig t="Connected" v={all.filter((s) => s.how === 'on').length} tone="up" s="real data on every page" /><Fig t="Works by hand" v={all.filter((s) => s.how === 'hand').length} s="one touch, in your own apps" /><Fig t="Needs your account" v={all.filter((s) => s.how === 'ask').length} s="not connected yet" /><Fig t="On your list" v={d.links.length} s="asked for" /></div>
             <SayLine>Atlas’s own three, DLD and Ejari are live. Your buyers, deals and listings are {d.demo ? 'the demo agency’s until you bring in your own file' : 'your own'}. Start with the import, then Property Finder: it feeds the leads, their cost and the first answer times.</SayLine>
+            {!t || 'ai holmes today.ai ask studio claude'.includes(t.toLowerCase()) ? <AiCard /> : null}
             {SYSTEMS.map(([g, l]) => { const s = l.filter(hit); return s.length > 0 && <section key={g} className="col"><h2>{g}</h2><div className="g3">{s.map((x) => <Card key={x.id}><div className="row"><span className="rt" style={{ height: 36, minWidth: 40 }}>{x.mark}</span><span className="sp"><b>{x.name}</b><br /><span className="mut sm">{x.what}</span></span><span className={'chip ' + (x.how === 'on' ? 'g' : x.how === 'hand' ? 'v' : asked(x.id) ? 'y' : '')}>{x.how === 'on' ? 'Connected' : x.how === 'hand' ? 'By hand' : asked(x.id) ? 'On your list' : 'Not yet'}</span></div><p className="mut sm" style={{ flex: 1 }}>{x.now ?? `Feeds ${x.feeds}.`}</p><div className="row">{x.to && <Link className="btn s" to={x.to}>{x.act}</Link>}{x.id === 'calendar' && <button className="btn s" onClick={() => file('atlas-calendar.ics', ics(d), 'text/calendar')}>{x.act}</button>}{x.how === 'ask' && d.me.ceo && <button className="btn s" onClick={() => ask(x)}>{asked(x.id) ? 'Take it off the list' : 'Put it on my list'}</button>}</div></Card>)}</div></section>; })}
             <p className="foot">A system is connected with the agency’s own account, on its own sign-in page. Atlas never sees or keeps a password.</p>
           </>

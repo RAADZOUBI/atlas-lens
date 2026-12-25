@@ -2,10 +2,24 @@ import { api } from '../lib/api';
 import { QUESTIONS } from '../../../shared/afile';
 import { agents, alerts, drafts, fairOf, FEE, first, gap, handoverLine, home, lateBy, lateDeals, missing, money, monthWord, n0, openDeals, pct, quiet, quietDays, reserved, script, short, sizeOf, stageName, stock, sum, team, unitRow, when, type Buyer, type Building, type Desk, lc, meetName } from './data';
 
-// Questions answered from the records and the engine's files, by rule. No outside AI is asked, and nothing is guessed:
-// where neither holds the answer, it says so.
+// Questions about the records and the engine's files. With the AI switched on, the server asks it (server/ask.ts) and
+// checks every number. Without it, or when it does not answer, the ready answers below take over: by rule, and where
+// neither holds the answer, they say so.
 
-export type Answer = { title: string; lines: string[]; links: [string, string][]; from: string };
+export type AiDraft = { to: { id: string; name: string } | null; kind: string; channel: 'WhatsApp' | 'Email'; text: string };
+export type Answer = { title: string; lines: string[]; links: [string, string][]; from: string; note?: string; ask?: string; draft?: AiDraft | null };
+export type Turn = { q: string; a: Answer };
+const said = (a: Answer) => [a.title + '.', ...a.lines, a.note, a.ask, a.draft?.text].filter(Boolean).join('\n');
+export async function askAi(d: Desk, text: string, before: Turn[], holmes?: Buyer): Promise<Answer> {
+  const ready = () => (holmes ? Promise.resolve(aboutBuyer(d, holmes)) : askDesk(d, text));
+  if (!d.ai) return ready();
+  try {
+    return await api<Answer>('/ai/ask', { body: { place: holmes ? 'holmes' : 'today', buyer: holmes?.id, text, before: before.slice(-4).map((x) => ({ q: x.q, a: said(x.a) })) } });
+  } catch (e) {
+    const a = await ready();
+    return { ...a, from: 'Ready answer', note: e instanceof Error ? e.message : undefined };
+  }
+}
 const low = (s: string) => s.toLowerCase();
 
 export function aboutBuyer(d: Desk, b: Buyer): Answer {

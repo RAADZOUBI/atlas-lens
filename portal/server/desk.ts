@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { answersPct, type Afile } from '../shared/afile';
 import type { User } from './auth';
+import { aiOn } from './ai';
 import { areaName, developer, dubaiNow, guess, project, projectList, scoresOf, whyOf } from './book';
 import { building, buildings, type Building } from './buildings';
 import { db, tx, type Q } from './db';
@@ -28,53 +29,52 @@ export async function clock(q: Q = db()): Promise<{ today: string; now: string; 
   return { today: `${p.year}-${p.month}-${p.day}`, now: `${p.hour}:${p.minute}`, demo: !!r?.demo };
 }
 
-desk.get(
-  '/records',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const ceo = isCeo(u);
-    const mine = ceo ? '' : ' where x.agent_id = $1';
-    const p = ceo ? [] : [u.id];
-    const q = (sql: string, a: unknown[] = []) => db().query(sql, a).then((r) => r.rows);
-    const [t, agency, people, buyers, deals, listings, tasks, meetings, touches, replies, invoices, licences, watches, seen, links, approvals, opens] = await Promise.all([
-      clock(),
-      q(`select id, name, mark, city, office_no, trade_licence_no, month_target, demo from agency limit 1`),
-      q(`select id, name, role, title, photo, phone, email, month_target, first_reply_min, fee_share::float from person where active order by sort`),
-      q(`select x.id, x.name, x.kind, x.agent_id, x.is_client, x.brief, x.afile, x.phone, x.email, x.photo, x.news_ok, x.taste, x.first_home, x.residency, x.income_aed::float, x.limit_aed::float, x.source, ${D('x.enquired_on')}, ${D('x.last_talk')}, x.prefers, x.angle, x.blockers, x.matches, x.moments, x.care, x.demo from buyer x${mine} order by x.created_at, x.id`, p),
-      q(`select x.id, x.buyer_id, coalesce(x.client_name, b.name) as name, x.agent_id, x.building_key, x.listing_id, x.unit, x.price_aed::float, x.stage, ${D('x.reserved_on')}, ${D('x.last_activity')}, x.next_step, ${D('x.next_due')}, ${D('x.opened_on')}, x.source, x.steps, x.offers, ${D('x.lost_on')}, x.demo from deal x left join buyer b on b.id = x.buyer_id${mine} order by x.id`, p),
-      q(`select id, building_key, name, area, unit_type, size_ft2::float, floor, asking_aed::float, ${D('listed_on')}, agent_id, advert_permit, ${D('permit_ends')}, leads, viewings, offers, leads_pf, leads_by, spend_aed::float, owner_name, plan, facts, status, demo from listing where status = 'live' order by created_at, id`),
-      q(`select x.id, x.title, x.owner_id, ${D('x.due')}, ${D('x.done_on')}, x.deal_id, x.kind, x.draft, x.demo from task x${ceo ? '' : ' where x.owner_id = $1'} order by x.due nulls last, x.id`, p),
-      q(`select x.id, ${D('x.day')}, x.time, x.kind, x.title, x.agent_id, x.buyer_id, x.building_key, x.minutes, ${D('x.done_on')}, x.note, x.demo from meeting x${mine} order by x.day, x.time`, p),
-      q(`select x.id::int, x.buyer_id, x.deal_id, ${D('x.day')}, x.kind, x.title, x.note, x.by_id, x.demo, x.created_at from touch x${ceo ? '' : ' left join buyer b on b.id = x.buyer_id left join deal d on d.id = x.deal_id where coalesce(b.agent_id, d.agent_id) = $1'} order by x.day desc, x.id desc limit 600`, p),
-      q(`select id, buyer_id, deal_id, listing_id, to_name, title, why, source, channel, text, facts, from_id, status, ${D('later_until')}, decided_at from reply${ceo ? '' : ' where from_id = $1'} order by created_at desc limit 300`, p),
-      ceo ? q(`select id, deal_id, payer, payer_kind, amount::float, status, ${D('due_on')}, ${D('sent_on')}, ${D('paid_on')}, demo from invoice order by due_on nulls first`) : [],
-      ceo ? q(`select id, kind, person_id, number, ${D('ends_on')}, renewal, demo from licence order by ends_on nulls last`) : [],
-      q(`select key, alerts from watch where person_id = $1 order by added_at`, [u.id]),
-      q(`select key from seen where person_id = $1`, [u.id]),
-      q(`select id, state, note, at from link_state`),
-      q(`select a.id, a.piece_id, a.asked_at, a.asked_by, x.title, x.kind, x.buyer_id from approval a join piece x on x.id = a.piece_id where a.status = 'waiting'${ceo ? '' : ' and a.asked_by = $1'} order by a.asked_at`, p),
-      q(`select e.id::int, e.at, e.kind, e.buyer_id, e.piece_id, e.data, x.title, exists (select 1 from event r where r.piece_id = e.piece_id and r.kind = 'agent_answer' and (r.data->>'to')::bigint = e.id) as answered from event e join piece x on x.id = e.piece_id left join buyer b on b.id = e.buyer_id where e.kind in ('opened','read','question','answered','viewing','reply','changed')${ceo ? '' : ' and b.agent_id = $1'} order by e.at desc limit 80`, p),
-    ]);
-    const keys = new Set<string>();
-    for (const x of [...deals, ...listings, ...meetings]) if (x.building_key) keys.add(x.building_key);
-    for (const w of watches) keys.add(w.key);
-    const found = new Map<string, string>();
-    for (const b of buyers) for (const m of b.matches as { find?: string; key?: string }[]) {
-      if (!m.key && m.find) m.key = found.get(m.find) ?? buildings().find((x) => x.name === m.find)?.key;
-      if (m.key) keys.add(m.key);
-    }
-    const homes: Record<string, Building> = {};
-    const projects: Record<string, unknown> = {};
-    for (const k of keys) {
-      if (k.startsWith('p:')) { const x = project(k); if (x) projects[k] = x; }
-      else { const b = building(k); if (b) homes[k] = b; }
-    }
-    for (const b of buyers) b.afile_pct = answersPct(b.afile as Afile);
-    const stock = await liveListings();
-    const fits = Object.fromEntries((await buyersFor(u)).filter((b) => !b.is_client).map((b) => [b.id, fitsFor(b, stock, 6)]));
-    res.json({ ...t, fits, me: { id: u.id, ceo }, agency: agency[0], people, buyers, deals, listings, tasks, meetings, touches, replies, invoices, licences, watches, seen: seen.map((s) => s.key), links, approvals, opens, homes, projects, dubai: dubaiNow(), engine: { name: engineStatus().engine, data_as_of: engineStatus().data_as_of }, counts: { projects: projectList().length, buildings: buildings().length } });
-  }),
-);
+// Everything this person may see, and nothing else. The Desk's pages read it, and so does the AI: it can never know more
+// than the person who asks.
+export async function recordsFor(u: User) {
+  const ceo = isCeo(u);
+  const mine = ceo ? '' : ' where x.agent_id = $1';
+  const p = ceo ? [] : [u.id];
+  const q = (sql: string, a: unknown[] = []) => db().query(sql, a).then((r) => r.rows);
+  const [t, agency, people, buyers, deals, listings, tasks, meetings, touches, replies, invoices, licences, watches, seen, links, approvals, opens] = await Promise.all([
+    clock(),
+    q(`select id, name, mark, city, office_no, trade_licence_no, month_target, demo from agency limit 1`),
+    q(`select id, name, role, title, photo, phone, email, month_target, first_reply_min, fee_share::float from person where active order by sort`),
+    q(`select x.id, x.name, x.kind, x.agent_id, x.is_client, x.brief, x.afile, x.phone, x.email, x.photo, x.news_ok, x.taste, x.first_home, x.residency, x.income_aed::float, x.limit_aed::float, x.source, ${D('x.enquired_on')}, ${D('x.last_talk')}, x.prefers, x.angle, x.blockers, x.matches, x.moments, x.care, x.demo from buyer x${mine} order by x.created_at, x.id`, p),
+    q(`select x.id, x.buyer_id, coalesce(x.client_name, b.name) as name, x.agent_id, x.building_key, x.listing_id, x.unit, x.price_aed::float, x.stage, ${D('x.reserved_on')}, ${D('x.last_activity')}, x.next_step, ${D('x.next_due')}, ${D('x.opened_on')}, x.source, x.steps, x.offers, ${D('x.lost_on')}, x.demo from deal x left join buyer b on b.id = x.buyer_id${mine} order by x.id`, p),
+    q(`select id, building_key, name, area, unit_type, size_ft2::float, floor, asking_aed::float, ${D('listed_on')}, agent_id, advert_permit, ${D('permit_ends')}, leads, viewings, offers, leads_pf, leads_by, spend_aed::float, owner_name, plan, facts, status, demo from listing where status = 'live' order by created_at, id`),
+    q(`select x.id, x.title, x.owner_id, ${D('x.due')}, ${D('x.done_on')}, x.deal_id, x.kind, x.draft, x.demo from task x${ceo ? '' : ' where x.owner_id = $1'} order by x.due nulls last, x.id`, p),
+    q(`select x.id, ${D('x.day')}, x.time, x.kind, x.title, x.agent_id, x.buyer_id, x.building_key, x.minutes, ${D('x.done_on')}, x.note, x.demo from meeting x${mine} order by x.day, x.time`, p),
+    q(`select x.id::int, x.buyer_id, x.deal_id, ${D('x.day')}, x.kind, x.title, x.note, x.by_id, x.demo, x.created_at from touch x${ceo ? '' : ' left join buyer b on b.id = x.buyer_id left join deal d on d.id = x.deal_id where coalesce(b.agent_id, d.agent_id) = $1'} order by x.day desc, x.id desc limit 600`, p),
+    q(`select id, buyer_id, deal_id, listing_id, to_name, title, why, source, channel, text, facts, from_id, status, ${D('later_until')}, decided_at from reply${ceo ? '' : ' where from_id = $1'} order by created_at desc limit 300`, p),
+    ceo ? q(`select id, deal_id, payer, payer_kind, amount::float, status, ${D('due_on')}, ${D('sent_on')}, ${D('paid_on')}, demo from invoice order by due_on nulls first`) : [],
+    ceo ? q(`select id, kind, person_id, number, ${D('ends_on')}, renewal, demo from licence order by ends_on nulls last`) : [],
+    q(`select key, alerts from watch where person_id = $1 order by added_at`, [u.id]),
+    q(`select key from seen where person_id = $1`, [u.id]),
+    q(`select id, state, note, at from link_state`),
+    q(`select a.id, a.piece_id, a.asked_at, a.asked_by, x.title, x.kind, x.buyer_id from approval a join piece x on x.id = a.piece_id where a.status = 'waiting'${ceo ? '' : ' and a.asked_by = $1'} order by a.asked_at`, p),
+    q(`select e.id::int, e.at, e.kind, e.buyer_id, e.piece_id, e.data, x.title, exists (select 1 from event r where r.piece_id = e.piece_id and r.kind = 'agent_answer' and (r.data->>'to')::bigint = e.id) as answered from event e join piece x on x.id = e.piece_id left join buyer b on b.id = e.buyer_id where e.kind in ('opened','read','question','answered','viewing','reply','changed')${ceo ? '' : ' and b.agent_id = $1'} order by e.at desc limit 80`, p),
+  ]);
+  const keys = new Set<string>();
+  for (const x of [...deals, ...listings, ...meetings]) if (x.building_key) keys.add(x.building_key);
+  for (const w of watches) keys.add(w.key);
+  const found = new Map<string, string>();
+  for (const b of buyers) for (const m of b.matches as { find?: string; key?: string }[]) {
+    if (!m.key && m.find) m.key = found.get(m.find) ?? buildings().find((x) => x.name === m.find)?.key;
+    if (m.key) keys.add(m.key);
+  }
+  const homes: Record<string, Building> = {};
+  const projects: Record<string, unknown> = {};
+  for (const k of keys) {
+    if (k.startsWith('p:')) { const x = project(k); if (x) projects[k] = x; }
+    else { const b = building(k); if (b) homes[k] = b; }
+  }
+  for (const b of buyers) b.afile_pct = answersPct(b.afile as Afile);
+  const stock = await liveListings();
+  const fits = Object.fromEntries((await buyersFor(u)).filter((b) => !b.is_client).map((b) => [b.id, fitsFor(b, stock, 6)]));
+  return { ...t, ai: aiOn(t.demo), fits, me: { id: u.id, ceo }, agency: agency[0], people, buyers, deals, listings, tasks, meetings, touches, replies, invoices, licences, watches, seen: seen.map((s) => s.key), links, approvals, opens, homes, projects, dubai: dubaiNow(), engine: { name: engineStatus().engine, data_as_of: engineStatus().data_as_of }, counts: { projects: projectList().length, buildings: buildings().length } };
+}
+desk.get('/records', wrap(async (req, res) => void res.json(await recordsFor(req.user as User))));
 
 // --- changes ---------------------------------------------------------------------------------------
 

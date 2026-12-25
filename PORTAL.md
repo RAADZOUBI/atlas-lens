@@ -46,7 +46,8 @@ portal and every page was coded. All three parts read and write one database and
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
 | The approved boards | `portal/boards/{desk,studio,engine}`: the design canvases' own files, for reference. The Engine page is still served from there as it is. `tools/boards.mjs` runs in the build only to make `web/public/sheets/*.css`, which draw the buyer's page |
 | Two looks | **On Raed's word (25 Dec) the Desk does not wear the Studio's look (10:19), and its main colour is violet, not blue, with the Engine's glass and light (11:06).** `portal/web/public/skins/atlas.css` holds those values, read from the approved Engine page, for the frame (`.fr.dk`) and every Desk page (`.kx`, `web/src/desk/desk.css`); `portal/web/src/styles/atlas.css` is the bar, the menu and the light behind. The Studio keeps its own: `styles/studio.css`, `studio/tools.css` (the tools) and `studio/look.css` (setting up and sending, the second look, approved 25 Dec). `skins/desk.css` holds only states, the main button and small-screen rules; `skins/lens.css` (added to the Lens's page when it is served) hides its second name and makes the chosen button readable on a small screen; `page.css` + `page.js` are the buyer's page. `Frame.tsx` (`family()`) decides which look a page gets |
-| The Desk's pages | `portal/web/src/desk/`: `data.ts` (one store over `GET /api/records`, all sums and rules), `ui.tsx`, `forms.tsx` (every form), then `today`, `hq`, `buyers`, `deals`, `stock`, `places`, `links`; `ask.ts` answers Today.ai by rule |
+| The Desk's pages | `portal/web/src/desk/`: `data.ts` (one store over `GET /api/records`, all sums and rules), `ui.tsx`, `forms.tsx` (every form), then `today`, `hq`, `buyers`, `deals`, `stock`, `places`, `links`; `ask.ts` holds the ready answers and the way to the AI. **All sums are in `portal/shared/desk.ts`**, used by the pages and by the AI on the server, so both say the same number |
+| The AI | `server/ai.ts` (the one door: the key, the limits, the cost), `server/facts.ts` (what it may read, in words), `server/ask.ts` (the rules it follows, the check of its answers, Today.ai, Holmes, the debrief, Ask Studio) |
 | The Studio's tools | `portal/web/src/studio/`: `tool.tsx` (the shared page: draft, undo, check, the CEO's OK, the week), `art.ts` (every post, reel scene, brochure page, map and brief is drawn on a canvas here: what is on the screen is what is downloaded), then one file per tool. `shell/shot.ts` makes PDF and zip in the browser; the reel is filmed in the browser with its own beat |
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
@@ -87,8 +88,27 @@ portal and every page was coded. All three parts read and write one database and
   carries the note. A proposal, a comparison and a brochure do not.
 - **Nothing is sent by itself.** WhatsApp and mail open in the person's own app with the words in; posts are downloaded and posted by hand.
 - **The screens keep themselves up to date** (`GET /api/pulse`, every 15 seconds) only while someone is at them, so the database can sleep.
-- **Not there yet, and said so on the page**: free conversation in Holmes, Today.ai and Ask Studio (they answer by rule until there is an
-  AI key), new PIX rooms (credits, asked for first), connections to Property Finder, Bayut, WhatsApp Business and calendars, a voice on the reel.
+- **Not there yet, and said so on the page**: new PIX rooms (credits, asked for first), connections to Property Finder, Bayut,
+  WhatsApp Business and calendars, a voice on the reel.
+
+## The AI (Raed's yes, 25 Dec 2026)
+
+Claude Sonnet 5.6 answers Today.ai, Holmes and Ask Studio, with Raed's own key. Without the key, at the limit or when it does not
+answer, the ready answers (by rule) take over and the page says why.
+
+- **It can only read**, and only what the person who asks may open: its facts are made from that person's own `/api/records`. It never
+  gets phone numbers, emails, incomes, residency or licence numbers, nor Fear and Greed, the market phase, Timing, the Lens's scores or
+  the preview rating.
+- **Every number is checked.** A number that is in nothing it read, or that belongs to another home or buyer than the sentence says, is
+  sent back once and then the line is left out. Counts up to twelve are not checked. Sums are done by the server (`work_out`, `buying_costs`).
+- **Words for someone outside** (a message, a letter) are also held for: a promise, another buyer's name, a buyer's limit or our
+  opening offer to anyone but that buyer, an address or phone number. They are shown as a draft; a person approves and sends.
+- **Holmes sorts a debrief**: each answer must quote the note's own words or it is dropped, and only what the agent ticks is saved.
+- **The demo agency only.** `aiOn()` in `server/ai.ts` keeps it off for a real agency until Raed says otherwise.
+- **The cost** is in the table `ai_use` (who, where, how much; never the question or the answer) and on the Integrations page. It stops at
+  50 dollars a month and 5 a day (`AI_MONTH_USD`, `AI_DAY_USD`), one question at a time and twelve a minute for each person. A reset of the
+  demo does not clear it. The prices are written in `server/ai.ts`: change them there if Anthropic changes them.
+- The buyer's own page has no AI: its questions are still answered from the page, or go to the agent.
 
 ## The database on Replit
 
@@ -105,6 +125,8 @@ portal and every page was coded. All three parts read and write one database and
 |---|---|---|
 | `DATABASE_URL` | The PostgreSQL address | Replit, by itself |
 | `MAPBOX_TOKEN` | The Lens's public map token (`pk.…`) | Raed |
+| `ANTHROPIC_API_KEY` | The AI's key, from the Claude Console. Without it the ready answers stay | Raed |
+| `AI_MONTH_USD`, `AI_DAY_USD` | Optional: the AI's limits in dollars (50 and 5) | Raed |
 | `SESSION_SECRET` | Optional. Without it the server makes one and keeps it in the database | — |
 
 ## Run, check, test
@@ -120,7 +142,11 @@ npm test                         # needs a local PostgreSQL the tests may create
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (25 Dec 2026, evening): 28 of 28 tests, 35 of 35 steps in the Desk, 88 of 88 in the Studio; an older database (the one
+The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
+the address is always Anthropic's own).
+
+Last run (25 Dec 2026, evening): 41 of 41 tests, 35 of 35 steps in the Desk, 32 of 32 with the AI (against the stand-in: the real one was
+not asked yet, for want of a key); before that, 88 steps in the Studio; an older database (the one
 published at noon) was upgraded with the new version and kept what was in it.
 
 ## Working beside the other chats

@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { QUESTIONS, points, sureness } from '../../../shared/afile';
 import { api } from '../lib/api';
 import { copyText, say } from '../lib/store';
 import { aboutBuyer, nextQuestion } from './ask';
-import { change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, quietDays, save, script, short, sizeOf, stageName, when, type Buyer, type Deal, type Desk, lc, area } from './data';
+import { change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, quietDays, save, script, short, sizeOf, stageName, touch, when, type Buyer, type Deal, type Desk, lc, area } from './data';
 import { answerForm, blockerForm, buyerForm, dealForm, meetForm, messageTo, momentForm, noteForm, openForm } from './forms';
-import { Ai, DraftCard } from './today';
+import { Ai, DraftCard, Reply, Thinking, useTalk } from './today';
 import { Bar, Card, Crumb, Demo, DeskPage, Dial, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Tabs, Tag } from './ui';
 
 // Buyers: who they are, what they need, and what stops them.
@@ -81,9 +81,64 @@ function Radar({ b, on }: { b: Buyer; on: (id: string) => void }) {
   );
 }
 
+function HolmesTalk({ d, b }: { d: Desk; b: Buyer }) {
+  const [t, setT] = useState('');
+  const { l, busy, go, clear } = useTalk(d, b);
+  const n = first(b.name), v = d.meetings.some((m) => m.buyer_id === b.id && !m.done_on);
+  const tips = [`What holds ${n} back, and where do you see it?`, v ? 'What should I ask at the next meeting?' : 'What should I ask next?', `Write ${n} a short message about the next step`];
+  return (
+    <>
+      {l.slice(-3).map((x, i, a) => <Reply key={l.length - a.length + i} d={d} a={x.a} q={x.q} onClose={i === a.length - 1 ? clear : undefined} />)}
+      {busy && <Thinking t={`“${busy}”. Reading ${n}’s file…`} />}
+      {!l.length && !busy && <div className="col" style={{ gap: 7 }}>{tips.map((x) => <button key={x} type="button" className="in" onClick={() => void go(x)}>{x}</button>)}</div>}
+      <form className="row" onSubmit={(e) => { e.preventDefault(); const q = t.trim(); if (!q || busy) return; setT(''); void go(q); }}><input className="f sp" value={t} onChange={(e) => setT(e.target.value)} placeholder={l.length ? 'Ask on' : `Ask anything about ${n}`} aria-label={`Ask Holmes about ${b.name}`} /><button className="btn pri" disabled={!t.trim() || !!busy}>Ask</button></form>
+    </>
+  );
+}
+
+type Sorted = { line: string; answers: { id: string; answer: string; clear: boolean; words: string }[]; blockers: { id: string; title: string; words: string }[]; next: { step: string; on: string | null } | null };
+// What came out of a call, in the agent's own words. Holmes sorts it; the agent ticks what is right; only then is it saved.
+function Debrief({ d, b }: { d: Desk; b: Buyer }) {
+  const [t, setT] = useState(''), [kind, setKind] = useState('meeting'), [x, setX] = useState<Sorted | null>(null), [off, setOff] = useState<string[]>([]), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
+  const deal = dealOf(d, b), n = first(b.name);
+  const sort = async () => { setBusy(true); setBad(''); try { setX(await api<Sorted>('/ai/debrief', { body: { buyer: b.id, text: t } })); setOff([]); } catch (e) { setBad(e instanceof Error ? e.message : 'That did not load.'); } finally { setBusy(false); } };
+  const on = (k: string) => !off.includes(k);
+  const row = (k: string, a: ReactNode, s: ReactNode) => <div key={k}><button type="button" className={'tick' + (on(k) ? ' on' : '')} aria-pressed={on(k)} aria-label={on(k) ? 'Leave it out' : 'Keep it'} onClick={() => setOff(on(k) ? [...off, k] : off.filter((y) => y !== k))}><I d="tick" s={12} /></button><span className="t"><b style={{ whiteSpace: 'normal' }}>{a}</b><small style={{ whiteSpace: 'normal' }}>{s}</small></span></div>;
+  const keep = () => void save(async () => {
+    await touch({ buyer_id: b.id, deal_id: deal?.id, kind, title: x?.line || t.trim().split(/[.\n]/)[0].slice(0, 120), note: t.trim() });
+    if (!x) return;
+    const ans = x.answers.filter((a) => on('a:' + a.id)), bl = x.blockers.filter((k) => on('b:' + k.id));
+    const body = { ...(ans.length ? { afile: { ...b.afile, ...Object.fromEntries(ans.map((a) => [a.id, { d: a.clear ? 2 : 1, a: a.answer, on: d.today, by: d.me.id }])) } } : {}), ...(bl.length ? { blockers: [...b.blockers.filter((k) => !bl.some((y) => y.id === k.id)), ...bl.map((k) => ({ id: k.id, title: k.title, found_on: d.today, seen: [...(b.blockers.find((y) => y.id === k.id)?.seen ?? []), `“${k.words}”`], status: 'open' }))] } : {}) };
+    if (Object.keys(body).length) await change('buyer', b.id, body);
+    if (x.next && deal && on('next')) await change('deal', deal.id, { next_step: x.next.step, ...(x.next.on ? { next_due: x.next.on } : {}) });
+  }, 'Saved on the timeline and in the A.file.').then((ok) => { if (ok) { setT(''); setX(null); } });
+  if (!x) return (
+    <>
+      <p className="mut">After a call or a viewing, write what came out while it is fresh, as you would tell a colleague. Holmes sorts it into {n}’s file, and you tick what is right.</p>
+      <div className="segs" style={{ alignSelf: 'flex-start' }}>{[['call', 'A call'], ['meeting', 'A meeting'], ['viewing', 'A viewing']].map(([id, l]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>{l}</button>)}</div>
+      <textarea className="f" rows={6} value={t} onChange={(e) => setT(e.target.value)} placeholder={`${n} liked the view. The school has to be near. Wants to talk to the bank on Sunday.`} aria-label="What came out" />
+      {bad && <p className="wn sm">{bad} You can still save the note as it is.</p>}
+      {busy ? <Thinking t="Holmes is reading your note…" /> : <div className="row wrap"><button className="btn pri" type="button" disabled={t.trim().length < 12} onClick={() => void sort()}>Let Holmes sort it</button><button className="btn" type="button" disabled={t.trim().length < 3} onClick={keep}>Save the note as it is</button></div>}
+    </>
+  );
+  const q = (id: string) => QUESTIONS.find((y) => y.id === id);
+  return (
+    <>
+      <b>{x.line}</b>
+      {x.answers.length + x.blockers.length + (x.next ? 1 : 0) === 0 && <p className="mut">Nothing in it answers one of the ten questions. The note still goes on the timeline.</p>}
+      <div className="ls">
+        {x.answers.map((a) => row('a:' + a.id, `${q(a.id)?.name}: ${a.answer}`, <>{a.clear ? 'Clear answer' : 'First impression'}, from “{a.words}”{b.afile[a.id] ? `. Now: ${b.afile[a.id]?.a}` : ''}</>))}
+        {x.blockers.map((k) => row('b:' + k.id, `Holds ${n} back: ${lc(k.title)}`, <>from “{k.words}”</>))}
+        {x.next && deal && row('next', `Next step: ${x.next.step}`, x.next.on ? `by ${short(x.next.on, true)}` : 'no day in the note')}
+      </div>
+      <div className="row wrap"><button className="btn pri" type="button" onClick={keep}>Save what is ticked</button><button className="btn" type="button" onClick={() => setX(null)}>Back to the note</button></div>
+    </>
+  );
+}
+
 function Holmes({ d, b }: { d: Desk; b: Buyer }) {
   const open = b.blockers.filter((k) => k.status !== 'solved');
-  const [tab, setTab] = useState<'ask' | 'block' | 'debrief'>(open.length ? 'block' : 'ask');
+  const [tab, setTab] = useState<'ask' | 'block' | 'debrief' | 'talk'>(open.length ? 'block' : 'ask');
   const [at, setAt] = useState(0);
   const [mine, setMine] = useState('');
   const todo = [...missing(b), ...QUESTIONS.filter((q) => b.afile[q.id]?.d === 1)];
@@ -92,15 +147,16 @@ function Holmes({ d, b }: { d: Desk; b: Buyer }) {
   return (
     <Card cls="hot">
       <div className="row"><Ai s={34} /><span className="sp"><h2>Holmes</h2><span className="mut sm">reads {first(b.name)} for {first(person(d, b.agent_id)?.name)}</span></span></div>
-      <div className="segs">{([['block', `Blockers ${open.length || ''}`], ['ask', `Questions ${todo.length || ''}`], ['debrief', 'Debrief']] as const).map(([id, t]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{t}</button>)}</div>
+      <div className="segs tight">{([['block', `Blockers ${open.length || ''}`], ['ask', `Questions ${todo.length || ''}`], ...(d.ai ? ([['talk', 'Ask']] as const) : []), ['debrief', 'Debrief']] as const).map(([id, t]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{t}</button>)}</div>
       {tab === 'block' && <>
         {open.map((k) => <div key={k.id} className="in col" style={{ gap: 8 }}><div className="row"><span className="chip b">Blocker</span><span className="sp" /><span className="dim sm">{k.found_on ? 'found ' + short(k.found_on) : ''}</span></div><b style={{ fontSize: 15 }}>{k.title}</b>{k.seen?.map((s) => <span key={s} className="mut sm">{s}</span>)}<p style={{ borderLeft: '2px solid var(--lens-home)', paddingLeft: 12 }}>{script(d, b, k)}</p><div className="row wrap"><button className="btn s" onClick={async () => say((await copyText(script(d, b, k).replace(/[“”]/g, ''))) ? 'Copied.' : 'The browser did not let me copy.')}>Copy</button><button className="btn s" onClick={() => void save(() => change('buyer', b.id, { blockers: b.blockers.map((x) => (x.id === k.id ? { ...x, status: 'solved' } : x)) }), 'Marked as solved.', { label: 'Undo', run: () => void save(() => change('buyer', b.id, { blockers: b.blockers })) })}>It’s solved</button></div></div>)}
         {!open.length && <p className="mut">Nothing found that stops {first(b.name)}.</p>}
         <button className="btn" onClick={() => openForm(blockerForm(d, b))}><I d="plus" s={14} /> Add one</button>
       </>}
       {tab === 'ask' && (q ? <div className="in col"><div className="row"><span className="dim sm sp">{b.afile[q.id] ? 'Confirm' : 'Not asked yet'} · {q.name}</span><span className="dim sm">{(at % todo.length) + 1} of {todo.length}</span></div><b style={{ fontSize: 16, lineHeight: '23px' }}>“{q.ask}”</b>{b.afile[q.id] && <span className="mut sm">First impression: {b.afile[q.id]?.a}</span>}<div className="row wrap" style={{ gap: 7 }}>{q.picks.map((p) => <button key={p} className="btn s" onClick={() => put(p)}>{p}</button>)}</div><form className="row" onSubmit={(e) => { e.preventDefault(); if (mine.trim()) put(mine.trim()); }}><input className="f sp" value={mine} onChange={(e) => setMine(e.target.value)} placeholder="Or in their own words" aria-label="The answer" /><button className="btn pri" disabled={!mine.trim()}>Save</button></form><button className="lk" onClick={() => setAt(at + 1)}>Skip to the next question</button></div> : <p className="mut">All ten are answered clearly. Nothing left to ask.</p>)}
-      {tab === 'debrief' && <><p className="mut">After a call or a viewing, write what came out while it is fresh. It goes on {first(b.name)}’s timeline.</p><button className="btn pri" onClick={() => openForm(noteForm({ buyer: b.id, deal: dealOf(d, b)?.id, name: b.name, kind: 'meeting' }))}>Write the debrief</button><button className="btn" onClick={() => setTab('ask')}>Answer what you learned</button></>}
-      <p className="foot">Holmes asks from a fixed list and answers from your records and the engine. Free conversation comes with the AI key.</p>
+      {tab === 'talk' && <HolmesTalk d={d} b={b} />}
+      {tab === 'debrief' && (d.ai ? <Debrief d={d} b={b} /> : <><p className="mut">After a call or a viewing, write what came out while it is fresh. It goes on {first(b.name)}’s timeline.</p><button className="btn pri" onClick={() => openForm(noteForm({ buyer: b.id, deal: dealOf(d, b)?.id, name: b.name, kind: 'meeting' }))}>Write the debrief</button><button className="btn" onClick={() => setTab('ask')}>Answer what you learned</button></>)}
+      <p className="foot">{d.ai ? `Holmes reads only ${first(b.name)}’s records and the engine. Nothing is saved or sent without you.` : 'Holmes asks from a fixed list and answers from your records and the engine. Free conversation comes with the AI key.'}</p>
     </Card>
   );
 }

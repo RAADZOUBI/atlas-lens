@@ -85,3 +85,4 @@
 .kx .gm.l { grid-template-columns: 350px minmax(0,1fr); } @media (max-width: 1000px) { .kx .gm.l { grid-template-columns: minmax(0,1fr); } }
 .kx .home .im .chip { font-size: 12px; padding: 0 8px; } .kx .home .bl { flex-wrap: wrap; }
 @media (max-width: 1000px) { .kx .gm.l > .stk { order: -1 !important; } }
+.kx .segs.tight { display: flex; } .kx .segs.tight button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; font-size: 13px; }

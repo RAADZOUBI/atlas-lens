@@ -1,37 +1,66 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
-import { say } from '../lib/store';
-import { askDesk, type Answer } from './ask';
-import { agents, alerts, answer, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, lateBy, money, month, monthWord, n0, openDeals, person, plus, quiet, quietDays, reload, reserved, save, short, stock, sum, team, touch, when, type Desk, type Draft, lc, meetName } from './data';
+import { copyText, say } from '../lib/store';
+import { askAi, type AiDraft, type Answer, type Turn } from './ask';
+import { agents, alerts, answer, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, lateBy, money, month, monthWord, n0, openDeals, person, plus, quiet, quietDays, reload, reserved, save, short, stock, sum, team, touch, when, type Buyer, type Desk, type Draft, lc, meetName } from './data';
 import { dealForm, meetForm, noteForm, openForm, taskForm } from './forms';
 import { Bar, Card, Demo, DeskPage, Face, I, Nothing, Pic, Pills, Rt, Spark, Tag } from './ui';
 
 // Today: what needs a person, first; then what happened; then what the market did.
 
 export const Ai = ({ s = 38 }: { s?: number }) => <span className="ai" style={{ width: s, height: s }}><I d="spark" s={s * 0.5} /></span>;
-export function Reply({ a, onClose }: { a: Answer; onClose?: () => void }) {
+// Words the AI wrote for someone. They are shown, never sent: approving copies them and opens the person's own app.
+function Words({ d, x }: { d: Desk; x: AiDraft }) {
+  const [t, setT] = useState(x.text), [edit, setEdit] = useState(false);
+  const b = d.buyers.find((q) => q.id === x.to?.id), deal = b && openDeals(d).find((q) => q.buyer_id === b.id);
+  const WHO: Record<string, string> = { owner: 'the owner', developer: 'the developer', team: 'the team', other: 'them', buyer: 'the buyer' };
+  const out: Draft | null = b ? { id: 'ai:' + b.id + ':' + Date.now().toString(36), to: b.name, buyer_id: b.id, deal_id: deal?.id ?? null, from: person(d, b.agent_id), title: 'A message', why: 'Asked of the AI', source: 'AI', channel: x.channel, text: t, facts: [], how: '', urgent: false, photo: b.photo } : null;
+  return (
+    <>
+      {edit ? <textarea className="f" rows={8} value={t} autoFocus onChange={(e) => setT(e.target.value)} aria-label="The message" /> : <div className="bub"><div className="row" style={{ marginBottom: 6 }}>{b && <Face name={b.name} photo={b.photo} s={24} />}<b>To {b?.name ?? WHO[x.kind] ?? 'them'}</b><span className="dim sm">{x.channel} · draft, not sent</span></div>{t}</div>}
+      <div className="row wrap" style={{ gap: 8 }}>
+        {out && <button className="btn pri s" type="button" onClick={() => void answer(d, out, 'approved', { text: t })}><I d="send" s={14} /> Approve and open {x.channel === 'Email' ? 'email' : 'WhatsApp'}</button>}
+        <button className="btn s" type="button" onClick={async () => say((await copyText(t)) ? 'Copied.' : 'The browser did not let me copy.')}>Copy</button>
+        <button className="btn s" type="button" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit'}</button>
+      </div>
+    </>
+  );
+}
+export function Reply({ d, a, q, onClose }: { d: Desk; a: Answer; q?: string; onClose?: () => void }) {
   return (
     <div className="in col" style={{ gap: 7 }} role="status">
+      {q && <span className="dim sm">“{q}”</span>}
       <div className="row"><b>{a.title}</b><span className="sp" />{onClose && <button className="ib" type="button" aria-label="Close the answer" onClick={onClose}><I d="x" s={14} /></button>}</div>
       {a.lines.map((l, i) => <p key={i} className="mut" style={{ fontSize: 13.5 }}>{l}</p>)}
+      {a.draft && <Words d={d} x={a.draft} />}
+      {a.note && <p className="wn sm">{a.note}</p>}
+      {a.ask && <p style={{ fontSize: 13.5 }}>{a.ask}</p>}
       <div className="row wrap">{a.links.map(([t, to]) => <Link key={to} className="btn s" to={to}>{t}</Link>)}<span className="sp" /><span className="foot">{a.from}</span></div>
     </div>
   );
 }
+export const Thinking = ({ t }: { t: string }) => <div className="in row" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="mut sm">{t}</span></div>;
+// A question, its answer, and the next question about the same thing.
+export function useTalk(d: Desk, holmes?: Buyer) {
+  const [l, setL] = useState<Turn[]>([]), [busy, setBusy] = useState('');
+  const go = async (q: string) => { if (busy) return; setBusy(q); try { const a = await askAi(d, q, l, holmes); setL((x) => [...x, { q, a }]); } catch { say('That did not load. Try again.'); } finally { setBusy(''); } };
+  return { l, busy, go, clear: () => setL([]) };
+}
 function Composer({ d }: { d: Desk }) {
   const [t, setT] = useState('');
-  const [a, setA] = useState<Answer | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { l, busy, go, clear } = useTalk(d);
+  const shown = d.ai ? l.slice(-3) : l.slice(-1);
   return (
     <Card>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); if (!t.trim()) return; setBusy(true); void askDesk(d, t).then(setA, () => say('That did not load. Try again.')).finally(() => setBusy(false)); }}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); const q = t.trim(); if (!q || busy) return; if (d.ai) setT(''); void go(q); }}>
         <Ai />
         <input className="f sp" style={{ height: 40 }} value={t} onChange={(e) => setT(e.target.value)} placeholder="Ask Today.ai, or post to the team…" aria-label="Ask Today.ai, or post to the team" />
-        {t.trim() && <button className="btn pri" disabled={busy}>Ask</button>}
+        {t.trim() && <button className="btn pri" disabled={!!busy}>Ask</button>}
         {t.trim() && <button className="btn" type="button" onClick={() => void save(() => touch({ kind: 'post', title: t.trim() }), 'Posted to the team.').then((ok) => ok && setT(''))}>Post</button>}
       </form>
-      {a && <Reply a={a} onClose={() => setA(null)} />}
+      {shown.map((x, i) => <Reply key={l.length - shown.length + i} d={d} a={x.a} q={d.ai ? x.q : undefined} onClose={i === shown.length - 1 ? clear : undefined} />)}
+      {busy && d.ai && <Thinking t={`“${busy}”. Reading your records and the engine…`} />}
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="btn s" type="button" onClick={() => openForm(dealForm(d))}><I d="deal" s={14} /> Deal</button>
         <button className="btn s" type="button" onClick={() => openForm(meetForm(d))}><I d="cal" s={14} /> Viewing</button>
