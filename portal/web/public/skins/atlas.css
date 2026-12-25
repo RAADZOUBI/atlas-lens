@@ -1,0 +1,37 @@
+/* The Atlas look of the Desk, taken from the approved Engine page: near-black ground, one violet, soft light behind,
+   and glass that is a thin pale gradient with a bright top edge. It lays new values over the design system's names,
+   on the frame (.fr.dk) and inside each approved board (:host). The Studio never reads this file's values. */
+:host, :host [data-theme="real"], .fr.dk {
+  --map-ground: #04060c;
+  --glass:
+    radial-gradient(520px 240px at 0% 0%, rgba(155,123,255,.09), transparent 72%),
+    linear-gradient(170deg, rgba(255,255,255,.058), rgba(255,255,255,.014) 55%),
+    rgba(9,12,21,.58);
+  --glass-strong:
+    linear-gradient(170deg, rgba(255,255,255,.06), rgba(255,255,255,.02) 60%),
+    rgba(13,16,27,.965);
+  --glass-line: rgba(255,255,255,.075);
+  --raised: rgba(255,255,255,.042);
+  --raised-hover: rgba(255,255,255,.085);
+  --selected: rgba(255,255,255,.11);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 60px rgba(0,0,0,.38);
+  --ink: #eef2f8;
+  --ink-2: #a9b3c5;
+  --ink-3: #8390a5;
+  --lens-home: #9b7bff;
+  --lens-home-ink: #c9b8ff;
+  --lens-home-soft: rgba(155,123,255,.17);
+  --on-lens-home: #140f2a;
+  /* the second chart colour: the Engine's blue, because violet is now the main one */
+  --lens-growth: #4c8dff;
+  --lens-growth-ink: #a9c7ff;
+  --lens-growth-soft: rgba(76,141,255,.2);
+  --on-lens-growth: #06122b;
+  --brand-lock: #c9b8ff;
+  --focus: #c9b8ff;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* the Engine's "Run the engine", one step stronger, for the one main button */
+  --main-btn: linear-gradient(135deg, #b9a4ff, #8f6bff);
+  --main-btn-edge: inset 0 1px 0 rgba(255,255,255,.4), 0 0 24px rgba(155,123,255,.28);
+}

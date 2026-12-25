@@ -18,6 +18,18 @@ fs.mkdirSync(sheets, { recursive: true });
 
 const pics = (s) => s.replace(/\/_blob\/([0-9a-f]{32})/g, '/pic/$1.jpg');
 // Inside a shadow root the page's own root is the host.
+// The Desk's one main colour is violet (Raed, 25 Dec 2026). The boards name it by token; where a drawing wrote the old
+// blue out in numbers, it is turned here. The approved boards themselves are not touched.
+const violet = (s, area) => (area === 'desk' ? s.replace(/rgba\(\s*96\s*,\s*165\s*,\s*250\s*,/g, 'rgba(155,123,255,') : s);
+// Violet was also a chart colour. On the Desk that second colour is now the Engine's blue (skins/atlas.css), so two
+// things never share one. In the score rows Asset stays blue and Alpha violet, as on the Engine page; the payment
+// plan's bars, one colour only, take the main one.
+const second = (s, name) =>
+  name === 'Compare4Desk'
+    ? s.replace(/(<i style="background: var\(--lens-)(home|growth)(\)">)/g, (_, a, b, c) => a + (b === 'home' ? 'growth' : 'home') + c)
+    : name === 'PlanDesk'
+      ? s.replace(/--lens-growth/g, '--lens-home')
+      : s;
 const scoped = (css) => pics(css).replace(/@import[^;]*;/g, '').replace(/:root\b/g, ':host').replace(/(^|[},\s])(?:html\s*,\s*)?body\s*\{/g, '$1:host{');
 
 const have = new Set(fs.readdirSync(path.join(root, 'web', 'public', 'pic')).map((f) => f.slice(0, -4)));
@@ -46,8 +58,8 @@ for (const area of ['desk', 'studio']) {
     fs.writeFileSync(
       path.join(out, area, name + '.json'),
       JSON.stringify({
-        html: pics(body).replace(/\son[a-z]+="[^"]*"/gi, ''),
-        css: scoped(css),
+        html: second(violet(pics(body).replace(/\son[a-z]+="[^"]*"/gi, ''), area), name),
+        css: violet(scoped(css), area),
         sheets: links.map((h) => (h.endsWith('ds/atlas-lens/tokens.css') ? 'tokens.css' : h.endsWith('bundle.css') ? 'bundle.css' : 'st-' + path.basename(h))),
         w: size.w,
         h: size.h,

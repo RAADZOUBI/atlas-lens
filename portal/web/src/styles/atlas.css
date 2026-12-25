@@ -1,16 +1,21 @@
-/* The Atlas family's frame: the Lens, the Desk and the Engine. The bar, the menu, the agency's card and the soft
-   map behind are the approved Desk boards' own (Today, HQ), in the design system's colours. The names below
+/* The Atlas family's frame: the Lens, the Desk and the Engine. The bar, the menu and the agency's card are the
+   approved Desk boards' own (Today, HQ); colour, glass and the light behind are the Engine page's
+   (web/public/skins/atlas.css). The names below
    (--pn and so on) give the shared parts, such as dialogs, lists and cards, this family's values. */
 .fr.dk {
   --acc: var(--lens-home); --acc2: var(--lens-home-ink); --acc-h: var(--lens-home-ink); --disp: var(--font-sans);
-  --pn: var(--glass); --pn2: var(--raised); --pn3: var(--raised-hover); --pn-on: var(--lens-home-soft); --pop: #0d1522; --pn-a: var(--raised-hover); --pn-b: var(--raised-hover);
-  --on-ink: #0b1628; --ring: rgba(96,165,250,.28); --glow: transparent;
-  display: block; position: relative; height: 100dvh; overflow: hidden auto; background: var(--map-ground); color: var(--ink);
-  scrollbar-color: #2c3747 transparent; scrollbar-width: thin;
+  --pn: var(--glass); --pn2: var(--raised); --pn3: var(--raised-hover); --pn-on: var(--lens-home-soft); --pop: #10131f; --pn-a: var(--raised-hover); --pn-b: var(--raised-hover);
+  --on-ink: #0b0d16; --ring: rgba(155,123,255,.3); --glow: transparent;
+  display: block; position: relative; height: 100dvh; overflow: hidden auto; background: var(--map-ground); color: var(--ink); font-family: var(--font-sans); letter-spacing: -.012em;
+  scrollbar-color: #2b2f42 transparent; scrollbar-width: thin;
 }
-.desk-bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.desk-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(14px) brightness(.75); }
-.desk-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,12,20,.35), rgba(8,12,20,.7) 40%); }
+/* The Engine page's own light and dots (.bgwash there), so the two read as one room. */
+.desk-bg { position: fixed; inset: 0; pointer-events: none; background:
+  radial-gradient(680px 480px at 14% 26%, rgba(155,123,255,.20), transparent 70%),
+  radial-gradient(560px 400px at 42% 48%, rgba(63,216,240,.08), transparent 70%),
+  radial-gradient(760px 520px at 78% 8%, rgba(110,82,224,.17), transparent 70%),
+  radial-gradient(900px 600px at 60% 98%, rgba(155,123,255,.10), transparent 70%); }
+.desk-bg::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 80%); mask-image: linear-gradient(180deg, #000, transparent 80%); }
 .dk-page { position: relative; max-width: 1280px; margin: 0 auto; padding: 16px 24px 40px; display: flex; flex-direction: column; gap: 22px; }
 .dk-body { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 24px; align-items: start; }
 .dk-body.wide { grid-template-columns: 248px minmax(0,1fr); }
@@ -19,7 +24,7 @@
 .dk .pgwrap { padding: 0; }
 
 /* the bar */
-.s-top { position: sticky; top: 16px; z-index: 40; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 12px 0 20px; border-radius: 999px; background: rgba(8,13,22,.86); border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+.s-top { position: sticky; top: 16px; z-index: 40; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 12px 0 20px; border-radius: 999px; background: linear-gradient(170deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 60%), rgba(12,15,26,.74); border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
 .s-logo { flex: 0 0 232px; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-family: var(--font-mono); font-weight: 600; letter-spacing: .18em; font-size: 13.5px; white-space: nowrap; }
 .s-logo em { font-style: normal; font-weight: 400; color: var(--brand-lock); }
 .s-top .sp { flex: 1; }
@@ -42,7 +47,7 @@
 .ds-side nav, .ds-pins { display: flex; flex-direction: column; gap: 2px; }
 .ds-mark { align-self: center; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--raised-hover); font-family: var(--font-mono); font-weight: 700; color: var(--brand-lock); text-decoration: none; margin-bottom: 8px; }
 .ds-agency { display: none; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass); overflow: hidden; }
-.ds-band { height: 64px; background: linear-gradient(120deg, var(--lens-home-soft), rgba(45,212,191,.18)); }
+.ds-band { height: 64px; background: linear-gradient(120deg, rgba(155,123,255,.42), rgba(63,216,240,.16)); }
 .ds-agency > div:last-child { padding: 0 16px 16px; margin-top: -26px; }
 .ds-agency i { display: block; width: 58px; height: 58px; border-radius: 14px; background: var(--map-ground); border: 3px solid var(--map-ground); font: 700 15px/1 var(--font-mono); color: var(--brand-lock); }
 .ds-agency i span { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 11px; background: var(--raised-hover); }
@@ -75,6 +80,9 @@
 .dk.fill .dk-main { height: 100%; border-radius: 18px; overflow: hidden; border: 1px solid var(--glass-line); }
 .dk.fill .ds-side { position: static; }
 .dk.fill .fr-frame { background: var(--map-ground); }
+.dk.is-engine .dk-main { border-color: transparent; }
+.dk.is-engine .desk-bg { display: none; }
+@media (min-width: 761px) { .dk.is-engine .fr-frame { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px); mask-image: linear-gradient(90deg, transparent, #000 16px); } }
 .dk.is-lens .dk-page { padding: 0; gap: 0; }
 .dk.is-lens .s-top { height: 50px; border-radius: 0; border-width: 0 0 1px; box-shadow: none; padding: 0 12px 0 20px; }
 .dk.is-lens .s-top .srch label { height: 36px; }
@@ -92,23 +100,22 @@
 .dk .dk-steps i, .dk .dk-meter span { background: var(--raised-hover); }
 .dk .dk-steps .done i { background: var(--up); }
 .dk .dk-form input, .dk .dk-filter input { background: var(--raised); }
-.dk .dk-hero { background: linear-gradient(150deg, #12304a, #0a1220 70%); }
-.dk .dk-hero .btn.pri { background: var(--acc); color: var(--on-lens-home); }
+.dk .dk-hero { background: linear-gradient(150deg, #2a2056, #0a0c16 70%); }
 .dk .btn { background: var(--raised); font-weight: 500; } .dk .btn:hover { background: var(--raised-hover); }
-.dk .btn.pri { background: var(--acc); font-weight: 600; box-shadow: none; } .dk .btn.pri:hover { background: var(--acc-h); }
+.dk .btn.pri, .dk .dk-hero .btn.pri { background: var(--main-btn); border-color: transparent; color: var(--on-lens-home); font-weight: 600; box-shadow: var(--main-btn-edge); } .dk .btn.pri:hover { filter: brightness(1.08); }
 /* on a photo the buttons need their own ground */
-.dk .dk-hero .btn:not(.pri) { background: rgba(8,13,22,.78); }
+.dk .dk-hero .btn:not(.pri) { background: rgba(9,11,20,.78); }
 .dk .rt { min-width: 34px; height: 22px; padding: 0 6px; border: 0; border-radius: 6px; font-family: var(--font-sans); font-weight: 700; font-size: 12px; background: var(--raised-hover); color: var(--ink); }
 .dk .rt.r-AAA, .dk .rt.r-AA, .dk .rt.r-A { background: var(--timing-buy-fill); color: var(--up-ink); }
 .dk .rt.r-B, .dk .rt.r-C { background: var(--timing-wait-fill); color: var(--down-ink); }
 .dk .rt.r-none { color: var(--ink-3); }
-.dk .dk-hero > .rt { height: 30px; padding: 0 10px; font-size: 16px; background: rgba(8,13,22,.82); color: #fff; }
+.dk .dk-hero > .rt { height: 30px; padding: 0 10px; font-size: 16px; background: rgba(9,11,20,.82); color: #fff; }
 .dk .wait b, .dk .dlg-in h2 { font-weight: 600; letter-spacing: -.01em; }
 .dk dialog.dlg { border-radius: 22px; }
-.dk .fld input:not([type="checkbox"]):not([type="range"]), .dk .fld select, .dk .fld textarea { background-color: #0a111d; }
+.dk .fld input:not([type="checkbox"]):not([type="range"]), .dk .fld select, .dk .fld textarea { background: rgba(4,6,12,.5); }
 .dk .hits button:hover { background: var(--raised-hover); }
-.dk input[type="checkbox"] { accent-color: #60a5fa; }
-.dk .toast button, .dk .toast a { color: #1d4ed8; }
+.dk input[type="checkbox"] { accent-color: #9b7bff; }
+.dk .toast button, .dk .toast a { color: #5b3fe0; }
 .dk .set-wrap { padding: 0 0 40px; }
 
 @media (max-width: 1240px) {
@@ -132,10 +139,10 @@
   .s-logo span, .s-top .s-msg, .s-top .srch kbd { display: none; }
   .s-top .sp { order: 2; } .s-top .srch { order: 3; flex: none; } .s-moods { order: 1; margin-left: 6px; } .s-top .s-ib { order: 4; } .s-top .pm { order: 5; }
   .s-top .srch label { width: 40px; height: 40px; padding: 0; background: none; border-color: transparent; }
-  .s-top .srch.open label { width: auto; padding: 0 14px; background: #0d1522; border-color: var(--acc2); top: 6px; }
+  .s-top .srch.open label { width: auto; padding: 0 14px; background: #10131f; border-color: var(--acc2); top: 6px; }
   .s-top .srch-pop { left: 6px; right: 6px; top: 56px; }
   .dk.fill .dk-page { padding: 8px 8px 72px; gap: 8px; }
   .dk.is-lens .dk-page { padding: 0; }
-  .dk .fr-tabs { background: #080d16; }
-  .dk .fr-more { background: #0f1724; }
+  .dk .fr-tabs { background: #080a13; }
+  .dk .fr-more { background: #10131f; }
 }

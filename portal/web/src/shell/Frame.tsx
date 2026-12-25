@@ -394,7 +394,7 @@ export function Frame({ mood, side, flush = false, panel = false, tabs = false, 
   // are pages of their own and fill the room under it.
   if (dk)
     return (
-      <div className={'fr dk' + (flush ? ' fill' : '') + (tabs ? ' has-tabs' : '') + (mood === 'lens' ? ' is-lens' : '')} data-theme="real" ref={all}>
+      <div className={'fr dk' + (flush ? ' fill' : '') + (tabs ? ' has-tabs' : '') + (mood === 'lens' ? ' is-lens' : flush ? ' is-engine' : '')} data-theme="real" ref={all}>
         {mood !== 'lens' && <DeskBackdrop />}
         <div className="dk-page">
           <TopBar mood={mood} />

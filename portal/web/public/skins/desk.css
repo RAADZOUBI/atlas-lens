@@ -1,18 +1,18 @@
 /* The approved Desk boards inside the frame. Colour, type, corners and glass are the boards' own; here is only
    what a drawing does not have: states, small menus, and room on a small screen. */
-:host { display: block; background: none !important; color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
+:host { display: block; background: none !important; color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; letter-spacing: -.012em; }
 * { box-sizing: border-box; }
 a, button, [role="checkbox"], [role="tab"], label, summary { cursor: pointer; }
 button { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-a.g-card:hover, a.w:hover { border-color: rgba(96,165,250,.55); }
-.is-done { background: transparent !important; border: 1px solid rgba(134,239,172,.4) !important; color: var(--up-ink) !important; }
+a.g-card:hover, a.w:hover { border-color: rgba(155,123,255,.5); }
+.is-done { background: transparent !important; border: 1px solid rgba(134,239,172,.4) !important; color: var(--up-ink) !important; box-shadow: none !important; }
 .is-off { opacity: .42; }
 [hidden] { display: none !important; }
 [contenteditable="true"] { outline: 1.5px dashed var(--lens-home-ink); outline-offset: 6px; border-radius: 6px; }
 .undo-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; border: 1px dashed var(--glass-line); color: var(--ink-2); font-size: 14px; }
 .undo-row button { background: none; border: 0; color: var(--lens-home-ink); font: inherit; font-weight: 600; padding: 0; }
-.pop-menu { position: absolute; z-index: 30; min-width: 190px; padding: 6px; border-radius: 14px; background: #0f1724; border: 1px solid var(--glass-line); box-shadow: 0 20px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+.pop-menu { position: absolute; z-index: 30; min-width: 190px; padding: 6px; border-radius: 14px; background: #10131f; border: 1px solid var(--glass-line); box-shadow: 0 20px 50px rgba(0,0,0,.6); display: flex; flex-direction: column; }
 .pop-menu button { height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; }
 .pop-menu button:hover { background: var(--raised-hover); }
 
@@ -40,3 +40,8 @@ a.g-card:hover, a.w:hover { border-color: rgba(96,165,250,.55); }
 }
 /* Holmes in a window: his box for words sits under the talk, not over the buttons */
 [style*="position: absolute"][style*="bottom: 26px"] { position: static !important; margin-top: 10px; flex: none; }
+/* The main button carries the Engine's light. */
+.btn-pri:not(.is-done), .c-go:not(.is-done), .s-go:not(.is-done), .s-mini:not([style*="background"]):not(.is-done), button[style*="background: var(--lens-home);"][style*="on-lens-home"]:not(.is-done) { background: var(--main-btn) !important; border-color: transparent !important; box-shadow: var(--main-btn-edge); }
+.btn-pri:hover, .c-go:hover, .s-go:hover, .s-mini:not([style*="background"]):hover { filter: brightness(1.08); }
+/* The page's title may take two lines before its buttons drop under it. */
+@media (min-width: 1241px) { main > div:first-child > div:first-child:has(> h1) { flex: 999 1 300px; } }

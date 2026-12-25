@@ -83,7 +83,7 @@ export function Board({ area, name, phone, onDialog, after }: { area: 'desk' | '
         api<{ acts: Act[] }>('/acts?screen=' + encodeURIComponent(screen)).then((r) => r.acts, () => [] as Act[]),
         area === 'desk' ? getDeals().catch(() => [] as Deal[]) : Promise.resolve([] as Deal[]),
       ]);
-      const css = await cssFor(raw.sheets, raw.css, area === 'desk' ? ['desk.css'] : ['theme.css', 'studio.css']);
+      const css = await cssFor(raw.sheets, raw.css, area === 'desk' ? ['atlas.css', 'desk.css'] : ['theme.css', 'studio.css']);
       if (!on || !host.current) return;
       const el = host.current;
       const root = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
