@@ -63,3 +63,6 @@ button { font-family: inherit; cursor: pointer; }
   .eg-card { break-inside: avoid; }
   .ppage { max-width: none; }
 }
+
+/* The same page on paper: light, and nothing to press. */
+.ppage.paper { background: #fff; color: #0B1220; } .paper .eg-btns, .paper .tp-sw, .paper [data-do], .paper .eg-dash::after { display: none; } .paper .pbars i { background: rgba(11,18,32,.16); } .paper .pbars .on { background: var(--e-out); } .paper .fees { --f1: #2563EB; --f2: #0891B2; --f3: #7C3AED; --f4: #DB2777; } .paper .prange { pointer-events: none; } .paper .prange::-webkit-slider-runnable-track { background: linear-gradient(to right, #0891B2 calc(var(--x) * 100%), rgba(11,18,32,.16) 0); } .paper .prange::-webkit-slider-thumb { background: #0891B2; box-shadow: none; } .paper .pface { background: rgba(11,18,32,.08); } .paper .nopic { background: linear-gradient(160deg, #12303a, #0b1220); }

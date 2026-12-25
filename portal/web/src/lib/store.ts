@@ -49,6 +49,9 @@ export type Buyer = {
   blocker: string | null;
   blocker_src: string | null;
   viewing: string | null;
+  viewing_key?: string | null;
+  phone?: string | null;
+  email?: string | null;
   angle: string;
   missing: string[];
   matches: Match[];
@@ -63,11 +66,13 @@ export type PieceRow = {
   buyer: string | null;
   owner_id: string;
   owner: string;
-  status: 'draft' | 'waiting_ok' | 'sent' | 'put_away';
+  status: 'draft' | 'waiting_ok' | 'ok' | 'planned' | 'sent' | 'posted' | 'put_away';
   building_keys: string[];
   created_at: string;
   updated_at: string;
   sent_at: string | null;
+  asked?: string | null;
+  asked_note?: string | null;
   opens: number;
   waiting: number;
   data?: Piece;
@@ -82,33 +87,14 @@ export type StudioData = {
   data_as_of: string | null;
   projects: number;
 };
-export type Deal = {
-  id: string;
-  buyer_id: string | null;
-  buyer_name: string | null;
-  client_name: string | null;
-  agent_id: string;
-  building_key: string;
-  unit: string | null;
-  price_aed: string | number | null;
-  stage: string;
-  next_step: string | null;
-  next_due: string | null;
-  last_activity: string | null;
-  reserved_on: string | null;
-  demo: boolean;
-};
-export type FitHome = Home & { yes?: string | null; no?: string | null };
+export type FitHome = Home & { yes?: string | null; no?: string | null; met?: number; of?: number; asks?: [string, boolean | null][] };
 
 let studio: Promise<StudioData> | null = null;
-let deals: Promise<Deal[]> | null = null;
 const wake = new Set<() => void>();
 
 export const getStudio = () => (studio ??= api<StudioData>('/studio').catch((e) => { studio = null; throw e; }));
-export const getDeals = () => (deals ??= api<{ deals: Deal[] }>('/deals').then((r) => r.deals).catch((e) => { deals = null; throw e; }));
 export function refresh(): void {
   studio = null;
-  deals = null;
   wake.forEach((f) => f());
 }
 export function useStudio(): { data: StudioData | null; problem: string | null } {
@@ -181,4 +167,22 @@ export function file(name: string, text: string, type = 'text/csv'): void {
   a.download = name;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// The screen keeps itself up to date: a buyer opens a page, an agent asks for an OK, and it shows here by itself.
+type News = { id: number; kind: string; piece_id: string; title: string; buyer: string | null; by: string | null; text: string | null };
+let seenTo = 0;
+export async function pulse(also?: () => void): Promise<void> {
+  const r = await api<{ last: number; news: News[] }>('/pulse?after=' + seenTo).catch(() => null);
+  if (!r) return;
+  const first = !seenTo, moved = r.last !== seenTo;
+  seenTo = r.last;
+  if (first || !moved) return;
+  refresh();
+  also?.();
+  const n = r.news[0];
+  if (!n) return;
+  const who = n.buyer?.split(' ')[0] ?? 'A buyer', by = n.by?.split(' ')[0] ?? 'An agent';
+  const t: Record<string, string> = { opened: `${who} opened the page`, question: `${who} asks: “${n.text ?? ''}”`, reply: `${who} replied: “${n.text ?? ''}”`, viewing: `${who} about a viewing: ${n.text ?? ''}`, changed: `${who} says something changed`, answered: `${who} answered your questions`, ok_asked: `${by} asks for your OK: ${n.title}`, ok_given: `The CEO said OK: ${n.title}`, sent_back: `Sent back: “${n.text ?? n.title}”` };
+  say((t[n.kind] ?? n.title).slice(0, 140) + (r.news.length > 1 ? ` · and ${r.news.length - 1} more` : ''), { label: 'Open', href: '/studio/open/' + n.piece_id });
 }

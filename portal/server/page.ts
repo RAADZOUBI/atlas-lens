@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { answer, esc, pageHtml, type Piece } from '../shared/piece';
+import { briefHtml, type BriefFrozen } from './briefpage';
 import { db } from './db';
 
 // The buyer's page: a sent piece, frozen as it went, at its own long random address. No sign-in.
@@ -62,14 +63,15 @@ export function mountPage(app: express.Express): void {
         ? `<div class="psay" id="say"><span>${esc(p.agent.first)} can see when you open this page and which parts you read.</span><button type="button" class="eg-btn" data-do="ok">OK</button></div>`
         : '';
       const mid = p.kind === 'offer' ? 'Reply to the price' : p.viewing ? `Viewing ${esc(p.viewing)}` : 'Book a viewing';
-      const bar = `<div class="egx dark pbar"><button type="button" class="eg-btn f" data-do="wa">WhatsApp ${esc(p.agent.first)}</button><button type="button" class="eg-btn alt f" data-do="${p.kind === 'offer' ? 'reply' : 'viewing'}">${mid}</button><button type="button" class="eg-btn alt" data-do="ask">Ask</button></div>`;
-      const facts = { token: req.params.token, agent: p.agent.first, buyer: p.buyer.first, viewing: p.viewing, missing: p.buyer.missing, homes: p.homes.length, view, title: p.homes[0].name };
+      const news = (p.kind as string) === 'brief' ? (p as unknown as BriefFrozen) : null;
+      const bar = `<div class="egx dark pbar"><button type="button" class="eg-btn f" data-do="wa">WhatsApp ${esc(p.agent.first)}</button><button type="button" class="eg-btn alt f" data-do="${p.kind === 'offer' ? 'reply' : 'viewing'}"${news ? ' hidden' : ''}>${mid}</button><button type="button" class="eg-btn alt" data-do="ask">Ask</button></div>`;
+      const facts = { token: req.params.token, agent: p.agent.first, buyer: p.buyer.first, viewing: p.viewing, missing: p.buyer.missing, homes: p.homes.length, view, title: p.homes[0].name, phone: p.agent.phone ?? null };
       res
         .type('html')
         .send(
           shell(
-            `${p.homes.length > 1 ? p.homes.length + ' homes' : p.homes[0].name} · ${p.agency.name}`,
-            `${newer}${say}<main id="page">${pageHtml(p, view)}</main>${bar}<dialog id="sheet" class="egx dark psheet"></dialog>`,
+            `${news ? 'Market brief' : p.homes.length > 1 ? p.homes.length + ' homes' : p.homes[0].name} · ${p.agency.name}`,
+            `${newer}${say}<main id="page">${news ? briefHtml(news) : pageHtml(p, view)}</main>${bar}<dialog id="sheet" class="egx dark psheet"></dialog>`,
             `<script type="application/json" id="facts">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script><script src="/skins/page.js" defer></script>`,
           ),
         );

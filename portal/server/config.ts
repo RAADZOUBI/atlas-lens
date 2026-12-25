@@ -31,7 +31,6 @@ export const config = {
   portalDir,
   repoDir,
   root: portalDir,
-  boardsDir: path.join(portalDir, 'dist', 'boards'),
   webDir: path.join(portalDir, 'dist', 'web'),
   migrationsDir: path.join(portalDir, 'server', 'migrations'),
   storyFile: path.join(portalDir, 'server', 'seed', 'story.json'),

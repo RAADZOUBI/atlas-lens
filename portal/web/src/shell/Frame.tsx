@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePortal } from '../lib/portal';
 import { api } from '../lib/api';
-import { home as homeOf, unread, useDesk } from '../desk/data';
-import { hush, useSays, useStudio } from '../lib/store';
+import { home as homeOf, reload, unread, useDesk } from '../desk/data';
+import { hush, pulse, useSays, useStudio } from '../lib/store';
 import { DeskBackdrop } from './DeskBackdrop';
 import { Diamond, EngineIcon, I, Icon, SearchIcon } from './icons';
 import { PersonMenu } from './PersonMenu';
@@ -381,6 +381,13 @@ export function Frame({ mood, side, flush = false, panel = false, tabs = false, 
   const { portal } = usePortal();
   const dk = family(mood, portal.me.desk);
   const loc = useLocation();
+  // Every fifteen seconds, while the page is in front: did a buyer open something, did someone ask for an OK?
+  useEffect(() => {
+    const go = () => { if (document.visibilityState === 'visible') void pulse(portal.me.desk ? () => void reload() : undefined); };
+    go();
+    const t = window.setInterval(go, 15000);
+    return () => window.clearInterval(t);
+  }, [portal.me.id, portal.me.desk]);
   useEffect(() => {
     document.title = title + ' · Atlas';
   }, [title]);

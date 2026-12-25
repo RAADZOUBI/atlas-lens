@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { pageHtml, type Piece } from '../../../shared/piece';
-import { cssFor } from '../shell/Board';
+import { cssFor } from '../shell/sheets';
 import type { Shelf } from '../lib/store';
 
 // Small parts the Studio's own pages share.

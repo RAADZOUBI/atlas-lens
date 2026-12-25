@@ -84,7 +84,8 @@
      "title": "Her rental lease ends",
      "note": "Told Sara on 9 Dec"
     }
-   ]
+   ],
+   "news_ok": true
   },
   "mei": {
    "limit_aed": 560000,
@@ -215,7 +216,8 @@
      "score": 76
     }
    ],
-   "moments": []
+   "moments": [],
+   "news_ok": true
   },
   "khalid": {
    "limit_aed": 3100000,
@@ -277,7 +279,8 @@
      "score": 64
     }
    ],
-   "moments": []
+   "moments": [],
+   "news_ok": true
   },
   "priya": {
    "limit_aed": 1300000,
@@ -343,7 +346,8 @@
      "score": 71
     }
    ],
-   "moments": []
+   "moments": [],
+   "news_ok": true
   },
   "hassan": {
    "source": "Walk-in",
@@ -413,7 +417,8 @@
      "The payment plan"
     ],
     "owns": 1
-   }
+   },
+   "news_ok": true
   },
   "fatima": {
    "source": "Bayut",
@@ -516,7 +521,8 @@
       null
      ]
     ]
-   }
+   },
+   "news_ok": true
   }
  },
  "touches": [

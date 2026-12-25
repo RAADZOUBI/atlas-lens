@@ -1,6 +1,4 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type pg from 'pg';
 import type { BlockId, Home, Piece } from '../shared/piece';
@@ -8,10 +6,10 @@ import { answer } from '../shared/piece';
 import { buyersFor, fitsFor, homeOf, LISTING, liveListings, plain, reasons, todayKeys } from './buyers';
 import { requireCeo, type User } from './auth';
 import { building, market, shelf, towersOf } from './buildings';
-import { config } from './config';
 import { db, tx } from './db';
 import { engineStatus } from './engine';
-import { canOpenDesk, canSeeBuyer, canSeePiece, isCeo } from './policy';
+import { FACE } from './faces';
+import { canSeeBuyer, canSeePiece, isCeo } from './policy';
 
 // The working part of the portal: the approved pages, what is done on them, the buildings, and the
 // pieces the Studio makes. Every route here is behind the sign-in (it is mounted after requireUser),
@@ -28,101 +26,6 @@ const no = (res: Response, status: number, message: string, error = 'refused') =
   res.status(status).json({ error, message });
 };
 
-// The demo agents' portraits, as pictures a buyer's page may show too.
-const FACE: Record<string, string> = {
-  sara: '2636a317be2e4f516a49f724fcc77085',
-  lina: 'af51f977e6fc4b4464b89912501a2aa4',
-  omar: '9d5b254c0830f4e848804ede8fd7b431',
-  james: 'b1bea73c91a33602bffcfb4849107104',
-  dev: '62334f02e392bf747482cc2a42ceef80',
-  noor: 'd824c4aa9a10686b773bcaf469fb2178',
-};
-
-// --- the approved pages ---------------------------------------------------------------------------
-
-// Some Studio pages show one buyer's sample piece. They follow the same rule as the buyer: that buyer's
-// agent and the CEO. A page that shows several agents' buyers at once is the CEO's.
-const PAGE_OF: [RegExp, string][] = [
-  [/^(Who(Fits|Compare|Offer)|Edit|Send|Buy|OfferWait|Pix(Lib|Home|Room|Keep)|Calc(Ways|One)|Ask(Three|Talk|Bar))/, 'sara'],
-  [/^(Bro(Designs|Open)|ViewMap|Calc(Homes|Plan|Earn)|BldBuyers)/, 'lina'],
-  [/^(Lib(Wall|Shelves|Days)|Ready|BriefSend|WhoPage|Kit(Board|Design|People|Brand))/, 'ceo'],
-];
-// The other pages name a buyer here and there. An agent reads only the names of the buyers who are theirs.
-async function onlyTheirs(u: User, body: string): Promise<string> {
-  const r = await db().query('select name, brief, agent_id from buyer where agent_id <> $1 and demo', [u.id]);
-  let out = body;
-  for (const b of r.rows as { name: string }[]) {
-    const first = b.name.split(' ')[0];
-    out = out.replaceAll(b.name, 'A buyer').replaceAll(b.name.toUpperCase(), 'A BUYER').replace(new RegExp(`\\b${first}\\b`, 'g'), 'a buyer');
-    
-  }
-  return out;
-}
-const cache = new Map<string, string>();
-work.get('/boards/:area/:name', wrap(async (req, res) => {
-  const u = req.user as User;
-  const { area, name } = req.params;
-  if (!/^(desk|studio)$/.test(area) || !/^[A-Za-z0-9]{2,40}$/.test(name)) return no(res, 404, 'No such page.', 'not_found');
-  if (area === 'desk' && !canOpenDesk(u)) return no(res, 403, 'The Desk is the CEO’s.');
-  if (area === 'studio' && !isCeo(u)) {
-    const own = PAGE_OF.find(([re]) => re.test(name))?.[1];
-    if (own && own !== u.id) return no(res, 403, 'This page shows another agent’s buyer, so it stays with that agent and the CEO.');
-  }
-  const f = path.join(config.boardsDir, area, name + '.json');
-  let body = cache.get(f);
-  if (!body) {
-    if (!fs.existsSync(f)) return no(res, 404, 'No such page.', 'not_found');
-    body = fs.readFileSync(f, 'utf8');
-    cache.set(f, body);
-  }
-  res.setHeader('Cache-Control', 'private, no-cache');
-  res.type('json').send(isCeo(u) ? body : await onlyTheirs(u, body));
-}));
-
-// --- what is done on them -------------------------------------------------------------------------
-
-function mayAct(u: User, screen: string): boolean {
-  if (screen.startsWith('desk/')) return canOpenDesk(u);
-  const own = PAGE_OF.find(([re]) => re.test(screen.slice(7)))?.[1];
-  return isCeo(u) || !own || own === u.id;
-}
-const SCREEN = /^(desk|studio)\/[A-Za-z0-9:_-]{2,80}$/;
-
-work.get(
-  '/acts',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const screen = String(req.query.screen || '');
-    if (screen) {
-      if (!SCREEN.test(screen) || !mayAct(u, screen)) return no(res, 403, 'Not yours to see.');
-      const r = await db().query('select key, value, label, by_id, at from act where screen = $1', [screen]);
-      return res.json({ acts: r.rows });
-    }
-    const r = await db().query('select a.screen, a.key, a.label, a.at, p.name as by from act a left join person p on p.id = a.by_id where a.label is not null order by a.at desc limit 60');
-    res.json({ acts: r.rows.filter((x) => mayAct(u, x.screen)) });
-  }),
-);
-work.post(
-  '/acts',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const { screen, key, value, label } = req.body ?? {};
-    if (typeof screen !== 'string' || !SCREEN.test(screen) || typeof key !== 'string' || !key || key.length > 160) return no(res, 400, 'That could not be read.');
-    if (!mayAct(u, screen)) return no(res, 403, 'Not yours to change.');
-    if (value === null || value === undefined) {
-      await db().query('delete from act where screen = $1 and key = $2', [screen, key]);
-      return res.json({ ok: true });
-    }
-    const v = JSON.stringify(value);
-    if (v.length > 20000) return no(res, 400, 'That is too long.');
-    await db().query(
-      `insert into act (screen, key, value, label, by_id) values ($1,$2,$3,$4,$5)
-       on conflict (screen, key) do update set value = excluded.value, label = coalesce(excluded.label, act.label), by_id = excluded.by_id, at = now()`,
-      [screen, key, v, typeof label === 'string' ? label.slice(0, 200) : null, u.id],
-    );
-    res.json({ ok: true });
-  }),
-);
 
 // --- buildings ------------------------------------------------------------------------------------
 
@@ -137,7 +40,7 @@ work.get(
       listings,
       today: await todayKeys(u),
       buyers: await buyersFor(u),
-      pieces: pieces.slice(0, 40),
+      pieces: pieces.slice(0, 300),
       waiting: pieces.filter((p) => p.status === 'waiting_ok').length,
       data_as_of: engineStatus().data_as_of,
       projects: 2625,
@@ -211,10 +114,11 @@ work.get(
   '/studio/fits/:buyer',
   wrap(async (req, res) => {
     const listings = await liveListings();
-    if (req.params.buyer === 'none') return res.json({ homes: listings.map((l) => { const b = building(l.building_key); return b ? homeOf(b, l, null) : null; }).filter(Boolean) });
+    if (req.params.buyer === 'none') { const more = String(req.query.also ?? '').split(',').map((k) => building(k)).filter((b) => !!b && !listings.some((l) => l.building_key === b.key)); return res.json({ homes: [...more.map((b) => homeOf(b!, null, null)), ...listings.map((l) => { const b = building(l.building_key); return b ? homeOf(b, l, null) : null; }).filter(Boolean)] }); }
     const x = (await buyersFor(req.user as User)).find((b) => b.id === req.params.buyer);
     if (!x) return no(res, 404, 'No such buyer.', 'not_found');
-    res.json({ homes: fitsFor(x, listings, 8) });
+    const also = String(req.query.also ?? '').split(',').filter((k) => building(k)).slice(0, 6);
+    res.json({ homes: fitsFor(x, listings, 8, also) });
   }),
 );
 
@@ -241,11 +145,12 @@ type PieceRow = {
   data?: Piece;
 };
 const PIECES = `select x.id, x.seq::int, x.kind, x.audience, x.title, x.buyer_id, x.owner_id, o.name as owner, x.status, x.building_keys, b.agent_id as buyer_agent_id, b.name as buyer,
-  x.created_at, x.updated_at,
+  x.created_at, x.updated_at, to_char(x.planned_on, 'YYYY-MM-DD') as planned_on, x.out_on, x.data->>'look' as look, x.data->'pics'->0->>'src' as cover, x.data->>'head' as head,
   (select count(*) from event e where e.piece_id = x.id and e.kind = 'opened')::int as opens,
   (select count(*) from event e where e.piece_id = x.id and e.kind in ('question','reply','viewing','changed','answered') and not exists
      (select 1 from event r where r.piece_id = x.id and r.kind = 'agent_answer' and (r.data->>'to')::bigint = e.id))::int as waiting,
-  (select max(v.frozen_at) from piece_version v where v.piece_id = x.id) as sent_at %DATA%
+  (select max(v.frozen_at) from piece_version v where v.piece_id = x.id) as sent_at,
+  (select a.status from approval a where a.piece_id = x.id order by a.asked_at desc limit 1) as asked, (select a.note from approval a where a.piece_id = x.id order by a.asked_at desc limit 1) as asked_note %DATA%
   from piece x join person o on o.id = x.owner_id left join buyer b on b.id = x.buyer_id`;
 
 async function visiblePieces(u: User): Promise<PieceRow[]> {
@@ -327,7 +232,7 @@ async function agencyNow() {
   };
 }
 
-async function build(u: User, q: { kind: string; buyer: string | null; homes: string[]; angle?: string; tone?: string; blocker?: boolean; blocks?: string[] }): Promise<{ piece: Piece; owner: string } | string> {
+export async function build(u: User, q: { kind: string; buyer: string | null; homes: string[]; angle?: string; tone?: string; blocker?: boolean; blocks?: string[] }): Promise<{ piece: Piece; owner: string } | string> {
   if (!NAMES[q.kind]) return 'Pick what to make: a proposal, a comparison or a price offer.';
   const x = q.buyer ? (await buyersFor(u)).find((b) => b.id === q.buyer) : null;
   if (q.buyer && !x) return 'No such buyer.';
@@ -404,6 +309,41 @@ work.get(
     res.json({ pieces: await visiblePieces(req.user as User) });
   }),
 );
+// What happened since this screen last looked, for the pieces this person may see. Asked every few seconds.
+work.get(
+  '/pulse',
+  wrap(async (req, res) => {
+    const u = req.user as User;
+    const after = Number(req.query.after);
+    const last = Number((await db().query('select coalesce(max(id), 0) as n from event')).rows[0].n);
+    if (!Number.isFinite(after) || after <= 0 || after >= last) return res.json({ last, news: [] });
+    const r = await db().query(
+      `select e.id::int, e.kind, e.data, e.piece_id, x.title, x.owner_id, x.buyer_id, x.audience, x.kind as piece_kind, b.name as buyer, b.agent_id as buyer_agent_id, p.name as by
+       from event e join piece x on x.id = e.piece_id left join buyer b on b.id = x.buyer_id left join person p on p.id = e.actor_id
+       where e.id > $1 and e.actor_id is distinct from $2 and e.kind in ('opened','question','reply','viewing','changed','answered','ok_asked','ok_given','sent_back') order by e.id desc limit 6`,
+      [after, u.id],
+    );
+    res.json({ last, news: r.rows.filter((e) => canSeePiece(u, e) && (e.kind !== 'ok_asked' || isCeo(u)) && (!['ok_given', 'sent_back'].includes(e.kind) || e.owner_id === u.id)).map((e) => ({ id: e.id, kind: e.kind, piece_id: e.piece_id, title: e.title, buyer: e.buyer, by: e.by, text: e.data?.text ?? e.data?.note ?? null })) });
+  }),
+);
+// The Library: the newest pieces with what they are made of, so each can be drawn as it is.
+work.get(
+  '/library',
+  wrap(async (req, res) => {
+    const r = await db().query(PIECES.replace('%DATA%', ', x.data') + ' order by x.updated_at desc limit 80');
+    res.json({ data: Object.fromEntries((r.rows as PieceRow[]).filter((p) => canSeePiece(req.user as User, p)).map((p) => [p.id, p.data])) });
+  }),
+);
+// The same piece, only to look at. Nothing is kept.
+work.post(
+  '/pieces/preview',
+  wrap(async (req, res) => {
+    const b = req.body ?? {};
+    const made = await build(req.user as User, { kind: String(b.kind ?? ''), buyer: typeof b.buyer === 'string' ? b.buyer : null, homes: Array.isArray(b.homes) ? b.homes.filter((h: unknown) => typeof h === 'string') : [], angle: b.angle, tone: b.tone });
+    if (typeof made === 'string') return no(res, 400, made);
+    res.json({ piece: made.piece });
+  }),
+);
 work.post(
   '/pieces',
   wrap(async (req, res) => {
@@ -438,7 +378,7 @@ work.get(
     const versions = (await db().query('select id, version, frozen_at, channel, share_token, share_open, sent_by from piece_version where piece_id = $1 order by version desc', [p.id])).rows;
     const events = (await db().query('select e.id::int, e.at, e.kind, e.data, a.name as by from event e left join person a on a.id = e.actor_id where e.piece_id = $1 order by e.id desc limit 200', [p.id])).rows;
     const ok = (await db().query('select a.status, a.asked_at, a.decided_at, a.note, p.name as asked_by from approval a join person p on p.id = a.asked_by where a.piece_id = $1 order by a.asked_at desc limit 1', [p.id])).rows[0] ?? null;
-    res.json({ piece: p, versions, events, approval: ok, check: check(p.data as Piece) });
+    res.json({ piece: p, versions, events, approval: ok, check: NAMES[p.kind] ? check(p.data as Piece) : null });
   }),
 );
 
@@ -512,7 +452,7 @@ work.patch(
   }),
 );
 
-async function freeze(c: pg.PoolClient, row: { id: string; buyer_id: string | null; data: Piece }, by: string, channel: string) {
+export async function freeze(c: pg.PoolClient, row: { id: string; buyer_id: string | null; data: Piece }, by: string, channel: string) {
   const v = Number((await c.query('select coalesce(max(version), 0) + 1 as v from piece_version where piece_id = $1', [row.id])).rows[0].v);
   const token = crypto.randomBytes(18).toString('base64url');
   const r = await c.query('insert into piece_version (piece_id, version, frozen, sent_by, channel, share_token) values ($1,$2,$3,$4,$5,$6) returning id', [
@@ -568,6 +508,8 @@ work.post(
         return null;
       }
       await t.query('insert into event (kind, actor_id, buyer_id, piece_id) values ($1,$2,$3,$4)', ['ok_given', u.id, row.buyer_id, row.id]);
+      // A post or a reel is agreed, not sent: a person downloads it and posts it.
+      if (['post', 'reel'].includes(row.kind)) { await t.query("update piece set status = case when planned_on is null then 'ok' else 'planned' end, updated_at = now() where id = $1", [row.id]); return null; }
       return freeze(t, { id: row.id, buyer_id: row.buyer_id, data: row.data as Piece }, u.id, 'link');
     });
     res.json({ ok: true, token: out?.token ?? null });
@@ -662,130 +604,15 @@ work.post(
     const cur = (await db().query('select version, data from brand_kit order by version desc limit 1')).rows[0];
     const b = (req.body ?? {}) as Record<string, unknown>;
     const d: Record<string, unknown> = { ...(cur?.data ?? {}) };
-    for (const f of ['name', 'mark', 'office_no', 'phone', 'web', 'address', 'tone']) if (typeof b[f] === 'string') d[f] = (b[f] as string).slice(0, 120);
+    for (const f of ['name', 'mark', 'office_no', 'trade_no', 'phone', 'web', 'address', 'tone', 'logo']) if (typeof b[f] === 'string') d[f] = (b[f] as string).slice(0, 120);
     for (const f of ['colour', 'colour_on_dark']) if (typeof b[f] === 'string' && /^#[0-9a-f]{6}$/i.test(b[f] as string)) d[f] = b[f];
     if (typeof b.fee_pct === 'number' && b.fee_pct >= 0 && b.fee_pct <= 5) d.fee_pct = b.fee_pct;
     if (typeof b.fair_on === 'boolean') d.fair_on = b.fair_on;
+    if (Array.isArray(b.needs_ok)) d.needs_ok = [...new Set(['post', 'reel', 'offer', ...b.needs_ok.filter((x: unknown) => ['brochure', 'proposal', 'comparison', 'brief'].includes(String(x)))])];
+    if (b.rights && typeof b.rights === 'object') d.rights = Object.fromEntries(Object.entries(b.rights as Record<string, unknown>).filter(([k, v]) => k.length < 120 && /^\d{4}-\d\d-\d\d$/.test(String(v))).slice(0, 200));
     const v = Number(cur?.version ?? 0) + 1;
     await db().query('insert into brand_kit (version, data, saved_by) values ($1,$2,$3)', [v, JSON.stringify(d), u.id]);
     res.json({ version: v, data: d });
-  }),
-);
-
-// --- new records, from the Desk ---------------------------------------------------------------------
-
-const today = async (): Promise<string> => {
-  const d = (await db().query('select demo_day from demo_state')).rows[0];
-  return new Date(d?.demo_day ?? Date.now()).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
-};
-const text = (v: unknown, max = 120): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const id = (p: string) => p + crypto.randomBytes(5).toString('hex');
-
-work.post(
-  '/desk/deals',
-  requireCeo,
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const b = req.body ?? {};
-    const price = Number(b.price_aed);
-    const at = building(String(b.building_key ?? ''));
-    if (!at) return no(res, 400, 'Pick a building from the list.');
-    if (!(price > 0)) return no(res, 400, 'Give the price in AED.');
-    if (!['enquiry', 'viewing', 'offer', 'reservation', 'spa'].includes(b.stage)) return no(res, 400, 'Pick a stage.');
-    const buyer = b.buyer_id ? (await db().query('select id, agent_id from buyer where id = $1', [String(b.buyer_id)])).rows[0] : null;
-    const name = text(b.client_name, 80);
-    if (!buyer && name.length < 2) return no(res, 400, 'Who is it for?');
-    const agent = buyer?.agent_id ?? (await db().query("select id from person where id = $1 and role = 'agent' and active", [String(b.agent_id ?? '')])).rows[0]?.id;
-    if (!agent) return no(res, 400, 'Pick the agent.');
-    const k = id('n');
-    await db().query(
-      `insert into deal (id, buyer_id, client_name, agent_id, building_key, unit, price_aed, stage, next_step, last_activity, reserved_on, demo)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false)`,
-      [k, buyer?.id ?? null, buyer ? null : name, agent, at.key, text(b.unit, 60) || null, price, b.stage, text(b.next_step) || null, await today(), ['reservation', 'spa'].includes(b.stage) ? await today() : null],
-    );
-    await db().query('insert into event (kind, actor_id, buyer_id, deal_id) values ($1,$2,$3,$4)', ['deal_added', u.id, buyer?.id ?? null, k]);
-    res.json({ id: k });
-  }),
-);
-work.patch(
-  '/desk/deals/:id',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const d = (await db().query('select * from deal where id = $1', [req.params.id])).rows[0];
-    if (!d || (!isCeo(u) && d.agent_id !== u.id)) return no(res, 404, 'No such deal.', 'not_found');
-    const b = req.body ?? {};
-    const stage = ['enquiry', 'viewing', 'offer', 'reservation', 'spa', 'closed'].includes(b.stage) ? b.stage : d.stage;
-    const next = typeof b.next_step === 'string' ? text(b.next_step) : d.next_step;
-    await db().query('update deal set stage = $2, next_step = $3, last_activity = $4, updated_at = now() where id = $1', [d.id, stage, next, await today()]);
-    await db().query('insert into event (kind, actor_id, buyer_id, deal_id, data) values ($1,$2,$3,$4,$5)', ['deal_changed', u.id, d.buyer_id, d.id, JSON.stringify({ stage, next_step: next, note: text(b.note, 600) || undefined })]);
-    res.json({ ok: true });
-  }),
-);
-work.get(
-  '/desk/deals/:id',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const d = (
-      await db().query(
-        `select d.*, d.price_aed::float as price, b.name as buyer_name, b.afile_pct, b.photo as buyer_photo, p.name as agent, p.photo as agent_photo from deal d left join buyer b on b.id = d.buyer_id join person p on p.id = d.agent_id where d.id = $1`,
-        [req.params.id],
-      )
-    ).rows[0];
-    if (!d || (!isCeo(u) && d.agent_id !== u.id)) return no(res, 404, 'No such deal.', 'not_found');
-    const events = (await db().query('select e.id::int, e.at, e.kind, e.data, a.name as by from event e left join person a on a.id = e.actor_id where e.deal_id = $1 order by e.id desc limit 60', [d.id])).rows;
-    const tasks = (await db().query('select t.id, t.title, t.due, t.done_on, p.name as owner from task t join person p on p.id = t.owner_id where t.deal_id = $1 order by t.due', [d.id])).rows;
-    res.json({ deal: d, building: building(d.building_key), events, tasks });
-  }),
-);
-work.post(
-  '/desk/listings',
-  requireCeo,
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const b = req.body ?? {};
-    const at = building(String(b.building_key ?? ''));
-    const price = Number(b.asking_aed);
-    const size = Number(b.size_ft2);
-    if (!at) return no(res, 400, 'Pick a building from the list.');
-    if (!(price > 0)) return no(res, 400, 'Give the asking price in AED.');
-    if (!text(b.unit_type, 30)) return no(res, 400, 'What kind of home is it?');
-    const agent = (await db().query("select id from person where id = $1 and role = 'agent' and active", [String(b.agent_id ?? '')])).rows[0]?.id ?? null;
-    const k = id('l');
-    await db().query('insert into listing (id, building_key, name, area, unit_type, size_ft2, asking_aed, agent_id, listed_on, leads, viewings, demo) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,0,0,false)', [
-      k,
-      at.key,
-      at.name,
-      at.area,
-      text(b.unit_type, 30),
-      size > 0 ? size : null,
-      price,
-      agent,
-      await today(),
-    ]);
-    await db().query('insert into event (kind, actor_id, data) values ($1,$2,$3)', ['listing_added', u.id, JSON.stringify({ listing: k })]);
-    res.json({ id: k, building_key: at.key });
-  }),
-);
-work.get(
-  '/desk/tasks',
-  requireCeo,
-  wrap(async (_req, res) => {
-    res.json({ tasks: (await db().query('select t.id, t.title, t.due, t.done_on, t.demo, p.name as owner, p.photo from task t join person p on p.id = t.owner_id order by t.due, t.id')).rows });
-  }),
-);
-work.post(
-  '/desk/tasks',
-  requireCeo,
-  wrap(async (req, res) => {
-    const b = req.body ?? {};
-    const title = text(b.title, 160);
-    if (title.length < 3) return no(res, 400, 'What has to be done?');
-    const owner = (await db().query('select id from person where id = $1 and active', [String(b.owner_id ?? '')])).rows[0]?.id;
-    if (!owner) return no(res, 400, 'Who does it?');
-    const due = /^\d{4}-\d{2}-\d{2}$/.test(b.due ?? '') ? b.due : await today();
-    const k = id('t');
-    await db().query('insert into task (id, title, owner_id, due, demo) values ($1,$2,$3,$4,false)', [k, title, owner, due]);
-    res.json({ id: k });
   }),
 );
 

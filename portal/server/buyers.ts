@@ -1,7 +1,7 @@
 import { answersPct, QUESTIONS, type Afile } from '../shared/afile';
 import type { Home } from '../shared/piece';
 import type { User } from './auth';
-import { building, buildings, type Building } from './buildings';
+import { building, buildings, type Building, NO_NAME } from './buildings';
 import { db } from './db';
 import { clock } from './desk';
 import { isCeo } from './policy';
@@ -106,24 +106,25 @@ export function homeOf(b: Building, l: ListingRow | null, beds: string | null): 
 }
 
 // What speaks for a home and against it, read against the brief. Facts only.
-export function lines(x: { limit_aed: number | null; brief: Brief }, h: Home): { yes: string[]; no: string[]; met: number; of: number } {
+export function lines(x: { limit_aed: number | null; brief: Brief }, h: Home): { yes: string[]; no: string[]; met: number; of: number; asks: [string, boolean | null][] } {
   const yes: string[] = [], no: string[] = [];
   const O = ['C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA'];
   let met = 0, of = 0;
-  const ask = (ok: boolean | null, y: string, n: string) => { if (ok === null) return; of++; if (ok) { met++; if (y) yes.push(y); } else no.push(n); };
+  const asks: [string, boolean | null][] = [];
+  const ask = (ok: boolean | null, y: string, n: string, w = '') => { if (w) asks.push([w, ok]); if (ok === null) return; of++; if (ok) { met++; if (y) yes.push(y); } else no.push(n); };
   const lim = x.limit_aed;
-  ask(lim && h.price ? h.price <= lim : null, lim && h.price ? (lim - h.price < 5000 ? 'At the limit' : `${k(lim - h.price)} under the limit`) : '', lim && h.price ? `${h.ours ? 'Asking is ' : ''}${k(h.price - lim)} over the limit` : '');
+  ask(lim && h.price ? h.price <= lim : null, lim && h.price ? (lim - h.price < 5000 ? 'At the limit' : `${k(lim - h.price)} under the limit`) : '', lim && h.price ? `${h.ours ? 'Asking is ' : ''}${k(h.price - lim)} over the limit` : '', lim ? 'Up to ' + (lim / 1e6).toFixed(2) + 'M' : '');
   const br = x.brief;
-  ask(br.stage && br.stage !== 'any' && h.off_plan !== null ? (br.stage === 'ready') === !h.off_plan : null, h.off_plan ? 'Off-plan, as asked' : 'Ready now', h.off_plan ? 'Not ready yet' : 'Already built');
-  ask(br.areas?.length ? br.areas.map(area).includes(h.area) : null, '', `In ${h.area}`);
-  ask(br.min_rating ? (h.rating ? O.indexOf(h.rating) >= O.indexOf(br.min_rating) : false) : null, h.rating && O.indexOf(h.rating) >= 4 ? `Rated ${h.rating}${h.odds_3y ? `: homes rated like it beat their area ${h.odds_3y} times in 100` : ''}` : '', h.rating ? `Rated ${h.rating}` : 'Not rated yet');
-  ask(br.beds ? h.unit.toLowerCase().startsWith(br.beds.toLowerCase()) : null, '', `A ${h.unit}`);
-  if (br.max_aed_ft2) ask(h.price && h.size_ft2 ? h.price / h.size_ft2 <= br.max_aed_ft2 * 1.005 : null, '', '');
+  ask(br.stage && br.stage !== 'any' && h.off_plan !== null ? (br.stage === 'ready') === !h.off_plan : null, h.off_plan ? 'Off-plan, as asked' : 'Ready now', h.off_plan ? 'Not ready yet' : 'Already built', br.stage && br.stage !== 'any' ? (br.stage === 'ready' ? 'Ready' : 'Off-plan') : '');
+  ask(br.areas?.length ? br.areas.map(area).includes(h.area) : null, '', `In ${h.area}`, (br.areas ?? []).map(area).join(' or '));
+  ask(br.min_rating ? (h.rating ? O.indexOf(h.rating) >= O.indexOf(br.min_rating) : false) : null, h.rating && O.indexOf(h.rating) >= 4 ? `Rated ${h.rating}${h.odds_3y ? `: homes rated like it beat their area ${h.odds_3y} times in 100` : ''}` : '', h.rating ? `Rated ${h.rating}` : 'Not rated yet', br.min_rating ? br.min_rating + ' or better' : '');
+  ask(br.beds ? h.unit.toLowerCase().startsWith(br.beds.toLowerCase()) : null, '', `A ${h.unit}`, br.beds ?? '');
+  if (br.max_aed_ft2) ask(h.price && h.size_ft2 ? h.price / h.size_ft2 <= br.max_aed_ft2 * 1.005 : null, '', `Over AED ${br.max_aed_ft2.toLocaleString('en-US')} a ft²`, `AED ${br.max_aed_ft2.toLocaleString('en-US')} a ft²`);
   if (h.rating === 'BB' || h.rating === 'B' || h.rating === 'C') { const t = `Rated ${h.rating}${h.odds_3y ? `: beat its area ${h.odds_3y}% of the time` : ''}`; if (!no.some((n) => n.startsWith('Rated'))) no.push(t); }
   if (h.life.places !== null && h.life.places >= 10) yes.push(`${h.life.places} shops, cafés and services in a 10-minute walk`);
   if (h.life.schools !== null && h.life.schools >= 3) yes.push(`${h.life.schools} schools and clinics within 2 km`);
   if (h.life.places !== null && h.life.places < 8) no.push(`Only ${h.life.places} shops and cafés in a 10-minute walk`);
-  return { yes: yes.filter(Boolean), no: no.filter(Boolean), met, of };
+  return { yes: yes.filter(Boolean), no: no.filter(Boolean), met, of, asks };
 }
 export function reasons(x: { limit_aed: number | null; brief: Brief }, h: Home): string[][] {
   const l = lines(x, h);
@@ -131,19 +132,21 @@ export function reasons(x: { limit_aed: number | null; brief: Brief }, h: Home):
   return [...l.yes.slice(0, 3).map((t) => ['y', cut(t)[0], cut(t)[1], '']), ...l.no.slice(0, 2).map((t) => ['n', cut(t)[0], cut(t)[1], ''])];
 }
 
-export function fitsFor(x: StudioBuyer, listings: ListingRow[], n: number): (Home & { yes: string | null; no: string | null; met: number; of: number; all: { yes: string[]; no: string[] } })[] {
+export function fitsFor(x: StudioBuyer, listings: ListingRow[], n: number, also: string[] = []): (Home & { yes: string | null; no: string | null; met: number; of: number; asks: [string, boolean | null][]; all: { yes: string[]; no: string[] } })[] {
   const br = x.brief;
   const out: ReturnType<typeof fitsFor> = [];
   const seen = new Set<string>();
   const add = (b: Building | null, score: number | null) => {
-    if (!b || seen.has(b.key)) return;
+    if (!b || b.name === NO_NAME || seen.has(b.key)) return;
     seen.add(b.key);
     const l = listings.find((q) => q.building_key === b.key && (!br.beds || q.unit_type.toLowerCase().startsWith(br.beds.toLowerCase())));
     const h = homeOf(b, l ?? null, br.beds ?? null);
     const w = lines(x, h);
     h.match = score !== null ? { score, reasons: reasons(x, h) } : null;
-    out.push({ ...h, yes: w.yes[0] ?? null, no: w.no[0] ?? null, met: w.met, of: w.of, all: { yes: w.yes, no: w.no } });
+    out.push({ ...h, yes: w.yes[0] ?? null, no: w.no[0] ?? null, met: w.met, of: w.of, asks: w.asks, all: { yes: w.yes, no: w.no } });
   };
+  for (const k of also) add(building(k), x.matches.find((m) => m.key === k)?.score ?? null);
+  n += also.length;
   for (const m of x.matches) if (m.key) add(building(m.key), m.score);
   if (out.length < n) {
     const O = ['C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA'];

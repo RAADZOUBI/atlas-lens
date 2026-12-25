@@ -135,8 +135,8 @@
 .sl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sl-two > div { padding: 18px; border-radius: 18px; background: #14122a; } .sl-two small, .sl-two span { display: block; font-size: 13px; color: var(--mute); } .sl-two b { display: block; font-size: 25px; line-height: 36px; }
 .sl-stack { display: flex; gap: 3px; height: 14px; } .sl-stack i { border-radius: 4px; min-width: 4px; flex-basis: 0; transition: flex-grow .25s; }
 .sl-way { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 8px; padding: 16px; border-radius: 18px; border: 1.5px solid var(--line); background: none; text-align: left; color: var(--ink); } .sl-way > b { grid-column: 1 / -1; font-size: 16px; } .sl-way span { font-size: 14px; font-weight: 600; } .sl-way small { display: block; font-size: 12.5px; font-weight: 400; color: var(--mute); } .sl-way.on { border-color: var(--acc2); background: #13111f; } .sl-way:hover { border-color: rgba(182,168,255,.5); }
-.print { max-width: 620px; margin: 0 auto; padding: 20px 0; display: flex; flex-direction: column; gap: 20px; } .printing, .printing #root { background: #04060c; height: auto !important; overflow: visible; }
-@media print { .noprint { display: none !important; } .print { max-width: none; padding: 0; } html, body, #root { height: auto !important; } }
+.print { max-width: 794px; margin: 0 auto; padding: 20px 0; display: flex; flex-direction: column; gap: 20px; } .print .pv { background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); } .printing, .printing #root { background: #14141c; height: auto !important; overflow: visible; }
+@media print { .print .pv { box-shadow: none; } .print .pv + .pv { break-before: page; } .printing, .printing #root { background: #fff !important; } @page { margin: 0; } .noprint { display: none !important; } .print { max-width: none; padding: 0; } html, body, #root { height: auto !important; } }
 .bd-studio { border-radius: 22px; }
 
 @media (max-width: 1280px) {
@@ -161,3 +161,4 @@
 }
 .sl-facts span { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sl-note { display: none; max-width: calc(100vw - 34px); position: sticky; left: 4px; margin: 6px 4px 12px; font-size: 13.5px; line-height: 19px; color: var(--ink-2); }
+.wb-recent .it b, .wb-recent .it .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-recent .lib { flex: none; }

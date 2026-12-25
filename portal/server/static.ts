@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { requireSession } from './auth';
 import { pictureUrl } from './book';
 import { config } from './config';
+import { ownPicture } from './media';
 import { mountPage } from './page';
 
 // The Lens stays as it is coded. The server gives out its own index.html, untouched, puts the
@@ -96,6 +97,16 @@ export function mountStatic(app: express.Express): void {
 
   // A project's marketing pictures. They also stand on a buyer's page, which needs no sign-in.
   app.use('/ph', express.static(path.join(config.dataDir, 'photos'), { index: false, dotfiles: 'deny', maxAge: '7d', fallthrough: true }), notFound);
+
+  // The agency's own photos and logo.
+  app.get('/own/:id', (req, res, next) => {
+    ownPicture(req.params.id).then((x) => {
+      if (!x) return notFound(req, res);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.type(x.mime).send(x.bytes);
+    }, next);
+  });
 
   // A project's pictures from its developer's own page, fetched once and handed on from here, so a page asks no other
   // site. Only the addresses in the engine's file can be asked for.

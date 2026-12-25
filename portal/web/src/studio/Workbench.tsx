@@ -10,10 +10,11 @@ export const TOOLS: { g: string; t: [string, string, string, string?][] }[] = [
   { g: 'For a buyer', t: [['Proposal', '/studio/create?kind=proposal', P.proposal], ['Comparison', '/studio/create?kind=comparison', P.comparison], ['Price offer', '/studio/create?kind=offer', P.offer]] },
   { g: 'For a listing', t: [['Listing pack', '/studio/pack', P.pack], ['Posts', '/studio/posts', P.posts], ['Reel', '/studio/reel', P.reel], ['Brochure', '/studio/brochure', P.brochure], ['Listing text', '/studio/text', P.text]] },
   { g: 'For the market', t: [['Market brief', '/studio/brief', P.brief]] },
-  { g: 'Pictures', t: [['PIX', '/studio/pix', P.pix, 'DEMO'], ['Photos and map', '/studio/photos', P.photos]] },
+  { g: 'Pictures', t: [['PIX', '/studio/pix', P.pix, 'SAMPLE'], ['Photos and map', '/studio/photos', P.photos]] },
   { g: 'Numbers', t: [['Calculators', '/studio/calculators', P.calc]] },
 ];
 export function Toolbox({ pieces }: { pieces?: number }) {
+  const nav = useNavigate();
   return (
     <aside className="wb-p wb-tools" aria-label="Toolbox">
       <div className="wb-h">
@@ -48,29 +49,30 @@ export function Toolbox({ pieces }: { pieces?: number }) {
         </span>
         Brand kit
       </Link>
-      <Link className="wb-ask" to="/studio/ask">
-        <span style={{ flex: 1 }}>Ask Studio…</span>
-      </Link>
+      <form className="wb-ask" onSubmit={(e) => { e.preventDefault(); const t = String(new FormData(e.currentTarget).get('q')).trim(); nav('/studio/ask' + (t ? '?q=' + encodeURIComponent(t) : '')); }}>
+        <input name="q" placeholder="Ask Studio…" aria-label="Ask Studio" style={{ flex: 1, minWidth: 0, border: 0, background: 'none', outline: 0, color: 'inherit', font: 'inherit' }} />
+      </form>
     </aside>
   );
 }
 
 const MADE: [string, string, string, string][] = [
   ['Post', '3 sizes', '/studio/posts', P.posts],
-  ['Reel', '20 seconds', '/studio/reel', P.reel],
+  ['Reel', 'about 15 seconds', '/studio/reel', P.reel],
   ['Brochure', 'PDF, 5 pages', '/studio/brochure', P.brochure],
   ['Listing text', '3 lengths', '/studio/text', P.text],
-  ['Photos', 'From the project PDF', '/studio/photos', P.photos],
-  ['Payment plan', '10 / 60 / 30', '/studio/calculators/plan', P.calc],
-  ['PIX rooms', 'Floor plan to rooms', '/studio/pix', P.pix],
+  ['Photos and map', 'every shape', '/studio/photos', P.photos],
+  ['What it costs', 'and the payment plan', '/studio/calculators', P.calc],
+  ['Proposal', 'for one buyer', '/studio/create', P.proposal],
 ];
 type Set = 'today' | 'ours' | 'all';
-const CW2 = 'ATL-B-thrr7kzmu';
-export const stateOf = (p: PieceRow) => (p.status === 'draft' ? 'Draft' : p.status === 'waiting_ok' ? 'Waits for the OK' : p.waiting ? 'Waiting for your answer' : p.opens ? `Opened ${p.opens}×` : 'Not opened yet');
+// What waits for this person: a question, a note from the CEO, an OK to give or one just given.
+export const needs = (p: PieceRow, me: { id: string; role: string }): string | null => (p.status === 'put_away' ? null : p.waiting ? 'A question waits' : p.status === 'waiting_ok' && me.role === 'ceo' ? 'Needs your OK' : p.status === 'draft' && p.asked === 'sent_back' && (p.owner_id === me.id || me.role === 'ceo') ? 'Sent back with a note' : p.kind === 'offer' && p.asked === 'ok' && p.status === 'sent' && !p.opens && p.owner_id === me.id ? 'OK given: send it now' : null);
+export const stateOf = (p: PieceRow) => (p.status === 'draft' && p.asked === 'sent_back' ? 'Sent back with a note' : p.status === 'draft' ? 'Draft' : p.status === 'waiting_ok' ? 'Waits for the OK' : p.status === 'ok' ? 'OK given' : p.status === 'planned' ? 'Planned' : p.status === 'posted' ? 'Out' : p.status === 'put_away' ? 'Put away' : p.waiting ? 'Waiting for your answer' : p.opens ? `Opened ${p.opens}×` : 'Not opened yet');
 
 export function Workbench() {
-  const { data, problem } = useStudio();
   const { portal } = usePortal();
+  const { data, problem } = useStudio();
   const nav = useNavigate();
   const [q, setQ] = useSearchParams();
   const set = (q.get('show') as Set) || 'today';
@@ -99,7 +101,7 @@ export function Workbench() {
     return set === 'all' || area ? [...l].sort((x, y) => Number(!!y.picture) - Number(!!x.picture) || (y.outlook ?? -1) - (x.outlook ?? -1)) : l;
   }, [data, set, area, by, text]);
   let i = list.findIndex((b) => b.key === at);
-  if (i < 0) i = Math.max(0, list.findIndex((b) => b.key === CW2));
+  if (i < 0) i = Math.max(0, list.findIndex((b) => !!b.picture));
   const b = list[i] as Shelf | undefined;
   const turn = (d: number) => list.length && put({ at: list[(i + d + list.length) % list.length].key });
   const keys = useRef(turn);
@@ -133,9 +135,10 @@ export function Workbench() {
   const l = b ? data.listings.find((x) => x.building_key === b.key) : null;
   const areas = [...new Set(data.buildings.map((x) => x.area))].sort();
   const ours = new Set(data.listings.map((x) => x.building_key));
-  const cw2 = b?.key === CW2;
-  const drafts = data.pieces.filter((p) => p.status === 'draft' || p.status === 'waiting_ok');
-  const sent = data.pieces.filter((p) => p.status === 'sent');
+  const own = l ? `&listing=${l.id}` : '';
+  const call = data.pieces.filter((p) => needs(p, portal.me));
+  const drafts = [...call, ...data.pieces.filter((p) => (p.status === 'draft' || p.status === 'waiting_ok') && !call.includes(p))];
+  const sent = data.pieces.filter((p) => ['sent', 'posted', 'planned', 'ok'].includes(p.status));
   const next = data.buyers.filter((x) => !x.is_client && x.matches[0]?.key).slice(0, 3);
   const spots: [number, number, number, number, number][] = [
     [-2, -446 * z, 106 * z, -22.8, 180 * z],
@@ -219,13 +222,13 @@ export function Workbench() {
                 <div className="sl-foot" style={{ top: top + big * 1.36 + 20 }}>
                   <div>
                     <button className="rb" type="button" aria-label="The building before" onClick={() => turn(-1)}><Ic d={P.back} s={18} /></button>
-                    <Link className="cta" to={cw2 ? '/studio/pack' : l ? `/studio/create?home=${b.key}` : `/studio/building/${b.key}`}>
-                      {cw2 ? 'Make the whole pack' : l ? 'Make a proposal' : 'Open the building'}
+                    <Link className="cta" to={l ? `/studio/pack?home=${b.key}${own}` : `/studio/create?home=${b.key}`}>
+                      {l ? 'Make the whole pack' : 'Make a proposal'}
                       <Ic d={P.arrow} s={18} />
                     </Link>
                     <button className="rb" type="button" aria-label="The next building" onClick={() => turn(1)}><Ic d={P.next} s={18} /></button>
                   </div>
-                  <p>{cw2 ? '7 pieces, filled from the engine' : l ? `Our listing, with ${l.agent_name ?? 'the team'}` : 'On the market'} · data to {day(data.data_as_of)}</p>
+                  <p>{l ? `7 pieces, filled from the engine · with ${l.agent_name ?? 'the team'}` : 'On the market, not our listing'} · data to {day(data.data_as_of)}</p>
                   <button className="lnk" type="button" onClick={() => put({ grid: '1' })}>See {area || set !== 'all' ? `these ${list.length}` : `all ${list.length}`} as a grid</button>
                 </div>
               )}
@@ -234,43 +237,31 @@ export function Workbench() {
         </section>
         <aside className="wb-p wb-made" aria-label="Made for this building">
           <div className="wb-h2">
-            <span className="eyebrow">{cw2 ? 'Made for' : 'Make for'}</span>
+            <span className="eyebrow">Make for</span>
             <div>
               <b>{b?.short ?? '—'}</b>
-              <span>{cw2 ? '7 pieces' : ''}</span>
+              <span>{l ? 'our listing' : ''}</span>
             </div>
           </div>
-          {cw2
-            ? MADE.map(([t, s, to, d]) => (
-                <Link key={t} className="wb-r" to={to}>
-                  <span className="th ph">{t === 'Listing text' || t === 'Payment plan' ? <Ic d={d} /> : <img src={({ Post: '/pic/9c738bebd2df0a0eb1993036d5c94039.jpg' } as Record<string, string>)[t] ?? b?.picture?.src} alt="" />}</span>
-                  <span className="tx"><b>{t}</b><span className="s">{s}</span></span>
-                  <span className="ch"><Ic d={P.next} /></span>
-                </Link>
-              ))
-            : b && (
-                <>
-                  {([['Proposal', 'for one buyer', `/studio/create?home=${b.key}`, P.proposal], ['Comparison', 'beside two or three others', `/studio/create?kind=comparison&home=${b.key}`, P.comparison], ...(l ? [['Price offer', 'the owner’s price, with a date', `/studio/create?kind=offer&home=${b.key}`, P.offer]] : []), ['Facts', 'what the engine says', `/studio/building/${b.key}?tab=facts`, P.house]] as [string, string, string, string][]).map(([t, s, to, d]) => (
-                    <Link key={t} className="wb-r" to={to}>
-                      <span className="th ph"><Ic d={d} /></span>
-                      <span className="tx"><b>{t}</b><span className="s">{s}</span></span>
-                      <span className="ch"><Ic d={P.next} /></span>
-                    </Link>
-                  ))}
-                  <p className="et">Posts, reel and brochure are drawn for Creek Waters 2 so far.</p>
-                </>
-              )}
+          {b && MADE.filter(([t]) => l || !['Post', 'Reel', 'Brochure', 'Listing text'].includes(t)).map(([t, s, to, d]) => (
+            <Link key={t} className="wb-r" to={`${to}?home=${b.key}${to.endsWith('create') ? '' : own}`}>
+              <span className="th ph">{['Listing text', 'What it costs', 'Proposal'].includes(t) || !b.picture ? <Ic d={d} /> : <img src={b.picture.src} alt="" />}</span>
+              <span className="tx"><b>{t}</b><span className="s">{s}</span></span>
+              <span className="ch"><Ic d={P.next} /></span>
+            </Link>
+          ))}
+          {b && !l && <p className="et">Posts, reels and brochures are for our own listings: each one needs its advert permit.</p>}
           <span className="wb-hr" />
           <div className="wb-h2">
             <span className="eyebrow">Ready for you</span>
             <div>
-              <b>{drafts.length ? `${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : 'Next to make'}</b>
-              {portal.me.role === 'ceo' && <Link to="/studio/ready">See all</Link>}
+              <b>{call.length ? `${call.length} need${call.length > 1 ? '' : 's'} you` : drafts.length ? `${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : 'Next to make'}</b>
+              <Link to="/studio/ready">See all</Link>
             </div>
           </div>
           {drafts.slice(0, 3).map((p) => (
-            <Link key={p.id} className="wb-r dr" to={(p.status === 'draft' ? '/studio/edit/' : '/studio/piece/') + p.id}>
-              <span className="tx"><b>{p.title}</b><span className="s">{stateOf(p)}</span></span>
+            <Link key={p.id} className="wb-r dr" to={'/studio/open/' + p.id}>
+              <span className="tx"><b>{p.title}</b><span className="s" style={call.includes(p) ? { color: '#fde68a' } : undefined}>{needs(p, portal.me) ?? stateOf(p)}</span></span>
               <span className="ch"><Ic d={P.next} /></span>
             </Link>
           ))}
@@ -285,7 +276,7 @@ export function Workbench() {
         <section className="wb-p wb-recent" aria-label="Recent work">
           <div className="sl-rh"><b>Recent work</b></div>
           {sent.slice(0, 4).map((p) => (
-            <Link key={p.id} className="it" to={'/studio/piece/' + p.id}>
+            <Link key={p.id} className="it" to={'/studio/open/' + p.id}>
               <span><b>{p.title}</b><span className={'s' + (p.waiting ? ' w' : p.opens ? ' good' : '')}>{stateOf(p)}</span></span>
             </Link>
           ))}

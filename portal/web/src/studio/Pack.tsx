@@ -1,0 +1,45 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { bitText, caption, checkMedia, goodRating, heads, listingText, mon, permitLine, titles, type Media } from '../../../shared/media';
+import { aed, full } from '../../../shared/calc';
+import { api } from '../lib/api';
+import { usePortal } from '../lib/portal';
+import { copyText, say } from '../lib/store';
+import { give, zip } from '../shell/shot';
+import { drawPage, drawPost, drawScene } from './art';
+import { broMake, brochurePdf, extraOf } from './Brochure';
+import { Ic } from './kit';
+import { postFiles, safe } from './Posts';
+import { cuts } from './Reel';
+import { Art, blank, CheckBox, contentOf, Eh, HomeCard, Read, T_ICON, Tones, ToolPage, Tray, useDraft } from './tool';
+
+// The pack: every piece of one listing, set once. Change the picture, the headline or the tone, and all follow.
+
+export function Pack() {
+  const { portal } = usePortal(); const ceo = portal.me.role === 'ceo';
+  const d = useDraft((s) => ({ ...blank('post', s), look: 'picture' })); const m = d.m, f = m?.facts, src = d.src; const [busy, setBusy] = useState('');
+  const x = useMemo(() => extraOf(src, null), [src]), bro = useMemo<Media | null>(() => (m && src ? { ...broMake(src), head: m.head, pics: m.pics, tone: m.tone } : null), [m, src]);
+  const reel = useMemo<Media | null>(() => (m && src ? { ...m, kind: 'reel', look: 'quick', beat: 'bright', scenes: cuts(src)[0].scenes } : null), [m?.pics, m?.head, src]); // eslint-disable-line react-hooks/exhaustive-deps
+  const text = f && m ? `${titles(f)[0]}\n\n${bitText(listingText(f, 'medium', m.tone))}\n\n${permitLine(f, m.brand)}` : '', short = f && m ? bitText(listingText(f, 'short', m.tone)) : '';
+  const link = (to: string) => `${to}?home=${f?.key}${f?.listing ? '&listing=' + f.listing : ''}`;
+  const all = async () => { if (!m || !f || !bro) return; setBusy('Making the pack…'); try { const n = safe(f.name), files = (await postFiles({ ...m, caption: caption(f, m.tone, 'picture', m.brand) }, 'Post')).map((z) => ({ ...z, name: '1 Post/' + z.name })); const two = m.pics.length > 1 ? (await postFiles({ ...m, look: 'two' }, 'Two pictures')).filter((z) => z.name.endsWith('.png')).map((z) => ({ ...z, name: '1 Post/' + z.name })) : []; files.push(...two, { name: '2 Brochure/Brochure.pdf', body: await brochurePdf(bro, x, false) }, { name: '3 Text/For portals.txt', body: text }, { name: '3 Text/For a message.txt', body: short }, { name: '3 Text/For our site.txt', body: `${titles(f)[0]}\n\n${bitText(listingText(f, 'long', m.tone))}` }); for (const [i, p] of m.pics.entries()) { const b = await fetch(p.src).then((r) => (r.ok ? r.blob() : null), () => null); if (b) files.push({ name: `4 Pictures/${i + 1} ${safe(p.label)}.${b.type.includes('png') ? 'png' : 'jpg'}`, body: b }); } give(await zip(files), `${n} pack.zip`); say('The pack is downloaded. The reel is filmed on its own page.', { label: 'Open the reel', href: link('/studio/reel') }); } catch (e) { say(e instanceof Error ? e.message : 'The pack was not made.'); } finally { setBusy(''); } };
+  const ask = async () => { if (!m || !reel) return; setBusy('Asking…'); try { for (const z of [{ ...m, caption: caption(f!, m.tone, 'picture', m.brand) }, reel]) { const r = await api<{ id: string }>('/media', { body: { data: z, title: `${z.kind === 'post' ? 'Post' : 'Reel'} · ${f!.name}` } }); await api('/media/' + r.id + '/ask', { body: {} }); } say(ceo ? 'The post and the reel have your OK. They are in the Library.' : 'The post and the reel wait for the CEO’s OK.', { label: 'Open the Library', href: '/studio/library' }); } catch (e) { say(e instanceof Error ? e.message : 'That did not work.'); } finally { setBusy(''); } };
+  const c = m ? contentOf(m) : null, hold = (d.check?.hold.length ?? 0) > 0;
+  const Tile = ({ to, t, s, children, w }: { to: string; t: string; s: string; children: React.ReactNode; w: number }) => <Link className="tl-piece" to={to} style={{ gridColumn: 'span ' + w }}><div>{children}</div><span><b>✓ {t}</b><small>{s}</small></span></Link>;
+  return (
+    <ToolPage title="Listing pack" d={d} right={f && <span className="sl-pill">Our listing <b>{f.beds}{f.size ? `, ${full(f.size)} ft²` : ''}{f.price ? ' · ' + aed(f.price) : ''}</b></span>}
+      left={m && f && <><Eh t="Set once" n="every piece follows" /><HomeCard d={d} /><Tray d={d} /><Eh t="Headline" act="Another" on={() => { const h = heads(f); d.set({ head: h[(h.indexOf(m.head) + 1) % h.length] }); }} /><textarea className="tl-in" rows={2} value={m.head} onChange={(e) => d.set({ head: e.target.value })} aria-label="Headline" /><Eh t="Tone" /><Tones v={m.tone} on={(t) => d.set({ tone: t })} /><Eh t="Read, not typed" /><Read rows={[['Asking price', aed(f.price), 'Desk'], ['Size', f.size ? full(f.size) + ' ft²' : '—', 'Desk'], [f.ready ? 'Ready' : 'Handover', f.ready ? (f.since ? 'since ' + mon(f.since) : 'now') : mon(f.handover) || '—', 'Desk'], ['Atlas Outlook', goodRating(f.rating) ?? 'left out', 'engine']]} />{!f.ours && <p className="sl-n x">This is not our listing. The pack is for homes we have for sale.</p>}</>}
+      aside={m && f && <><CheckBox c={d.check && f ? { ...checkMedia({ ...m, brand: src!.brand }) } : d.check} more /><Eh t="Get it out" /><div className="tl-ticks"><label><span>Social<br /><small style={{ marginLeft: 0 }}>Post and reel, needs the CEO’s OK</small></span><button type="button" className="btn sm" style={{ marginLeft: 'auto' }} disabled={hold || !!busy} onClick={() => void ask()}>{ceo ? 'Give the OK' : 'Ask for it'}</button></label><label><span>Portals<br /><small style={{ marginLeft: 0 }}>The text, medium</small></span><button type="button" className="btn sm" style={{ marginLeft: 'auto' }} disabled={hold} onClick={async () => say((await copyText(text)) ? 'The text is copied.' : 'Not copied.')}>Copy</button></label><label><span>One client<br /><small style={{ marginLeft: 0 }}>A short message</small></span><a className="btn sm" style={{ marginLeft: 'auto' }} target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text=' + encodeURIComponent(short)}>WhatsApp</a></label></div><div className="tl-out"><button type="button" className="cta full" disabled={!!busy || hold} onClick={() => void all()}>{busy || 'Download the pack'} <Ic d={T_ICON.down} /></button><p className="sl-n c">Posts, brochure, texts and pictures in one folder.</p></div></>}>
+      {m && f && c && bro && reel && <><div className="tl-top"><h1>The pack</h1><p>7 pieces, each in its real shape. Touch one to open it.</p></div>
+        <div className="tl-packs">
+          <Tile to={link('/studio/reel')} t="Reel" s={`${reel.scenes?.reduce((n, s) => n + s.sec, 0)} seconds · 9:16`} w={3}><Art w={1080} h={1920} m={reel} draw={(g, w, h, p) => reel.scenes?.[0] && drawScene(g, w, h, reel.scenes[0], 0.4, reel, c, p)} /></Tile>
+          <Tile to={link('/studio/posts')} t="Post" s="Feed, square and story" w={5}><div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 10, alignItems: 'start' }}><Art w={1080} h={1350} m={m} draw={(g, w, h, p) => drawPost(g, w, h, m, c, p)} /><div style={{ display: 'grid', gap: 10 }}><Art w={1080} h={1080} m={m} draw={(g, w, h, p) => drawPost(g, w, h, { ...m, look: m.pics.length > 1 ? 'two' : 'card' }, c, p)} /><Art w={1080} h={1920} m={m} draw={(g, w, h, p) => drawPost(g, w, h, { ...m, look: c.around ? 'around' : 'words' }, c, p)} style={{ maxHeight: 210, objectFit: 'cover' }} /></div></div></Tile>
+          <Tile to={link('/studio/brochure')} t="Brochure" s={`PDF · ${bro.pages?.filter((p) => p.on).length} pages`} w={4}><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>{['cover', 'home', 'around', 'pay'].map((id, i) => <Art key={id} w={1240} h={1754} m={bro} extra={[x.plan, x.photo].filter((z): z is string => !!z)} draw={(g, w, h, p) => drawPage(g, w, h, id, [i + 1, 5], bro, p, x)} />)}</div></Tile>
+          <Tile to={link('/studio/text')} t="Listing text" s="3 lengths" w={3}><div className="tl-paper mini"><b>{titles(f)[0]}</b>{bitText(listingText(f, 'medium', m.tone)).slice(0, 300)}…</div></Tile>
+          <Tile to={link('/studio/photos')} t="Photos and map" s={`${src?.pics.length ?? 0} pictures, 4 maps`} w={4}><div className="tl-tray" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>{src?.pics.slice(0, 6).map((p) => <img key={p.src} src={p.src} alt="" style={{ opacity: 1, height: 74, borderRadius: 8 }} />)}</div></Tile>
+          <Tile to={f.plan && !f.ready ? link('/studio/calculators/plan') : link('/studio/calculators')} t={f.plan && !f.ready ? 'Payment plan' : 'What it costs'} s="with every fee" w={2}><Art w={1240} h={1754} m={bro} draw={(g, w, h, p) => drawPage(g, w, h, 'pay', [5, 5], bro, p, x)} /></Tile>
+          <Tile to={link('/studio/pix')} t="PIX rooms" s="made rooms, labelled" w={3}><div style={{ display: 'grid', gap: 7 }}>{['1379ba8b08f9ab032b8d9dcd1406997e', '30d1d99cb7cafcac3eb217ed49c437d2'].map((z) => <img key={z} src={`/pic/${z}.jpg`} alt="" style={{ width: '100%', height: 82, objectFit: 'cover', borderRadius: 8 }} />)}</div></Tile>
+        </div></>}
+    </ToolPage>
+  );
+}

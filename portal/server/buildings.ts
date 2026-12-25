@@ -99,6 +99,7 @@ export function cleanName(raw: string): string {
   return n || raw.trim();
 }
 
+export const NO_NAME = 'No name yet';
 let all: Building[] | null = null;
 let byKey = new Map<string, Building>();
 
@@ -170,7 +171,8 @@ export function buildings(): Building[] {
 
   all = parts.map((p): Building => {
     const key = p.engine_building_key as string;
-    const name = cleanName(String(p.name));
+    // Four towers have no name in the engine's files. They are shown as that, and never offered to a buyer.
+    const name = p.name ? cleanName(String(p.name)) : NO_NAME;
     const o = looks.get(key) || {};
     const m = maps.get(key) || {};
     const pn = p.dld_project_no == null ? null : String(p.dld_project_no);

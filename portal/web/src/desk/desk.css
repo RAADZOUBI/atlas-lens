@@ -84,3 +84,4 @@
 .kx a.in.row, .kx button.in.row { display: flex; } .kx a.btn { color: var(--ink); } .kx a.btn.pri { color: #fff; } .kx .ls a.t, .kx .ls > a, .kx .ls .t b { color: var(--ink); } .kx .ls a.t:hover b, .kx .ls > a:hover b { color: var(--lens-home-ink); } .kx .ls > a:hover { background: none; }
 .kx .gm.l { grid-template-columns: 350px minmax(0,1fr); } @media (max-width: 1000px) { .kx .gm.l { grid-template-columns: minmax(0,1fr); } }
 .kx .home .im .chip { font-size: 12px; padding: 0 8px; } .kx .home .bl { flex-wrap: wrap; }
+@media (max-width: 1000px) { .kx .gm.l > .stk { order: -1 !important; } }

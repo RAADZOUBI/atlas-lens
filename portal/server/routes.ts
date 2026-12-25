@@ -18,6 +18,8 @@ import { db, tx } from './db';
 import { engineStatus } from './engine';
 import { canOpenDesk, canSeeBuyer, isCeo } from './policy';
 import { desk } from './desk';
+import { media } from './media';
+import { makeSamples } from './samples';
 import { seedDemo } from './seed';
 import { work } from './work';
 
@@ -298,6 +300,7 @@ api.post(
       return;
     }
     await tx((c) => seedDemo(c, { reset: true, by: u.id }));
+    await makeSamples();
     const demo = (await db().query('select demo_day, seeded_at, resets from demo_state')).rows[0];
     res.json({ ok: true, demo });
   }),
@@ -342,6 +345,7 @@ api.get(
 );
 
 api.use(desk);
+api.use(media);
 api.use(work);
 
 api.use((_req, res) => {

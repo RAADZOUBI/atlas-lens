@@ -232,7 +232,7 @@ export function Calendar() {
             <div className="gm">
               <Card cls="p0">
                 <div className="row" style={{ padding: '13px 16px 4px' }}><h2 className="sp">{short(days[0])} to {short(days[6])}</h2><button className="ib" aria-label="The week before" onClick={() => go(at - 1)}><I d="left" /></button><button className="btn s" onClick={() => go(0)}>Today</button><button className="ib" aria-label="The week after" onClick={() => go(at + 1)}><I d="right" /></button></div>
-                <div className="cal" role="table" aria-label="The week">
+                <div className="cal" role="table" aria-label="The week" ref={(el) => { if (el && el.scrollWidth > el.clientWidth && !el.dataset.set) { el.dataset.set = '1'; el.scrollLeft = Math.max(0, (el.scrollWidth - 46) * (days.indexOf(d.today) / 7) - 20); } }}>
                   <div className="cal-h" role="row"><span />{days.map((x) => <span key={x} role="columnheader" className={x === d.today ? 'now' : ''}>{short(x, true).split(' ')[0]}<b>{Number(x.slice(8))}</b></span>)}</div>
                   <div className="cal-s"><span className="dim">due</span>{days.map((x) => <span key={x}>{steps.filter((s) => s.next_due === x).map((s) => <Link key={s.id} to={'/desk/deals/' + s.id} title={`${s.name}: ${s.next_step}`}>{s.name}: {s.next_step}</Link>)}</span>)}</div>
                   <div className="cal-b">

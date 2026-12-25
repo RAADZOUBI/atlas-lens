@@ -5,6 +5,7 @@ import { config } from './config';
 import { closeDb, db, migrate } from './db';
 import { engineStatus } from './engine';
 import { api } from './routes';
+import { makeSamples } from './samples';
 import { giveStartPin, seedIfEmpty } from './seed';
 import { mountStatic } from './static';
 
@@ -67,6 +68,7 @@ async function main(): Promise<void> {
     } finally {
       c.release();
     }
+    await makeSamples().then((n) => n && console.log(`[portal] ${n} demo pieces were made`), (e: Error) => console.error('[portal] the demo pieces were not made:', e.message));
     await loadSessionSecret();
     const eng = engineStatus();
     console.log(

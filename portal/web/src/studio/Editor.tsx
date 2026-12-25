@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { aed, costs } from '../../../shared/calc';
 import { BLOCKS, type BlockId, type Piece } from '../../../shared/piece';
 import { api, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
-import { copyText, refresh, say, type PieceRow } from '../lib/store';
+import { copyText, refresh, say, useStudio, type PieceRow } from '../lib/store';
 import { evText, when } from './events';
 import { Frame, Wait } from '../shell/Frame';
 import { Head, Ic, P, PageView, Phone, Steps } from './kit';
+import './look.css';
 
 type Check = { hold: string[]; note: string[]; ok: string[] };
 export type Full = {
@@ -159,7 +161,7 @@ export function Editor() {
             <span style={{ flex: 1 }} />
             <CheckBox c={d.check} />
             {locked ? (
-              <Link className="cta full" to={'/studio/piece/' + id}>It waits for the CEO’s OK</Link>
+              <Link className="cta full" to={'/studio/send/' + id}>It waits for the CEO’s OK</Link>
             ) : (
               <button type="button" className="cta full" onClick={() => nav('/studio/send/' + id)}>Check and send <Ic d={P.arrow} s={18} /></button>
             )}
@@ -172,101 +174,90 @@ export function Editor() {
 }
 
 const pageUrl = (t: string) => `${window.location.origin}/p/${t}`;
-const letter = (p: Piece) => {
-  const h = p.homes[0];
-  const hi = p.buyer.id ? `Hi ${p.buyer.first}, ` : 'Hi, ';
-  const what = p.kind === 'offer' ? `here is the owner’s price for ${h.short}.` : p.homes.length > 1 ? `here are the ${['two', 'three', 'four'][p.homes.length - 2]} homes, side by side.` : `here is ${h.short}${p.viewing && /^\d/.test(p.viewing) ? ' before we meet at ' + p.viewing : ''}.`;
-  const rest = p.kind === 'offer' ? 'The page has the fees, the dates and the steps. You can reply on it.' : 'The page opens on your phone: the price, the fees, and what is around it.';
-  return `${hi}${what}\n\n${rest}\n\n${p.agent.first}`;
+type Tone = 'Warm' | 'Plain' | 'Formal';
+const letter = (p: Piece, tone: Tone, short = false) => {
+  const h = p.homes[0], first = p.buyer.id ? p.buyer.first : '', meet = p.viewing && /^\d/.test(p.viewing) ? p.viewing : null;
+  const hi = tone === 'Formal' ? `Dear ${p.buyer.id ? p.buyer.name : 'Sir or Madam'},\n\n` : first ? `Hi ${first}, ` : 'Hi, ';
+  const what = p.kind === 'offer' ? `here is the owner’s price for ${h.short}, with what it costs you.` : p.homes.length > 1 ? `here are the ${['two', 'three', 'four'][p.homes.length - 2]} homes, side by side.` : `here is ${h.short}${meet ? ' before we meet at ' + meet : ''}.`;
+  const Cap = (t: string) => (tone === 'Formal' ? t[0].toUpperCase() + t.slice(1) : t);
+  const rest = p.kind === 'offer' ? `${p.until ? `It stands until ${day(p.until)}. ` : ''}If the price is the problem, reply on the page and I take it to the owner.` : tone === 'Formal' ? 'The page gives the price, the fees and the surroundings, each figure with its source.' : 'The page opens on your phone: the price, the fees, and what is around it.';
+  const end = tone === 'Warm' ? (meet ? 'See you at the viewing. ' : 'Tell me what you think. ') : tone === 'Formal' ? 'With kind regards,\n' : '';
+  return short ? `${hi}${Cap(what)}\n\n${p.agent.first}` : `${hi}${Cap(what)}\n\n${rest}\n\n${end}${tone === 'Formal' ? p.agent.name : p.agent.first}`;
 };
+const mil = (n: number | null | undefined) => aed(n ?? null).replace('AED ', '');
+// The numbers that freeze: what the buyer was told, and as of when.
+function Frozen({ p }: { p: Piece }) {
+  const h = p.homes[0], to = 'to ' + day(p.data_as_of), on = day(p.made_on), start = h.price ? costs(h.price, 20, 25, { offPlan: !!h.off_plan }).start : null;
+  const t: [string, string, string][] = p.homes.length > 1 ? p.homes.flatMap((x): [string, string, string][] => [[mil(x.price), `${x.short}${x.ours ? ', asked' : ', typical sale'}`, on], [x.rating ? `${x.rating} ${x.outlook ?? ''}`.trim() : '—', `${x.short}, Outlook`, to]])
+    : p.kind === 'offer' ? [[mil(h.price), 'the owner’s price', on], [day(p.until), 'it stands until', 'set by you'], [mil(h.price ? h.price * 0.1 : null), 'deposit, 10%', on], [mil(start), 'to start, in cash', 'at a sample rate'], [mil(h.fair), 'fair price', to], [h.risk ?? '—', 'risk', to]]
+    : [[h.rating ? `${h.rating} ${h.outlook ?? ''}`.trim() : '—', 'Atlas Outlook', to], [mil(h.fair), 'fair price', to], [h.odds_3y != null ? `${h.odds_3y} of 100` : '—', 'like it beat their area', to], [mil(h.price), h.ours ? 'the owner asks' : 'a typical sale', on], [mil(start), 'to start, in cash', 'at a sample rate'], [h.match?.score != null ? String(h.match.score) : '—', 'Life Match', 'DEMO']];
+  return <div className="l2-fz">{t.map(([v, n, d], i) => <div key={i}><b style={{ fontSize: v.length > 9 ? 17 : undefined }}>{v}</b><span title={n} style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{n}</span><small>{d}</small></div>)}</div>;
+}
+const WARN = 'M12 4l9 16H3zM12 10v4M12 17v.5';
 export function Send() {
-  const { id = '' } = useParams();
-  const { portal } = usePortal();
-  const { d, problem, load } = usePiece(id);
-  const [way, setWay] = useState<'whatsapp' | 'email' | 'link'>('whatsapp');
-  const [text, setText] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState<string | null>(null);
-  const [view, setView] = useState(0);
+  const { id = '' } = useParams(), nav = useNavigate(), { portal } = usePortal(), { data } = useStudio(), { d, problem, load } = usePiece(id);
+  const [way, setWay] = useState<'whatsapp' | 'email' | 'link'>('whatsapp'), [text, setText] = useState<string | null>(null), [tone, setTone] = useState<Tone | null>(null), [short, setShort] = useState(false), [busy, setBusy] = useState(false), [sent, setSent] = useState<string | null>(null), [view, setView] = useState(0), [note, setNote] = useState('');
   if (!d) return <Gone t={problem} />;
-  const p = d.piece.data;
-  const msg = text ?? letter(p);
-  const needOk = p.kind === 'offer' && portal.me.role !== 'ceo';
-  const who = p.buyer.id ? p.buyer.first : 'a buyer';
+  const p = d.piece.data, ceo = portal.me.role === 'ceo', t = tone ?? (p.tone as Tone), msg = text ?? letter(p, t, short), needOk = p.kind === 'offer' && !ceo, who = p.buyer.id ? p.buyer.first : 'a buyer', b = data?.buyers.find((x) => x.id === p.buyer.id) ?? null, tel = (b?.phone ?? '').replace(/\D/g, '');
+  const waiting = d.piece.status === 'waiting_ok', back = d.approval?.status === 'sent_back' && d.piece.status === 'draft', v = d.versions[0], okd = p.kind === 'offer' && !ceo && d.piece.status === 'sent' && !!v, done = !!sent, hold = d.check.hold, h = p.homes[0], url = sent ?? (okd ? pageUrl(v.share_token) : null);
+  const out = async (u: string, w: Window | null) => { const all = msg + '\n\n' + u; if (way === 'link') return say((await copyText(u)) ? 'The link is copied.' : 'The link is below.'); if (w) { w.opener = null; w.location.href = way === 'whatsapp' ? `https://wa.me/${tel}?text=${encodeURIComponent(all)}` : `mailto:${b?.email ?? ''}?subject=${encodeURIComponent(d.piece.title)}&body=${encodeURIComponent(all)}`; } };
   const go = async () => {
     // The window has to open with the click, or the browser stops it.
-    const w = !needOk && way !== 'link' ? window.open('', '_blank') : null;
+    const w = !needOk || okd ? (way !== 'link' ? window.open('', '_blank') : null) : null;
+    if (okd && url) { setSent(url); return void out(url, w); }
     setBusy(true);
-    try {
-      const r = await api<{ token?: string; waiting?: boolean }>(`/pieces/${id}/send`, { body: { channel: way } });
-      refresh();
-      await load();
-      if (r.waiting) {
-        w?.close();
-        say('It stands in the CEO’s queue.');
-      } else if (r.token) {
-        const url = pageUrl(r.token);
-        const all = msg + '\n\n' + url;
-        setSent(url);
-        if (way === 'link') say((await copyText(url)) ? 'The link is copied.' : 'The link is below.');
-        else if (w) {
-          w.opener = null;
-          w.location.href = way === 'whatsapp' ? 'https://wa.me/?text=' + encodeURIComponent(all) : `mailto:?subject=${encodeURIComponent(d.piece.title)}&body=${encodeURIComponent(all)}`;
-        }
-      }
-    } catch (e) {
-      w?.close();
-      say(e instanceof Error ? e.message : 'It was not sent.');
-    }
+    try { const r = await api<{ token?: string; waiting?: boolean }>(`/pieces/${id}/send`, { body: { channel: way } }); refresh(); await load(); if (r.waiting) { w?.close(); say('It stands in the CEO’s queue.'); } else if (r.token) { setSent(pageUrl(r.token)); await out(pageUrl(r.token), w); } } catch (e) { w?.close(); say(e instanceof Error ? e.message : 'It was not sent.'); }
     setBusy(false);
   };
-  const waiting = d.piece.status === 'waiting_ok';
+  const act = async (path: string, body: Record<string, unknown>, ok: string) => { setBusy(true); try { await api(`/pieces/${id}/${path}`, { body }); refresh(); await load(); say(ok); return true; } catch (e) { say(e instanceof Error ? e.message : 'It did not go through.'); return false; } finally { setBusy(false); } };
+  const face = b?.photo ? '/' + b.photo.replace(/^\//, '') : null, Face = ({ cls = '' }: { cls?: string }) => <>{face ? <img src={face} alt="" style={{ objectPosition: '50% 14%' }} className={cls} /> : <i>{p.buyer.id ? p.buyer.name.split(' ').map((x) => x[0]).join('').slice(0, 2) : <Ic d={P.house} s={22} />}</i>}</>;
+  const pic = h.picture ? <img src={h.picture.src} alt="" /> : null, link = <div className="lk">{h.picture && <em>{h.picture.label}</em>}{pic}<p><b>{p.homes.length > 1 ? p.homes.map((x) => x.short).join(', ') : h.name}</b>{p.kind === 'offer' ? 'The owner’s price, opens on the phone' : `${p.buyer.id ? who + '’s page' : 'The page'}, opens on the phone`}</p></div>;
+  const at = d.events.find((e) => e.kind === (waiting ? 'ok_asked' : 'sent_back'))?.at;
   return (
     <Frame mood="studio" title="Send">
-      <div className="st3 sl">
-        <Head back={'/studio/edit/' + id} trail={<Trail d={d} more="Send" />}><Steps at={3} sent={!!sent} /></Head>
-        <div className="sl-send">
-          <section className="wb-p sl-pad">
-            <div className="sl-eh"><h2 className="sl-e">The check</h2><span>ran by itself</span></div>
-            <CheckBox c={d.check} />
-            <h3 className="sl-e2">Frozen when you send</h3>
-            <ul className="sl-list">
-              <li><span>Atlas Engine</span><b>data to {day(p.data_as_of)}</b></li>
-              <li><span>The price{p.homes.length > 1 ? 's' : ''}</span><b>{p.homes.map((h) => (h.price ? (h.price / 1e6).toFixed(2) + 'M' : '—')).join(' · ')}</b></li>
-              <li><span>The sums</span><b>sample rate, 4.5%</b></li>
-            </ul>
-            <p className="sl-n">After sending, the piece stays as it went. A change is a new send.</p>
+      <div className="st3 sl l2 tl">
+        <Head back={waiting && !ceo ? '/studio/library' : '/studio/edit/' + id} trail={<Trail d={d} more="Send" />}><span className={'sl-saved'}>{done ? 'Sent' : waiting ? 'Waiting for the CEO’s OK' : back ? 'Sent back' : v ? `Version ${v.version} is out` : 'Saved as a draft'}</span><Steps at={3} sent={done} /></Head>
+        <div className="l2-main se">
+          <section className="wb-p l2-c l2-ck" aria-label="The check">
+            <div className="l2-h"><h2>The check</h2><span>ran by itself</span></div>
+            <div className={'l2-rule' + (hold.length ? ' bad' : d.check.note.length ? '' : ' ok')} role="status"><Ic d={hold.length || d.check.note.length ? WARN : P.tick} s={20} /><p><b>{hold.length ? 'Held until this is fixed' : done ? 'Sent as checked' : d.check.note.length ? 'One rule to confirm' : 'All clear'}</b>{(hold.length ? hold : d.check.note).join(' ') || 'Nothing holds it back.'}</p></div>
+            <div className="l2-oks">{d.check.ok.map((x) => <div key={x} style={{ height: 'auto', minHeight: 32, padding: '3px 0', boxSizing: 'border-box' }}><i><Ic d={P.tick} s={11} /></i><b style={{ fontWeight: 500, lineHeight: '19px' }}>{x}</b></div>)}</div>
+            <div className="l2-sub" style={{ marginTop: 18 }}><span>{done ? 'Frozen' : 'Frozen when it goes'}</span><em>{day(p.made_on)}</em></div>
+            <Frozen p={p} />
+            <p className="note" style={{ margin: 'auto 0 0', paddingTop: 14, fontSize: 13, color: 'var(--dim)' }}>After sending, the piece stays as it went. A change is a new send.</p>
           </section>
-          <section className="wb-p sl-canvas">
-            <div className="sl-eh"><h2 className="sl-e">What goes</h2><Link className="lnk" to={`/studio/print/${id}`} target="_blank">Open as a PDF</Link></div>
-            <Phone bar={<Bar p={p} />}><PageView piece={p} view={view} onView={setView} /></Phone>
+          <section className="wb-p l2-c l2-out" aria-label="What goes">
+            <div className="l2-h"><h2>What {who === 'a buyer' ? 'goes' : who + (done ? ' got' : ' gets')}</h2><span>exactly as it opens</span></div>
+            <div className="l2-two"><Phone bar={<Bar p={p} />}><PageView piece={p} view={view} onView={setView} /></Phone><div className="l2-pap" aria-label="The same as a PDF"><PageView piece={p} view={view} form="pdf" wide /></div></div>
+            <div className="l2-sws"><div className="l2-sw"><b>The page</b><small>opens on the phone, no login</small></div><div className="l2-sw"><b>The full file</b><Link className="lnk" to={`/studio/print/${id}`} target="_blank">Save it as a PDF</Link></div></div>
           </section>
-          <section className="wb-p sl-pad sl-b3">
-            {sent || waiting ? (
-              <>
-                <div className="sl-done"><Ic d={P.tick} s={26} /><b className="disp">{waiting ? 'Waiting for the CEO’s OK' : way === 'link' ? 'The link is ready' : `Ready in your ${way === 'whatsapp' ? 'WhatsApp' : 'mail'}`}</b><p>{waiting ? 'Once it is given, the page is made and you can send it.' : way === 'link' ? 'Paste it where you want. It opens on any phone, without a login.' : `Press send there. The page is live for ${who}.`}</p></div>
-                {sent && <div className="sl-url"><input readOnly value={sent} aria-label="The link" onFocus={(e) => e.target.select()} /><button type="button" className="btn sm" onClick={async () => say((await copyText(sent)) ? 'The link is copied.' : 'The browser did not let me copy.')}>Copy</button></div>}
-                {sent && <a className="btn" href={sent + '?look=1'} target="_blank" rel="noopener noreferrer">See the page</a>}
-                <Link className="cta full" to={'/studio/piece/' + id}>Follow it <Ic d={P.arrow} s={18} /></Link>
-                {p.buyer.id && <Link className="btn" to={'/studio/create?buyer=' + p.buyer.id}>Make another for {p.buyer.first}</Link>}
-                <Link className="btn" to="/studio">Back to the workbench</Link>
-              </>
-            ) : (
-              <>
-                <div className="sl-eh"><h2 className="sl-e">How it goes</h2></div>
-                <div className="chips">{([['whatsapp', 'WhatsApp'], ['email', 'Email'], ['link', 'Copy the link']] as const).map(([k, l]) => <button key={k} type="button" className="wchip" aria-pressed={way === k} onClick={() => setWay(k)}>{l}</button>)}</div>
-                {way !== 'link' && <label className="fld" style={{ marginTop: 14 }}>The message<textarea rows={9} value={msg} onChange={(e) => setText(e.target.value)} /></label>}
-                {way !== 'link' && <p className="sl-n">The link to the page is added at the end.</p>}
-                <ul className="sl-list">
-                  <li><span>Tells you when it is opened</span><b>the page says so</b></li>
-                  <li><span>The CEO’s OK</span><b>{p.kind === 'offer' ? (needOk ? 'needed for a price offer' : 'yours, by sending it') : 'not needed'}</b></li>
-                </ul>
-                <span style={{ flex: 1 }} />
-                {d.check.hold[0] && <p className="msg bad">{d.check.hold[0]}</p>}
-                <button type="button" className="cta full" disabled={busy || !!d.check.hold.length} onClick={() => void go()}>{busy ? 'One moment…' : needOk ? 'Ask for the CEO’s OK' : way === 'link' ? 'Make the link' : `Open in ${way === 'whatsapp' ? 'WhatsApp' : 'your mail'}`} <Ic d={P.arrow} s={18} /></button>
-                <p className="sl-n" style={{ textAlign: 'center' }}>You press send yourself. Atlas sends nothing alone.</p>
-              </>
-            )}
+          <section className="wb-p l2-c l2-how" aria-label="How it goes">
+            {done ? <>
+              <div className="l2-to done"><Face /><div><h2>{p.buyer.id ? `Ready for ${p.buyer.name}` : 'The link is ready'}</h2><p>{way === 'link' ? 'Paste it where you want.' : `Press send in your ${way === 'whatsapp' ? 'WhatsApp' : 'mail'}. The page is live.`}</p></div></div>
+              <div className="l2-msg">{link}<div className="tx" style={{ whiteSpace: 'pre-line' }}>{msg}</div></div>
+              <div className="l3-fs"><div><Ic d={P.tick} s={14} /><b>Logged</b><span>in the Deal Room and on the buyer’s page</span></div><div><Ic d={P.tick} s={14} /><b>You are told</b><span>when it is opened, read or answered</span></div><div><Ic d={P.tick} s={14} /><b>Frozen</b><span>{v ? 'version ' + v.version : 'as it went'}</span></div></div>
+              <div className="sl-url" style={{ marginTop: 14 }}><input readOnly value={url ?? ''} aria-label="The link" onFocus={(e) => e.target.select()} /><button type="button" className="btn sm" onClick={async () => say((await copyText(url ?? '')) ? 'The link is copied.' : 'The browser did not let me copy.')}>Copy</button></div>
+              <div className="l2-foot"><button type="button" className="cta full" onClick={() => nav('/studio/piece/' + id)}>Follow it <Ic d={P.arrow} s={18} /></button><div className="l3-two" style={{ margin: '9px 0 0' }}><a className="btn" style={{ justifyContent: 'center' }} href={(url ?? '') + '?look=1'} target="_blank" rel="noopener noreferrer">See the page</a><Link className="btn" style={{ justifyContent: 'center' }} to={p.buyer.id ? '/studio/create?buyer=' + p.buyer.id : '/studio'}>{p.buyer.id ? `Another for ${p.buyer.first}` : 'The workbench'}</Link></div></div>
+            </> : waiting ? (ceo ? <>
+              <div className="l2-to raed"><i>{portal.me.name[0]}</i><div><h2>{d.approval?.asked_by} asks for your OK</h2><p>{at ? 'Since ' + when(at) + '. ' : ''}{p.buyer.id ? p.buyer.first + ' has not got it yet.' : 'It has not gone out.'}</p></div></div>
+              <div className="l3-dk">{pic}<div><b>{d.piece.title}</b><p>{h.name}, {aed(h.price)}{p.until ? `, until ${day(p.until)}` : ''}</p></div></div>
+              <label className="fld" style={{ marginTop: 18 }}>If you send it back, say why<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ask the owner for more days" /></label>
+              <div className="l2-foot"><button type="button" className="cta full" disabled={busy} onClick={() => void act('ok', {}, 'OK given. The agent can send it now.').then((r) => r && nav('/studio/piece/' + id))}>Give the OK <Ic d={P.tick} s={18} /></button><button type="button" className="btn" style={{ width: '100%', justifyContent: 'center', marginTop: 9 }} disabled={busy || !note.trim()} onClick={() => void act('ok', { back: true, note }, 'Sent back with your note.').then((r) => r && nav('/studio/library'))}>Send it back</button></div>
+            </> : <>
+              <div className="l2-to raed"><i>CEO</i><div><h2>With the CEO, for the OK</h2><p>{at ? 'Since ' + when(at) + '. ' : ''}{p.buyer.id ? p.buyer.first : 'The buyer'} has not got it yet.</p></div></div>
+              <div className="l3-dk">{pic}<div><b>{d.piece.title}</b><p>{d.piece.owner} · {aed(h.price)}{p.until ? ` · until ${day(p.until)}` : ''}</p></div></div>
+              <div className="l2-sub" style={{ marginTop: 20 }}><span>What happens next</span></div>
+              <div className="l3-nx"><div><Ic d={P.tick} s={16} /><p><b>The CEO says OK</b>The page goes live, you get an alert, and you send it from here.</p></div><div><Ic d={P.undo} s={16} /><p><b>The CEO sends it back</b>You get the note, and it is a draft again.</p></div></div>
+              <div className="l2-foot"><button type="button" className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={busy} onClick={() => void act('back', {}, 'Taken back. It is a draft again.')}>Take it back</button><p className="sl-n c" style={{ textAlign: 'center' }}>You can leave this page. You are told when it is answered.</p></div>
+            </>) : <>
+              {back && <><div className="l2-to raed l3back"><i>CEO<u><Ic d={P.undo} s={13} /></u></i><div><h2>The CEO sent it back</h2><p>{at ? when(at) + '. ' : ''}{p.buyer.id ? p.buyer.first : 'The buyer'} did not get anything.</p></div></div>{d.approval?.note && <blockquote className="l3-q">{d.approval.note}</blockquote>}<p className="l3-info">Change it in the draft, then ask again. Everything else stays as it was.</p><Link className="btn" style={{ justifyContent: 'center' }} to={'/studio/edit/' + id}>Open the draft</Link></>}
+              {!back && <><div className="l2-to"><Face /><div><h2>To {p.buyer.id ? p.buyer.name : 'anyone'}</h2><p>{way === 'whatsapp' ? (tel ? b?.phone : 'no number in the Desk: pick the chat yourself') : way === 'email' ? b?.email ?? 'no address in the Desk: type it yourself' : 'you paste the link yourself'}</p></div></div>
+                <div className="chips tight">{([['whatsapp', 'WhatsApp'], ['email', 'Email'], ['link', 'Copy the link']] as const).map(([k, l]) => <button key={k} type="button" className="wchip" aria-pressed={way === k} onClick={() => setWay(k)}>{l}</button>)}</div>
+                <div className={'l2-msg' + (way === 'email' ? ' em' : way === 'link' ? ' only' : '')}>{way === 'email' && <div className="sj"><small>Subject</small><b>{d.piece.title}</b></div>}{link}{way !== 'link' && <textarea aria-label="The message" value={msg} onChange={(e) => setText(e.target.value)} />}</div>
+                {way !== 'link' && <div className="l2-tl"><button className="wchip sm" type="button" onClick={() => { setText(null); setShort(false); }}>Rewrite</button><button className="wchip sm" type="button" aria-pressed={short} onClick={() => { setText(null); setShort(!short); }}>Shorter</button><select className="l2-sel" aria-label="Tone" value={t} onChange={(e) => { setText(null); setTone(e.target.value as Tone); }}>{['Warm', 'Plain', 'Formal'].map((x) => <option key={x} value={x}>Tone: {x}</option>)}</select></div>}</>}
+              {needOk && !okd && <div className="l3-ok" style={{ marginTop: 14 }}><i>CEO</i><p><b>The CEO’s OK</b>needed for a price offer</p></div>}
+              <div className="l2-foot">{hold[0] && <p className="msg bad">{hold[0]}</p>}<button type="button" className="cta full" disabled={busy || !!hold.length} onClick={() => void go()}>{busy ? 'One moment…' : needOk && !okd ? 'Send for the CEO’s OK' : way === 'link' ? 'Make the link' : p.buyer.id ? `Send to ${p.buyer.first}` : `Open ${way === 'whatsapp' ? 'WhatsApp' : 'your mail'}`} <Ic d={P.arrow} s={18} /></button><p className="sl-n c" style={{ textAlign: 'center' }}>{needOk && !okd ? 'It waits in the Desk. Nothing goes to the buyer before the OK.' : 'It opens your own app with the words in. You press send there.'}</p></div>
+            </>}
           </section>
         </div>
       </div>
@@ -362,6 +353,7 @@ export function PiecePage() {
                 <span style={{ flex: 1 }} />
                 {url && v.share_open && <div className="sl-url"><input readOnly value={url} aria-label="The link" onFocus={(e) => e.target.select()} /><button type="button" className="btn sm" onClick={async () => say((await copyText(url)) ? 'The link is copied.' : 'The browser did not let me copy.')}>Copy</button></div>}
                 {url && v.share_open && <a className="btn" href={url + '?look=1'} target="_blank" rel="noopener noreferrer">See the page</a>}
+                {v && p.kind === 'offer' && !opened.length && <Link className="cta full" to={'/studio/send/' + id}>Send it to {p.buyer.first || 'the buyer'} <Ic d={P.arrow} s={18} /></Link>}
                 <Link className="btn" to={'/studio/edit/' + id}>{v ? 'Change it and send a new version' : 'Go on with the draft'}</Link>
                 {v && <button type="button" className="btn" onClick={() => void act('stop', { open: !v.share_open }, v.share_open ? 'The page is closed. The link no longer opens.' : 'The page is open again.')}>{v.share_open ? 'Stop sharing' : 'Open the page again'}</button>}
               </>

@@ -8,7 +8,6 @@ import { Head, Ic, P } from './kit';
 import { stateOf, TOOLS } from './Workbench';
 
 const month = (iso: string | null) => (iso ? new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'Asia/Dubai' }).format(new Date(iso.length === 10 ? iso + 'T12:00:00+04:00' : iso)) : '—');
-const CW2 = 'ATL-B-thrr7kzmu';
 
 export function Building() {
   const { key = '' } = useParams();
@@ -27,20 +26,20 @@ export function Building() {
   const b = d.building;
   const l = d.listings[0];
   const pics = b.pictures;
-  const cw2 = b.key === CW2;
+  const own = l ? `&listing=${l.id}` : '';
   const T = ({ id, n, c }: { id: string; n: string; c?: number }) => (
     <button type="button" className="wchip" aria-pressed={tab === id} onClick={() => setQ({ tab: id }, { replace: true })}>
       {n}
       {c != null && <small>{c}</small>}
     </button>
   );
-  const link = (to: string) => (to.startsWith('/studio/create') ? to + (to.includes('?') ? '&' : '?') + 'home=' + b.key : to);
+  const link = (to: string) => (to === '/studio/brief' ? to : to + (to.includes('?') ? '&' : '?') + 'home=' + b.key + (to.startsWith('/studio/create') ? '' : own));
   return (
     <Frame mood="studio" title={b.name}>
       <div className="st3 sl">
         <Head trail={<><Link to="/studio">Workbench</Link> / <Link to={'/studio?area=' + encodeURIComponent(b.area)}>{b.area}</Link> / <b>{b.name}</b></>}>
-          <Link className="cta sm" to={cw2 ? '/studio/pack' : '/studio/create?home=' + b.key}>
-            {cw2 ? 'Make the whole pack' : 'Make a proposal'} <Ic d={P.arrow} />
+          <Link className="cta sm" to={l ? `/studio/pack?home=${b.key}${own}` : '/studio/create?home=' + b.key}>
+            {l ? 'Make the whole pack' : 'Make a proposal'} <Ic d={P.arrow} />
           </Link>
         </Head>
         <div className="sl-bld">
@@ -104,16 +103,16 @@ export function Building() {
                 <h2 className="sl-e">Every tool</h2>
                 <div className="sl-tools">
                   {TOOLS.flatMap((g) => g.t)
-                    .filter(([n]) => (cw2 ? true : ['Proposal', 'Comparison', 'Calculators', ...(l ? ['Price offer'] : [])].includes(n)))
+                    .filter(([n]) => (l ? true : ['Proposal', 'Comparison', 'Photos and map', 'Calculators'].includes(n)))
                     .map(([n, to, ic, demo]) => (
-                      <Link key={n} className="wb-t" to={n === 'Calculators' ? '/studio/calculators?home=' + b.key : link(to)}>
+                      <Link key={n} className="wb-t" to={link(to)}>
                         <span className="i"><Ic d={ic} /></span>
                         {n}
                         {demo && <span className="demo">{demo}</span>}
                       </Link>
                     ))}
                 </div>
-                {!cw2 && <p className="sl-n">Posts, reel, brochure and the rest of the pack are drawn for Creek Waters 2 so far{l ? '' : '. A price offer is for one of our own listings'}.</p>}
+                {!l && <p className="sl-n">Posts, reels, brochures and price offers are for our own listings: each needs its advert permit and its owner’s price.</p>}
                 {d.towers.length > 0 && (
                   <>
                     <h2 className="sl-e">Beside it</h2>
@@ -154,7 +153,7 @@ export function Building() {
             {tab === 'history' && (
               <>
                 <h2 className="sl-e">What was made</h2>
-                {d.made.map((p) => <Link className="sl-row" key={p.id} to={'/studio/piece/' + p.id}><span><b>{p.title}</b><small>{stateOf(p)} · {day(p.updated_at)}</small></span><Ic d={P.next} /></Link>)}
+                {d.made.map((p) => <Link className="sl-row" key={p.id} to={'/studio/open/' + p.id}><span><b>{p.title}</b><small>{stateOf(p)} · {day(p.updated_at)}</small></span><Ic d={P.next} /></Link>)}
                 {!d.made.length && <p className="sl-n">Nothing yet. What you make for this building is kept here.</p>}
                 {d.deals.length > 0 && <h2 className="sl-e">Deals here</h2>}
                 {d.deals.map((x) => <div className="sl-row" key={x.id}><span><b>{x.who}</b><small>{x.next_step ?? x.stage} · {aed(x.price_aed)}</small></span></div>)}

@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { aed, costs, full, RULES, SAMPLE_RATE, short } from '../../../shared/calc';
 import { day } from '../lib/api';
 import { copyText, say, useStudio, type Shelf } from '../lib/store';
-import { BuildingPick, Dlg } from '../shell/Dialogs';
+import { Dlg } from '../shell/Dlg';
+import { BuildingPick } from '../shell/Pick';
 import { Frame, Wait } from '../shell/Frame';
 import { Head, Ic, P } from './kit';
 

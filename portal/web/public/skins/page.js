@@ -92,7 +92,7 @@
       case 'reply': form('Reply to the price', 'Add a line if you like', 'reply', ['I accept the price', 'I offer less', 'Not for me']); break;
       case 'viewing': form(F.viewing ? 'The viewing, ' + F.viewing : 'Book a viewing', F.viewing ? 'Want to say something first?' : 'When suits you?', 'viewing', F.viewing ? ['I will be there', 'Another time', 'I can’t come'] : ['This week', 'At the weekend', 'Next week']); break;
       case 'ask': form('Ask ' + F.agent, 'Your question', 'question'); break;
-      case 'wa': window.open('https://wa.me/?text=' + encodeURIComponent('Hi ' + F.agent + ', about ' + F.title + ': '), '_blank', 'noopener'); break;
+      case 'wa': window.open('https://wa.me/' + (F.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent('Hi ' + F.agent + ', about ' + F.title + ': '), '_blank', 'noopener'); break;
     }
   });
   document.addEventListener('keydown', function (e) {
