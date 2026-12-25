@@ -145,8 +145,8 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
 
-Last run (25 Dec 2026, evening): 41 of 41 tests, 35 of 35 steps in the Desk, 32 of 32 with the AI (against the stand-in: the real one was
-not asked yet, for want of a key); before that, 88 steps in the Studio; an older database (the one
+Last run (25 Dec 2026, evening): 42 of 42 tests, 35 of 35 steps in the Desk, 32 of 32 with the AI against the stand-in; the real one was
+then asked five questions on the test site: right answers, about 3 cents each. Before that, 88 steps in the Studio; an older database (the one
 published at noon) was upgraded with the new version and kept what was in it.
 
 ## Working beside the other chats

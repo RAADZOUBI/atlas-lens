@@ -242,7 +242,11 @@ export async function build(u: User, q: { kind: string; buyer: string | null; ho
     const b = building(key);
     if (!b) return 'One of the homes is not in the engine’s files.';
     const beds = (x?.brief as { beds?: string })?.beds ?? null;
-    const l = listings.find((r) => r.building_key === key && (!beds || r.unit_type.toLowerCase().startsWith(beds.toLowerCase()))) ?? listings.find((r) => r.building_key === key) ?? null;
+    // Our own listing there, when it is the type of home the buyer wants. If it is another type, the page shows a typical home of
+    // the type they asked for, as the list of fits does. A price offer is always for our listing.
+    const type = (t: string) => !beds || t.toLowerCase().startsWith(beds.toLowerCase());
+    const mine = listings.filter((r) => r.building_key === key);
+    const l = mine.find((r) => type(r.unit_type)) ?? (q.kind === 'offer' || !b.units.some((y) => type(y.type)) ? mine[0] ?? null : null);
     const h = homeOf(b, l, beds);
     const m = x?.matches.find((mm) => mm.key === key);
     const half = (x?.afile_pct ?? 0) < 50;

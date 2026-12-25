@@ -135,6 +135,16 @@ test('a proposal, from the draft to the buyer’s phone and back', async () => {
   assert.equal((await out.get('/p/' + 'x'.repeat(24))).status, 404);
 });
 
+test('a page shows the type of home the buyer asked for, as the list of fits does', async () => {
+  const HV = 'ATL-B-thrr7kkvy'; // our listing there is a 1 bed; Layla wants two
+  const fit = (await sara.get('/api/records')).json.fits.layla.find((h) => h.key === HV);
+  const page = (await sara.post('/api/pieces/preview', { kind: 'comparison', buyer: 'layla', homes: [COVE, HV] })).json.piece.homes;
+  assert.deepEqual([page[1].unit, page[1].price, page[1].ours], [fit.unit, fit.price, fit.ours]);
+  assert.match(page[1].unit, /^2 bed/);
+  assert.equal(page[0].ours, true);
+  assert.equal((await sara.post('/api/pieces/preview', { kind: 'offer', buyer: 'layla', homes: [HV] })).json.piece.homes[0].ours, true); // an offer stays on our listing
+});
+
 test('a price offer needs a date, and an agent’s needs the CEO’s OK', async () => {
   assert.equal((await lina.post('/api/pieces', { kind: 'offer', buyer: 'khalid', homes: ['ATL-B-thrr7mn2k'] })).status, 400); // not our listing
   const id = (await lina.post('/api/pieces', { kind: 'offer', buyer: 'khalid', homes: [CW2] })).json.id;
