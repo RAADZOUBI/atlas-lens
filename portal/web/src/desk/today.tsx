@@ -150,7 +150,7 @@ function Stories({ d }: { d: Desk }) {
     ...team(d).map((a) => ({ id: a.id, t: a.name, face: <Face name={a.name} photo={a.photo} s={56} />, body: <><p>{a.res.length} reserved in {monthWord(d.today)}{a.target ? ` of ${a.target}` : ''}. {a.open.length} open deals, {money(sum(a.open))}.</p><div className="ls">{a.open.slice(0, 5).map((x) => <Link key={x.id} to={'/desk/deals/' + x.id}><span className="t"><b>{x.name}</b><small>{home(d, x.building_key)?.name}</small></span><span className="sm mut">{x.next_step}</span></Link>)}</div></> })),
   ];
   return (
-    <Card t={`Good ${Number(d.now.slice(0, 2)) < 12 ? 'morning' : Number(d.now.slice(0, 2)) < 17 ? 'afternoon' : 'evening'}, ${first(person(d, d.me.id)?.name)}`} note={`${l.filter((s) => !d.seen.includes(key(s.id))).length} new`}>
+    <Card demo={d.demo} t={`Good ${Number(d.now.slice(0, 2)) < 12 ? 'morning' : Number(d.now.slice(0, 2)) < 17 ? 'afternoon' : 'evening'}, ${first(person(d, d.me.id)?.name)}`} note={`${l.filter((s) => !d.seen.includes(key(s.id))).length} new`}>
       <div className="stories">
         {l.map((s) => (
           <button key={s.id} className={'story' + (d.seen.includes(key(s.id)) ? ' seen' : '')} type="button" onClick={() => { openForm({ title: s.t, wide: 440, show: s.body }); void api('/seen', { body: { keys: [key(s.id)] } }).then(reload, () => {}); }}>
