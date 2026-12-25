@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 25 Dec 2026, noon (the Desk in the Engine's violet, glass and light; the Studio, the Engine page and the Lens's own page unchanged).
+Last updated: 25 Dec 2026, 13:30 (the Desk's violet look approved by Raed at 13:04; Layla's home is AED 2.95M everywhere).
 
 ## What the portal is
 
@@ -134,8 +134,9 @@ secrets above, and once it serves the data itself both repos can go private (Rae
 
 ## To correct or decide (collected in step 1)
 
-- **Layla's deal** is in the pipeline at AED 2.75M (demo file and the Deals board), while the listing she is
-  viewing asks AED 2.95M (Stockyard and every Studio board). Kept as on the boards; to settle before step 2.
+- **Layla's home is AED 2.95M in her deal too** (settled by Raed, 25 Dec): her asking price, as in the listing. The shared demo
+  file still says 2.75M; `story.json` lays the new price over it, migration 004 corrects an agency already filled, and
+  `tools/boards.mjs` (`LAYLA`) corrects the boards and the totals with it in. The price of an offer stays 2.75 to 2.80M.
 - **The Cove II's size**: the listing says 1,180 ft² (the boards); the project book says 1,312 ft². Open point 1
   of the brief; the boards' number is in the database until Raed decides.
 - **A.files**: the database has each buyer's A.file share (65%, 30%, …) from the Buyers board, but not the ten

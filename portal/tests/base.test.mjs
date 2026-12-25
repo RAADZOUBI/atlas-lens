@@ -114,8 +114,10 @@ test('the database starts with the demo agency in place, on the demo day', async
   assert.equal(new Date(d.demo_day).toISOString(), '2026-12-19T07:43:00.000Z'); // Sat 19 Dec 2026, 11:43 in Dubai
   assert.equal(d.resets, 0);
   // Layla's viewing is on the demo day; her deal is on the listed home in The Cove II Building 10.
-  const layla = (await dbc.query(`select d.next_due::text, d.listing_id, l.name, l.asking_aed::int from deal d join listing l on l.id = d.listing_id where d.buyer_id = 'layla'`)).rows[0];
-  assert.deepEqual(layla, { next_due: '2026-12-19', listing_id: 'l08', name: 'The Cove II Building 10', asking_aed: 2950000 });
+  const layla = (await dbc.query(`select d.next_due::text, d.listing_id, d.price_aed::int, l.name, l.asking_aed::int from deal d join listing l on l.id = d.listing_id where d.buyer_id = 'layla'`)).rows[0];
+  assert.deepEqual(layla, { next_due: '2026-12-19', listing_id: 'l08', price_aed: 2950000, name: 'The Cove II Building 10', asking_aed: 2950000 });
+  // One price for her home everywhere (Raed, 25 Dec 2026); the open deals then add up to the boards' AED 30.2M.
+  assert.equal((await dbc.query(`select sum(price_aed)::int n from deal where stage <> 'closed'`)).rows[0].n, 30240000);
   assert.equal((await dbc.query(`select count(*)::int n from deal where stage <> 'closed'`)).rows[0].n, 19);
 });
 

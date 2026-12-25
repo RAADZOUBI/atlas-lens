@@ -30,6 +30,24 @@ const second = (s, name) =>
     : name === 'PlanDesk'
       ? s.replace(/--lens-growth/g, '--lens-home')
       : s;
+// Raed, 25 Dec 2026: Layla's home is AED 2.95M in her deal too, its asking price, not 2.75M. These are the boards
+// that show that price or a total with it in. Each line must be found as many times as it says, or the build stops.
+const LAYLA = {
+  DealRoom: [['>Expected</span><br><b style="font-size: 20px">AED 2.75M<', '>Asking</span><br><b style="font-size: 20px">AED 2.95M<', 1], ['AED 55k', 'AED 59k', 1]],
+  DealRoomPhone: [['>Expected</span><br><b>AED 2.75M<', '>Asking</span><br><b>AED 2.95M<', 1], ['AED 55k', 'AED 59k', 1]],
+  DealsBoard: [['AED 2.75M', 'AED 2.95M', 1], ['AED 3.76M · fee 75k', 'AED 3.96M · fee 79k', 1], ['AED 30.0M', 'AED 30.2M', 1]],
+  DealsPhone: [['AED 30.0M', 'AED 30.2M', 1]],
+  HQFeed: [['AED 30.0M', 'AED 30.2M', 1], ['AED 3.76M', 'AED 3.96M', 1], ['<i style="width: 36%"></i></div><span style="text-align: right; font-variant-numeric: tabular-nums">AED 3.96M', '<i style="width: 38%"></i></div><span style="text-align: right; font-variant-numeric: tabular-nums">AED 3.96M', 1]],
+  HQFeedPhone: [['AED 30.0M', 'AED 30.2M', 1], ['AED 3.76M', 'AED 3.96M', 1], ['<i style="width: 36%"></i></div><span style="text-align: right; font-variant-numeric: tabular-nums">AED 3.96M', '<i style="width: 38%"></i></div><span style="text-align: right; font-variant-numeric: tabular-nums">AED 3.96M', 1]],
+  TodayFeed: [['AED 30.0M', 'AED 30.2M', 1]],
+  DeveloperProfile: [['AED 11.4M', 'AED 11.6M', 2]],
+};
+const settled = (s, area, name) =>
+  (area === 'desk' ? LAYLA[name] ?? [] : []).reduce((t, [from, to, times]) => {
+    const n = t.split(from).length - 1;
+    if (n !== times) throw new Error(`${name}: "${from}" is there ${n} times, not ${times}`);
+    return t.split(from).join(to);
+  }, s);
 const scoped = (css) => pics(css).replace(/@import[^;]*;/g, '').replace(/:root\b/g, ':host').replace(/(^|[},\s])(?:html\s*,\s*)?body\s*\{/g, '$1:host{');
 
 const have = new Set(fs.readdirSync(path.join(root, 'web', 'public', 'pic')).map((f) => f.slice(0, -4)));
@@ -58,7 +76,7 @@ for (const area of ['desk', 'studio']) {
     fs.writeFileSync(
       path.join(out, area, name + '.json'),
       JSON.stringify({
-        html: second(violet(pics(body).replace(/\son[a-z]+="[^"]*"/gi, ''), area), name),
+        html: settled(second(violet(pics(body).replace(/\son[a-z]+="[^"]*"/gi, ''), area), name), area, name),
         css: violet(scoped(css), area),
         sheets: links.map((h) => (h.endsWith('ds/atlas-lens/tokens.css') ? 'tokens.css' : h.endsWith('bundle.css') ? 'bundle.css' : 'st-' + path.basename(h))),
         w: size.w,

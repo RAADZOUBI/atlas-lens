@@ -58,6 +58,7 @@ type Story = {
   agency: { id: string; name: string; mark: string; city: string; currency: string };
   ceo: { id: string; name: string; title: string };
   buyers: Record<string, { afile_pct: number; is_client: boolean }>;
+  deals: Record<string, { price_aed: number }>;
   listings: {
     id: string;
     building_key: string;
@@ -186,7 +187,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
         d.project,
         listingOfDeal.get(d.id) ?? null,
         d.unit ?? null,
-        d.price_aed ?? null,
+        story.deals[d.id]?.price_aed ?? d.price_aed ?? null,
         d.stage,
         dayToDate(day, d.reserved_on),
         dayToDate(day, d.last_activity),
