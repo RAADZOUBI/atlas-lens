@@ -161,4 +161,8 @@
 }
 .sl-facts span { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sl-note { display: none; max-width: calc(100vw - 34px); position: sticky; left: 4px; margin: 6px 4px 12px; font-size: 13.5px; line-height: 19px; color: var(--ink-2); }
-.wb-recent .it b, .wb-recent .it .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-recent .lib { flex: none; }
+.wb-recent .it > span { min-width: 0; flex: 1 1 auto; } .wb-recent .it b, .wb-recent .it .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-recent .lib { flex: none; }
+/* The row over the fan takes two lines where the stage is narrow, so nothing is cut off at its side. */
+.sl-stop.sl-2row { flex-wrap: wrap; } .sl-stop.sl-2row h1 { flex: 0 0 100%; } .sl-stop.sl-2row > span:not(.sl-menu), .sl-stop.sl-2row + .wb-sub { display: none; }
+/* The boards' violet #7c5cff, a shade deeper, so white words on it read well (4.6 to 1). */
+.st3 { --acc: #7757fb; }

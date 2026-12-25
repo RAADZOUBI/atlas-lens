@@ -86,7 +86,7 @@ function life(why: string | null) {
 const KEEP_BY = /^(One by Binghatti|The Pad by Omniyat|UPSIDE Living by SRG|Regalia By Deyaar|The Opus By Omniyat|Avarra by Palace)$/i;
 const SHORTS = new Set(['VYB', 'MAG', 'AG', 'JVC', 'DCR', 'SRG', 'SLS', 'DAMAC']);
 export function cleanName(raw: string): string {
-  let n = raw.trim();
+  let n = raw.trim().replace(/\s+/g, ' '); // the register has names with two spaces in them
   if (/^DCR (North|South)/.test(n)) n = n.replace(/^DCR (North|South)/, 'Creek Residence $1');
   if (KEEP_BY.test(n)) return n.replace(/\bBy\b/, 'by');
   n = n.replace(/\s+By\s+.+$/i, '');

@@ -73,10 +73,17 @@ export const long = (d: string | null | undefined) => (d ? part(d).join(' ') : '
 export const monYear = (d: string | null | undefined) => (d ? `${part(d)[1]} ${part(d)[2]}` : '—');
 // The first letter small, unless the word is written in capitals (SPA, NOC).
 export const lc = (s: string | null | undefined) => (!s ? '' : /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
+// A title inside a sentence: “viewing pack”, but “Maison Elysee III brochure”.
+export const inLine = (d: Desk, s: string) => (Object.values(d.homes).some((h) => s.startsWith(h.name)) ? s : lc(s));
+// The engine writes its days as 2026-05-30. People read 30 May 2026.
+export const dated = (s: string | null | undefined) => (s ?? '').replace(/\d{4}-\d\d-\d\d/g, (x) => long(x));
 export const when = (d: string, today: string) => { const n = gap(d, today); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n < 0 ? short(d) : n < 14 ? `in ${n} days` : short(d); };
 export const lateBy = (d: string, today: string) => { const n = gap(today, d); return n <= 0 ? null : `${n} day${n > 1 ? 's' : ''} late`; };
 export const money = aed;
 export const n0 = (v: number | null | undefined) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
+// A count with its word: 1 lead, 2 leads.
+export const cnt = (n: number | null | undefined, one: string, many = one + 's') => `${n0(n)} ${n != null && Math.round(n) === 1 ? one : many}`;
+export const isViewing = (m: { kind: string | null }) => /viewing/i.test(m.kind ?? '');
 export const pct = (v: number | null | undefined, dp = 1) => (v == null ? '—' : (v * 100).toFixed(dp) + '%');
 export const first = (n: string | null | undefined) => (n ?? '').split(' ')[0];
 export const area = (a: string) => (/Jumeirah Village/.test(a) ? 'JVC' : a);
@@ -91,6 +98,9 @@ export const stageName = (s: string) => STAGES.find((x) => x.id === s)?.name ?? 
 export const person = (d: Desk, id: string | null | undefined) => d.people.find((p) => p.id === id) ?? null;
 export const home = (d: Desk, key: string | null | undefined): Building | null => (key ? d.homes[key] ?? null : null);
 export const buyer = (d: Desk, id: string | null | undefined) => d.buyers.find((b) => b.id === id) ?? null;
+export const pc = (v: number) => `${v > 0 ? '+' : ''}${v}%`;
+// Two price numbers for Dubai stand in Atlas, and they are not the same thing. The Desk says which one is here.
+export const PRICE_NOTE = 'Atlas Engine, from DLD sales: the same buildings, now and a year ago. The Lens opens with the ValuStrat index, a valuer’s estimate, so the two differ.';
 export const meetName = (d: Desk, m: Meeting) => { const b = buyer(d, m.buyer_id), h = home(d, m.building_key); const t = b && !m.title.includes(first(b.name)) ? `${m.title}: ${b.name}` : m.title; return h && !b ? `${t}: ${h.name}` : t; };
 export const agents = (d: Desk) => d.people.filter((p) => p.role === 'agent');
 export const beds = (unit: string | null | undefined) => (unit ?? '').split(',')[0].trim();
@@ -141,6 +151,12 @@ export function team(d: Desk, p: Period = 'month') {
   });
 }
 
+// Who reserved the most this period; where two are level, the one with the higher sales, and who they are level with.
+export function bestOf(d: Desk, p: Period = 'month') {
+  const l = team(d, p).sort((a, b) => b.res.length - a.res.length || b.value - a.value), top = l[0];
+  return top ? { ...top, level: l.slice(1).filter((a) => a.res.length === top.res.length) } : null;
+}
+
 // --- listings ---------------------------------------------------------------------------------------
 
 export type Shelfed = Listing & { b: Building | null; fair: number | null; over: number | null; days: number | null; rating: string | null; fits: Buyer[]; act: { do: 'push' | 'cut' | 'tell' | 'drop' | 'hold'; word: string; why: string } };
@@ -154,11 +170,11 @@ export function stock(d: Desk): Shelfed[] {
     const onIt = openDeals(d).find((x) => x.listing_id === l.id && x.buyer_id);
     const late = b && !isReady(b) && b.handover ? gap(d.today, b.handover) : 0;
     const good = ['AAA', 'AA', 'A'].includes(b?.rating ?? '');
-    const lead = `${l.leads ?? 0} lead${l.leads === 1 ? '' : 's'}${days !== null ? ` in ${days} days` : ''}`;
+    const lead = `${l.leads ?? 0} lead${l.leads === 1 ? '' : 's'}${days !== null ? ` in ${cnt(days, 'day')}` : ''}`;
     const act: Shelfed['act'] = onIt
       ? { do: 'hold', word: 'Hold the price', why: `${onIt.name} is on it: ${stageName(onIt.stage).toLowerCase()}${onIt.next_due ? ' ' + when(onIt.next_due, d.today) : ''}` }
       : late > 30
-        ? { do: 'tell', word: 'Tell buyers', why: `handover ${Math.round(late / 30)} months late${b?.pct_built ? `, ${b.pct_built}% built` : ''}` }
+        ? { do: 'tell', word: 'Tell buyers', why: `handover ${cnt(Math.round(late / 30), 'month')} late${b?.pct_built ? `, ${b.pct_built}% built` : ''}` }
         : over !== null && over >= 0.08
           ? { do: 'cut', word: 'Cut to fair', why: `${lead}, ${Math.round(over * 100)}% over fair` }
           : good
@@ -232,9 +248,10 @@ export function script(d: Desk, b: Buyer, x: Blocker): string {
   const odds = h?.odds_3y ? `homes rated ${h.rating} beat their area ${h.odds_3y}% of the time over three years` : null;
   if (x.id === 'top') return `“Don’t pay the asking.${fair ? ` The fair price for this home is ${money(fair)}` : ''}${odds ? `${fair ? ', and ' : ' '}${odds}` : ''}. You’re buying for years, not for next year.”`;
   if (x.id === 'yield') { const u = unitRow(h, deal?.unit); return `“After the service charge, homes like this one here bring about ${pct(u?.net_yield ?? h?.net_yield)} net a year${u?.leases_12m ? `, from ${u.leases_12m} leases in the last 12 months` : ''}. Let’s put that next to the bank’s own rate, not mine.”`; }
+  if (x.id === 'price') return `“You told me the price is a stretch.${deal && fair && deal.price_aed && deal.price_aed > fair ? ` The fair price for this home is ${money(fair)}, so there is room to ask.` : ''} Let’s see what we offer first, and what else you like below it.”`;
   if (x.id === 'answer') return '“I’m calling the seller’s agent again today, and I’ll tell you what they say either way. Meanwhile here are two more homes that fit, so you’re never waiting on one person.”';
   if (x.id === 'first') return '“After the offer there are five steps, and I’m with you at each one. Let me write them down with the dates and who pays what.”';
-  return `“You said: ${x.title.toLowerCase()}. What would you need to see to feel sure about it?”`;
+  return `“You said: ${x.title.startsWith('“') ? x.title.slice(1, -1) : lc(x.title)}. What would you need to see to feel sure about it?”`;
 }
 export const missing = (b: Buyer) => QUESTIONS.filter((q) => !b.afile[q.id]);
 
@@ -286,14 +303,14 @@ export function drafts(d: Desk, all = false): Draft[] {
   // Meetings of tomorrow, confirmed today.
   for (const m of d.meetings.filter((q) => !q.done_on && gap(q.day, d.today) === 1 && q.buyer_id)) {
     const b = buyer(d, m.buyer_id);
-    if (b) put({ id: `meet:${m.id}`, to: b.name, buyer_id: b.id, deal_id: openDeals(d).find((x) => x.buyer_id === b.id)?.id ?? null, from: person(d, m.agent_id), title: `Confirm the ${m.title.toLowerCase()}`, why: `Tomorrow at ${m.time ?? '—'}`, source: 'DESK', channel: 'WhatsApp', urgent: false, text: `${hi(b.name)} just confirming our ${m.title.toLowerCase()} tomorrow at ${m.time}${home(d, m.building_key) ? ` about ${home(d, m.building_key)?.name}` : ''}. Does the time still work for you?`, facts: [], how: 'One line, easy to answer.' });
+    if (b) put({ id: `meet:${m.id}`, to: b.name, buyer_id: b.id, deal_id: openDeals(d).find((x) => x.buyer_id === b.id)?.id ?? null, from: person(d, m.agent_id), title: `Confirm the ${lc(m.title)}`, why: `Tomorrow at ${m.time ?? '—'}`, source: 'DESK', channel: 'WhatsApp', urgent: false, text: `${hi(b.name)} just confirming our ${m.title.toLowerCase()} tomorrow at ${m.time}${home(d, m.building_key) ? ` about ${home(d, m.building_key)?.name}` : ''}. Does the time still work for you?`, facts: [], how: 'One line, easy to answer.' });
   }
   // A fee that is late.
   for (const i of d.invoices.filter((q) => q.status === 'sent' && q.due_on && gap(d.today, q.due_on) > 0)) {
     const x = d.deals.find((q) => q.id === i.deal_id);
     const b = home(d, x?.building_key);
     const over = b?.handover && !isReady(b) && gap(d.today, b.handover) > 0;
-    put({ id: `chase:${i.id}`, to: `accounts at ${i.payer}`, buyer_id: null, deal_id: i.deal_id, invoice_id: i.id, from: person(d, d.me.id), title: `Chase ${money(i.amount)}`, why: `Invoice ${lateBy(i.due_on as string, d.today)}`, source: 'DESK', channel: 'Email', urgent: true, text: `Dear team, our invoice of ${long(i.sent_on)} for ${'AED ' + n0(i.amount)}${b ? ` (${b.name}${x?.name ? `, unit sold to ${x.name}` : ''})` : ''} fell due on ${long(i.due_on)}. Could you confirm the payment date?${over ? ` We would also welcome an update on the handover filed for ${long(b?.handover)}, which our client is asking about.` : ''}`, facts: [['Sent', long(i.sent_on), 'DESK'], ['Due', long(i.due_on), 'DESK']], how: 'Both open questions in one message.' });
+    put({ id: `chase:${i.id}`, to: `Accounts, ${i.payer}`, buyer_id: null, deal_id: i.deal_id, invoice_id: i.id, from: person(d, d.me.id), title: `Chase ${money(i.amount)}`, why: `Invoice ${lateBy(i.due_on as string, d.today)}`, source: 'DESK', channel: 'Email', urgent: true, text: `Dear team, our invoice of ${long(i.sent_on)} for ${'AED ' + n0(i.amount)}${b ? ` (${b.name}${x?.name ? `, unit sold to ${x.name}` : ''})` : ''} fell due on ${long(i.due_on)}. Could you confirm the payment date?${over ? ` We would also welcome an update on the handover filed for ${long(b?.handover)}, which our client is asking about.` : ''}`, facts: [['Sent', long(i.sent_on), 'DESK'], ['Due', long(i.due_on), 'DESK']], how: 'Both open questions in one message.' });
   }
   // An instalment coming.
   for (const b of d.buyers) for (const q of b.care.paid ?? []) if (q[1] === 'due' && q[2] && gap(q[2], d.today) >= 0 && gap(q[2], d.today) <= 10) {

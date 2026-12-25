@@ -22,7 +22,7 @@ export function ListingText() {
     <ToolPage title="Listing text" d={d} right={f && <span className="sl-pill">{text.length} characters</span>}
       left={m && f && <>
         <HomeCard d={d} /><Eh t="The facts" n={`${known.filter(([id]) => used.has(id)).length} in the text`} />
-        <ul className="tl-facts">{known.map(([id, n, src]) => <li key={id} className={hot === id ? 'on' : ''} style={{ opacity: used.has(id) ? 1 : 0.5 }} onMouseEnter={() => setHot(id)} onMouseLeave={() => setHot('')}><span>{n}</span><b>{factValue(f, id)}</b><small>{src}</small></li>)}</ul>
+        <ul className="tl-facts">{known.map(([id, n, src]) => <li key={id} className={hot === id ? 'on' : used.has(id) ? '' : 'un'} onMouseEnter={() => setHot(id)} onMouseLeave={() => setHot('')}><span>{n}</span><b>{factValue(f, id)}</b><small>{src}</small></li>)}</ul>
         {miss.length > 0 && <><Eh t="Missing" /><ul className="tl-facts">{miss.map(([id]) => <li key={id}><span>{FACT_NAMES.find((x) => x[0] === id)?.[1]}</span><button type="button" className="lnk" onClick={() => { setAsk(id); setAns(''); }}>Ask the owner</button></li>)}</ul></>}
         <p className="sl-n" style={{ marginTop: 'auto' }}>A fact we do not have is asked for, never made up. {f.listing ? 'The answer joins the text.' : 'This home is not our listing, so only the engine’s facts are here.'}</p>
       </>}

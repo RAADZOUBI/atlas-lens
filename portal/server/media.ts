@@ -105,8 +105,10 @@ media.get('/studio/source', wrap(async (req, res) => {
 media.post('/listing-facts/:id', wrap(async (req, res) => {
   const add = Object.fromEntries(Object.entries((req.body ?? {}) as Record<string, unknown>).filter(([k, v]) => ['view', 'floor', 'parking', 'condition', 'cover'].includes(k) && typeof v === 'string').map(([k, v]) => [k, String(v).trim().slice(0, 160)]));
   if (!Object.keys(add).length) return no(res, 400, 'Nothing to save.');
-  const r = await db().query("update listing set facts = facts || $2::jsonb, updated_at = now() where id = $1 and status = 'live'", [req.params.id, JSON.stringify(add)]);
-  if (!r.rowCount) return no(res, 404, 'No such listing.', 'not_found');
+  const l = (await db().query("select agent_id from listing where id = $1 and status = 'live'", [req.params.id])).rows[0];
+  if (!l) return no(res, 404, 'No such listing.', 'not_found');
+  if (!isCeo(req.user as User) && l.agent_id !== (req.user as User).id) return no(res, 403, 'That listing belongs to another agent.');
+  await db().query('update listing set facts = facts || $2::jsonb, updated_at = now() where id = $1', [req.params.id, JSON.stringify(add)]);
   res.json({ ok: true });
 }));
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { bitText, listingText, type Media } from '../../../shared/media';
 import type { Piece } from '../../../shared/piece';
-import { useDesk } from '../desk/data';
+import { cnt, useDesk } from '../desk/data';
 import { api, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
 import { refresh, say, useStudio, type PieceRow, type StudioData } from '../lib/store';
@@ -25,7 +25,7 @@ const phoneLike = (k: string) => ['proposal', 'comparison', 'offer'].includes(k)
 function Thumb({ p, x }: { p: Row; x: unknown }) {
   const m = x as Media | undefined;
   if (!x) return <i className="nop">{NAMES[p.kind] ?? p.kind}</i>;
-  if (phoneLike(p.kind)) return <span className="th-ph"><PageView piece={x as Piece} /></span>;
+  if (phoneLike(p.kind)) return <span className="th-ph" {...{ inert: '' }}><PageView piece={x as Piece} /></span>; // a picture of the page: its own buttons are not for here
   if (!m) return null;
   if (p.kind === 'post') return <Art w={1080} h={1350} m={m} draw={(g, w, h, i) => drawPost(g, w, h, m, contentOf(m), i)} />;
   if (p.kind === 'reel') { const s = m.scenes?.[0]; return <Art w={1080} h={1350} m={m} draw={(g, w, h, i) => (s ? drawScene(g, w, h, s, 0.6, m, contentOf(m), i) : drawPost(g, w, h, m, contentOf(m), i))} />; }
@@ -102,7 +102,7 @@ function Pictures() {
       <section className="wb-p sl-canvas tl-c"><div className="tl-top"><h1>Pictures</h1><p>{all.length} of {nb + d.pictures.length}, by home.</p><Seg v={first} on={setFirst} of={[['ours', 'Our listings first'], ['all', 'Most pictures']]} /></div>
         {add && <div className="sl-row"><span><b>{d.books.find((b) => b.key === add)?.name ?? 'The building you picked'}</b><small>Your photos join its pictures, first in line.</small></span><AddPic building={add} multi cls="btn sm" on={() => { void load(); say('Your photo is in.'); }}>Pick the photos</AddPic></div>}
         <div className="tl-homes">{homes.slice(0, n).map((h) => <div key={h.key} style={{ flex: `${h.pics.length} 1 ${Math.min(4, h.pics.length) * 172}px`, maxWidth: h.pics.length < 3 ? h.pics.length * 250 : undefined }}><p className="tl-gh"><b>{h.name}</b>{h.pics.length}</p><div>{h.pics.map((p) => <button key={p.src} type="button" aria-label={`${p.name}, ${h.name}`} aria-pressed={it?.src === p.src} onClick={() => setAt(p.src)}><img src={p.src} alt="" loading="lazy" /></button>)}</div></div>)}</div>
-        {homes.length > n && <button type="button" className="btn" style={{ alignSelf: 'center' }} onClick={() => setN(n + 24)}>More, {homes.length - n} homes left</button>}{!homes.length && <p className="sl-n">Nothing by that word.</p>}</section>
+        {homes.length > n && <button type="button" className="btn" style={{ alignSelf: 'center' }} onClick={() => setN(n + 24)}>More, {cnt(homes.length - n, 'home')} left</button>}{!homes.length && <p className="sl-n">Nothing by that word.</p>}</section>
       <section className="wb-p sl-pad tl-r">{it ? <><Eh t="The one you picked" /><div className="tl-home"><img src={it.src} alt="" style={{ height: 160 }} /><em>{it.label}</em></div><h2 className="tl-big" style={{ fontSize: 21, lineHeight: '27px', margin: 0 }}>{it.name}</h2><p className="sl-n" style={{ margin: 0 }}>{it.home}, {it.by}</p>
         <ul className="tl-read"><li><span>Size</span><b>{dim ? `${dim[0]} × ${dim[1]}` : '—'}</b></li><li><span>Phone, posts</span><b>{!dim ? '—' : dim[0] >= 1080 ? 'large enough' : 'a little small'}</b></li><li><span>On paper</span><b>{!dim ? '—' : dim[0] >= 2400 ? 'a full page' : dim[0] >= 1200 ? 'half a page' : 'too small'}</b></li><li><span>Leads in</span><b>{used.length} piece{used.length === 1 ? '' : 's'}</b></li></ul>
         <div className="tl-out">{use ? <div className="tl-opts">{[['posts', 'A post'], ['brochure', 'The brochure'], ['reel', 'A reel'], ['photos', 'Its shapes and maps']].map(([k, l]) => <button key={k} type="button" onClick={() => to(k)}>{l}<Ic d={P.next} /></button>)}</div> : <button type="button" className="cta full" onClick={() => setUse(true)}>Use it in a piece <Ic d={P.arrow} /></button>}{it.own ? <button type="button" className="btn" onClick={drop}>Delete our photo</button> : <button type="button" className="btn" onClick={() => setAdd(it.key)}>Put our own in its place</button>}<p className="sl-n c">Sent pieces keep the picture they went with.</p></div></> : <p className="sl-n">No picture to show.</p>}</section>
@@ -113,5 +113,5 @@ function Pictures() {
 export function Library() {
   const { data, problem } = useStudio(); const [q, setQ] = useSearchParams(); const t = (q.get('t') ?? 'pieces') as 'pieces' | 'pictures';
   if (!data) return <Frame mood="studio" title="Library"><Wait>{problem ?? 'Opening the library…'}</Wait></Frame>;
-  return <Frame mood="studio" title="Library"><div className="st3 sl tl"><Head trail={<><Link to="/studio">Workbench</Link> / <b>Library</b></>} tabs={<Seg v={t} on={(x) => setQ(x === 'pieces' ? {} : { t: x }, { replace: true })} of={[['pieces', 'Pieces'], ['pictures', 'Pictures']]} />}><span className="sl-saved">{t === 'pieces' ? `${data.pieces.filter((p) => p.status !== 'put_away').length} pieces` : 'By home'}</span><Link className="btn sm" to="/studio/pix">PIX styles</Link><Link className="cta sm" to="/studio/create">Make a new one</Link></Head>{t === 'pieces' ? <Pieces data={data} /> : <Pictures />}</div></Frame>;
+  return <Frame mood="studio" title="Library"><div className="st3 sl tl"><Head trail={<><Link to="/studio">Workbench</Link> / <b>Library</b></>} tabs={<Seg v={t} on={(x) => setQ(x === 'pieces' ? {} : { t: x }, { replace: true })} of={[['pieces', 'Pieces'], ['pictures', 'Pictures']]} />}><span className="sl-saved">{t === 'pieces' ? `${cnt(data.pieces.filter((p) => p.status !== 'put_away').length, 'piece')}` : 'By home'}</span><Link className="btn sm" to="/studio/pix">PIX styles</Link><Link className="cta sm" to="/studio/create">Make a new one</Link></Head>{t === 'pieces' ? <Pieces data={data} /> : <Pictures />}</div></Frame>;
 }

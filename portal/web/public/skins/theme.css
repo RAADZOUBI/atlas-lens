@@ -23,7 +23,7 @@
   --shadow-tag: 0 6px 18px rgba(0,0,0,.45);
   --radius-18: 22px;
   --disp: "Unbounded", "IBM Plex Sans", system-ui, sans-serif;
-  --acc: #7c5cff;
+  --acc: #7757fb; /* the board's #7c5cff, a shade deeper: white words on it now read at 4.6 to 1 */
   --acc2: #b6a8ff;
   --acc-h: #8e72ff;
   --pn: #0b0b11; --pn2: #14141c; --pn3: #1c1c27; --pn-a: #1b1b24; --pn-b: #16161f; --pn-on: #1b1826; --pop: #101017;

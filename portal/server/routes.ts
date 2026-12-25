@@ -311,6 +311,13 @@ api.use((err: Error & { type?: string; status?: number }, _req: Request, res: Re
     res.status(400).json({ error: 'bad_request', message: 'That request could not be read.' });
     return;
   }
+  // The database refused a value: a word it does not know, a person or a building that is not there. That is a wrong
+  // request, not a fault of the server.
+  if (['23502', '23503', '23514', '22P02', '22003', '22007', '22008'].includes(String((err as { code?: string }).code))) {
+    console.warn('[api] refused by the database:', err.message);
+    res.status(400).json({ error: 'bad_request', message: 'That was not saved: one of its values is not one Atlas knows.' });
+    return;
+  }
   console.error('[api]', err.message);
   res.status(500).json({ error: 'server', message: 'Something went wrong on the server.' });
 });

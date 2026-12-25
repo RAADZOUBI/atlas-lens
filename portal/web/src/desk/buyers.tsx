@@ -4,7 +4,7 @@ import { QUESTIONS, points, sureness } from '../../../shared/afile';
 import { api } from '../lib/api';
 import { copyText, say } from '../lib/store';
 import { aboutBuyer, nextQuestion } from './ask';
-import { change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, quietDays, save, script, short, sizeOf, stageName, touch, when, type Buyer, type Deal, type Desk, lc, area } from './data';
+import { cnt, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, quietDays, save, script, short, sizeOf, stageName, touch, when, type Buyer, type Deal, type Desk, lc, area } from './data';
 import { answerForm, blockerForm, buyerForm, dealForm, meetForm, messageTo, momentForm, noteForm, openForm } from './forms';
 import { Ai, DraftCard, Reply, Thinking, useTalk } from './today';
 import { Bar, Card, Crumb, Demo, DeskPage, Dial, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Tabs, Tag } from './ui';
@@ -24,7 +24,7 @@ const state = (d: Desk, b: Buyer): [string, string] => {
   const x = dealOf(d, b);
   if (!x) return [b.is_client ? 'Client' : 'Looking, no deal yet', b.last_talk ? `last talk ${short(b.last_talk)}` : 'not called yet'];
   const quietN = quietDays(d, x);
-  return [`${stageName(x.stage)}${x.stage !== 'closed' ? (quietN >= 7 ? ` · quiet ${quietN} days` : x.next_step ? ` · ${lc(x.next_step)}${x.next_due ? ' ' + when(x.next_due, d.today) : ''}` : '') : ''}`, home(d, x.building_key)?.name ?? ''];
+  return [`${stageName(x.stage)}${x.stage !== 'closed' ? (quietN >= 7 ? ` · quiet ${cnt(quietN, 'day')}` : x.next_step ? ` · ${lc(x.next_step)}${x.next_due ? ' ' + when(x.next_due, d.today) : ''}` : '') : ''}`, home(d, x.building_key)?.name ?? ''];
 };
 
 type Show = 'all' | 'looking' | 'clients' | 'half' | 'blocked';
@@ -96,19 +96,22 @@ function HolmesTalk({ d, b }: { d: Desk; b: Buyer }) {
   );
 }
 
-type Sorted = { line: string; answers: { id: string; answer: string; clear: boolean; words: string }[]; blockers: { id: string; title: string; words: string }[]; next: { step: string; on: string | null } | null };
+type Sorted = { line: string; answers: { id: string; answer: string; clear: boolean; adds: boolean; words: string }[]; limit: { aed: number; words: string } | null; blockers: { id: string; title: string; words: string }[]; next: { step: string; on: string | null } | null };
 // What came out of a call, in the agent's own words. Holmes sorts it; the agent ticks what is right; only then is it saved.
 function Debrief({ d, b }: { d: Desk; b: Buyer }) {
   const [t, setT] = useState(''), [kind, setKind] = useState('meeting'), [x, setX] = useState<Sorted | null>(null), [off, setOff] = useState<string[]>([]), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
   const deal = dealOf(d, b), n = first(b.name);
   const sort = async () => { setBusy(true); setBad(''); try { setX(await api<Sorted>('/ai/debrief', { body: { buyer: b.id, text: t } })); setOff([]); } catch (e) { setBad(e instanceof Error ? e.message : 'That did not load.'); } finally { setBusy(false); } };
   const on = (k: string) => !off.includes(k);
+  // A new answer is added to the one in the file while that one still holds. The agent can turn it round.
+  const whole = (a: Sorted['answers'][number]) => (a.adds && b.afile[a.id] ? `${b.afile[a.id]?.a}; ${lc(a.answer)}`.slice(0, 240) : a.answer);
+  const turn = (id: string) => setX((y) => y && { ...y, answers: y.answers.map((a) => (a.id === id ? { ...a, adds: !a.adds } : a)) });
   const row = (k: string, a: ReactNode, s: ReactNode) => <div key={k}><button type="button" className={'tick' + (on(k) ? ' on' : '')} aria-pressed={on(k)} aria-label={on(k) ? 'Leave it out' : 'Keep it'} onClick={() => setOff(on(k) ? [...off, k] : off.filter((y) => y !== k))}><I d="tick" s={12} /></button><span className="t"><b style={{ whiteSpace: 'normal' }}>{a}</b><small style={{ whiteSpace: 'normal' }}>{s}</small></span></div>;
   const keep = () => void save(async () => {
     await touch({ buyer_id: b.id, deal_id: deal?.id, kind, title: x?.line || t.trim().split(/[.\n]/)[0].slice(0, 120), note: t.trim() });
     if (!x) return;
     const ans = x.answers.filter((a) => on('a:' + a.id)), bl = x.blockers.filter((k) => on('b:' + k.id));
-    const body = { ...(ans.length ? { afile: { ...b.afile, ...Object.fromEntries(ans.map((a) => [a.id, { d: a.clear ? 2 : 1, a: a.answer, on: d.today, by: d.me.id }])) } } : {}), ...(bl.length ? { blockers: [...b.blockers.filter((k) => !bl.some((y) => y.id === k.id)), ...bl.map((k) => ({ id: k.id, title: k.title, found_on: d.today, seen: [...(b.blockers.find((y) => y.id === k.id)?.seen ?? []), `“${k.words}”`], status: 'open' }))] } : {}) };
+    const body = { ...(x.limit && on('limit') ? { limit_aed: x.limit.aed } : {}), ...(ans.length ? { afile: { ...b.afile, ...Object.fromEntries(ans.map((a) => [a.id, { d: Math.max(a.clear ? 2 : 1, a.adds ? b.afile[a.id]?.d ?? 0 : 0), a: whole(a), on: d.today, by: d.me.id }])) } } : {}), ...(bl.length ? { blockers: [...b.blockers.filter((k) => !bl.some((y) => y.id === k.id)), ...bl.map((k) => ({ id: k.id, title: k.title, found_on: d.today, seen: [...(b.blockers.find((y) => y.id === k.id)?.seen ?? []), `“${k.words}”`], status: 'open' }))] } : {}) };
     if (Object.keys(body).length) await change('buyer', b.id, body);
     if (x.next && deal && on('next')) await change('deal', deal.id, { next_step: x.next.step, ...(x.next.on ? { next_due: x.next.on } : {}) });
   }, 'Saved on the timeline and in the A.file.').then((ok) => { if (ok) { setT(''); setX(null); } });
@@ -125,9 +128,10 @@ function Debrief({ d, b }: { d: Desk; b: Buyer }) {
   return (
     <>
       <b>{x.line}</b>
-      {x.answers.length + x.blockers.length + (x.next ? 1 : 0) === 0 && <p className="mut">Nothing in it answers one of the ten questions. The note still goes on the timeline.</p>}
+      {x.answers.length + x.blockers.length + (x.next ? 1 : 0) + (x.limit ? 1 : 0) === 0 && <p className="mut">Nothing in it answers one of the ten questions. The note still goes on the timeline.</p>}
       <div className="ls">
-        {x.answers.map((a) => row('a:' + a.id, `${q(a.id)?.name}: ${a.answer}`, <>{a.clear ? 'Clear answer' : 'First impression'}, from “{a.words}”{b.afile[a.id] ? `. Now: ${b.afile[a.id]?.a}` : ''}</>))}
+        {x.answers.map((a) => row('a:' + a.id, `${q(a.id)?.name}: ${a.answer}`, <>{a.clear ? 'Clear answer' : 'First impression'}, from “{a.words}”{b.afile[a.id] && <>. {a.adds ? 'It is added to' : 'It takes the place of'} “{b.afile[a.id]?.a}”. <button type="button" className="lk" onClick={() => turn(a.id)}>{a.adds ? 'Replace it instead' : 'Add to it instead'}</button></>}</>))}
+        {x.limit && row('limit', `The hard limit: ${money(x.limit.aed)}`, <>from “{x.limit.words}”. {b.limit_aed ? `Now: ${money(b.limit_aed)}. ` : ''}It stays with {first(person(d, b.agent_id)?.name)} and the CEO</>)}
         {x.blockers.map((k) => row('b:' + k.id, `Holds ${n} back: ${lc(k.title)}`, <>from “{k.words}”</>))}
         {x.next && deal && row('next', `Next step: ${x.next.step}`, x.next.on ? `by ${short(x.next.on, true)}` : 'no day in the note')}
       </div>
@@ -271,5 +275,5 @@ function Pieces({ b }: { b: Buyer }) {
   useEffect(() => void api<{ pieces: P[] }>('/buyers/' + b.id + '/pieces').then((r) => set(r.pieces), () => set([])), [b.id]);
   const s: Record<string, string> = { draft: 'Draft', waiting_ok: 'Waits for the CEO’s OK', ok: 'OK given', planned: 'Planned', posted: 'Posted', put_away: 'Put away' };
   const shown = (l ?? []).filter((p) => p.status !== 'put_away');
-  return <Card t="From the Studio" right={<Link to={'/studio/create?buyer=' + b.id}>Make one</Link>}><div className="ls">{shown.slice(0, 5).map((p) => <Link key={p.id} to={'/studio/open/' + p.id}><span className="t"><b>{p.title}</b><small>{s[p.status] ?? (p.opens ? `Sent · opened ${p.opens}×` : 'Sent · not opened yet')}</small></span>{p.waiting > 0 && <Tag>{p.waiting} WAITING</Tag>}</Link>)}{!shown.length && <p className="mut">Nothing made for {first(b.name)} yet. The Studio fills a proposal from this brief in a minute.</p>}</div></Card>;
+  return <Card t="From the Studio" right={<Link to={'/studio/create?buyer=' + b.id}>Make one</Link>}><div className="ls">{shown.slice(0, 5).map((p) => <Link key={p.id} to={'/studio/open/' + p.id}><span className="t"><b>{p.title}</b><small>{s[p.status] ?? (p.opens ? `Sent · opened ${p.opens}×` : 'Sent · not opened yet')}</small></span>{p.waiting > 0 && <Tag>{p.waiting} WAITING</Tag>}</Link>)}{!l && <p className="mut">Opening…</p>}{l && !shown.length && <p className="mut">Nothing made for {first(b.name)} yet. The Studio fills a proposal from this brief in a minute.</p>}</div></Card>;
 }

@@ -107,7 +107,7 @@ export function Art({ w, h, m, draw, extra, style, cls = '', onClick, label, sca
     void gather(m, extra).then((p) => { const c = ref.current; if (!on || !c) return; const k = Math.min(1, ((c.clientWidth || 300) * Math.min(2, window.devicePixelRatio || 1) * 1.25) / w) * scale; c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); if (g) { g.imageSmoothingQuality = 'high'; fn.current(g, c.width, c.height, p); } });
     return () => { on = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const el = <canvas ref={ref} style={{ display: 'block', width: '100%', aspectRatio: `${w} / ${h}`, ...(onClick ? {} : style) }} role="img" aria-label={label} className={onClick ? '' : 'art ' + cls} />;
+  const el = <canvas ref={ref} style={{ display: 'block', width: '100%', aspectRatio: `${w} / ${h}`, ...(onClick ? {} : style) }} {...(label && !onClick ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={onClick ? '' : 'art ' + cls} />;
   return onClick ? <button type="button" className={'art ' + cls} style={style} onClick={onClick} aria-label={label}>{el}</button> : el;
 }
 export const Eh = ({ t, n, act, on }: { t: ReactNode; n?: ReactNode; act?: string; on?: () => void }) => <div className="sl-eh"><h2 className="sl-e">{t}</h2>{act ? <button type="button" className="lnk" onClick={on}>{act}</button> : n && <span>{n}</span>}</div>;

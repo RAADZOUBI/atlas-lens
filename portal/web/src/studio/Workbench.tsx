@@ -127,7 +127,8 @@ export function Workbench() {
     o.observe(el);
     return () => o.disconnect();
   }, [there]);
-  const top = room.w < 480 ? 146 : 92;
+  const two = room.w < 700; // the title and the four buttons don't fit on one line
+  const top = two ? 146 : 92;
   const big = Math.round(Math.max(170, Math.min(300, room.w * 0.72, (room.h - top - 158) / 1.36)));
   const mid = top + (big * 1.36) / 2;
   const z = big / 300;
@@ -155,7 +156,7 @@ export function Workbench() {
         <Toolbox pieces={data.pieces.length} />
         <section ref={stage} className={'wb-p wb-stage' + (grid ? ' as-grid' : '')} aria-label="Pick a building">
           {!grid && <span className="pool" aria-hidden="true" style={{ top: 40, width: 760, height: 600 }} />}
-          <div className="sl-stop">
+          <div className={'sl-stop' + (two ? ' sl-2row' : '')}>
             <h1 className="disp">Pick a building.</h1>
             <span style={{ flex: 1 }} />
             {([['today', 'Today', data.today.length], ['ours', 'Our listings', ours.size], ['all', 'The market', data.buildings.length]] as [Set, string, number][]).map(([k, t, n]) => (

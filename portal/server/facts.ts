@@ -1,8 +1,8 @@
 import { QUESTIONS } from '../shared/afile';
 import { costs, RULES, SAMPLE_RATE } from '../shared/calc';
 import {
-  agents, alerts, buyer, closing, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, meetName, missing, money, monthWord, n0, offerPlan,
-  openDeals, pct, person, quiet, quietDays, reserved, short, stageName, stock, sum, team, when, type Buyer, type Deal, type Desk, type Fit, type Listing,
+  agents, alerts, buyer, closing, dated, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, meetName, missing, money, monthWord, n0, offerPlan,
+  openDeals, pc, pct, person, quiet, quietDays, reserved, short, stageName, stock, sum, team, when, type Buyer, type Deal, type Desk, type Fit, type Listing,
 } from '../shared/desk';
 import type { Building, Project, UnitType } from '../shared/types';
 import { developer, guess, project } from './book';
@@ -17,8 +17,7 @@ import { homeOf, type ListingRow } from './buyers';
 // “Layla H.” brings its own full stop.
 const dot = (s: string) => s.replace(/\.\.(?!\.)/g, '.');
 const yes = (l: (string | false | null | undefined | '')[]) => (l.filter(Boolean) as string[]).map(dot);
-const plain = (s: string | null | undefined) => (s ?? '').replace(/(\d{4}-\d\d-\d\d)/g, (d) => long(d));
-const pc = (v: number) => `${v > 0 ? '+' : ''}${v}%`;
+const plain = dated;
 const ft = (v: number | null | undefined) => (v ? `AED ${n0(v)} a ft²` : '—');
 
 const unitLine = (u: UnitType) =>
@@ -125,11 +124,11 @@ export function marketFacts(d: Desk, name?: string): string {
   const x = d.dubai, t = x.last_3_months, q = (name ?? '').toLowerCase();
   const areas = q ? x.areas.filter((a) => a.name.toLowerCase().includes(q) || q.includes(a.name.toLowerCase())) : x.areas;
   const busy = q ? x.busiest.filter((a) => a.name.toLowerCase().includes(q)) : x.busiest.slice(0, 8);
-  const line = (a: (typeof x.areas)[number]) => `${a.name}: ${n0(a.sales)} flat sales in the last three months, ${pc(a.sales_vs_last_year_pct)} on a year ago; prices ${pc(a.price_vs_last_year_pct)} on a year ago; ${a.offplan_share_pct}% off-plan.`;
+  const line = (a: (typeof x.areas)[number]) => `${a.name}: ${n0(a.sales)} flat sales in the last three months, ${pc(a.sales_vs_last_year_pct)} on a year ago; median price ${pc(a.price_vs_last_year_pct)} on a year ago; ${a.offplan_share_pct}% off-plan.`;
   const near = x.handovers.filter((h) => (!q || h.area.toLowerCase().includes(q)) && gap(h.filed, d.today) >= -60).slice(0, 14);
   return yes([
     `Data from DLD, through the engine, to ${long(x.data_as_of)}.`,
-    `Dubai: ${n0(t.sales)} flat sales in the last three months, ${pc(t.sales_vs_last_year_pct)} on a year ago; ${t.offplan_share_pct}% off-plan. Prices ${pc(x.phase.price_change_pct)} on a year ago.`,
+    `Dubai: ${n0(t.sales)} flat sales in the last three months, ${pc(t.sales_vs_last_year_pct)} on a year ago; ${t.offplan_share_pct}% off-plan. Prices of the same buildings ${pc(x.phase.price_change_pct)} on a year ago: the engine’s own measure, from DLD sales. The Lens opens with the ValuStrat index, a valuer’s estimate, so its number differs.`,
     ...x.months.slice(-6).map((m) => `${m.month}: ${n0(m.sales)} sales, AED ${m.value_aed_bn} bn.`),
     ...areas.map(line),
     ...busy.filter((a) => !areas.some((y) => y.name === a.name)).map(line),

@@ -127,8 +127,11 @@ export function Tabs({ of, d }: { of: 'hq' | 'stock' | 'market' | 'links'; d: De
   const l = { hq: HQ, stock: SY, market: MK, links: IN }[of];
   return <nav className="tabs" aria-label="Pages">{l.map(([to, t, n]) => { const c = n(d); return <Link key={to} to={to} aria-current={path === to || (to === '/desk/team' && path === '/desk/licences') || (to !== '/desk/news' && path.startsWith(to + '/')) ? 'page' : undefined}>{t}{c !== null && <span>{c.toLocaleString('en-US')}</span>}</Link>; })}</nav>;
 }
-export function Head({ t, s, children }: { t: ReactNode; s?: ReactNode; children?: ReactNode }) {
-  return <div className="top"><div><h1>{t}</h1>{s && <p className="mut">{s}</p>}</div>{children}</div>;
+// The label stands beside every page's title while the agency is the demo. Only a page that shows nothing but the engine's
+// own numbers leaves it out (engine).
+export function Head({ t, s, engine, children }: { t: ReactNode; s?: ReactNode; engine?: boolean; children?: ReactNode }) {
+  const { d } = useDesk();
+  return <div className="top"><div><h1>{t} <Demo on={!engine && !!d?.demo} /></h1>{s && <p className="mut">{s}</p>}</div>{children}</div>;
 }
 export function Crumb({ of, last }: { of: [string, string][]; last: string }) {
   return <nav className="crumb" aria-label="Where you are">{of.map(([to, t]) => <span key={to} className="row" style={{ gap: 7 }}><Link to={to}>{t}</Link>›</span>)}<b>{last}</b></nav>;

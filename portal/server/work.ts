@@ -69,9 +69,6 @@ work.get(
     res.json({ building: { ...b, unit, risk_note: plain(b.risk_note) }, listings, deals, fits, made, towers: towersOf(b), plan: listings.find((l) => l.plan)?.plan ?? null, data_as_of: engineStatus().data_as_of });
   }),
 );
-work.get('/market', (_req, res) => {
-  res.json(market() ?? { months: [], areas: [] });
-});
 
 // --- buyers, as the Studio needs them ---------------------------------------------------------------
 

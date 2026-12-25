@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/base.test.mjs` and `work.test.mjs` (28 checks), `desk.cjs` and `studio.cjs` (a person using every page: 35 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (50 checks: the base, the working part, the AI, the Desk's sums), `desk.cjs` and `studio.cjs` (a person using every page: 35 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -71,7 +71,7 @@ portal and every page was coded. All three parts read and write one database and
   **Before real buyers: a stronger login, and no starting PIN.** PINs are kept only as scrypt hashes; the CEO
   changes anyone's in Settings. Six wrong tries lock a name for five minutes.
   The session is a signed cookie the page cannot read. The CEO sees everything; an agent sees their own
-  buyers and deals; listings and the market are for everyone; the Desk is the CEO's in the demo.
+  buyers and deals; listings and the market are for everyone to see, and a listing is changed only by its own agent and the CEO; the Desk is the CEO's in the demo.
   Someone else's buyer answers exactly like a buyer who does not exist. The demo agency's own file
   (`data/desk/demo-agency.json`) holds every buyer, so the server gives it to the CEO only.
 - **One database**: one record of each thing — agency, person, buyer (with the A.file), listing, deal, task,
@@ -103,7 +103,9 @@ answer, the ready answers (by rule) take over and the page says why.
   sent back once and then the line is left out. Counts up to twelve are not checked. Sums are done by the server (`work_out`, `buying_costs`).
 - **Words for someone outside** (a message, a letter) are also held for: a promise, another buyer's name, a buyer's limit or our
   opening offer to anyone but that buyer, an address or phone number. They are shown as a draft; a person approves and sends.
-- **Holmes sorts a debrief**: each answer must quote the note's own words or it is dropped, and only what the agent ticks is saved.
+- **Holmes sorts a debrief**: each answer must quote the note's own words or it is dropped, and only what the agent ticks is saved. A new
+  answer is added to the old one while that one still holds (the agent can turn it round), and a new limit is offered only when the note
+  itself holds that sum.
 - **The demo agency only.** `aiOn()` in `server/ai.ts` keeps it off for a real agency until Raed says otherwise.
 - **The cost** is in the table `ai_use` (who, where, how much; never the question or the answer) and on the Integrations page. It stops at
   50 dollars a month and 5 a day (`AI_MONTH_USD`, `AI_DAY_USD`), one question at a time and twelve a minute for each person. A reset of the
@@ -145,8 +147,9 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
 
-Last run (25 Dec 2026, evening): 42 of 42 tests, 35 of 35 steps in the Desk, 32 of 32 with the AI against the stand-in; the real one was
-then asked five questions on the test site: right answers, about 3 cents each. Before that, 88 steps in the Studio; an older database (the one
+Last run (25 Dec 2026, night, after the full audit): 50 of 50 tests, 35 of 35 steps in the Desk, 88 of 88 in the Studio, 38 of 38 with the
+AI against the stand-in. In the audit the real AI got nine trick questions and a debrief: nothing private, no promise, no wrong number. Before that it was
+asked five questions on the test site: right answers, about 3 cents each. Before that, 88 steps in the Studio; an older database (the one
 published at noon) was upgraded with the new version and kept what was in it.
 
 ## Working beside the other chats

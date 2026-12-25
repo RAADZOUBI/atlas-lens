@@ -174,6 +174,41 @@ test('new records: the building comes from the engine, and a listing joins the S
   assert.ok(fits.length > 0 && fits.every((h) => h.area === 'JVC' && h.price <= 2100000 && h.asks.length >= 3));
 });
 
+test('a listing is changed by its own agent and the CEO, by nobody else', async () => {
+  const l = (await raed.get('/api/records')).json.listings;
+  const his = l.find((x) => x.agent_id === 'lina'), hers = l.find((x) => x.agent_id === 'sara');
+  const price = (id) => raed.get('/api/records').then((r) => r.json.listings.find((x) => x.id === id).asking_aed);
+  for (const body of [{ asking_aed: 1 }, { status: 'withdrawn' }, { agent_id: 'sara' }, { owner_name: 'x' }]) assert.equal((await sara.patch('/api/records/listing/' + his.id, body)).status, 403, JSON.stringify(body));
+  assert.equal((await sara.post('/api/listing-facts/' + his.id, { view: 'The sea' })).status, 403);
+  assert.equal(await price(his.id), his.asking_aed);
+  assert.equal((await sara.patch('/api/records/listing/' + hers.id, { asking_aed: 1690000 })).status, 200);
+  assert.equal((await sara.post('/api/listing-facts/' + hers.id, { view: 'The park' })).status, 200);
+  assert.equal((await sara.patch('/api/records/listing/' + hers.id, { agent_id: 'lina' })).status, 403); // only the CEO gives it away
+  assert.equal((await raed.patch('/api/records/listing/' + his.id, { asking_aed: his.asking_aed })).status, 200);
+  const add = { building_key: COVE, name: 'The Cove II Building 10', area: 'Creek Island', unit_type: '3 bed', asking_aed: 5000000 };
+  assert.equal((await sara.post('/api/records/listing', { ...add, agent_id: 'lina' })).status, 403);
+  const id = (await sara.post('/api/records/listing', add)).json.id; // without a name on it, it is hers
+  assert.equal((await raed.get('/api/records')).json.listings.find((x) => x.id === id).agent_id, 'sara');
+  assert.equal((await raed.patch('/api/records/listing/' + id, { status: 'withdrawn' })).status, 200);
+  assert.equal((await raed.patch('/api/records/listing/' + hers.id, { asking_aed: hers.asking_aed })).status, 200);
+});
+
+test('a table or a field that is not there is refused, whatever it is called', async () => {
+  for (const t of ['constructor', '__proto__', 'toString', 'piece']) assert.equal((await raed.post('/api/records/' + t, { a: 1 })).status, 404, t);
+  for (const t of ['constructor', '__proto__']) assert.equal((await raed.patch(`/api/records/${t}/x`, { a: 1 })).status, 404, t);
+  assert.equal((await raed.patch('/api/records/buyer/layla', { constructor: 'x' })).status, 400);
+  const l = (await raed.get('/api/records')).json.listings[0].id;
+  assert.equal((await raed.patch('/api/records/listing/' + l, { status: 'gone' })).status, 400);
+  assert.equal((await raed.patch('/api/records/listing/' + l, { agent_id: 'nobody' })).status, 400);
+});
+
+test('every name reads as a name, also where the register has two spaces in it', async () => {
+  const all = (await raed.get('/api/studio')).json.buildings.map((b) => b.name);
+  for (const q of ['ritaj', 'mayfair', 'armada', 'hamilton', 'binghatti']) all.push(...(await raed.get('/api/market?q=' + q)).json.items.map((p) => p.name));
+  assert.ok(all.some((n) => n === 'Mayfair Residency') && all.some((n) => n === 'Ritaj A'), 'the two that were broken');
+  assert.deepEqual(all.filter((n) => /undefined|\s\s/.test(n)), []);
+});
+
 test('a post: facts read again, the CEO’s OK, a change needs a new one', async () => {
   const src = (await omar.get(`/api/studio/source?home=${COVE}&listing=l08`)).json;
   assert.equal(src.facts.price, 3280000);

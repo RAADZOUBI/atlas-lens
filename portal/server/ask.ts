@@ -279,10 +279,11 @@ ask.post('/ai/ask', wrap(async (req, res) => {
 
 // --- Holmes reads a debrief ----------------------------------------------------------------------------------
 
-const BLOCKERS: Record<string, string> = { top: 'Afraid of buying at the top', late: 'Afraid of a late handover', partner: 'The partner is not convinced', bank: 'The bank is not sure', yield: 'The return is not proven', many: 'Too many choices', fees: 'The fees were a surprise', first: 'Never bought before', answer: 'Waiting for an answer', other: 'Something else' };
+const BLOCKERS: Record<string, string> = { top: 'Afraid of buying at the top', late: 'Afraid of a late handover', partner: 'The partner is not convinced', bank: 'The bank is not sure', yield: 'The return is not proven', many: 'Too many choices', price: 'The price is more than they want to pay', fees: 'The fees were a surprise', first: 'Never bought before', answer: 'Waiting for an answer', other: 'Something else' };
 const DEBRIEF_SHAPE = obj({
   line: str,
-  answers: { type: 'array', items: obj({ question: { type: 'string', enum: QUESTIONS.map((q) => q.id) }, answer: str, clear: { type: 'boolean' }, words: str }) },
+  answers: { type: 'array', items: obj({ question: { type: 'string', enum: QUESTIONS.map((q) => q.id) }, answer: str, clear: { type: 'boolean' }, old_holds: { type: 'boolean' }, words: str }) },
+  limit: obj({ aed: { type: 'number' }, words: str }),
   blockers: { type: 'array', items: obj({ kind: { type: 'string', enum: Object.keys(BLOCKERS) }, words: str }) },
   next: obj({ step: str, on: str, words: str }),
 });
@@ -291,7 +292,9 @@ const DEBRIEF = `You are Holmes. An agent wrote down what came out of a call, a 
 - Use only what the text says. Do not add, soften or conclude. If it says nothing for a question, leave the question out. Empty lists are a good answer.
 - words: the exact words of the text that say it, copied letter for letter, at most 20 words. What is not backed by exact words is thrown away.
 - line: what happened, in one short sentence for the timeline.
-- answers: what the buyer said about one of the ten questions. answer is short, in the buyer's sense, at most 12 words. clear is true only when the buyer said it; false when the agent supposes it.
+- answers: what the buyer said about one of the ten questions. answer is short, in the buyer's sense, at most 12 words. clear is true only when the buyer said it; false when the agent supposes it. Give only what is new in the text; do not repeat the answer the file has.
+- old_holds: the file may already have an answer to the question (under THE FILE NOW). true when that answer still stands beside the new one; false when the new one takes its place, or when the file has none.
+- limit: the most the buyer will pay for the home, in AED, only when the text gives it as a sum for the whole home: "3.2M" is 3200000. Otherwise 0, with empty words. The asking price, an offer and a price per square foot are not a limit.
 - blockers: what holds the buyer back, if the text says it. "other" only when no kind fits.
 - next: the next step that was agreed, and its day as YYYY-MM-DD if the text gives one, or empty. Work out "tomorrow" and "Sunday" from today's date. Empty step if nothing was agreed.
 - Leave out nationality, religion and health, even when the text has them.
@@ -311,15 +314,18 @@ ask.post('/ai/debrief', wrap(async (req, res) => {
   if (!aiOn(true)) throw new AiError('no_key');
   const d = await desk(u), who = buyer(d, S(b.buyer, 80));
   if (!who) return no(res, 404, 'That buyer is not yours to open.');
-  const x = await talk({ person: u.id, place: 'debrief', system: [DEBRIEF], schema: DEBRIEF_SHAPE, turns: [{ role: 'user', content: `Today is ${short(d.today, true)}, ${d.today}. The buyer is ${who.name}. The agent is ${person(d, who.agent_id)?.name}.\n\nTHE NOTE\n${text}` }] });
+  const x = await talk({ person: u.id, place: 'debrief', system: [DEBRIEF], schema: DEBRIEF_SHAPE, turns: [{ role: 'user', content: `Today is ${short(d.today, true)}, ${d.today}. The buyer is ${who.name}. The agent is ${person(d, who.agent_id)?.name}.\n\nTHE FILE NOW\n${QUESTIONS.filter((q) => who.afile[q.id]).map((q) => `${q.id}: ${who.afile[q.id]?.a}`).join('\n') || 'No answers yet.'}\n\nTHE NOTE\n${text}` }] });
   const has = (w: unknown) => { const s = flat(S(w, 400)); return s.length > 2 && ` ${flat(text)} `.includes(` ${s} `); };
   const arr = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
   const seen = new Set<string>();
   const next = (x.next ?? {}) as Record<string, unknown>, on = S(next.on, 10);
+  // The limit counts only when the note itself holds that very sum: the server reads it again out of the words.
+  const lim = (x.limit ?? {}) as Record<string, unknown>, aed = Number(lim.aed), told = has(lim.words) && aed >= 1e5 && aed <= 1e9 && pull(S(lim.words, 400)).nums.some((n) => Math.abs(n.v - aed) < 1);
   res.json({
     line: S(x.line, 200),
-    answers: arr(x.answers).filter((a) => QUESTIONS.some((q) => q.id === a.question) && S(a.answer, 160) && has(a.words) && !seen.has(String(a.question)) && seen.add(String(a.question))).map((a) => ({ id: a.question, answer: S(a.answer, 160), clear: a.clear === true, words: S(a.words, 400) })),
-    blockers: arr(x.blockers).filter((k) => BLOCKERS[String(k.kind)] && has(k.words)).slice(0, 4).map((k) => ({ id: k.kind, title: BLOCKERS[String(k.kind)], words: S(k.words, 400) })),
+    answers: arr(x.answers).filter((a) => QUESTIONS.some((q) => q.id === a.question) && S(a.answer, 160) && has(a.words) && !seen.has(String(a.question)) && seen.add(String(a.question))).map((a) => ({ id: a.question, answer: S(a.answer, 160), clear: a.clear === true, adds: a.old_holds === true && !!who.afile[String(a.question)], words: S(a.words, 400) })),
+    limit: told && aed !== who.limit_aed ? { aed, words: S(lim.words, 400) } : null,
+    blockers: arr(x.blockers).filter((k) => BLOCKERS[String(k.kind)] && has(k.words)).slice(0, 4).map((k) => ({ id: k.kind, title: k.kind === 'other' ? `“${S(k.words, 90)}”` : BLOCKERS[String(k.kind)], words: S(k.words, 400) })),
     next: S(next.step, 160) && has(next.words) ? { step: S(next.step, 160), on: /^\d{4}-\d\d-\d\d$/.test(on) && !Number.isNaN(Date.parse(on)) && gap(on, d.today) >= 0 && gap(on, d.today) <= 180 ? on : null } : null,
   });
 }));

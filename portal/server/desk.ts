@@ -83,7 +83,7 @@ type Table = { cols: Record<string, Kind>; need: string[]; prefix: string; ceo?:
 const T: Record<string, Table> = {
   deal: { prefix: 'd', own: 'agent_id', need: ['agent_id', 'building_key', 'stage'], cols: { buyer_id: 'text', client_name: 'text', agent_id: 'text', building_key: 'text', listing_id: 'text', unit: 'text', price_aed: 'num', stage: 'text', reserved_on: 'date', last_activity: 'date', next_step: 'text', next_due: 'date', opened_on: 'date', source: 'text', steps: 'json', offers: 'json', lost_on: 'date' } },
   buyer: { prefix: 'b', own: 'agent_id', need: ['name', 'agent_id'], cols: { name: 'text', kind: 'text', agent_id: 'text', is_client: 'bool', brief: 'json', afile: 'json', phone: 'text', email: 'text', news_ok: 'bool', taste: 'text', first_home: 'bool', residency: 'text', income_aed: 'num', limit_aed: 'num', source: 'text', enquired_on: 'date', last_talk: 'date', prefers: 'text', angle: 'text', blockers: 'json', matches: 'json', moments: 'json', care: 'json' } },
-  listing: { prefix: 'l', need: ['building_key', 'name', 'unit_type', 'asking_aed'], cols: { building_key: 'text', name: 'text', area: 'text', unit_type: 'text', size_ft2: 'num', floor: 'text', asking_aed: 'num', listed_on: 'date', agent_id: 'text', advert_permit: 'text', permit_ends: 'date', leads: 'num', viewings: 'num', offers: 'num', leads_pf: 'num', leads_by: 'num', spend_aed: 'num', owner_name: 'text', plan: 'json', facts: 'json', status: 'text' } },
+  listing: { prefix: 'l', own: 'agent_id', need: ['building_key', 'name', 'unit_type', 'asking_aed'], cols: { building_key: 'text', name: 'text', area: 'text', unit_type: 'text', size_ft2: 'num', floor: 'text', asking_aed: 'num', listed_on: 'date', agent_id: 'text', advert_permit: 'text', permit_ends: 'date', leads: 'num', viewings: 'num', offers: 'num', leads_pf: 'num', leads_by: 'num', spend_aed: 'num', owner_name: 'text', plan: 'json', facts: 'json', status: 'text' } },
   task: { prefix: 't', own: 'owner_id', need: ['title', 'owner_id'], cols: { title: 'text', owner_id: 'text', due: 'date', done_on: 'date', deal_id: 'text', kind: 'text', draft: 'text' } },
   meeting: { prefix: 'm', own: 'agent_id', need: ['day', 'title', 'agent_id'], cols: { day: 'date', time: 'text', kind: 'text', title: 'text', agent_id: 'text', buyer_id: 'text', building_key: 'text', minutes: 'num', done_on: 'date', note: 'text' } },
   invoice: { prefix: 'i', ceo: true, need: ['payer', 'amount', 'status'], cols: { deal_id: 'text', payer: 'text', payer_kind: 'text', amount: 'num', status: 'text', due_on: 'date', sent_on: 'date', paid_on: 'date' } },
@@ -91,13 +91,15 @@ const T: Record<string, Table> = {
   agency: { prefix: 'a', ceo: true, need: ['name'], cols: { name: 'text', mark: 'text', city: 'text', office_no: 'text', trade_licence_no: 'text', month_target: 'num' } },
   person: { prefix: 'u', ceo: true, need: ['name'], cols: { title: 'text', phone: 'text', email: 'text', month_target: 'num', first_reply_min: 'num', fee_share: 'num', broker_no: 'text' } },
 };
+// Only the tables and the fields written above: a name like “constructor” is not one of them.
+const tableOf = (name: string): Table | null => (Object.hasOwn(T, name) ? T[name] : null);
 const STAGES = ['enquiry', 'viewing', 'offer', 'reservation', 'spa', 'closed'];
 
 function clean(t: Table, body: Record<string, unknown>): { cols: string[]; vals: unknown[] } | string {
   const cols: string[] = [];
   const vals: unknown[] = [];
   for (const [k, v] of Object.entries(body)) {
-    const kind = t.cols[k];
+    const kind = Object.hasOwn(t.cols, k) ? t.cols[k] : null;
     if (!kind) return `“${k}” can’t be changed here.`;
     let x: unknown = v === '' ? null : v;
     if (x !== null) {
@@ -125,9 +127,10 @@ desk.post(
   '/records/:table',
   wrap(async (req, res) => {
     const u = req.user as User;
-    const t = T[req.params.table];
+    const t = tableOf(req.params.table);
     if (!t || ['agency', 'person'].includes(req.params.table)) return no(res, 404, 'No such record.', 'not_found');
     const body = { ...(req.body ?? {}) } as Record<string, unknown>;
+    if (req.params.table === 'listing' && !isCeo(u) && !body.agent_id) body.agent_id = u.id; // an agent's new listing is theirs
     const c = clean(t, body);
     if (typeof c === 'string') return no(res, 400, c);
     for (const n of t.need) if (body[n] === undefined || body[n] === null || body[n] === '') return no(res, 400, `“${n.replace(/_id$|_key$|_aed$/, '').replace(/_/g, ' ')}” is needed.`);
@@ -156,7 +159,7 @@ desk.patch(
   wrap(async (req, res) => {
     const u = req.user as User;
     const name = req.params.table;
-    const t = T[name];
+    const t = tableOf(name);
     if (!t) return no(res, 404, 'No such record.', 'not_found');
     const was = (await db().query(`select * from ${name} where id = $1`, [req.params.id])).rows[0];
     if (!was) return no(res, 404, 'It is not there any more.', 'not_found');

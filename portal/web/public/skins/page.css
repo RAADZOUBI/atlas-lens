@@ -67,3 +67,5 @@ button { font-family: inherit; cursor: pointer; }
 /* The same page on paper: light, and nothing to press. */
 .ppage.paper { background: #fff; color: #0B1220; } .paper .eg-btns, .paper .tp-sw, .paper [data-do], .paper .eg-dash::after { display: none; } .paper .pbars i { background: rgba(11,18,32,.16); } .paper .pbars .on { background: var(--e-out); } .paper .fees { --f1: #2563EB; --f2: #0891B2; --f3: #7C3AED; --f4: #DB2777; } .paper .prange { pointer-events: none; } .paper .prange::-webkit-slider-runnable-track { background: linear-gradient(to right, #0891B2 calc(var(--x) * 100%), rgba(11,18,32,.16) 0); } .paper .prange::-webkit-slider-thumb { background: #0891B2; box-shadow: none; } .paper .pface { background: rgba(11,18,32,.08); } .paper .nopic { background: linear-gradient(160deg, #12303a, #0b1220); }
 .eg-btn[hidden] { display: none !important; }
+/* On paper the boards' blue, green and grey one step deeper, so small words read well when printed. */
+.ppage.paper { --e-ink3: #586375; --e-out: #0e7490; --e-pass: #047857; --e-life: #047857; }

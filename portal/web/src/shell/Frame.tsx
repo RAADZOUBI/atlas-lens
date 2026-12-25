@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePortal } from '../lib/portal';
 import { api } from '../lib/api';
-import { home as homeOf, reload, unread, useDesk } from '../desk/data';
+import { cnt, home as homeOf, reload, unread, useDesk } from '../desk/data';
 import { hush, pulse, useSays, useStudio } from '../lib/store';
 import { DeskBackdrop } from './DeskBackdrop';
 import { Diamond, EngineIcon, I, Icon, SearchIcon } from './icons';
@@ -29,7 +29,7 @@ export function TopBar({ mood }: { mood: Mood | 'settings' }) {
   if (family(mood, portal.me.desk))
     return (
       <header className="s-top">
-        <Link className="s-logo" to={mood === 'settings' ? '/' : '/' + mood}>
+        <Link className="s-logo" to={mood === 'settings' ? '/' : '/' + mood} aria-label={`Atlas ${mood}`}>
           <Diamond size={16} />
           <span>
             ATLAS <em>{mood.toUpperCase()}</em>
@@ -55,7 +55,7 @@ export function TopBar({ mood }: { mood: Mood | 'settings' }) {
     );
   return (
     <header className="tb">
-      <Link className="logo" to={mood === 'settings' ? '/' : '/' + mood}>
+      <Link className="logo" to={mood === 'settings' ? '/' : '/' + mood} aria-label={`Atlas ${mood}`}>
         <Diamond size={16} colour="#7c5cff" filled />
         <span>ATLAS {mood.toUpperCase()}</span>
       </Link>
@@ -289,7 +289,7 @@ export function DeskSide() {
           <b>{a?.name}</b>
           <p>
             {a?.people != null ? `${a.people} people · ` : ''}
-            {d ? d.deals.filter((x) => x.stage !== 'closed' && !x.lost_on).length : a?.open_deals} open deals · {d?.listings.length ?? a?.listings} listings
+            {d ? d.deals.filter((x) => x.stage !== 'closed' && !x.lost_on).length : a?.open_deals} open deals · {cnt(d?.listings.length ?? a?.listings, 'listing')}
           </p>
           {a?.demo && <em>Sample data</em>}
         </div>

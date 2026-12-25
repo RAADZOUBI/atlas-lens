@@ -86,3 +86,5 @@
 .kx .home .im .chip { font-size: 12px; padding: 0 8px; } .kx .home .bl { flex-wrap: wrap; }
 @media (max-width: 1000px) { .kx .gm.l > .stk { order: -1 !important; } }
 .kx .segs.tight { display: flex; } .kx .segs.tight button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; font-size: 13px; }
+/* On a touch screen the small marks and links take a finger, without looking any bigger. */
+@media (pointer: coarse) { .kx .tick, .kx .lk, .kx .crumb a, .kx .ch > a { position: relative; } .kx .tick::after { content: ""; position: absolute; inset: -13px; } .kx .lk::after, .kx .crumb a::after, .kx .ch > a::after { content: ""; position: absolute; inset: -12px -8px; } }

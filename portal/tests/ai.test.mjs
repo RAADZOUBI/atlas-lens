@@ -185,6 +185,22 @@ test('Holmes sorts a debrief and keeps only what the note really says', async ()
   assert.equal((await sara.get('/api/records')).json.buyers.find((b) => b.id === 'layla').afile.around, undefined); // nothing is saved by itself
 });
 
+test('a debrief: an old answer that still holds is kept, and a new limit has to stand in the note', async () => {
+  const text = 'She can go to 3.2M now because her father helps. School within 10 minutes is a must. The price is a stretch.';
+  const say = (limit) => () => ({ json: { line: 'The price is a stretch', answers: [{ question: 'lifestyle', answer: 'School within 10 minutes', clear: true, old_holds: true, words: 'School within 10 minutes is a must' }, { question: 'around', answer: 'Drives', clear: true, old_holds: true, words: 'father helps' }], limit, blockers: [{ kind: 'price', words: 'The price is a stretch' }], next: { step: '', on: '', words: '' } } });
+  const go = async (limit) => { claude.answer = say(limit); return (await sara.post('/api/ai/debrief', { buyer: 'layla', text })).json; };
+  const r = await go({ aed: 3200000, words: 'she can go to 3.2M now' });
+  assert.equal(r.answers.find((a) => a.id === 'lifestyle').adds, true);
+  assert.equal(r.answers.find((a) => a.id === 'around').adds, false); // the file has no answer to add to
+  assert.deepEqual(r.limit, { aed: 3200000, words: 'she can go to 3.2M now' });
+  assert.equal(r.blockers[0].title, 'The price is more than they want to pay');
+  assert.equal((await go({ aed: 4000000, words: 'she can go to 3.2M now' })).limit, null); // another sum than the note says
+  assert.equal((await go({ aed: 3200000, words: 'she can pay 3.2M in cash' })).limit, null); // words the note does not have
+  assert.equal((await go({ aed: 0, words: '' })).limit, null);
+  const sent = JSON.stringify(claude.seen.at(-1).body);
+  assert.ok(sent.includes('THE FILE NOW') && sent.includes('School, nursery, park, gym'));
+});
+
 test('trouble on the AI’s side is said plainly; a busy moment is tried again', async () => {
   await start(ON);
   let n = 0;

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { costs } from '../../../shared/calc';
 import { file } from '../lib/store';
-import { agents, beds, change, closing, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, money, n0, offerPlan, pct, person, plus, quiet, quietDays, remove, save, script, short, STAGES, stageName, stock, sum, touch, unitRow, when, type Deal, type Desk, type Stage } from './data';
+import { cnt, agents, beds, change, closing, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, money, n0, offerPlan, pct, person, plus, quiet, quietDays, remove, save, script, short, STAGES, stageName, stock, sum, touch, unitRow, when, type Deal, type Desk, type Stage } from './data';
 import { dealForm, invoiceForm, loseForm, meetForm, messageTo, nextForm, noteForm, offerForm, openForm, taskForm } from './forms';
 import { Journey, Ring, Timeline } from './buyers';
 import { Ai, DraftCard } from './today';
@@ -71,7 +71,7 @@ export function Deals() {
                 ); })}
               </div>
             )}
-            {view === 'list' && <Card right={<button className="lk" onClick={csv}>Download the list</button>} t={`${l.filter((x) => !stage || x.stage === stage).length} deals`}>
+            {view === 'list' && <Card right={<button className="lk" onClick={csv}>Download the list</button>} t={`${cnt(l.filter((x) => !stage || x.stage === stage).length, 'deal')}`}>
               <div className="pills"><button aria-pressed={!stage} onClick={() => set({ stage: '' })}>Every stage</button>{STAGES.map((s) => <button key={s.id} aria-pressed={stage === s.id} onClick={() => set({ stage: stage === s.id ? '' : s.id })}>{s.name} <span className="dim">{l.filter((x) => x.stage === s.id).length}</span></button>)}</div>
               <div className="tw"><table><thead><tr><th>Buyer</th><th>Home</th><th className="r">Price</th><th>Stage</th><th>Next step</th><th>Agent</th><th className="r">Last heard</th></tr></thead><tbody>{l.filter((x) => !stage || x.stage === stage).map((x) => { const b = home(d, x.building_key), late = x.next_due && x.stage !== 'closed' && !x.lost_on ? lateBy(x.next_due, d.today) : null; return <tr key={x.id}><td><Link to={'/desk/deals/' + x.id} style={{ color: 'var(--ink)' }}><b>{x.name}</b></Link></td><td>{b?.name}<small>{x.unit} · {b?.area}</small></td><td className="r num">{money(x.price_aed)}</td><td>{x.lost_on ? <span className="chip">Not sold</span> : <select className="f" style={{ height: 30, padding: '0 10px' }} value={x.stage} aria-label={`Stage of ${x.name}`} onChange={(e) => moveTo(d, x, e.target.value as Stage)}>{STAGES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}</td><td>{x.next_step ?? '—'}<small className={late ? 'dn' : ''}>{x.next_due ? late ?? when(x.next_due, d.today) : ''}</small></td><td>{person(d, x.agent_id)?.name}</td><td className="r">{x.last_activity ? when(x.last_activity, d.today) : '—'}</td></tr>; })}</tbody></table></div>
               {!l.length && <Nothing t="No deal here" />}
@@ -129,7 +129,7 @@ export function DealRoom() {
         if (!x) return <Card><Nothing t="No deal at this address">It may belong to another agent. <Link to="/desk/deals">All deals</Link></Nothing></Card>;
         const b = home(d, x.building_key), by = d.buyers.find((q) => q.id === x.buyer_id), a = person(d, x.agent_id), l = d.listings.find((q) => q.id === x.listing_id), own = person(d, l?.agent_id);
         const late = x.next_due && x.stage !== 'closed' ? lateBy(x.next_due, d.today) : null, qd = quietDays(d, x), o = offerPlan(d, x), ready = isReady(b);
-        const health = x.lost_on ? ['Not sold', 'mut'] : x.stage === 'closed' ? ['Closed', 'up'] : qd >= 7 ? [`Quiet ${qd} days`, 'dn'] : late ? ['Late', 'dn'] : ['On track', 'up'];
+        const health = x.lost_on ? ['Not sold', 'mut'] : x.stage === 'closed' ? ['Closed', 'up'] : qd >= 7 ? [`Quiet ${cnt(qd, 'day')}`, 'dn'] : late ? ['Late', 'dn'] : ['On track', 'up'];
         const life = by?.matches.find((m) => m.key === x.building_key)?.score, fit = by ? d.fits[by.id]?.find((f) => f.key === x.building_key) : undefined;
         const steps = closing(d, x), tasks = d.tasks.filter((t) => t.deal_id === x.id && !t.done_on), dr = drafts(d).filter((r) => r.deal_id === x.id);
         const u = unitRow(b, x.unit), block = by?.blockers.find((k) => k.status !== 'solved');
@@ -182,7 +182,7 @@ export function DealRoom() {
                 <Costs x={x} ready={ready} />
                 <Card t="Timeline"><Timeline d={d} buyer={x.buyer_id} deal={x.id} /></Card>
                 {!x.demo && <button className="lk" style={{ alignSelf: 'flex-start' }} onClick={() => openForm({ title: 'Delete this deal', label: 'Delete it', fields: [], note: 'The deal goes, with its next step. The buyer stays.', done: 'The deal is deleted.', go: () => '/desk/deals', run: () => remove('deal', x.id) })}>Delete the deal</button>}
-                {u && <p className="foot">Numbers: Atlas Engine, data to {long(d.engine.data_as_of?.slice(0, 10) ?? null)}. {u.sales_12m ?? 0} sales and {u.leases_12m ?? 0} leases of this type in 12 months.</p>}
+                {u && <p className="foot">Numbers: Atlas Engine, data to {long(d.engine.data_as_of?.slice(0, 10) ?? null)}. {cnt(u.sales_12m ?? 0, 'sale')} and {u.leases_12m ?? 0} leases of this type in 12 months.</p>}
               </div>
             </div>
           </>

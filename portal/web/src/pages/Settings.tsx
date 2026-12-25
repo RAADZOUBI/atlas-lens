@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
+import { cnt } from '../../../shared/desk';
 import { Frame } from '../shell/Frame';
 
 // Settings for the base: your own PIN; and for the CEO the logins, the demo and what is
@@ -83,6 +84,7 @@ function OwnPin() {
 }
 
 function Logins({ meId }: { meId: string }) {
+  const demo = !!usePortal().portal.agency?.demo;
   const [people, setPeople] = useState<Person[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -131,7 +133,10 @@ function Logins({ meId }: { meId: string }) {
 
   return (
     <section className="set-card" aria-label="Logins">
-      <h2>Logins</h2>
+      <h2>
+        Logins
+        {demo && <span className="demo-tag">DEMO</span>}
+      </h2>
       <p>One PIN for each person. Only you can change someone else’s, and nobody can read one back. The starting PIN is public: change it before anything real goes in.</p>
       {problem && (
         <div className="msg bad" role="alert">
@@ -298,7 +303,7 @@ function Running({ tick }: { tick: number }) {
             <dd>{yes(s.database.ok, `Answering · PostgreSQL ${s.database.version.split(' ')[0]}`, 'Not answering')}</dd>
             <dt>In it</dt>
             <dd>
-              {s.counts.buyers} buyers · {s.counts.deals} deals · {s.counts.listings} listings · {s.counts.pieces} pieces · {s.counts.events}{' '}
+              {cnt(s.counts.buyers, 'buyer')} · {cnt(s.counts.deals, 'deal')} · {cnt(s.counts.listings, 'listing')} · {cnt(s.counts.pieces, 'piece')} · {s.counts.events}{' '}
               events
             </dd>
             <dt>Logins</dt>

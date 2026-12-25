@@ -228,7 +228,7 @@ export function Send() {
           </section>
           <section className="wb-p l2-c l2-out" aria-label="What goes">
             <div className="l2-h"><h2>What {who === 'a buyer' ? 'goes' : who + (done ? ' got' : ' gets')}</h2><span>exactly as it opens</span></div>
-            <div className="l2-two"><Phone bar={<Bar p={p} />}><PageView piece={p} view={view} onView={setView} /></Phone><div className="l2-pap" aria-label="The same as a PDF"><PageView piece={p} view={view} form="pdf" wide /></div></div>
+            <div className="l2-two"><Phone bar={<Bar p={p} />}><PageView piece={p} view={view} onView={setView} /></Phone><div className="l2-pap" tabIndex={0} role="region" aria-label="The same as a PDF"><PageView piece={p} view={view} form="pdf" wide /></div></div>
             <div className="l2-sws"><div className="l2-sw"><b>The page</b><small>opens on the phone, no login</small></div><div className="l2-sw"><b>The full file</b><Link className="lnk" to={`/studio/print/${id}`} target="_blank">Save it as a PDF</Link></div></div>
           </section>
           <section className="wb-p l2-c l2-how" aria-label="How it goes">
