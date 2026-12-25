@@ -137,8 +137,10 @@ secrets above, and once it serves the data itself both repos can go private (Rae
 - **Layla's home is AED 2.95M in her deal too** (settled by Raed, 25 Dec): her asking price, as in the listing. The shared demo
   file still says 2.75M; `story.json` lays the new price over it, migration 004 corrects an agency already filled, and
   `tools/boards.mjs` (`LAYLA`) corrects the boards and the totals with it in. The price of an offer stays 2.75 to 2.80M.
-- **The Cove II's size**: the listing says 1,180 ft² (the boards); the project book says 1,312 ft². Open point 1
-  of the brief; the boards' number is in the database until Raed decides.
+- **The Cove II's size and price: open again, asked on 25 Dec.** The brief (section 9, changed 25 Dec, 12:34) says 1,312 ft² at
+  AED 3.28M, ready since May 2026, Layla's limit AED 3.15M, on Raed's yes in the Studio chat. In this chat he said yes to
+  AED 2.95M at 13:04, to a question asked before that change was seen. The database and the boards hold 1,180 ft² at 2.95M
+  until he says which one counts.
 - **A.files**: the database has each buyer's A.file share (65%, 30%, …) from the Buyers board, but not the ten
   answers. Layla's are needed for step 2 (and for engine ask 4).
 - **Listings**: days on the market, leads and viewings are empty where the boards give none (One by Binghatti,
