@@ -1,6 +1,7 @@
-/* One look for all of Atlas: the Studio's (Raed, 24 Dec 2026). The Desk and the Lens are drawn with
-   tokens, so they take the Studio's near-black, its one violet and its type from here. */
-:root, :host, [data-theme="real"] {
+/* The Studio's look: near-black, one violet, Unbounded headlines. The Studio, the sign-in and the portal's
+   bar over the Studio use it. The Desk, the Lens and the Engine keep the Atlas design system's own
+   colours and type (Raed, 25 Dec 2026): see .fr.dk in frame.css. */
+:root, :host, [data-theme="real"]:not(.dk) {
   --map-ground: #07070b;
   --glass: #0b0b11;
   --glass-strong: #0e0e15;
@@ -24,4 +25,7 @@
   --disp: "Unbounded", "IBM Plex Sans", system-ui, sans-serif;
   --acc: #7c5cff;
   --acc2: #b6a8ff;
+  --acc-h: #8e72ff;
+  --pn: #0b0b11; --pn2: #14141c; --pn3: #1c1c27; --pn-a: #1b1b24; --pn-b: #16161f; --pn-on: #1b1826; --pop: #101017;
+  --on-ink: #0b0b11; --ring: rgba(124,92,255,.25); --glow: rgba(124,92,255,.3);
 }

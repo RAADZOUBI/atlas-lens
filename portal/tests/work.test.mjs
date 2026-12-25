@@ -191,7 +191,7 @@ test('the Engine page is the CEO’s and is the approved file', async () => {
   assert.notEqual((await out.get('/engine-app/')).status, 200);
 });
 
-test('the Lens is given the shared look and is otherwise its own file', async () => {
+test('the Lens is given only the small portal fixes and is otherwise its own file', async () => {
   const own = fs.readFileSync(path.join(here, '..', '..', 'index.html'), 'utf8');
   const r = await raed.get('/lens-app/');
   assert.equal(r.text.replace('<link rel="stylesheet" href="/skins/lens.css">', ''), own);

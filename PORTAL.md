@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 24 Dec 2026, night (one look over all three; the approved Desk pages in; the Studio works).
+Last updated: 25 Dec 2026 (the Desk, the Engine and the Lens back in their own approved look; the Studio unchanged).
 
 ## What the portal is
 
@@ -23,7 +23,7 @@ Raed's rules (they stay):
 
 ## The build order (the brief, section 1)
 
-1. **The base** — done. On Raed's word (24 Dec, 22:07) it went further at once: one look for all three (the Studio's),
+1. **The base** — done. On Raed's word (24 Dec, 22:07) it went further at once: one look for all three (the Studio's; undone on 25 Dec for the Desk and the Lens),
    the approved Desk pages with their data, a Studio that works, the Engine page as designed. Waiting for his yes.
 2. One full path, end to end: pick a building in the Lens → Layla H. in the Desk → her proposal in the
    Studio → sent as a page on a phone → her opening shows in her Deal Room.
@@ -40,7 +40,7 @@ Raed's rules (they stay):
 | Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
 | The approved boards | `portal/boards/{desk,studio,engine}`: the design canvases' own files, unchanged. `portal/tools/boards.mjs` turns each into `dist/boards/<area>/<Name>.json` at build |
-| One look | `portal/web/public/skins/`: `theme.css` (the Studio's colours and type over the Desk's and the Lens's tokens), `desk.css`, `studio.css`, `lens.css` (added to the Lens's page when it is served), `page.css` + `page.js` (the buyer's page) |
+| Two looks | **On Raed's word (25 Dec, 10:19) the Desk is not to wear the Studio's look.** The Lens, the Desk, the Engine and the settings share the Atlas look: `portal/web/src/styles/atlas.css` (the approved Desk boards' own bar, menu and soft map behind, under `.fr.dk`) with the boards' original colours. The Studio keeps its own: `portal/web/public/skins/theme.css` + `studio.css`. `skins/desk.css` holds only states and small-screen rules; `skins/lens.css` (added to the Lens's page when it is served) hides its second name and makes the chosen button readable on a small screen; `page.css` + `page.js` are the buyer's page. `Frame.tsx` (`family()`) decides which look a page gets |
 | What the buttons do | `portal/web/src/shell/wire.ts` (one rule per button), `Dialogs.tsx`, `sums.ts` (the calculators' sliders), `shot.ts` (PNG, PDF and .zip made in the browser) |
 | The Studio's own pages | `portal/web/src/studio/`: workbench, building, create, editor, send, piece, library, calculators |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
@@ -116,7 +116,8 @@ npm test                         # needs a local PostgreSQL the tests may create
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (24 Dec 2026, night): 26 of 26 tests passed; every page looked at on desktop, iPad and phone, no page errors.
+Last run (25 Dec 2026): 26 of 26 tests passed; every Desk page looked at beside its approved board, and on iPad and phone; the Studio's
+pages compared picture by picture with the version before: no change.
 
 ## Working beside the other chats
 

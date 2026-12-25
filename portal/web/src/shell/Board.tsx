@@ -7,7 +7,7 @@ import { Wait } from './Frame';
 import { wire } from './wire';
 
 // One approved board, alive: its own markup and styles inside a shadow root, so no board can touch
-// another; the shared look laid over it; and every button and link connected (wire.ts).
+// another; its states and small-screen rules laid over it; and every button and link connected (wire.ts).
 
 type Raw = { html: string; css: string; sheets: string[]; w: number; h: number };
 const raws = new Map<string, Promise<Raw>>();
@@ -83,7 +83,7 @@ export function Board({ area, name, phone, onDialog, after }: { area: 'desk' | '
         api<{ acts: Act[] }>('/acts?screen=' + encodeURIComponent(screen)).then((r) => r.acts, () => [] as Act[]),
         area === 'desk' ? getDeals().catch(() => [] as Deal[]) : Promise.resolve([] as Deal[]),
       ]);
-      const css = await cssFor(raw.sheets, raw.css, ['theme.css', area + '.css']);
+      const css = await cssFor(raw.sheets, raw.css, area === 'desk' ? ['desk.css'] : ['theme.css', 'studio.css']);
       if (!on || !host.current) return;
       const el = host.current;
       const root = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
@@ -147,7 +147,7 @@ function deskPage(box: HTMLElement): HTMLElement {
   const grid = box.querySelector<HTMLElement>('.sg');
   if (grid) {
     const kids = [...grid.children].slice(1) as HTMLElement[];
-    out.style.cssText = kids.length > 1 ? 'display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start' : '';
+    out.style.cssText = kids.length > 1 ? 'display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start' : '';
     if (kids.length > 1) out.classList.add('sg');
     out.append(...kids);
     // A strip that floats over the page on the board (import) keeps its place at the foot of it.

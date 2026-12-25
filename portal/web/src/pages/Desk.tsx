@@ -24,13 +24,13 @@ function Page({ board, phone, title, above, below }: P) {
     </DeskFrame>
   );
 }
-function DeskFrame({ title, flush, rail, children }: { title: string; flush?: boolean; rail?: boolean; children: ReactNode }) {
+function DeskFrame({ title, flush, children }: { title: string; flush?: boolean; children: ReactNode }) {
   const [ask, setAsk] = useState<Ask>(null);
   useEffect(() => {
     openDialog = (id, arg) => setAsk({ id, arg });
   });
   return (
-    <Frame mood="desk" side={<DeskSide />} tabs title={title} flush={flush} panel={flush} rail={rail}>
+    <Frame mood="desk" side={<DeskSide />} tabs title={title} flush={flush} panel={flush}>
       {flush ? children : <div className="pgwrap">{children}</div>}
       <Dialogs ask={ask} close={() => setAsk(null)} />
     </Frame>
@@ -448,7 +448,7 @@ function BuyerGeneric({ b }: { b: Buyer }) {
             ))}
             {!b.chips.length && <span>Nothing asked yet</span>}
           </div>
-          {b.brief.note && <p>{b.brief.note}</p>}
+          {b.brief.note && !b.chips.includes(b.brief.note) && <p>{b.brief.note}</p>}
         </Card>
         <Card title="A.file">
           <div className="dk-meter">
@@ -820,8 +820,8 @@ function Watch() {
     />
   );
 }
-// The Engine page was designed for a wide screen, so the menu steps back to its icons, and where there is
-// still less room the page is drawn smaller as a whole. Nothing in it is changed.
+// The Engine page was designed for a wide screen. Where there is
+// less room the page is drawn smaller as a whole. Nothing in it is changed.
 function Engine() {
   const box = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(1);
@@ -835,7 +835,7 @@ function Engine() {
     return () => window.removeEventListener('resize', f);
   }, []);
   return (
-    <DeskFrame title="Engine" flush rail>
+    <DeskFrame title="Engine" flush>
       <div ref={box} style={{ height: '100%', overflow: 'hidden' }}>
         <iframe className="fr-frame" title="The Atlas Engine" src="/engine-app/" style={{ width: 100 / k + '%', height: 100 / k + '%', transform: k === 1 ? undefined : `scale(${k})`, transformOrigin: '0 0' }} />
       </div>

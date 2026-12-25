@@ -14,6 +14,7 @@ import './styles/frame.css';
 import './styles/portal.css';
 import './styles/desk.css';
 import './styles/studio.css';
+import './styles/atlas.css';
 
 // The Atlas portal: the Lens, the Desk and the Studio behind one login, in one look, under one bar.
 

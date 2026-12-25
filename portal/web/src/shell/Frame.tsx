@@ -2,15 +2,20 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePortal } from '../lib/portal';
 import { getDeals, hush, useSays, useStudio, type Deal } from '../lib/store';
+import { DeskBackdrop } from './DeskBackdrop';
 import { Diamond, EngineIcon, I, Icon, SearchIcon } from './icons';
 import { PersonMenu } from './PersonMenu';
 
-// The same bar on top of all three: where you are, Lens · Desk · Studio, search, who you are.
+// The bar on top: where you are, Lens · Desk · Studio, search, who you are. It comes in two looks. The Lens,
+// the Desk and the Engine are one family, the Atlas design system: the approved Desk's own bar and menu.
+// The Studio keeps its own.
 export type Mood = 'lens' | 'desk' | 'studio';
 
 export function Seal({ r }: { r: string | null }) {
   return <span className={'rt sl r-' + (r ?? 'none')}>{r ?? '—'}</span>;
 }
+
+const family = (mood: Mood | 'settings', desk: boolean) => mood === 'lens' || mood === 'desk' || (mood === 'settings' && desk);
 
 export function TopBar({ mood }: { mood: Mood | 'settings' }) {
   const { portal } = usePortal();
@@ -19,6 +24,33 @@ export function TopBar({ mood }: { mood: Mood | 'settings' }) {
     ...(portal.me.desk ? [{ to: '/desk', label: 'Desk', id: 'desk' }] : []),
     { to: '/studio', label: 'Studio', id: 'studio' },
   ];
+  if (family(mood, portal.me.desk))
+    return (
+      <header className="s-top">
+        <Link className="s-logo" to={mood === 'settings' ? '/' : '/' + mood}>
+          <Diamond size={16} />
+          <span>
+            ATLAS <em>{mood.toUpperCase()}</em>
+          </span>
+        </Link>
+        <Search />
+        <span className="sp" />
+        <nav aria-label="Atlas moods" className="s-moods">
+          {items.map((m) => (
+            <Link key={m.id} className="mood" to={m.to} aria-current={mood === m.id ? 'page' : undefined}>
+              {m.label}
+            </Link>
+          ))}
+        </nav>
+        {portal.me.desk && (
+          <Link className="s-ib s-msg" to="/desk/replies" aria-label="Replies">
+            <Icon d={I.messages} size={18} />
+          </Link>
+        )}
+        {portal.me.desk && <Alerts />}
+        <PersonMenu />
+      </header>
+    );
   return (
     <header className="tb">
       <Link className="logo" to={mood === 'settings' ? '/' : '/' + mood}>
@@ -35,7 +67,6 @@ export function TopBar({ mood }: { mood: Mood | 'settings' }) {
       <span className="right">
         <Search />
         {portal.agency?.demo && <span className="samp">Sample data</span>}
-        {portal.me.desk && mood === 'desk' && <Alerts />}
         <PersonMenu />
       </span>
     </header>
@@ -46,9 +77,9 @@ function Alerts() {
   const { data } = useStudio();
   const waiting = (data?.waiting ?? 0) + (data?.pieces.reduce((a, p) => a + p.waiting, 0) ?? 0);
   return (
-    <Link className="ib" to="/desk/alerts" aria-label={`Alerts, ${4 + waiting} new`}>
-      <Icon d={I.alerts} size={18} />
-      <span className="n">{4 + waiting}</span>
+    <Link className="s-ib" to="/desk/alerts" aria-label={`Alerts, ${4 + waiting} new`}>
+      <Icon d={I.alerts} size={19} />
+      <span className="s-badge">{4 + waiting}</span>
     </Link>
   );
 }
@@ -128,8 +159,8 @@ function Search() {
         <input
           ref={inp}
           type="search"
-          placeholder="Search buildings and buyers"
-          aria-label="Search buildings and buyers"
+          placeholder={studio ? 'Search buildings and buyers' : desk ? 'Search clients, deals and projects' : 'Search buildings and buyers'}
+          aria-label="Search"
           value={q}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
@@ -150,6 +181,7 @@ function Search() {
             } else if (e.key === 'Enter' && flat[at]) go(flat[at]);
           }}
         />
+        {!studio && <kbd>⌘K</kbd>}
       </label>
       {open && s && (
         <div className="srch-pop" role="listbox" aria-label="What was found">
@@ -231,37 +263,61 @@ function DeskMenu({ inMore = false }: { inMore?: boolean }) {
   );
 }
 
+// The approved menu: with the agency's card on Today, as a rail with names under the icons everywhere else.
 export function DeskSide() {
   const { portal } = usePortal();
+  const { data } = useStudio();
+  const path = useLocation().pathname;
+  const part = PART.find(([re]) => re.test(path))?.[1] ?? 'today';
+  const wide = /^\/desk\/?$/.test(path);
+  const a = portal.agency;
+  const top = DESK_PAGES.filter((p) => !p.under);
+  const pins: [string, string, string | null][] = [
+    ['/desk/building/ATL-B-thrr7kzmu', 'Creek Waters 2 Tower', '/pic/9c738bebd2df0a0eb1993036d5c94039.jpg'],
+    ['/desk/buyers/khalid', 'Khalid A.', '/pic/7bcf22494c4f47efe2dfec22f8b75c18.jpg'],
+    ['/desk/buildings?area=Business%20Bay', 'Business Bay', null],
+  ];
   return (
-    <aside className="fr-panel fr-side" aria-label="Desk">
-      <div className="fr-h">
-        <b>Desk</b>
-        <span>{portal.agency?.name}</span>
-      </div>
-      <span className="fr-g">Run the agency</span>
-      <DeskMenu />
-      <span className="fr-hr" />
-      <span className="fr-g" style={{ marginTop: 4 }}>
-        Pinned
-      </span>
-      {[
-        ['/desk/building/ATL-B-thrr7kzmu', 'Creek Waters 2', '/pic/9c738bebd2df0a0eb1993036d5c94039.jpg'],
-        ['/desk/buyers/khalid', 'Khalid A.', '/pic/7bcf22494c4f47efe2dfec22f8b75c18.jpg'],
-      ].map(([to, l, src]) => (
-        <Link key={to} className="fr-t" to={to} title={l} aria-label={l}>
-          <span className="i">
-            <img src={src} alt="" />
-          </span>
-          <span className="tx">{l}</span>
-        </Link>
-      ))}
-      <Link className="fr-t" to="/desk/buildings?area=Business%20Bay" title="Business Bay" aria-label="Business Bay">
-        <span className="i">
-          <Icon d={I.building} size={16} />
-        </span>
-        <span className="tx">Business Bay</span>
+    <aside className={'ds-side' + (wide ? ' wide' : '')} aria-label="Desk">
+      <Link className="ds-mark" to="/desk/hq" aria-label={a?.name}>
+        {a?.mark ?? 'A'}
       </Link>
+      <section className="ds-agency">
+        <div className="ds-band" />
+        <div>
+          <i>
+            <span>{a?.mark ?? 'A'}</span>
+          </i>
+          <b>{a?.name}</b>
+          <p>
+            {a?.people != null ? `${a.people} people · ` : ''}
+            {a?.open_deals} open deals · {data?.listings.length ?? a?.listings} listings
+          </p>
+          {a?.demo && <em>Sample data</em>}
+        </div>
+      </section>
+      <nav aria-label="Desk">
+        {top.map((p) => {
+          const id = p.to === '/desk' ? 'today' : p.to.slice(6);
+          return (
+            <Link key={p.to} className="s-menu" to={p.to} aria-current={id === part ? 'page' : undefined}>
+              {p.icon === 'engine' ? <EngineIcon size={19} /> : <Icon d={p.icon} size={19} />}
+              <span>{!wide && p.label === 'Integrations' ? 'Integ.' : p.label}</span>
+              {wide && p.to === '/desk/listings' && <span className="ct">{data?.listings.length}</span>}
+              {wide && p.to === '/desk/integrations' && <span className="ct">2</span>}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="s-sec">Pinned</div>
+      <div className="ds-pins">
+        {pins.map(([to, l, src]) => (
+          <Link key={to} className="s-menu" to={to} title={l} aria-label={l}>
+            {src ? <img src={src} alt="" className={l === 'Khalid A.' ? 'face' : ''} /> : <span className="dot"><Icon d={I.market} size={14} /></span>}
+            <span>{l}</span>
+          </Link>
+        ))}
+      </div>
     </aside>
   );
 }
@@ -321,25 +377,45 @@ export function Toasts() {
   );
 }
 
-export function Frame({ mood, side, flush = false, panel = false, tabs = false, rail = false, children, title }: { mood: Mood | 'settings'; side?: ReactNode; flush?: boolean; panel?: boolean; tabs?: boolean; rail?: boolean; children: ReactNode; title: string }) {
+export function Frame({ mood, side, flush = false, panel = false, tabs = false, children, title }: { mood: Mood | 'settings'; side?: ReactNode; flush?: boolean; panel?: boolean; tabs?: boolean; children: ReactNode; title: string }) {
   const main = useRef<HTMLDivElement>(null);
+  const all = useRef<HTMLDivElement>(null);
+  const { portal } = usePortal();
+  const dk = family(mood, portal.me.desk);
   const loc = useLocation();
   useEffect(() => {
     document.title = title + ' · Atlas';
   }, [title]);
   useEffect(() => {
     main.current?.scrollTo(0, 0);
+    all.current?.scrollTo(0, 0);
   }, [loc.pathname]);
+  // The Desk's pages scroll as a whole under their bar, as on the approved boards. The Lens and the Engine
+  // are pages of their own and fill the room under it.
+  if (dk)
+    return (
+      <div className={'fr dk' + (flush ? ' fill' : '') + (tabs ? ' has-tabs' : '') + (mood === 'lens' ? ' is-lens' : '')} data-theme="real" ref={all}>
+        {mood !== 'lens' && <DeskBackdrop />}
+        <div className="dk-page">
+          <TopBar mood={mood} />
+          <div className={'dk-body' + (side ? (/^\/desk\/?$/.test(loc.pathname) ? ' wide' : '') : ' full')}>
+            {side}
+            <main className="dk-main">{children}</main>
+          </div>
+        </div>
+        {tabs && <PhoneTabs />}
+        <Toasts />
+      </div>
+    );
   return (
-    <div className={'fr' + (tabs ? ' has-tabs' : '') + (mood === 'lens' ? ' is-lens' : '')}>
+    <div className="fr">
       <TopBar mood={mood} />
-      <div className={'fr-body' + (side ? '' : ' full') + (rail ? ' rail' : '')}>
+      <div className={'fr-body' + (side ? '' : ' full')}>
         {side}
         <main className={'fr-main' + (flush ? ' flush' : '') + (panel ? ' panel' : '')} ref={main}>
           {children}
         </main>
       </div>
-      {tabs && <PhoneTabs />}
       <Toasts />
     </div>
   );
