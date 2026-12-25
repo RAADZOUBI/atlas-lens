@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { requireSession } from './auth';
+import { pictureUrl } from './book';
 import { config } from './config';
 import { mountPage } from './page';
 
@@ -95,6 +96,30 @@ export function mountStatic(app: express.Express): void {
 
   // A project's marketing pictures. They also stand on a buyer's page, which needs no sign-in.
   app.use('/ph', express.static(path.join(config.dataDir, 'photos'), { index: false, dotfiles: 'deny', maxAge: '7d', fallthrough: true }), notFound);
+
+  // A project's pictures from its developer's own page, fetched once and handed on from here, so a page asks no other
+  // site. Only the addresses in the engine's file can be asked for.
+  const kept = new Map<string, { type: string; body: Buffer }>();
+  app.get('/pimg/:pn/:i', requireSession, (req, res, next) => {
+    void (async () => {
+      const id = req.params.pn + '/' + req.params.i;
+      const url = /^\d+$/.test(req.params.pn) && /^\d$/.test(req.params.i) ? pictureUrl(req.params.pn, Number(req.params.i)) : null;
+      if (!url) return notFound(req, res);
+      let hit = kept.get(id);
+      if (!hit) {
+        const r = await fetch(url, { signal: AbortSignal.timeout(9000), headers: { Accept: 'image/*' } }).catch(() => null);
+        const type = r?.headers.get('content-type') ?? '';
+        if (!r?.ok || !/^image\/(jpeg|png|webp|avif)/.test(type)) return notFound(req, res);
+        const body = Buffer.from(await r.arrayBuffer());
+        if (body.length > 6_000_000) return notFound(req, res);
+        hit = { type, body };
+        kept.set(id, hit);
+        if (kept.size > 120) kept.delete(kept.keys().next().value as string);
+      }
+      res.setHeader('Cache-Control', 'private, max-age=604800');
+      res.type(hit.type).send(hit.body);
+    })().catch(next);
+  });
 
   // The Engine page, exactly as it was designed and approved. Only its fonts come from this server
   // instead of an outside one. It is part of the Desk, so it is the CEO's.

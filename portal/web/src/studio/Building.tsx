@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { aed, full } from '../../../shared/calc';
 import { api, day } from '../lib/api';
-import type { BuildingFull } from '../pages/Desk';
+import type { BuildingFull } from './events';
 import { Frame, Seal, Wait } from '../shell/Frame';
 import { Head, Ic, P } from './kit';
 import { stateOf, TOOLS } from './Workbench';

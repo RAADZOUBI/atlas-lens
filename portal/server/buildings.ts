@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config';
+import type { Building, UnitType } from '../shared/types';
 import { engineStatus } from './engine';
 
 // Every building the engine knows, put together from the engine's published files. Nothing is worked
@@ -9,58 +10,9 @@ import { engineStatus } from './engine';
 
 const FT = 10.7639;
 
-export type UnitType = {
-  type: string;
-  size_ft2: number | null;
-  price_aed: number | null;
-  price_ft2: number | null;
-  fair_ft2: number | null;
-  reading: string | null;
-  sales_12m: number | null;
-  leases_12m: number | null;
-  gross_yield: number | null;
-  net_yield: number | null;
-};
-
-export type Building = {
-  key: string;
-  name: string;
-  short: string;
-  tower: string | null;
-  project: string | null;
-  project_no: string | null;
-  area: string;
-  area_id: string;
-  developer: string | null;
-  off_plan: boolean | null;
-  handover: string | null;
-  pct_built: number | null;
-  late: string | null;
-  rating: string | null;
-  outlook: number | null;
-  odds_1y: number | null;
-  odds_3y: number | null;
-  odds_dubai_3y: number | null;
-  sales_6m: number | null;
-  timing: string | null;
-  risk: string | null;
-  risk_note: string | null;
-  place: { rank: number; of: number; fifth: string } | null;
-  life: { places: number | null; brands: number | null; beach_km: number | null; schools: number | null; rank: number | null };
-  sale_ft2: number | null;
-  fair_ft2: number | null;
-  usual_error: number | null;
-  charge_ft2: number | null;
-  charge_source: string | null;
-  net_yield: number | null;
-  sales_12m: number | null;
-  homes: number | null;
-  units: UnitType[];
-  picture: { src: string; label: string } | null;
-  pictures: { src: string; label: string; name: string }[];
-};
-
+export type { Building, UnitType } from '../shared/types';
 type Row = Record<string, unknown>;
+const whole = (v: number | null) => (v === null ? null : Math.round(v));
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null);
 const read = (f: string): Row => JSON.parse(fs.readFileSync(path.join(config.engineDir, f), 'utf8')) as Row;
@@ -143,7 +95,8 @@ export function cleanName(raw: string): string {
       .split(' ')
       .map((w, i) => (SHORTS.has(w) || /\d/.test(w) || w.length === 1 ? w : i && /^(AT|OF|THE|AND)$/.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()))
       .join(' ');
-  return n.replace(/\b(Ii|Iii|Iv|Vi)\b/g, (x) => x.toUpperCase());
+  n = n.replace(/\b(Ii|Iii|Iv|Vi)\b/g, (x) => x.toUpperCase()).trim();
+  return n || raw.trim();
 }
 
 let all: Building[] | null = null;
@@ -204,6 +157,9 @@ export function buildings(): Building[] {
     }
   }
 
+  const late = new Map<string, Row>();
+  if (ok.has('engine-today.json')) for (const h of ((read('engine-today.json').tomorrow as Row).handovers_engine_areas as Row[]) ?? []) late.set(String(h.dld_project_no), h);
+
   type Pho = Record<string, Record<string, { f: string; src: string }>>;
   let pho: Pho = {};
   try {
@@ -244,7 +200,7 @@ export function buildings(): Building[] {
       developer: str(pr.developer) ?? str(m.developer_name),
       off_plan: status ? status === 'off-plan' : null,
       handover: str(pr.handover),
-      pct_built: num(pr.pct_built),
+      pct_built: whole((pn ? num(late.get(pn)?.progress_pct) : null) ?? num(pr.pct_built)),
       late: str(pr.late_flag),
       rating: str(o.rating_v3),
       outlook: num(o.outlook),
@@ -267,6 +223,11 @@ export function buildings(): Building[] {
       homes: num(pr.homes_in_register),
       units: (pn && units.get(pn)) || [],
       picture: cover,
+      late_pct: pn && late.has(pn) ? num(late.get(pn)?.late_handover_chance_pct) : null,
+      built_on: pn && late.has(pn) ? str(late.get(pn)?.progress_date) : null,
+      life_why: str(o.life_why),
+      scores: Object.fromEntries((['atlas', 'asset', 'pulse', 'alpha', 'gravity'] as const).map((k) => { const f = k === 'atlas' ? 'market_atlas' : k; return [k, { v: num(m[f]), sure: num(m[f + '_conf_pct']) }]; })) as Building['scores'],
+      pulse_zone: str(m.pulse_zone),
       pictures: [...(cover ? [{ ...cover, name: 'The building' }] : []), ...(book?.more ?? [])],
     };
   });

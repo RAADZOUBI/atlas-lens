@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import type pg from 'pg';
 import { hashPin } from './auth';
+import { watchKey } from './book';
 import { config } from './config';
 import { engineKeys } from './engine';
 
@@ -107,7 +108,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   if (opts.reset) {
     // Children first. Logins (person) are kept, with their PINs.
     await c.query(
-      'truncate table act, event, approval, piece_version, piece, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity',
+      'truncate table act, event, approval, piece_version, piece, touch, reply, invoice, licence, watch, seen, picture, link_state, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity cascade',
     );
   }
 
@@ -223,6 +224,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   }
 
   await c.query('insert into brand_kit (version, data, saved_by) values (1, $1, null)', [JSON.stringify(story.brand_kit)]);
+  await fillRecords(c, day);
 
   await c.query(
     `insert into demo_state (id, demo_day, seed_version, seeded_at, resets) values (true, $1, $2, now(), 0)
@@ -236,10 +238,63 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   }
 }
 
-// On start: fill an empty database with the demo agency. An existing one is left as it is.
+// What the approved boards say about the demo agency beyond its first file: A.files, calls, permits, invoices,
+// licences, targets. It only adds what is missing and never overwrites what a person changed.
+type Records = {
+  buyers: Record<string, Record<string, unknown>>;
+  touches: { buyer: string | null; deal: string | null; day: string; kind: string; title: string; note: string }[];
+  listings: Record<string, Record<string, unknown>>;
+  people: Record<string, { month_target: number | null; first_reply_min: number | null }>;
+  licences: { kind: string; person: string | null; number: string | null; ends_on: string | null }[];
+  invoices: { deal: string; payer: string; payer_kind: string; amount: number; status: string; due_on?: string; sent_on?: string; paid_on?: string }[];
+  watch: string[];
+};
+const JSONS = new Set(['afile', 'blockers', 'matches', 'moments', 'care', 'plan', 'facts']);
+export async function fillRecords(c: pg.PoolClient, day: string): Promise<void> {
+  const r = JSON.parse(fs.readFileSync(config.recordsFile, 'utf8')) as Records;
+  const story = readStory();
+  const set = async (table: 'buyer' | 'listing', id: string, row: Record<string, unknown>) => {
+    const cols = Object.keys(row);
+    await c.query(
+      `update ${table} set ${cols.map((k, i) => `${k} = $${i + 2}`).join(', ')} where id = $1 and demo`,
+      [id, ...cols.map((k) => (JSONS.has(k) ? JSON.stringify(row[k]) : row[k]))],
+    );
+  };
+  for (const [id, row] of Object.entries(r.buyers)) await set('buyer', id, row);
+  for (const [id, row] of Object.entries(r.listings)) await set('listing', id, row);
+  await c.query(`update deal set unit = '2 bed, 1,312 ft²', price_aed = 3280000 where id = 'd04' and demo and price_aed in (2750000, 2950000, 3280000)`);
+  for (const [id, p] of Object.entries(r.people))
+    await c.query('update person set month_target = coalesce(month_target, $2), first_reply_min = coalesce(first_reply_min, $3) where id = $1 and demo', [id, p.month_target, p.first_reply_min]);
+  for (const t of r.touches)
+    await c.query('insert into touch (buyer_id, deal_id, day, kind, title, note, by_id, demo) values ($1,$2,$3,$4,$5,$6,(select agent_id from buyer where id = $1),true)', [
+      t.buyer, t.deal, t.day, t.kind, t.title, t.note || null,
+    ]);
+  for (const l of r.licences) await c.query('insert into licence (kind, person_id, number, ends_on, demo) values ($1,$2,$3,$4,true)', [l.kind, l.person, l.number, l.ends_on]);
+  for (const i of r.invoices)
+    await c.query(
+      `insert into invoice (deal_id, payer, payer_kind, amount, status, due_on, sent_on, paid_on, demo)
+       values ((select d.id from deal d left join buyer b on b.id = d.buyer_id where coalesce(d.client_name, b.name) = $1 limit 1), $2,$3,$4,$5,$6,$7,$8,true)`,
+      [i.deal, i.payer, i.payer_kind, i.amount, i.status, i.due_on ?? null, i.sent_on ?? null, i.paid_on ?? null],
+    );
+  for (const w of r.watch) {
+    const key = watchKey(w);
+    if (key) await c.query('insert into watch (person_id, key) values ($1, $2) on conflict do nothing', [story.ceo.id, key]);
+  }
+  void day;
+}
+
+// On start: fill an empty database with the demo agency. An older one gets the records it does not have yet;
+// what was made or changed in it stays.
 export async function seedIfEmpty(c: pg.PoolClient): Promise<boolean> {
-  const has = await c.query('select 1 from demo_state limit 1');
-  if (has.rowCount) return false;
+  const has = await c.query('select seed_version, demo_day from demo_state limit 1');
+  if (has.rowCount) {
+    const story = readStory();
+    if (has.rows[0].seed_version < story.seed_version) {
+      await fillRecords(c, story.demo_day);
+      await c.query('update demo_state set seed_version = $1', [story.seed_version]);
+    }
+    return false;
+  }
   await seedDemo(c, { reset: false });
   return true;
 }

@@ -5,8 +5,9 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import type pg from 'pg';
 import type { BlockId, Home, Piece } from '../shared/piece';
 import { answer } from '../shared/piece';
+import { buyersFor, fitsFor, homeOf, LISTING, liveListings, plain, reasons, todayKeys } from './buyers';
 import { requireCeo, type User } from './auth';
-import { building, buildings, market, shelf, towersOf, type Building } from './buildings';
+import { building, market, shelf, towersOf } from './buildings';
 import { config } from './config';
 import { db, tx } from './db';
 import { engineStatus } from './engine';
@@ -26,31 +27,6 @@ const wrap =
 const no = (res: Response, status: number, message: string, error = 'refused') => {
   res.status(status).json({ error, message });
 };
-
-type Match = { find: string; score: number | null; yes: string | null; no: string | null; reasons?: string[][] };
-type StudioBuyer = {
-  stage: string;
-  where: string;
-  limit_aed?: number;
-  chips: string[];
-  blockers: number;
-  blocker: string | null;
-  blocker_src?: string;
-  viewing?: string;
-  angle: string;
-  asked_twice?: string;
-  missing?: string[];
-  matches: Match[];
-};
-type StudioSeed = {
-  buyers: Record<string, StudioBuyer>;
-  order: string[];
-  today: string[];
-  plan: Record<string, { stages: [string, number][]; handover: string; parts: number }>;
-};
-const seedFile = [path.join(config.root, 'server', 'seed', 'studio.json')].find((f) => fs.existsSync(f)) as string;
-const STUDIO = JSON.parse(fs.readFileSync(seedFile, 'utf8')) as StudioSeed;
-const find = (s: string): Building | null => building(s) ?? buildings().find((b) => b.name === s) ?? null;
 
 // The demo agents' portraits, as pictures a buyer's page may show too.
 const FACE: Record<string, string> = {
@@ -78,8 +54,7 @@ async function onlyTheirs(u: User, body: string): Promise<string> {
   for (const b of r.rows as { name: string }[]) {
     const first = b.name.split(' ')[0];
     out = out.replaceAll(b.name, 'A buyer').replaceAll(b.name.toUpperCase(), 'A BUYER').replace(new RegExp(`\\b${first}\\b`, 'g'), 'a buyer');
-    const lim = STUDIO.buyers[first.toLowerCase()]?.limit_aed;
-    if (lim) out = out.replaceAll((lim / 1e6).toFixed(2) + 'M', '—');
+    
   }
   return out;
 }
@@ -151,9 +126,6 @@ work.post(
 
 // --- buildings ------------------------------------------------------------------------------------
 
-const LISTING = `select l.id, l.building_key, l.name, l.area, l.unit_type, l.size_ft2::float, l.asking_aed::float, l.leads, l.viewings, l.advert_permit, l.agent_id,
-  l.listed_on, p.name as agent_name from listing l left join person p on p.id = l.agent_id where l.status = 'live'`;
-
 work.get(
   '/studio',
   wrap(async (req, res) => {
@@ -163,7 +135,7 @@ work.get(
     res.json({
       buildings: shelf(),
       listings,
-      today: STUDIO.today.map((t) => find(t)?.key).filter(Boolean),
+      today: await todayKeys(u),
       buyers: await buyersFor(u),
       pieces: pieces.slice(0, 40),
       waiting: pieces.filter((p) => p.status === 'waiting_ok').length,
@@ -191,7 +163,7 @@ work.get(
       .sort((x, y) => (y.score ?? 0) - (x.score ?? 0));
     const made = (await visiblePieces(u)).filter((p) => p.building_keys.includes(b.key));
     const unit = shelf().find((x) => x.key === b.key)?.unit ?? null;
-    res.json({ building: { ...b, unit, risk_note: plain(b.risk_note) }, listings, deals, fits, made, towers: towersOf(b), plan: STUDIO.plan[b.key] ?? null, data_as_of: engineStatus().data_as_of });
+    res.json({ building: { ...b, unit, risk_note: plain(b.risk_note) }, listings, deals, fits, made, towers: towersOf(b), plan: listings.find((l) => l.plan)?.plan ?? null, data_as_of: engineStatus().data_as_of });
   }),
 );
 work.get('/market', (_req, res) => {
@@ -200,40 +172,6 @@ work.get('/market', (_req, res) => {
 
 // --- buyers, as the Studio needs them ---------------------------------------------------------------
 
-type BuyerRow = { id: string; name: string; kind: string; agent_id: string; agent: string; is_client: boolean; brief: Record<string, unknown>; afile_pct: number | null; photo: string | null; demo: boolean };
-
-async function buyersFor(u: User) {
-  const r = await db().query(
-    `select b.id, b.name, b.kind, b.agent_id, p.name as agent, b.is_client, b.brief, b.afile_pct, b.photo, b.demo from buyer b join person p on p.id = b.agent_id ${isCeo(u) ? '' : 'where b.agent_id = $1'} order by b.created_at, b.id`,
-    isCeo(u) ? [] : [u.id],
-  );
-  const at = (id: string) => {
-    const i = STUDIO.order.indexOf(id);
-    return i < 0 ? 99 : i;
-  };
-  return (r.rows as BuyerRow[])
-    .sort((x, y) => at(x.id) - at(y.id))
-    .map((b) => {
-      const s = STUDIO.buyers[b.id];
-      const br = b.brief as { areas?: string[]; beds?: string; stage?: string; max_aed_ft2?: number; max_aed?: number; when?: string; purpose?: string };
-      return {
-        ...b,
-        stage: s?.stage ?? 'New buyer',
-        where: s?.where ?? 'no deal yet',
-        limit_aed: s?.limit_aed ?? br.max_aed ?? null,
-        chips:
-          s?.chips ??
-          [br.max_aed ? 'Up to AED ' + (br.max_aed / 1e6).toFixed(2) + 'M' : '', br.beds ?? '', br.stage === 'any' ? '' : (br.stage ?? ''), ...(br.areas ?? []), br.purpose ?? '', br.when ?? ''].filter(Boolean),
-        blockers: s?.blockers ?? 0,
-        blocker: s?.blocker ?? null,
-        blocker_src: s?.blocker_src ?? null,
-        viewing: s?.viewing ?? null,
-        angle: s?.angle ?? (br.purpose === 'Invest' ? 'Investment' : 'Lifestyle'),
-        missing: s?.missing ?? [],
-        matches: (s?.matches ?? []).map((m) => ({ ...m, key: find(m.find)?.key ?? null, name: find(m.find)?.name ?? m.find })),
-      };
-    });
-}
 work.get(
   '/studio/buyers',
   wrap(async (req, res) => {
@@ -267,87 +205,18 @@ work.post(
   }),
 );
 
-// What fits a buyer: the homes the demo has matched, then the engine's buildings that meet the brief.
-// The order is Life Match where there is one, then the engine's own Outlook. Nothing is scored here.
+// What fits a buyer: Life Match first (sample until the engine publishes it), then the engine's buildings that meet
+// the brief, best Outlook first. Nothing is scored here.
 work.get(
   '/studio/fits/:buyer',
   wrap(async (req, res) => {
-    const u = req.user as User;
-    const listings = (await db().query(LISTING)).rows;
-    if (req.params.buyer === 'none') {
-      return res.json({ homes: listings.map((l) => homeOf(building(l.building_key) as Building, l, null)).filter(Boolean) });
-    }
-    const x = (await buyersFor(u)).find((b) => b.id === req.params.buyer);
+    const listings = await liveListings();
+    if (req.params.buyer === 'none') return res.json({ homes: listings.map((l) => { const b = building(l.building_key); return b ? homeOf(b, l, null) : null; }).filter(Boolean) });
+    const x = (await buyersFor(req.user as User)).find((b) => b.id === req.params.buyer);
     if (!x) return no(res, 404, 'No such buyer.', 'not_found');
-    const br = x.brief as { areas?: string[]; beds?: string; stage?: string; max_aed_ft2?: number; max_aed?: number; min_rating?: string };
-    const out: Home[] = [];
-    const seen = new Set<string>();
-    const add = (b: Building | null, m: Match | null) => {
-      if (!b || seen.has(b.key)) return;
-      seen.add(b.key);
-      const l = listings.find((q) => q.building_key === b.key && (!br.beds || String(q.unit_type).toLowerCase().startsWith(br.beds.toLowerCase())));
-      const h = homeOf(b, l ?? null, br.beds ?? null);
-      h.match = m ? { score: m.score, reasons: m.reasons ?? [] } : null;
-      (h as Home & { yes?: string | null; no?: string | null }).yes = m?.yes ?? null;
-      (h as Home & { yes?: string | null; no?: string | null }).no = m?.no ?? null;
-      out.push(h);
-    };
-    for (const m of STUDIO.buyers[x.id]?.matches ?? []) add(find(m.find), m);
-    if (!x.is_client && out.length < 8) {
-      const order = ['C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA'];
-      const areas = (br.areas ?? []).map((a) => (/Jumeirah Village/.test(a) ? 'JVC' : a));
-      const lim = x.limit_aed;
-      const c = buildings()
-        .filter((b) => (!areas.length || areas.includes(b.area)) && b.outlook != null)
-        .filter((b) => !br.stage || br.stage === 'any' || b.off_plan == null || (br.stage === 'ready') === !b.off_plan)
-        .filter((b) => !br.min_rating || (b.rating && order.indexOf(b.rating) >= order.indexOf(br.min_rating)))
-        .map((b) => ({ b, h: homeOf(b, null, br.beds ?? null) }))
-        .filter(({ h }) => h.price != null && (!lim || h.price <= lim * 1.05) && (!br.max_aed_ft2 || !h.size_ft2 || h.price / h.size_ft2 <= br.max_aed_ft2))
-        .sort((p, q) => (q.b.outlook as number) - (p.b.outlook as number));
-      for (const { b } of c.slice(0, 8 - out.length)) add(b, null);
-    }
-    res.json({ homes: out });
+    res.json({ homes: fitsFor(x, listings, 8) });
   }),
 );
-
-type ListingRow = { id: string; building_key: string; unit_type: string; size_ft2: number | null; asking_aed: number; advert_permit: string | null };
-function homeOf(b: Building, l: ListingRow | null, beds: string | null): Home {
-  const type = l?.unit_type ?? beds ?? '2 bed';
-  const u = b.units.find((x) => x.type.toLowerCase().startsWith(type.toLowerCase())) ?? (l ? null : b.units.find((x) => x.type === '1 bed') ?? b.units[0] ?? null);
-  const size = l?.size_ft2 ?? u?.size_ft2 ?? null;
-  const fairFt = u?.fair_ft2 ?? null;
-  return {
-    key: b.key,
-    name: b.name,
-    short: b.short,
-    tower: b.tower,
-    area: b.area,
-    unit: l?.unit_type ?? u?.type ?? type,
-    size_ft2: size,
-    price: l ? l.asking_aed : (u?.price_aed ?? null),
-    ours: !!l,
-    fair: fairFt && size ? fairFt * size : null,
-    usual_error: b.usual_error,
-    sales_12m: u?.sales_12m ?? null,
-    off_plan: /^The Cove II/.test(b.name) ? false : b.off_plan,
-    handover: b.handover,
-    rating: b.rating,
-    outlook: b.outlook,
-    odds_3y: b.odds_3y,
-    place: b.place,
-    risk: b.risk,
-    risk_note: /^The Cove II/.test(b.name) ? 'Ready: the first ready home sold here on 15 May 2026' : plain(b.risk_note),
-    life: b.life,
-    net_yield: u?.net_yield ?? b.net_yield,
-    picture: b.picture,
-    pictures: b.pictures,
-    match: null,
-    plan: STUDIO.plan[b.key] ?? null,
-    permit: l?.advert_permit ?? null,
-  };
-}
-const plain = (s: string | null) =>
-  s ? s.replace(/(\d{4})-(\d{2})-(\d{2})/g, (_m, y, m, d) => `${Number(d)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m) - 1]} ${y}`) : null;
 
 // --- pieces ---------------------------------------------------------------------------------------
 
@@ -462,7 +331,7 @@ async function build(u: User, q: { kind: string; buyer: string | null; homes: st
   if (!NAMES[q.kind]) return 'Pick what to make: a proposal, a comparison or a price offer.';
   const x = q.buyer ? (await buyersFor(u)).find((b) => b.id === q.buyer) : null;
   if (q.buyer && !x) return 'No such buyer.';
-  const listings = (await db().query(LISTING)).rows as ListingRow[];
+  const listings = await liveListings();
   const homes: Home[] = [];
   for (const key of [...new Set(q.homes)].slice(0, 4)) {
     const b = building(key);
@@ -470,9 +339,9 @@ async function build(u: User, q: { kind: string; buyer: string | null; homes: st
     const beds = (x?.brief as { beds?: string })?.beds ?? null;
     const l = listings.find((r) => r.building_key === key && (!beds || r.unit_type.toLowerCase().startsWith(beds.toLowerCase()))) ?? listings.find((r) => r.building_key === key) ?? null;
     const h = homeOf(b, l, beds);
-    const m = STUDIO.buyers[x?.id ?? '']?.matches.find((mm) => find(mm.find)?.key === key);
+    const m = x?.matches.find((mm) => mm.key === key);
     const half = (x?.afile_pct ?? 0) < 50;
-    h.match = m && !half ? { score: m.score, reasons: m.reasons ?? [m.yes ? ['y', m.yes, '', ''] : null, m.no ? ['n', m.no, '', ''] : null].filter((r): r is string[] => !!r) } : null;
+    h.match = m && x && !half ? { score: m.score, reasons: reasons(x, h) } : null;
     homes.push(h);
   }
   if (!homes.length) return 'Pick at least one home.';
@@ -512,8 +381,8 @@ async function build(u: User, q: { kind: string; buyer: string | null; homes: st
       angle,
       tone,
       blocker: q.blocker !== false,
-      asked: STUDIO.buyers[x?.id ?? '']?.asked_twice ?? null,
-      viewing: STUDIO.buyers[x?.id ?? '']?.viewing ?? null,
+      asked: x?.asked_twice ?? null,
+      viewing: x?.viewing ?? null,
       limit: x?.limit_aed ?? null,
     }),
     homes,
@@ -632,7 +501,7 @@ work.patch(
         angle: p.angle,
         tone: p.tone,
         blocker: b.blocker !== false,
-        asked: STUDIO.buyers[p.buyer.id ?? '']?.asked_twice ?? null,
+        asked: (await buyersFor(u)).find((x) => x.id === p.buyer.id)?.asked_twice ?? null,
         viewing: p.viewing,
         limit: p.buyer.limit,
       });

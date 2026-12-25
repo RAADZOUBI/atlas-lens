@@ -173,3 +173,12 @@ export async function copyText(t: string): Promise<boolean> {
     return ok;
   }
 }
+
+// A file made in the page and saved to the person's computer.
+export function file(name: string, text: string, type = 'text/csv'): void {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([(type === 'text/csv' ? '\ufeff' : '') + text], { type }));
+  a.download = name;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { usePortal } from '../lib/portal';
-import { getDeals, hush, useSays, useStudio, type Deal } from '../lib/store';
+import { api } from '../lib/api';
+import { home as homeOf, unread, useDesk } from '../desk/data';
+import { hush, useSays, useStudio } from '../lib/store';
 import { DeskBackdrop } from './DeskBackdrop';
 import { Diamond, EngineIcon, I, Icon, SearchIcon } from './icons';
 import { PersonMenu } from './PersonMenu';
@@ -74,12 +76,12 @@ export function TopBar({ mood }: { mood: Mood | 'settings' }) {
 }
 
 function Alerts() {
-  const { data } = useStudio();
-  const waiting = (data?.waiting ?? 0) + (data?.pieces.reduce((a, p) => a + p.waiting, 0) ?? 0);
+  const { d } = useDesk();
+  const n = d ? unread(d).length : 0;
   return (
-    <Link className="s-ib" to="/desk/alerts" aria-label={`Alerts, ${4 + waiting} new`}>
+    <Link className="s-ib" to="/desk/alerts" aria-label={n ? `Alerts, ${n} new` : 'Alerts'}>
       <Icon d={I.alerts} size={19} />
-      <span className="s-badge">{4 + waiting}</span>
+      {n > 0 && <span className="s-badge">{n > 9 ? '9+' : n}</span>}
     </Link>
   );
 }
@@ -88,7 +90,6 @@ function Alerts() {
 function Search() {
   const { portal } = usePortal();
   const { data } = useStudio();
-  const [deals, setDeals] = useState<Deal[]>([]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
@@ -99,9 +100,13 @@ function Search() {
   const desk = portal.me.desk;
   const studio = loc.pathname.startsWith('/studio');
   useEffect(() => setOpen(false), [loc.pathname]);
+  const { d: rec } = useDesk(desk && open);
+  const [more, setMore] = useState<{ projects: { key: string; name: string; area: string; rating: string | null; picture: string | null }[]; developers: string[]; homes: { key: string; name: string; area: string; rating: string | null; picture: string | null }[]; close: { key: string; name: string; area: string }[] } | null>(null);
   useEffect(() => {
-    if (open && desk) getDeals().then(setDeals, () => {});
-  }, [open, desk]);
+    if (!desk || studio || q.trim().length < 2) return setMore(null);
+    const t = window.setTimeout(() => void api<NonNullable<typeof more>>('/find?q=' + encodeURIComponent(q)).then(setMore, () => setMore(null)), 140);
+    return () => window.clearTimeout(t);
+  }, [q, desk, studio]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -134,14 +139,11 @@ function Search() {
       t: 'Buyers',
       r: data.buyers.filter((b) => hit(b.name)).slice(0, 5).map((b) => ({ to: studio || !desk ? `/studio/create?buyer=${b.id}` : '/desk/buyers/' + b.id, b: b.name, s: b.stage + ' · ' + b.where, pic: b.photo ? '/' + b.photo : null, mono: b.name.slice(0, 1) })),
     });
-    if (desk)
-      groups.push({
-        t: 'Deals',
-        r: deals
-          .filter((d) => hit(d.buyer_name ?? d.client_name ?? ''))
-          .slice(0, 5)
-          .map((d) => ({ to: '/desk/deals/' + d.id, b: d.buyer_name ?? d.client_name ?? '', s: [d.stage, d.next_step].filter(Boolean).join(' · '), mono: (d.buyer_name ?? d.client_name ?? '·').slice(0, 1) })),
-      });
+    if (desk && rec)
+      groups.push({ t: 'Deals', r: rec.deals.filter((x) => hit(x.name ?? '') || hit(homeOf(rec, x.building_key)?.name ?? '')).slice(0, 5).map((x) => ({ to: '/desk/deals/' + x.id, b: x.name ?? '', s: [homeOf(rec, x.building_key)?.name, x.next_step].filter(Boolean).join(' · '), mono: (x.name ?? '·').slice(0, 1) })) });
+    if (more?.projects.length) groups.push({ t: 'Projects', r: more.projects.slice(0, 6).map((x) => ({ to: '/desk/project/' + x.key, b: x.name, s: x.area, pic: x.picture, mono: x.name.slice(0, 2), rating: x.rating })) });
+    if (more?.developers.length) groups.push({ t: 'Developers', r: more.developers.map((x) => ({ to: '/desk/developer?name=' + encodeURIComponent(x), b: x, s: 'Developer', mono: x.slice(0, 1) })) });
+    if (more?.close.length) groups.push({ t: 'Did you mean', r: more.close.map((x) => ({ to: (x.key.startsWith('p:') ? '/desk/project/' : '/desk/building/') + x.key, b: x.name, s: x.area, mono: x.name.slice(0, 2) })) });
     if (desk) groups.push({ t: 'Pages', r: DESK_PAGES.filter((p) => hit(p.label)).map((p) => ({ to: p.to, b: p.label, s: 'Desk', mono: '›' })) });
   }
   const flat = groups.flatMap((g) => g.r);
@@ -234,18 +236,17 @@ export const DESK_PAGES: { to: string; label: string; icon?: string; under?: str
 const PART: [RegExp, string][] = [
   [/^\/desk\/(hq|buyers|deals|calendar|team|licences|finance|replies|calc|plan)/, 'hq'],
   [/^\/desk\/(listings|market|compare|watchlist|buildings)/, 'listings'],
-  [/^\/desk\/(news|building|developer)/, 'news'],
+  [/^\/desk\/(news|building|project|developer)/, 'news'],
   [/^\/desk\/(integrations|dashrooms|import)/, 'integrations'],
   [/^\/desk\/engine/, 'engine'],
   [/^\/desk\/?$|^\/desk\/alerts/, 'today'],
 ];
 
 function DeskMenu({ inMore = false }: { inMore?: boolean }) {
-  const { portal } = usePortal();
-  const { data } = useStudio();
+  const { d } = useDesk();
   const path = useLocation().pathname;
   const part = PART.find(([re]) => re.test(path))?.[1] ?? 'today';
-  const count: Record<string, number | undefined> = { '/desk/buyers': portal.agency?.buyers, '/desk/deals': portal.agency?.open_deals, '/desk/listings': data?.listings.length };
+  const count: Record<string, number | undefined> = { '/desk/buyers': d?.buyers.length, '/desk/deals': d?.deals.filter((x) => x.stage !== 'closed' && !x.lost_on).length, '/desk/listings': d?.listings.length };
   return (
     <>
       {DESK_PAGES.filter((p) => inMore || !p.under || p.under === part).map((p) => {
@@ -266,17 +267,14 @@ function DeskMenu({ inMore = false }: { inMore?: boolean }) {
 // The approved menu: with the agency's card on Today, as a rail with names under the icons everywhere else.
 export function DeskSide() {
   const { portal } = usePortal();
-  const { data } = useStudio();
+  const { d } = useDesk();
   const path = useLocation().pathname;
   const part = PART.find(([re]) => re.test(path))?.[1] ?? 'today';
   const wide = /^\/desk\/?$/.test(path);
   const a = portal.agency;
   const top = DESK_PAGES.filter((p) => !p.under);
-  const pins: [string, string, string | null][] = [
-    ['/desk/building/ATL-B-thrr7kzmu', 'Creek Waters 2 Tower', '/pic/9c738bebd2df0a0eb1993036d5c94039.jpg'],
-    ['/desk/buyers/khalid', 'Khalid A.', '/pic/7bcf22494c4f47efe2dfec22f8b75c18.jpg'],
-    ['/desk/buildings?area=Business%20Bay', 'Business Bay', null],
-  ];
+  // What the person watches stands under the menu, one touch away.
+  const pins = (d?.watches ?? []).map((w) => { const b = d?.homes[w.key], p = d?.projects[w.key]; return b ? { to: '/desk/building/' + w.key, l: b.name, src: b.picture?.src ?? null } : p ? { to: '/desk/project/' + w.key, l: p.name, src: null } : null; }).filter((x): x is { to: string; l: string; src: string | null } => !!x).slice(0, 3);
   return (
     <aside className={'ds-side' + (wide ? ' wide' : '')} aria-label="Desk">
       <Link className="ds-mark" to="/desk/hq" aria-label={a?.name}>
@@ -291,7 +289,7 @@ export function DeskSide() {
           <b>{a?.name}</b>
           <p>
             {a?.people != null ? `${a.people} people · ` : ''}
-            {a?.open_deals} open deals · {data?.listings.length ?? a?.listings} listings
+            {d ? d.deals.filter((x) => x.stage !== 'closed' && !x.lost_on).length : a?.open_deals} open deals · {d?.listings.length ?? a?.listings} listings
           </p>
           {a?.demo && <em>Sample data</em>}
         </div>
@@ -303,20 +301,20 @@ export function DeskSide() {
             <Link key={p.to} className="s-menu" to={p.to} aria-current={id === part ? 'page' : undefined}>
               {p.icon === 'engine' ? <EngineIcon size={19} /> : <Icon d={p.icon} size={19} />}
               <span>{!wide && p.label === 'Integrations' ? 'Integ.' : p.label}</span>
-              {wide && p.to === '/desk/listings' && <span className="ct">{data?.listings.length}</span>}
-              {wide && p.to === '/desk/integrations' && <span className="ct">2</span>}
+              {wide && p.to === '/desk/listings' && <span className="ct">{d?.listings.length}</span>}
             </Link>
           );
         })}
       </nav>
-      <div className="s-sec">Pinned</div>
+      <div className="s-sec">Watching</div>
       <div className="ds-pins">
-        {pins.map(([to, l, src]) => (
+        {pins.map(({ to, l, src }) => (
           <Link key={to} className="s-menu" to={to} title={l} aria-label={l}>
-            {src ? <img src={src} alt="" className={l === 'Khalid A.' ? 'face' : ''} /> : <span className="dot"><Icon d={I.market} size={14} /></span>}
+            {src ? <img src={src} alt="" /> : <span className="dot"><Icon d={I.market} size={14} /></span>}
             <span>{l}</span>
           </Link>
         ))}
+        {d && !pins.length && <Link className="s-menu" to="/desk/watchlist"><span className="dot">+</span><span>Watch a building</span></Link>}
       </div>
     </aside>
   );

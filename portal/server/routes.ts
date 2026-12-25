@@ -17,12 +17,13 @@ import { config } from './config';
 import { db, tx } from './db';
 import { engineStatus } from './engine';
 import { canOpenDesk, canSeeBuyer, isCeo } from './policy';
+import { desk } from './desk';
 import { seedDemo } from './seed';
 import { work } from './work';
 
 export const api = express.Router();
 
-api.use(express.json({ limit: '200kb' }));
+api.use(express.json({ limit: '6mb' }));
 api.use(requireOwnRequest);
 api.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -340,6 +341,7 @@ api.get(
   }),
 );
 
+api.use(desk);
 api.use(work);
 
 api.use((_req, res) => {

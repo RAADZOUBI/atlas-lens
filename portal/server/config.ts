@@ -35,6 +35,7 @@ export const config = {
   webDir: path.join(portalDir, 'dist', 'web'),
   migrationsDir: path.join(portalDir, 'server', 'migrations'),
   storyFile: path.join(portalDir, 'server', 'seed', 'story.json'),
+  recordsFile: path.join(portalDir, 'server', 'seed', 'records.json'),
   demoAgencyFile: path.join(repoDir, 'data', 'desk', 'demo-agency.json'),
   dataDir: path.join(repoDir, 'data'),
   engineDir: path.join(repoDir, 'data', 'engine'),

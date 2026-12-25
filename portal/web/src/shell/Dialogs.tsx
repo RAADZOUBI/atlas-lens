@@ -1,29 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { copyText, refresh, say, useStudio, type Shelf } from '../lib/store';
 import { Board } from './Board';
+import { Dlg } from './Dlg';
+export { Dlg };
 import { Seal } from './Frame';
 
 // The small windows the Desk's and the Studio's buttons open.
 
 export type Ask = { id: string; arg?: unknown } | null;
-
-export function Dlg({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: number }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-  return (
-    <dialog className="dlg" ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current?.close()} style={wide ? { width: `min(${wide}px, calc(100vw - 24px))` } : undefined} aria-label={title}>
-      <div className="dlg-in">
-        <h2>{title}</h2>
-        {children}
-      </div>
-    </dialog>
-  );
-}
 
 export function BuildingPick({ value, onPick, ours }: { value: Shelf | null; onPick: (b: Shelf | null) => void; ours?: boolean }) {
   const { data } = useStudio();

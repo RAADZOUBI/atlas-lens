@@ -1,0 +1,1064 @@
+{
+ "note": "DEMO. What the approved Desk boards say about the demo agency and its first data file does not hold: the ten A.file answers, blockers, calls and messages, permits, invoices, licences, targets. All made up; every building in it is real and is read from the engine by its key. The Cove II home is 1,312 ft² at AED 3.28M (Raed, 25 Dec 2026).",
+ "buyers": {
+  "layla": {
+   "limit_aed": 3150000,
+   "source": "Property Finder",
+   "enquired_on": "2026-12-02",
+   "last_talk": "2026-12-17",
+   "prefers": "WhatsApp",
+   "angle": "Lifestyle",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Live in"
+    },
+    "stage": {
+     "d": 2,
+     "a": "Young family, daughter of 4"
+    },
+    "work": {
+     "d": 1,
+     "a": "Hybrid, office in DIFC"
+    },
+    "community": {
+     "d": 1,
+     "a": "Active: walks, parks, the water"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "Over 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Value-driven, up to AED 2,400 a square foot"
+    },
+    "lifestyle": {
+     "d": 2,
+     "a": "School, nursery, park, gym"
+    },
+    "language": {
+     "d": 1,
+     "a": "English, Arabic"
+    }
+   },
+   "blockers": [
+    {
+     "id": "top",
+     "title": "Afraid of buying at the top",
+     "found_on": "2026-12-17",
+     "seen": [
+      "Asked twice on 17 Dec whether prices will fall"
+     ],
+     "status": "open"
+    }
+   ],
+   "matches": [
+    {
+     "find": "Harbour Gate Tower 1",
+     "score": 88
+    },
+    {
+     "find": "The Cove II Building 10",
+     "score": 79
+    },
+    {
+     "find": "Creek Horizon Tower 2",
+     "score": 74
+    },
+    {
+     "find": "Creek Residence North Tower 3",
+     "score": 61
+    }
+   ],
+   "moments": [
+    {
+     "id": "m1",
+     "on": "2027-09-01",
+     "title": "Daughter starts school",
+     "note": "Keys needed before the summer"
+    },
+    {
+     "id": "m2",
+     "on": "2027-03-31",
+     "title": "Her rental lease ends",
+     "note": "Told Sara on 9 Dec"
+    }
+   ]
+  },
+  "mei": {
+   "limit_aed": 560000,
+   "source": "Website",
+   "enquired_on": "2026-11-28",
+   "last_talk": "2026-12-10",
+   "prefers": "WhatsApp",
+   "angle": "Lifestyle",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Live in"
+    },
+    "stage": {
+     "d": 1,
+     "a": "Single, first home"
+    },
+    "community": {
+     "d": 1,
+     "a": "Quiet, near the park"
+    },
+    "price": {
+     "d": 2,
+     "a": "Up to AED 1,300 a square foot"
+    }
+   },
+   "blockers": [
+    {
+     "id": "answer",
+     "title": "No answer from the seller",
+     "found_on": "2026-12-13",
+     "seen": [
+      "The seller’s answer was due on 13 Dec"
+     ],
+     "status": "open"
+    },
+    {
+     "id": "first",
+     "title": "First purchase, unsure of the steps",
+     "found_on": "2026-12-10",
+     "seen": [
+      "Asked what happens after the offer"
+     ],
+     "status": "open"
+    }
+   ],
+   "matches": [
+    {
+     "find": "Emirates Garden II - Magnolia 1",
+     "score": 72
+    }
+   ],
+   "moments": []
+  },
+  "chen": {
+   "limit_aed": 1700000,
+   "source": "Bayut",
+   "enquired_on": "2026-11-30",
+   "last_talk": "2026-12-16",
+   "prefers": "WhatsApp",
+   "angle": "Investment",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Rent out"
+    },
+    "horizon": {
+     "d": 1,
+     "a": "3 to 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Up to AED 2,100 a square foot"
+    }
+   },
+   "blockers": [
+    {
+     "id": "yield",
+     "title": "Not sure the rent covers the loan",
+     "found_on": "2026-12-14",
+     "seen": [
+      "Asked for the net yield, not the gross"
+     ],
+     "status": "open"
+    }
+   ],
+   "matches": [
+    {
+     "find": "Mayfair Residency",
+     "score": 70
+    }
+   ],
+   "moments": []
+  },
+  "ahmed": {
+   "limit_aed": 1420000,
+   "source": "Referral",
+   "enquired_on": "2026-11-24",
+   "last_talk": "2026-12-18",
+   "prefers": "Call",
+   "angle": "Investment",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Rent out"
+    },
+    "stage": {
+     "d": 1,
+     "a": "Married, two children"
+    },
+    "work": {
+     "d": 1,
+     "a": "Runs his own company"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "Over 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Up to AED 1,800 a square foot"
+    }
+   },
+   "blockers": [],
+   "matches": [
+    {
+     "find": "Ontario Tower",
+     "score": 76
+    }
+   ],
+   "moments": []
+  },
+  "khalid": {
+   "limit_aed": 3100000,
+   "source": "Referral",
+   "enquired_on": "2026-10-20",
+   "last_talk": "2026-12-17",
+   "prefers": "WhatsApp",
+   "angle": "Investment",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Rent out, and hold"
+    },
+    "stage": {
+     "d": 2,
+     "a": "Family of five, own villa"
+    },
+    "work": {
+     "d": 2,
+     "a": "Business owner"
+    },
+    "community": {
+     "d": 2,
+     "a": "Waterfront districts"
+    },
+    "around": {
+     "d": 1,
+     "a": "Drives"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "5 to 7 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Up to AED 2,500 a square foot"
+    },
+    "lifestyle": {
+     "d": 1,
+     "a": "Pool, gym, sea air"
+    },
+    "language": {
+     "d": 2,
+     "a": "Arabic, English"
+    },
+    "risk": {
+     "d": 1,
+     "a": "Accepts slow years if the rent is steady"
+    }
+   },
+   "blockers": [],
+   "matches": [
+    {
+     "find": "Creek Waters 2 Tower",
+     "score": 91
+    },
+    {
+     "find": "The Cove II Building 10",
+     "score": 64
+    }
+   ],
+   "moments": []
+  },
+  "priya": {
+   "limit_aed": 1300000,
+   "source": "Website",
+   "enquired_on": "2026-11-12",
+   "last_talk": "2026-12-18",
+   "prefers": "Email",
+   "angle": "Investment",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Rent out"
+    },
+    "stage": {
+     "d": 2,
+     "a": "Couple, no children"
+    },
+    "work": {
+     "d": 2,
+     "a": "Engineer, works in Dubai Internet City"
+    },
+    "community": {
+     "d": 1,
+     "a": "Young professionals"
+    },
+    "around": {
+     "d": 1,
+     "a": "Car and metro"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "Over 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Up to AED 1,700 a square foot"
+    },
+    "lifestyle": {
+     "d": 1,
+     "a": "Pool and gym"
+    },
+    "language": {
+     "d": 2,
+     "a": "English, Hindi"
+    },
+    "risk": {
+     "d": 1,
+     "a": "Accepts off-plan with a strong developer"
+    }
+   },
+   "blockers": [],
+   "matches": [
+    {
+     "find": "Maison Elysee III",
+     "score": 86
+    },
+    {
+     "find": "Creek Waters 2 Tower",
+     "score": 84
+    },
+    {
+     "find": "The Cove II Building 10",
+     "score": 71
+    }
+   ],
+   "moments": []
+  },
+  "hassan": {
+   "source": "Walk-in",
+   "enquired_on": "2026-08-10",
+   "last_talk": "2026-12-15",
+   "prefers": "Call",
+   "angle": "Safety",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Live in"
+    },
+    "stage": {
+     "d": 2,
+     "a": "Family, two teenagers"
+    },
+    "work": {
+     "d": 2,
+     "a": "Government office in Deira"
+    },
+    "community": {
+     "d": 1,
+     "a": "Community with families"
+    },
+    "around": {
+     "d": 1,
+     "a": "Drives"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "Over 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Fixed budget, paid in steps"
+    },
+    "lifestyle": {
+     "d": 1,
+     "a": "Mosque and school nearby"
+    },
+    "language": {
+     "d": 1,
+     "a": "Arabic, English"
+    }
+   },
+   "blockers": [],
+   "matches": [],
+   "moments": [
+    {
+     "id": "h1",
+     "on": "2026-12-25",
+     "title": "Handover of Zenith Tower J1 is filed",
+     "note": "72% built at the last DLD reading"
+    }
+   ],
+   "care": {
+    "bought_on": "2026-09-12",
+    "health": {
+     "replies": 85,
+     "promises": 90,
+     "mood": 80,
+     "value": 45,
+     "handover": 45
+    },
+    "why": [
+     "Close to his children’s school",
+     "The payment plan"
+    ],
+    "owns": 1
+   }
+  },
+  "fatima": {
+   "source": "Bayut",
+   "enquired_on": "2026-09-02",
+   "last_talk": "2026-12-16",
+   "prefers": "WhatsApp",
+   "angle": "Safety",
+   "afile": {
+    "purpose": {
+     "d": 2,
+     "a": "Live in"
+    },
+    "stage": {
+     "d": 2,
+     "a": "Single, moving out of a rental"
+    },
+    "work": {
+     "d": 2,
+     "a": "Works in Al Barsha"
+    },
+    "community": {
+     "d": 2,
+     "a": "Quiet, close to work"
+    },
+    "around": {
+     "d": 1,
+     "a": "Drives"
+    },
+    "horizon": {
+     "d": 2,
+     "a": "Over 5 years"
+    },
+    "price": {
+     "d": 2,
+     "a": "Needed a payment plan"
+    },
+    "lifestyle": {
+     "d": 2,
+     "a": "Gym, park, supermarket"
+    },
+    "language": {
+     "d": 2,
+     "a": "Arabic and English"
+    },
+    "risk": {
+     "d": 1,
+     "a": "Careful: wants dates in writing"
+    }
+   },
+   "blockers": [],
+   "matches": [],
+   "moments": [
+    {
+     "id": "f1",
+     "on": "2026-12-19",
+     "title": "The filed handover date has passed",
+     "note": "Sapphire 32 was due on 15 Dec"
+    },
+    {
+     "id": "f2",
+     "on": "2027-01-15",
+     "title": "Next instalment: AED 98k (10%)",
+     "note": "Reminder goes 7 days before"
+    },
+    {
+     "id": "f3",
+     "on": "2027-10-17",
+     "title": "One year with us",
+     "note": "Her home’s value, and a referral ask if the handover went well"
+    }
+   ],
+   "care": {
+    "bought_on": "2026-10-17",
+    "health": {
+     "replies": 90,
+     "promises": 60,
+     "mood": 70,
+     "value": 35,
+     "handover": 40
+    },
+    "why": [
+     "The payment plan: half on handover",
+     "JVC under AED 1,500 a square foot, close to her work"
+    ],
+    "owns": 1,
+    "paid": [
+     [
+      40,
+      "paid",
+      null
+     ],
+     [
+      10,
+      "due",
+      "2027-01-15"
+     ],
+     [
+      50,
+      "handover",
+      null
+     ]
+    ]
+   }
+  }
+ },
+ "touches": [
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-11-28",
+   "kind": "form",
+   "title": "Form A signed",
+   "note": "The owner listed with us"
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-02",
+   "kind": "enquiry",
+   "title": "Enquiry from Property Finder",
+   "note": "“A 2 bed on the water, near a park.”"
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-03",
+   "kind": "holmes",
+   "title": "Holmes Cold Read",
+   "note": "5 questions before the first call."
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-03",
+   "kind": "form",
+   "title": "Form B signed",
+   "note": "Buyer and agency agreement"
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-09",
+   "kind": "meeting",
+   "title": "First meeting, Holmes Deep Dive",
+   "note": "Family, school, a home for 5 years or more."
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-12",
+   "kind": "message",
+   "title": "Shortlist of 3 sent on WhatsApp",
+   "note": "Opened twice; she asked for the floor plans of The Cove II."
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-12",
+   "kind": "note",
+   "title": "Mortgage pre-approval asked",
+   "note": "Waiting for the bank"
+  },
+  {
+   "buyer": "layla",
+   "deal": "d04",
+   "day": "2026-12-17",
+   "kind": "call",
+   "title": "Call, 18 minutes",
+   "note": "Asked twice whether prices will fall."
+  },
+  {
+   "buyer": "mei",
+   "deal": "d05",
+   "day": "2026-11-28",
+   "kind": "enquiry",
+   "title": "Enquiry from the website",
+   "note": "A ready studio in JVC"
+  },
+  {
+   "buyer": "mei",
+   "deal": "d05",
+   "day": "2026-12-08",
+   "kind": "offer",
+   "title": "Offer sent to the seller",
+   "note": "AED 560k for Rise Residences"
+  },
+  {
+   "buyer": "mei",
+   "deal": "d05",
+   "day": "2026-12-10",
+   "kind": "call",
+   "title": "Call, 6 minutes",
+   "note": "Asked what happens after the offer."
+  },
+  {
+   "buyer": "chen",
+   "deal": "d02",
+   "day": "2026-11-30",
+   "kind": "enquiry",
+   "title": "Enquiry from Bayut",
+   "note": "A one-bed to rent out in Business Bay"
+  },
+  {
+   "buyer": "chen",
+   "deal": "d02",
+   "day": "2026-12-14",
+   "kind": "call",
+   "title": "Call, 11 minutes",
+   "note": "Asked for the net yield."
+  },
+  {
+   "buyer": "chen",
+   "deal": "d02",
+   "day": "2026-12-16",
+   "kind": "offer",
+   "title": "The seller came back",
+   "note": "Wants an answer by Sunday."
+  },
+  {
+   "buyer": "ahmed",
+   "deal": "d03",
+   "day": "2026-11-24",
+   "kind": "enquiry",
+   "title": "A friend sent him",
+   "note": "Looking to rent out a one-bed"
+  },
+  {
+   "buyer": "ahmed",
+   "deal": "d03",
+   "day": "2026-12-18",
+   "kind": "viewing",
+   "title": "First viewing at Regalia by Deyaar",
+   "note": "Liked the view; wants to see it again."
+  },
+  {
+   "buyer": "khalid",
+   "deal": "d01",
+   "day": "2026-10-20",
+   "kind": "enquiry",
+   "title": "A client sent him",
+   "note": "Two homes over a year, both to rent out"
+  },
+  {
+   "buyer": "khalid",
+   "deal": "d01",
+   "day": "2026-12-13",
+   "kind": "stage",
+   "title": "Reserved at One by Binghatti",
+   "note": "AED 3.10M"
+  },
+  {
+   "buyer": "khalid",
+   "deal": "d01",
+   "day": "2026-12-17",
+   "kind": "call",
+   "title": "Call, 9 minutes",
+   "note": "Asked about the late handover."
+  },
+  {
+   "buyer": "priya",
+   "deal": null,
+   "day": "2026-11-12",
+   "kind": "enquiry",
+   "title": "Enquiry from the website",
+   "note": "Off-plan one-bed in JVC"
+  },
+  {
+   "buyer": "priya",
+   "deal": null,
+   "day": "2026-12-15",
+   "kind": "message",
+   "title": "3 off-plan homes sent by email",
+   "note": "No answer yet."
+  },
+  {
+   "buyer": "priya",
+   "deal": null,
+   "day": "2026-12-18",
+   "kind": "viewing",
+   "title": "Viewing in JVC with Dev",
+   "note": "Wants to compare payment plans."
+  },
+  {
+   "buyer": "hassan",
+   "deal": null,
+   "day": "2026-09-12",
+   "kind": "stage",
+   "title": "SPA signed at Zenith Tower J1",
+   "note": "AED 1.18M"
+  },
+  {
+   "buyer": "hassan",
+   "deal": null,
+   "day": "2026-12-15",
+   "kind": "call",
+   "title": "Call, 7 minutes",
+   "note": "Asked when he can move in."
+  },
+  {
+   "buyer": "fatima",
+   "deal": "d07",
+   "day": "2026-10-17",
+   "kind": "stage",
+   "title": "SPA signed at Sapphire 32",
+   "note": "AED 980k"
+  },
+  {
+   "buyer": "fatima",
+   "deal": "d07",
+   "day": "2026-12-16",
+   "kind": "message",
+   "title": "She wrote on WhatsApp",
+   "note": "“When will I get my keys?”"
+  },
+  {
+   "buyer": "fatima",
+   "deal": "d07",
+   "day": "2026-12-18",
+   "kind": "note",
+   "title": "Signed SPA copy collected",
+   "note": ""
+  }
+ ],
+ "listings": {
+  "l01": {
+   "leads": 9,
+   "viewings": 3,
+   "offers": 0,
+   "leads_pf": 6,
+   "leads_by": 3,
+   "spend_aed": 2600,
+   "permit_ends": "2027-03-18",
+   "agent_id": "lina",
+   "advert_permit": "0000000001",
+   "plan": {
+    "stages": [
+     [
+      "On booking",
+      10
+     ],
+     [
+      "While it is built",
+      60
+     ],
+     [
+      "At handover",
+      30
+     ]
+    ],
+    "parts": 6,
+    "handover": "2027-12-31"
+   }
+  },
+  "l02": {
+   "leads": 5,
+   "viewings": 1,
+   "offers": 0,
+   "leads_pf": 3,
+   "leads_by": 2,
+   "spend_aed": 1500,
+   "permit_ends": "2027-03-02",
+   "agent_id": "dev",
+   "advert_permit": "0000000002",
+   "plan": {
+    "stages": [
+     [
+      "On booking",
+      10
+     ],
+     [
+      "While it is built",
+      40
+     ],
+     [
+      "At handover",
+      50
+     ]
+    ],
+    "parts": 4,
+    "handover": "2026-12-15"
+   }
+  },
+  "l03": {
+   "leads": 4,
+   "viewings": 0,
+   "offers": 0,
+   "leads_pf": 3,
+   "leads_by": 1,
+   "spend_aed": 1100,
+   "permit_ends": "2027-02-06",
+   "agent_id": "omar",
+   "advert_permit": "0000000003",
+   "plan": {
+    "stages": [
+     [
+      "On booking",
+      20
+     ],
+     [
+      "While it is built",
+      40
+     ],
+     [
+      "At handover",
+      40
+     ]
+    ],
+    "parts": 4,
+    "handover": null
+   }
+  },
+  "l04": {
+   "leads": 2,
+   "viewings": 0,
+   "offers": 0,
+   "leads_pf": 1,
+   "leads_by": 1,
+   "spend_aed": 2100,
+   "permit_ends": "2027-01-19",
+   "agent_id": "lina",
+   "advert_permit": "0000000004"
+  },
+  "l05": {
+   "leads": 1,
+   "viewings": 0,
+   "offers": 0,
+   "leads_pf": 1,
+   "leads_by": 0,
+   "spend_aed": 1900,
+   "permit_ends": "2026-12-24",
+   "agent_id": "omar",
+   "advert_permit": "0000000005"
+  },
+  "l06": {
+   "leads": 3,
+   "viewings": 1,
+   "offers": 1,
+   "leads_pf": 2,
+   "leads_by": 1,
+   "spend_aed": 1200,
+   "permit_ends": null,
+   "agent_id": "james",
+   "advert_permit": null,
+   "listed_on": "2026-11-08",
+   "plan": {
+    "stages": [
+     [
+      "On booking",
+      20
+     ],
+     [
+      "While it is built",
+      50
+     ],
+     [
+      "At handover",
+      30
+     ]
+    ],
+    "parts": 5,
+    "handover": null
+   }
+  },
+  "l07": {
+   "leads": 2,
+   "viewings": 0,
+   "offers": 0,
+   "leads_pf": 1,
+   "leads_by": 1,
+   "spend_aed": 900,
+   "permit_ends": "2026-12-29",
+   "agent_id": "james",
+   "advert_permit": "0000000007",
+   "plan": {
+    "stages": [
+     [
+      "On booking",
+      20
+     ],
+     [
+      "While it is built",
+      40
+     ],
+     [
+      "At handover",
+      40
+     ]
+    ],
+    "parts": 4,
+    "handover": null
+   }
+  },
+  "l08": {
+   "leads": 6,
+   "viewings": 2,
+   "offers": 2,
+   "leads_pf": 3,
+   "leads_by": 3,
+   "spend_aed": 1500,
+   "permit_ends": "2027-02-14",
+   "agent_id": "omar",
+   "advert_permit": "0000000008",
+   "listed_on": "2026-11-21",
+   "size_ft2": 1312,
+   "asking_aed": 3280000
+  }
+ },
+ "people": {
+  "omar": {
+   "month_target": 4,
+   "first_reply_min": 22
+  },
+  "sara": {
+   "month_target": 4,
+   "first_reply_min": 12
+  },
+  "lina": {
+   "month_target": 5,
+   "first_reply_min": 9
+  },
+  "james": {
+   "month_target": 4,
+   "first_reply_min": 160
+  },
+  "dev": {
+   "month_target": 3,
+   "first_reply_min": 35
+  },
+  "noor": {
+   "month_target": null,
+   "first_reply_min": null
+  }
+ },
+ "licences": [
+  {
+   "kind": "broker",
+   "person": "james",
+   "number": "40917",
+   "ends_on": "2027-01-03"
+  },
+  {
+   "kind": "broker",
+   "person": "sara",
+   "number": "38264",
+   "ends_on": "2027-01-28"
+  },
+  {
+   "kind": "broker",
+   "person": "omar",
+   "number": "35102",
+   "ends_on": "2027-03-12"
+  },
+  {
+   "kind": "broker",
+   "person": "lina",
+   "number": "29871",
+   "ends_on": "2027-05-09"
+  },
+  {
+   "kind": "broker",
+   "person": "dev",
+   "number": "44630",
+   "ends_on": "2027-08-21"
+  },
+  {
+   "kind": "trade",
+   "person": null,
+   "number": "000000",
+   "ends_on": "2027-06-14"
+  },
+  {
+   "kind": "office",
+   "person": null,
+   "number": null,
+   "ends_on": null
+  }
+ ],
+ "invoices": [
+  {
+   "deal": "Marc D.",
+   "payer": "Marc D.",
+   "payer_kind": "seller",
+   "amount": 29600,
+   "status": "draft"
+  },
+  {
+   "deal": "Fatima Z.",
+   "payer": "Dar Al Karama",
+   "payer_kind": "developer",
+   "amount": 19600,
+   "status": "sent",
+   "due_on": "2026-11-19",
+   "sent_on": "2026-10-20"
+  },
+  {
+   "deal": "Ravi P.",
+   "payer": "Nobles Tower sale",
+   "payer_kind": "dld",
+   "amount": 23800,
+   "status": "expected",
+   "due_on": "2026-12-22"
+  },
+  {
+   "deal": "Elena V.",
+   "payer": "Binghatti",
+   "payer_kind": "developer",
+   "amount": 30400,
+   "status": "expected",
+   "due_on": "2027-01-23"
+  },
+  {
+   "deal": "Tom B.",
+   "payer": "The Cove II Building 7 sale",
+   "payer_kind": "dld",
+   "amount": 78000,
+   "status": "expected",
+   "due_on": "2026-12-28"
+  },
+  {
+   "deal": "Hassan T.",
+   "payer": "Zenith developer",
+   "payer_kind": "developer",
+   "amount": 23600,
+   "status": "paid",
+   "sent_on": "2026-11-12",
+   "due_on": "2026-12-12",
+   "paid_on": "2026-12-10"
+  },
+  {
+   "deal": "Hana R.",
+   "payer": "Imtiaz",
+   "payer_kind": "developer",
+   "amount": 13800,
+   "status": "paid",
+   "sent_on": "2026-10-03",
+   "due_on": "2026-11-02",
+   "paid_on": "2026-11-02"
+  }
+ ],
+ "watch": [
+  "Sapphire 32",
+  "Zenith Tower J1",
+  "p:311 Boulevard",
+  "p:Ontario Tower",
+  "p:Silva",
+  "Creek Waters 2 Tower"
+ ]
+}

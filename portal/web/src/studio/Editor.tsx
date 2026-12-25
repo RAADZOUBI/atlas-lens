@@ -4,7 +4,7 @@ import { BLOCKS, type BlockId, type Piece } from '../../../shared/piece';
 import { api, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
 import { copyText, refresh, say, type PieceRow } from '../lib/store';
-import { evText, when } from '../pages/Desk';
+import { evText, when } from './events';
 import { Frame, Wait } from '../shell/Frame';
 import { Head, Ic, P, PageView, Phone, Steps } from './kit';
 

@@ -1,13 +1,13 @@
 {
   "note": "DEMO. What the approved boards add to data/desk/demo-agency.json: the demo day, the CEO, each buyer's A.file share, the eight listings, the placeholder brand kit and the demo logins' starting PIN (Raed, 24 Dec 2026; public, for sample data only). Nothing here is a score: ratings, fair prices, yields and handover dates are read from the engine's files by the building key.",
-  "seed_version": 1,
+  "seed_version": 2,
   "demo_day": "2026-12-19T11:43:00+04:00",
   "start_pin": "0000",
   "sources": {
     "people_buyers_deals": "data/desk/demo-agency.json (12 Dec 2026); day 0 is the demo day",
     "buyers_afile": "Desk board 'HQ › Buyers · desktop' (approved 20 Dec 2026)",
     "listings": "Desk board 'Stockyard › Our listings · desktop' (approved 20 Dec 2026)",
-    "deals": "Raed, 25 Dec 2026: Layla's deal carries her home's asking price, AED 2.95M; the demo file still says 2.75M",
+    "deals": "Raed, 25 Dec 2026: Layla's home is 1,312 ft2 at AED 3.28M, in the listing and in her deal; the demo file still says 2.75M",
     "brand_kit": "Studio brief, section 20 (24 Dec 2026): DA and the teal are placeholders"
   },
   "agency": { "id": "agency", "name": "Demo Agency", "mark": "DA", "city": "Dubai", "currency": "AED" },
@@ -22,7 +22,7 @@
     "hassan": { "afile_pct": 70, "is_client": true },
     "fatima": { "afile_pct": 90, "is_client": true }
   },
-  "deals": { "d04": { "price_aed": 2950000 } },
+  "deals": { "d04": { "price_aed": 3280000 } },
   "listings": [
     { "id": "l01", "building_key": "ATL-B-thrr7kzmu", "name": "Creek Waters 2 Tower", "area": "Creek Island", "unit_type": "2 bed", "size_ft2": 1210, "asking_aed": 2750000, "days_on_market": 12, "leads": 9, "viewings": 3 },
     { "id": "l02", "building_key": "ATL-P-thrq834vg", "name": "Sapphire 32", "area": "Jumeirah Village Circle", "unit_type": "1 bed", "size_ft2": 690, "asking_aed": 860000, "days_on_market": 19, "leads": 5, "viewings": 1 },
