@@ -381,12 +381,26 @@ export function Frame({ mood, side, flush = false, panel = false, tabs = false, 
   const { portal } = usePortal();
   const dk = family(mood, portal.me.desk);
   const loc = useLocation();
-  // Every fifteen seconds, while the page is in front: did a buyer open something, did someone ask for an OK?
+  // Every fifteen seconds: did a buyer open something, did someone ask for an OK? Only while the page is in front and
+  // someone is at it: a screen left open must not keep the database awake.
   useEffect(() => {
-    const go = () => { if (document.visibilityState === 'visible') void pulse(portal.me.desk ? () => void reload() : undefined); };
+    let last = Date.now();
+    const here = () => {
+      const away = Date.now() - last > 300000;
+      last = Date.now();
+      if (away) go();
+    };
+    const go = () => {
+      if (document.visibilityState === 'visible' && Date.now() - last < 300000) void pulse(portal.me.desk ? () => void reload() : undefined);
+    };
     go();
     const t = window.setInterval(go, 15000);
-    return () => window.clearInterval(t);
+    const ev = ['pointermove', 'pointerdown', 'keydown', 'focus'] as const;
+    ev.forEach((x) => window.addEventListener(x, here, { passive: true }));
+    return () => {
+      window.clearInterval(t);
+      ev.forEach((x) => window.removeEventListener(x, here));
+    };
   }, [portal.me.id, portal.me.desk]);
   useEffect(() => {
     document.title = title + ' · Atlas';

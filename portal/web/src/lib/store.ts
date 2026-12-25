@@ -97,6 +97,10 @@ export function refresh(): void {
   studio = null;
   wake.forEach((f) => f());
 }
+export function onRefresh(f: () => void): () => void {
+  wake.add(f);
+  return () => void wake.delete(f);
+}
 export function useStudio(): { data: StudioData | null; problem: string | null } {
   const [data, setData] = useState<StudioData | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

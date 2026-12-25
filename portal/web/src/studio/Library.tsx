@@ -35,7 +35,7 @@ function Thumb({ p, x }: { p: Row; x: unknown }) {
 }
 const NAMES: Record<string, string> = { proposal: 'Proposal', comparison: 'Comparison', offer: 'Price offer', post: 'Post', reel: 'Reel', brochure: 'Brochure', text: 'Listing text', brief: 'Market brief' };
 const about = (p: Row) => p.buyer ?? (p.title.split(' · ')[1] || p.owner);
-const badge = (p: Row): [string, string] => (p.waiting ? ['a question', 'y'] : p.status === 'waiting_ok' ? ['needs the OK', 'y'] : p.status === 'draft' ? (p.asked === 'sent_back' ? ['sent back', 'y'] : ['draft', '']) : p.status === 'posted' ? ['out', 'g'] : ['ok', 'planned'].includes(p.status) ? ['OK given', 'g'] : p.status === 'put_away' ? ['put away', ''] : p.opens ? [`opened ${p.opens}×`, 'g'] : ['not opened', '']);
+const badge = (p: Row): [string, string] => (p.waiting ? ['a question', 'hot'] : p.status === 'waiting_ok' ? ['needs the OK', 'hot'] : p.status === 'draft' ? (p.asked === 'sent_back' ? ['sent back', 'hot'] : ['draft', '']) : p.status === 'posted' ? ['out', 'g'] : ['ok', 'planned'].includes(p.status) ? ['OK given', 'g'] : p.status === 'put_away' ? ['put away', ''] : p.opens ? [`opened ${p.opens}×`, 'g'] : ['not opened', '']);
 type Lib = Record<string, unknown>;
 type One = { versions: { version: number; frozen_at: string; share_token: string; share_open: boolean }[]; events: Parameters<typeof evText>[0][]; approval: { status: string; note: string | null; asked_by: string } | null };
 const dub = (iso: string) => new Date(Date.parse(iso) + 4 * 36e5).toISOString().slice(0, 10);

@@ -83,6 +83,7 @@ function browser() {
   return {
     get: (url, extra) => call('GET', url, undefined, extra),
     post: (url, body = {}, extra) => call('POST', url, body, extra),
+    patch: (url, body = {}, extra) => call('PATCH', url, body, extra),
     cookie: () => cookie,
     setCookie: (c) => (cookie = c),
     login: async (id, pin) => call('POST', '/api/auth/login', { id, pin }),
@@ -115,9 +116,9 @@ test('the database starts with the demo agency in place, on the demo day', async
   assert.equal(d.resets, 0);
   // Layla's viewing is on the demo day; her deal is on the listed home in The Cove II Building 10.
   const layla = (await dbc.query(`select d.next_due::text, d.listing_id, d.price_aed::int, l.name, l.asking_aed::int from deal d join listing l on l.id = d.listing_id where d.buyer_id = 'layla'`)).rows[0];
-  assert.deepEqual(layla, { next_due: '2026-12-19', listing_id: 'l08', price_aed: 2950000, name: 'The Cove II Building 10', asking_aed: 2950000 });
-  // One price for her home everywhere (Raed, 25 Dec 2026); the open deals then add up to the boards' AED 30.2M.
-  assert.equal((await dbc.query(`select sum(price_aed)::int n from deal where stage <> 'closed'`)).rows[0].n, 30240000);
+  assert.deepEqual(layla, { next_due: '2026-12-19', listing_id: 'l08', price_aed: 3280000, name: 'The Cove II Building 10', asking_aed: 3280000 });
+  // One price for her home everywhere (Raed, 25 Dec 2026); 1,312 ft² and AED 3.28M.
+  assert.equal((await dbc.query(`select sum(price_aed)::int n from deal where stage <> 'closed'`)).rows[0].n, 30570000);
   assert.equal((await dbc.query(`select count(*)::int n from deal where stage <> 'closed'`)).rows[0].n, 19);
 });
 
@@ -125,7 +126,7 @@ test('signed out: nothing but the sign-in is given out', async () => {
   const b = browser();
   assert.equal((await b.get('/healthz')).text, 'ok');
   assert.equal((await b.get('/api/portal')).status, 401);
-  assert.equal((await b.get('/api/buyers')).status, 401);
+  assert.equal((await b.get('/api/records')).status, 401);
   assert.equal((await b.get('/api/status')).status, 401);
   assert.equal((await b.get('/data/desk/demo-agency.json')).status, 401);
   assert.equal((await b.get('/data/engine/engine-manifest.json')).status, 401);
@@ -200,10 +201,11 @@ test('the CEO sees the whole agency', async () => {
   assert.equal(p.engine.ok, true);
   assert.equal(p.engine.engine, '2.0.0-beta.2');
   assert.equal(p.engine.data_as_of, '2026-11-30');
-  assert.equal((await b.get('/api/buyers')).json.buyers.length, 8);
-  assert.equal((await b.get('/api/deals')).json.deals.length, 20);
-  assert.equal((await b.get('/api/listings')).json.listings.length, 8);
-  assert.equal((await b.get('/api/buyers/khalid')).json.buyer.name, 'Khalid A.');
+  const rec = (await b.get('/api/records')).json;
+  assert.equal(rec.buyers.length, 8);
+  assert.equal(rec.deals.length, 20);
+  assert.equal(rec.listings.length, 8);
+  assert.equal(rec.buyers.find((x) => x.id === 'khalid').name, 'Khalid A.');
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
   assert.ok(people.every((x) => x.pin_changed_at === null)); // all still on the starting PIN
@@ -224,16 +226,16 @@ test('an agent sees only their own buyers and deals; the server checks, not the 
   assert.equal(p.me.role, 'agent');
   assert.equal(p.me.desk, false);
   assert.equal(p.agency.people, undefined); // the agency's totals are the CEO's
-  const buyers = (await b.get('/api/buyers')).json.buyers;
-  assert.deepEqual(buyers.map((x) => x.id), ['layla']);
-  assert.equal((await b.get('/api/buyers/layla')).status, 200);
-  const other = await b.get('/api/buyers/khalid'); // Lina's buyer
-  assert.equal(other.status, 404);
-  assert.deepEqual(other.json, (await b.get('/api/buyers/no-such-buyer')).json); // someone else's = does not exist
-  const deals = (await b.get('/api/deals')).json.deals;
+  const rec = (await b.get('/api/records')).json;
+  assert.deepEqual(rec.buyers.map((x) => x.id), ['layla']);
+  assert.ok(!/Khalid A\.|Priya N\.|Mei L\./.test(JSON.stringify({ ...rec, people: [] }))); // no other agent's buyer anywhere in it
+  assert.equal((await b.patch('/api/records/buyer/khalid', { name: 'Mine' })).status, 403);
+  assert.equal((await b.get('/api/studio/fits/khalid')).status, 404);
+  assert.deepEqual((await b.get('/api/buyers/khalid/pieces')).json, (await b.get('/api/buyers/no-such-buyer/pieces')).json); // someone else's = does not exist
+  const deals = rec.deals;
   assert.deepEqual(deals.map((d) => d.id).sort(), ['d04', 'd09', 'd15', 'd20']);
   assert.ok(deals.every((d) => d.agent_id === 'sara'));
-  assert.equal((await b.get('/api/listings')).json.listings.length, 8); // listings are for everyone
+  assert.equal(rec.listings.length, 8); // listings are for everyone
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
   assert.ok(people.every((x) => !('pin_changed_at' in x)));
@@ -344,7 +346,7 @@ test('“Reset the demo” brings the start back and keeps the logins', async ()
   await ceo.login('raed', PIN.raed);
   // Things happen after the demo day…
   await dbc.query(`update listing set asking_aed = 2700000 where id = 'l01'`);
-  await dbc.query(`update buyer set news_ok = true, news_ok_on = current_date where id = 'layla'`);
+  await dbc.query(`update buyer set news_ok = false, news_ok_on = current_date where id = 'layla'`);
   await dbc.query(`insert into piece (kind, audience, title, buyer_id, owner_id) values ('proposal', 'buyer', 'A test piece', 'layla', 'sara')`);
   assert.equal((await ceo.post('/api/demo/reset', {})).status, 400); // it asks you to mean it
   assert.equal((await dbc.query(`select asking_aed::int a from listing where id = 'l01'`)).rows[0].a, 2700000);
@@ -353,8 +355,9 @@ test('“Reset the demo” brings the start back and keeps the logins', async ()
   assert.equal(r.status, 200);
   assert.equal(r.json.demo.resets, 1);
   assert.equal((await dbc.query(`select asking_aed::int a from listing where id = 'l01'`)).rows[0].a, 2750000);
-  assert.equal((await dbc.query(`select news_ok from buyer where id = 'layla'`)).rows[0].news_ok, null);
-  assert.equal((await dbc.query(`select count(*)::int n from piece`)).rows[0].n, 0);
+  assert.equal((await dbc.query(`select news_ok from buyer where id = 'layla'`)).rows[0].news_ok, true);
+  assert.equal((await dbc.query(`select count(*)::int n from piece where not demo`)).rows[0].n, 0);
+  assert.equal((await dbc.query(`select count(*)::int n from piece where demo`)).rows[0].n, 7); // the Studio's first pieces are made again
   const n = (await dbc.query(`select (select count(*) from buyer)::int buyers, (select count(*) from listing)::int listings, (select count(*) from deal)::int deals`)).rows[0];
   assert.deepEqual(n, { buyers: 8, listings: 8, deals: 20 });
   assert.equal((await dbc.query(`select count(*)::int n from event where kind = 'demo_reset' and actor_id = 'raed'`)).rows[0].n, 1);
@@ -373,7 +376,7 @@ test('what is saved is still there after the server restarts', async () => {
   assert.ok(!log.includes('database changes applied'));
   const b = browser();
   assert.equal((await b.login('sara', PIN.sara)).status, 200);
-  assert.deepEqual((await b.get('/api/buyers')).json.buyers.map((x) => x.id), ['layla']);
+  assert.deepEqual((await b.get('/api/records')).json.buyers.map((x) => x.id), ['layla']);
   assert.equal((await dbc.query(`select resets from demo_state`)).rows[0].resets, 1);
   // A session from before the restart is still good: the secret that signs it is kept.
   const again = browser();

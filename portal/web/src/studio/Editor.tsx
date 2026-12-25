@@ -4,7 +4,7 @@ import { aed, costs } from '../../../shared/calc';
 import { BLOCKS, type BlockId, type Piece } from '../../../shared/piece';
 import { api, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
-import { copyText, refresh, say, useStudio, type PieceRow } from '../lib/store';
+import { copyText, onRefresh, refresh, say, useStudio, type PieceRow } from '../lib/store';
 import { evText, when } from './events';
 import { Frame, Wait } from '../shell/Frame';
 import { Head, Ic, P, PageView, Phone, Steps } from './kit';
@@ -273,10 +273,7 @@ export function PiecePage() {
   const { d, problem, load } = usePiece(id);
   const [text, setText] = useState('');
   const [view, setView] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => document.visibilityState === 'visible' && void load(), 20000);
-    return () => window.clearInterval(t);
-  }, [load]);
+  useEffect(() => onRefresh(() => void load()), [load]);
   if (!d) return <Gone t={problem} />;
   const p = d.piece.data;
   const v = d.versions[0];

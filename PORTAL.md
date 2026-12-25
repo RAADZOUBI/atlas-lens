@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 25 Dec 2026, 13:30 (the Desk's violet look approved by Raed at 13:04; Layla's home is AED 2.95M everywhere).
+Last updated: 25 Dec 2026, evening (every Desk page and every Studio tool coded for real; Layla's home settled at 1,312 ft² and AED 3.28M).
 
 ## What the portal is
 
@@ -21,13 +21,18 @@ Raed's rules (they stay):
 - Tokens never appear in a chat, a page, a log, a repo or a shared folder.
 - The Lens's files (`src/`, `index.html`, `build.py`) belong to the Lens chat. **The portal never edits them.**
 
-## The build order (the brief, section 1)
+## Where it stands
 
-1. **The base** — done. On Raed's word (24 Dec, 22:07) it went further at once: one look for all three (the Studio's; undone on 25 Dec for the Desk and the Lens),
-   the approved Desk pages with their data, a Studio that works, the Engine page as designed. Waiting for his yes.
-2. One full path, end to end: pick a building in the Lens → Layla H. in the Desk → her proposal in the
-   Studio → sent as a page on a phone → her opening shows in her Deal Room.
-3. The rest, page by page: the Desk first, then the Studio.
+On Raed's word (25 Dec, 13:41: "we need a product now … we need it works now") the drawn boards were taken out of the running
+portal and every page was coded. All three parts read and write one database and the engine's files:
+
+- **Lens** → pick a building → "Open in the Desk" or "Make a piece" (`web/src/pages/Lens.tsx` reads which building is picked; the
+  Lens's own files are not touched).
+- **Desk** (the CEO's) → buyers with the A.file, deals, listings, team, finance, licences, calendar, replies, market, projects,
+  building pages, compare, watchlist, CSV import, alerts. Everything is saved.
+- **Studio** (everyone's) → twelve tools for any listing, most of them for any building.
+- **The buyer's phone** → `/p/<token>`: opens, parts read, questions and replies come back to the Library, the Deal Room and the
+  alerts, by themselves within fifteen seconds.
 
 ## Where things are
 
@@ -39,12 +44,14 @@ Raed's rules (they stay):
 | The demo agency | `data/desk/demo-agency.json` + `portal/server/seed/story.json`, put in place by `server/seed.ts` |
 | Who sees what | `portal/server/policy.ts` (checked on the server for every request) |
 | The screens | `portal/web/src/` — React, built by Vite into `portal/dist/web` |
-| The approved boards | `portal/boards/{desk,studio,engine}`: the design canvases' own files, unchanged. `portal/tools/boards.mjs` turns each into `dist/boards/<area>/<Name>.json` at build |
-| Two looks | **On Raed's word (25 Dec) the Desk does not wear the Studio's look (10:19), and its main colour is violet, not blue, with the Engine's glass and light (11:06).** `portal/web/public/skins/atlas.css` holds those values, read from the approved Engine page, for the frame (`.fr.dk`) and inside every Desk board (`:host`); `portal/web/src/styles/atlas.css` is the bar, the menu and the light behind. The approved boards are not edited: `tools/boards.mjs` turns the last written-out blues violet at build time and keeps Asset blue and Alpha violet in the score rows, as on the Engine page. The Studio keeps its own: `skins/theme.css` + `studio.css`. `skins/desk.css` holds only states, the main button and small-screen rules; `skins/lens.css` (added to the Lens's page when it is served) hides its second name and makes the chosen button readable on a small screen; `page.css` + `page.js` are the buyer's page. `Frame.tsx` (`family()`) decides which look a page gets |
-| What the buttons do | `portal/web/src/shell/wire.ts` (one rule per button), `Dialogs.tsx`, `sums.ts` (the calculators' sliders), `shot.ts` (PNG, PDF and .zip made in the browser) |
-| The Studio's own pages | `portal/web/src/studio/`: workbench, building, create, editor, send, piece, library, calculators |
+| The approved boards | `portal/boards/{desk,studio,engine}`: the design canvases' own files, for reference. The Engine page is still served from there as it is. `tools/boards.mjs` runs in the build only to make `web/public/sheets/*.css`, which draw the buyer's page |
+| Two looks | **On Raed's word (25 Dec) the Desk does not wear the Studio's look (10:19), and its main colour is violet, not blue, with the Engine's glass and light (11:06).** `portal/web/public/skins/atlas.css` holds those values, read from the approved Engine page, for the frame (`.fr.dk`) and every Desk page (`.kx`, `web/src/desk/desk.css`); `portal/web/src/styles/atlas.css` is the bar, the menu and the light behind. The Studio keeps its own: `styles/studio.css`, `studio/tools.css` (the tools) and `studio/look.css` (setting up and sending, the second look, approved 25 Dec). `skins/desk.css` holds only states, the main button and small-screen rules; `skins/lens.css` (added to the Lens's page when it is served) hides its second name and makes the chosen button readable on a small screen; `page.css` + `page.js` are the buyer's page. `Frame.tsx` (`family()`) decides which look a page gets |
+| The Desk's pages | `portal/web/src/desk/`: `data.ts` (one store over `GET /api/records`, all sums and rules), `ui.tsx`, `forms.tsx` (every form), then `today`, `hq`, `buyers`, `deals`, `stock`, `places`, `links`; `ask.ts` answers Today.ai by rule |
+| The Studio's tools | `portal/web/src/studio/`: `tool.tsx` (the shared page: draft, undo, check, the CEO's OK, the week), `art.ts` (every post, reel scene, brochure page, map and brief is drawn on a canvas here: what is on the screen is what is downloaded), then one file per tool. `shell/shot.ts` makes PDF and zip in the browser; the reel is filmed in the browser with its own beat |
+| The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
+| Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/base.test.mjs` and `work.test.mjs` (26 checks), `shots.mjs` (every page on four sizes), `clicks.mjs` (clicks every button) |
+| Tests | `portal/tests/base.test.mjs` and `work.test.mjs` (28 checks), `desk.cjs` and `studio.cjs` (a person using every page: 35 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -74,17 +81,14 @@ Raed's rules (they stay):
 - **The database sleeps** when nobody uses it (it is billed by the hour awake). So: no timers that touch it,
   connections closed after 10 idle seconds, and pages, the Lens and data files are served without it.
 
-- **The Desk's pages are the approved boards.** Each is mounted in its own shadow root inside the shared frame, with
-  its own bar and menu taken off. A buyer, deal or building the boards were not drawn for gets the same page from the
-  database and the engine's files (`pages/Desk.tsx`). What a board shows is the approved demo story; what is added or
-  done (a deal, a listing, a task, an approval, a note) is saved and shown beside it.
-- **Real, end to end**: pick a building (408) or a buyer → create a proposal, comparison or price offer from the
-  engine's files → change words, order, angle, tone → the check → send as a link → the buyer opens `/p/<token>`, moves
-  the fees, asks → the agent answers; the Deal Room shows it. An agent's price offer waits for the CEO's OK.
-- **Approved boards for Creek Waters 2, with working buttons and downloads**: listing pack, posts, reel (its scenes, not
-  a video file), brochure, listing text, market brief, PIX, photos and map, brand kit, the sample library.
-- **Says plainly that it is not there yet**: Ask Studio, Holmes and voice (the AI key), new PIX pictures (Higgsfield credits),
-  connections to other tools, file uploads, the reel as a video.
+- **A fact is read, not typed.** The server reads the price, size, rating and permit again whenever a piece is saved; an OK stands for
+  the words, pictures and facts it was given for, and a change after it needs a new one.
+- **What needs the CEO's OK**: an agent's post, reel or price offer. It waits in the Desk's alerts and on the workbench; sent back, it
+  carries the note. A proposal, a comparison and a brochure do not.
+- **Nothing is sent by itself.** WhatsApp and mail open in the person's own app with the words in; posts are downloaded and posted by hand.
+- **The screens keep themselves up to date** (`GET /api/pulse`, every 15 seconds) only while someone is at them, so the database can sleep.
+- **Not there yet, and said so on the page**: free conversation in Holmes, Today.ai and Ask Studio (they answer by rule until there is an
+  AI key), new PIX rooms (credits, asked for first), connections to Property Finder, Bayut, WhatsApp Business and calendars, a voice on the reel.
 
 ## The database on Replit
 
@@ -116,8 +120,8 @@ npm test                         # needs a local PostgreSQL the tests may create
 NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   # local server only
 ```
 
-Last run (25 Dec 2026, noon): 26 of 26 tests passed; every Desk page looked at on desktop, the main ones on iPad and phone; the Studio's
-pages compared picture by picture with the version before: no change.
+Last run (25 Dec 2026, evening): 28 of 28 tests, 35 of 35 steps in the Desk, 88 of 88 in the Studio; an older database (the one
+published at noon) was upgraded with the new version and kept what was in it.
 
 ## Working beside the other chats
 
@@ -134,15 +138,10 @@ secrets above, and once it serves the data itself both repos can go private (Rae
 
 ## To correct or decide (collected in step 1)
 
-- **Layla's home is AED 2.95M in her deal too** (settled by Raed, 25 Dec): her asking price, as in the listing. The shared demo
-  file still says 2.75M; `story.json` lays the new price over it, migration 004 corrects an agency already filled, and
-  `tools/boards.mjs` (`LAYLA`) corrects the boards and the totals with it in. The price of an offer stays 2.75 to 2.80M.
-- **The Cove II's size and price: open again, asked on 25 Dec.** The brief (section 9, changed 25 Dec, 12:34) says 1,312 ft² at
-  AED 3.28M, ready since May 2026, Layla's limit AED 3.15M, on Raed's yes in the Studio chat. In this chat he said yes to
-  AED 2.95M at 13:04, to a question asked before that change was seen. The database and the boards hold 1,180 ft² at 2.95M
-  until he says which one counts.
-- **A.files**: the database has each buyer's A.file share (65%, 30%, …) from the Buyers board, but not the ten
-  answers. Layla's are needed for step 2 (and for engine ask 4).
+- **Layla's home: settled** (the brief, 25 Dec): The Cove II Building 10, 1,312 ft², AED 3.28M, fair about 3.09M, her limit 3.15M,
+  ready since May 2026. The shared demo file still says 2.75M; `story.json` and `seed/records.json` lay the right numbers over it.
+- **Four towers in Business Bay have no name** in the engine's map file. They show as "No name yet" and are never offered to a buyer.
+- **A.files**: the answers are demo answers, marked so.
 - **Listings**: days on the market, leads and viewings are empty where the boards give none (One by Binghatti,
   The Cove II). Whether a home is ready or off-plan is not stored: it is read from the engine by the key.
-- **The Studio's tool boards on a phone** are only shown small (Raed: no phone for the Studio for now). Its own pages do fit.
+- **The Studio on a phone** was not designed (Raed: no phone for now). The coded pages stack and work there all the same.

@@ -34,7 +34,7 @@ export function KitPage() {
   return (
     <Frame mood="studio" title="Brand kit"><div className="st3 sl tl">
       <Head trail={<><Link to="/studio">Workbench</Link> / <b>Brand kit</b></>}><span className="sl-pill">{ceo ? 'Every agent sees it. Only you change it.' : 'Only the CEO changes it'}</span>{was && <span className="sl-saved">Version {was.version}</span>}</Head>
-      <div className="tl-grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 330px' }}>
+      <div className="tl-grid kt">
         <section className="wb-p sl-canvas tl-c"><div className="tl-top"><h1>The whole kit</h1><p>Touch a tile and change it at the right.</p></div>
           <div className="tl-kit">
             <Tile id="logo" t="Logo"><span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}><span style={{ background: '#fff', borderRadius: 12, padding: 18, display: 'grid', placeItems: 'center', gap: 8, color: '#0f172a', fontSize: 13, fontWeight: 600 }}><Mark />{!k.logo && k.name}</span><span style={{ background: '#04060c', borderRadius: 12, padding: 18, display: 'grid', placeItems: 'center', gap: 8, fontSize: 13, fontWeight: 600 }}><Mark d />{!k.logo && k.name}</span></span></Tile>

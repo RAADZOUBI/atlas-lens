@@ -16,7 +16,7 @@ import {
 import { config } from './config';
 import { db, tx } from './db';
 import { engineStatus } from './engine';
-import { canOpenDesk, canSeeBuyer, isCeo } from './policy';
+import { canOpenDesk, isCeo } from './policy';
 import { desk } from './desk';
 import { media } from './media';
 import { makeSamples } from './samples';
@@ -235,56 +235,6 @@ api.post(
     setSessionCookie(req, res, r.rows[0]);
     await logEvent('pin_set', u.id, { person: u.id });
     res.json({ ok: true });
-  }),
-);
-
-// --- the agency's records -------------------------------------------------------------------------
-
-const BUYER_COLS =
-  'b.id, b.name, b.kind, b.agent_id, b.is_client, b.brief, b.afile, b.afile_pct, b.photo, b.news_ok, b.news_ok_on, b.taste, b.first_home, b.residency, b.demo, b.updated_at';
-
-api.get(
-  '/buyers',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const r = isCeo(u)
-      ? await db().query(`select ${BUYER_COLS} from buyer b order by b.created_at, b.id`)
-      : await db().query(`select ${BUYER_COLS} from buyer b where b.agent_id = $1 order by b.created_at, b.id`, [u.id]);
-    res.json({ buyers: r.rows });
-  }),
-);
-
-api.get(
-  '/buyers/:id',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const b = (await db().query(`select ${BUYER_COLS} from buyer b where b.id = $1`, [req.params.id])).rows[0];
-    // A buyer who is someone else's answers exactly like a buyer who does not exist.
-    if (!b || !canSeeBuyer(u, b)) {
-      res.status(404).json({ error: 'not_found', message: 'No such buyer.' });
-      return;
-    }
-    const deals = (await db().query('select * from deal where buyer_id = $1 order by id', [b.id])).rows;
-    res.json({ buyer: b, deals });
-  }),
-);
-
-api.get(
-  '/deals',
-  wrap(async (req, res) => {
-    const u = req.user as User;
-    const sql = `select d.*, b.name as buyer_name from deal d left join buyer b on b.id = d.buyer_id`;
-    const r = isCeo(u)
-      ? await db().query(`${sql} order by d.id`)
-      : await db().query(`${sql} where d.agent_id = $1 order by d.id`, [u.id]);
-    res.json({ deals: r.rows });
-  }),
-);
-
-api.get(
-  '/listings',
-  wrap(async (_req, res) => {
-    res.json({ listings: (await db().query('select * from listing order by id')).rows });
   }),
 );
 

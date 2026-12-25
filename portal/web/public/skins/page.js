@@ -18,10 +18,12 @@
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           var p = e.target.getAttribute('data-block');
-          if (e.isIntersecting) timers[p] = timers[p] || setTimeout(function () { send({ kind: 'read', part: p }).catch(quiet); io.unobserve(e.target); }, 1500);
+          // Most of the part is in view, or it is so tall that it fills most of the screen.
+          var there = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.5);
+          if (there) timers[p] = timers[p] || setTimeout(function () { send({ kind: 'read', part: p }).catch(quiet); io.unobserve(e.target); }, 1500);
           else { clearTimeout(timers[p]); timers[p] = 0; }
         });
-      }, { threshold: 0.6 });
+      }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
       document.querySelectorAll('[data-block]').forEach(function (b) { io.observe(b); });
     }
   }

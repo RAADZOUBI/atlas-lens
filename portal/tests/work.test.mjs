@@ -40,7 +40,7 @@ async function who(id) {
   if (id) assert.equal((await call('POST', '/api/auth/login', { id, pin: START })).status, 200);
   return { get: (u) => call('GET', u), post: (u, b = {}) => call('POST', u, b), patch: (u, b) => call('PATCH', u, b) };
 }
-let raed, sara, lina, out;
+let raed, sara, lina, omar, out;
 
 before(async () => {
   const a = new pg.Client({ connectionString: ADMIN });
@@ -54,45 +54,27 @@ before(async () => {
   server.stderr.on('data', (d) => (log += d));
   for (let i = 0; i < 100 && !log.includes('[portal] ready'); i++) await new Promise((r) => setTimeout(r, 100));
   assert.match(log, /\[portal\] ready/);
-  [raed, sara, lina, out] = await Promise.all([who('raed'), who('sara'), who('lina'), who(null)]);
+  [raed, sara, lina, omar, out] = await Promise.all([who('raed'), who('sara'), who('lina'), who('omar'), who(null)]);
 });
 after(() => server?.kill('SIGTERM'));
 
-test('the approved pages: the CEO opens all, an agent only the Studio, a stranger none', async () => {
-  const boards = path.join(here, '..', 'dist', 'boards');
-  for (const area of ['desk', 'studio'])
-    for (const f of fs.readdirSync(path.join(boards, area))) {
-      const u = `/api/boards/${area}/${f.slice(0, -5)}`;
-      const r = await raed.get(u);
-      assert.equal(r.status, 200, u);
-      assert.ok(r.json.html.length > 200, u);
-      assert.doesNotMatch(r.text, /\/_blob\//, u);
-      assert.equal((await out.get(u)).status, 401, u);
-      if (area === 'desk') assert.equal((await sara.get(u)).status, 403, u);
-    }
-  assert.equal((await raed.get('/api/boards/desk/..%2F..%2Fpackage')).status, 404);
-});
-
-test('an agent’s pages never name another agent’s buyer', async () => {
-  for (const f of fs.readdirSync(path.join(here, '..', 'dist', 'boards', 'studio'))) {
-    const n = f.slice(0, -5);
-    const s = await sara.get('/api/boards/studio/' + n);
-    if (s.status === 200) assert.doesNotMatch(s.text, /\b(Khalid|Ahmed|Mei|Chen|Priya|Hassan|Fatima)\b/, 'sara ' + n);
-    const l = await lina.get('/api/boards/studio/' + n);
-    if (l.status === 200) assert.doesNotMatch(l.text, /\bLayla\b|2\.83M/, 'lina ' + n);
-  }
-  assert.equal((await sara.get('/api/boards/studio/LibWall')).status, 403);
-});
-
-test('what is done on a page is kept, and can be undone', async () => {
-  const b = { screen: 'desk/acts', key: 'done:x', value: 'Approved', label: 'Approved: the schedule' };
-  assert.equal((await sara.post('/api/acts', b)).status, 403);
-  assert.equal((await raed.post('/api/acts', b)).status, 200);
-  assert.equal((await raed.get('/api/acts?screen=desk/acts')).json.acts[0].value, 'Approved');
-  assert.ok((await raed.get('/api/acts')).json.acts.some((a) => a.label === b.label));
-  assert.ok(!(await sara.get('/api/acts')).json.acts.some((a) => a.label === b.label));
-  await raed.post('/api/acts', { ...b, value: null });
-  assert.equal((await raed.get('/api/acts?screen=desk/acts')).json.acts.length, 0);
+test('the Desk: one set of records, saved and read back', async () => {
+  const r = (await raed.get('/api/records')).json;
+  assert.equal(r.today, '2026-12-19');
+  assert.equal(r.deals.find((d) => d.id === 'd04').price_aed, 3280000);
+  assert.equal(r.homes[COVE].rating, 'AA');
+  assert.ok(r.dubai.months.length >= 13);
+  // A stage moves, is written down, and moves back.
+  assert.equal((await raed.patch('/api/records/deal/d20', { stage: 'viewing' })).status, 200);
+  const after = (await raed.get('/api/records')).json;
+  assert.equal(after.deals.find((d) => d.id === 'd20').stage, 'viewing');
+  assert.ok(after.touches.some((t) => t.deal_id === 'd20' && /Viewing/.test(t.title)));
+  await raed.patch('/api/records/deal/d20', { stage: 'enquiry' });
+  // What cannot be is refused.
+  assert.equal((await raed.patch('/api/records/deal/d20', { stage: 'nonsense' })).status, 400);
+  assert.equal((await sara.patch('/api/records/deal/d01', { stage: 'closed' })).status, 403); // Lina's deal
+  assert.equal((await sara.patch('/api/records/agency/demo', { name: 'x' })).status === 200, false);
+  assert.equal((await out.get('/api/records')).status, 401);
 });
 
 test('the workbench: 408 buildings, our listings, and only the agent’s own buyers', async () => {
@@ -100,7 +82,7 @@ test('the workbench: 408 buildings, our listings, and only the agent’s own buy
   assert.equal(r.buildings.length, 408);
   assert.equal(r.listings.length, 8);
   assert.equal(r.buyers.length, 8);
-  assert.equal(r.today.length, 7);
+  assert.equal(r.today.length, 9); // the viewings, briefs and enquiries of these two days
   assert.deepEqual((await sara.get('/api/studio')).json.buyers.map((b) => b.id), ['layla']);
   assert.equal((await sara.get('/api/studio/fits/khalid')).status, 404);
   const b = (await raed.get('/api/buildings/' + COVE)).json;
@@ -113,12 +95,12 @@ test('a proposal, from the draft to the buyer’s phone and back', async () => {
   assert.equal(made.status, 200);
   const id = made.json.id;
   const p = (await sara.get('/api/pieces/' + id)).json;
-  assert.equal(p.piece.data.homes[0].price, 2950000);
+  assert.equal(p.piece.data.homes[0].price, 3280000);
   assert.equal((await lina.get('/api/pieces/' + id)).status, 404); // not her buyer
   // A promise is held; an engine number cannot be changed.
   const bad = await sara.patch('/api/pieces/' + id, { note: { title: 'Prices will rise.' }, homes: [{ price: 1 }] });
   assert.equal(bad.json.check.hold.length, 1);
-  assert.equal(bad.json.data.homes[0].price, 2950000);
+  assert.equal(bad.json.data.homes[0].price, 3280000);
   assert.equal((await sara.post(`/api/pieces/${id}/send`, { channel: 'link' })).status, 409);
   await sara.patch('/api/pieces/' + id, { note: { title: 'Layla, <b>here</b> it is.' } });
   const s = await sara.post(`/api/pieces/${id}/send`, { channel: 'whatsapp' });
@@ -136,7 +118,7 @@ test('a proposal, from the draft to the buyer’s phone and back', async () => {
   // The buyer opens, asks and writes; the agent and the CEO see it, another agent does not.
   assert.equal((await out.post(url + '/event', { kind: 'opened' })).status, 200);
   const a = await out.post(url + '/event', { kind: 'asked', q: 'fair' });
-  assert.match(a.json.answer.text, /2\.78M/);
+  assert.match(a.json.answer.text, /3\.09M/);
   assert.equal((await out.post(url + '/event', { kind: 'question', text: 'Short stays?' })).status, 200);
   assert.equal((await out.post(url + '/event', { kind: 'nonsense' })).status, 400);
   const seen = (await sara.get('/api/pieces/' + id)).json;
@@ -161,25 +143,84 @@ test('a price offer needs a date, and an agent’s needs the CEO’s OK', async 
   assert.equal((await lina.post(`/api/pieces/${id}/send`, {})).json.waiting, true);
   assert.equal((await lina.patch('/api/pieces/' + id, { until: '2027-01-30' })).status, 409); // what waits cannot change
   assert.equal((await lina.post(`/api/pieces/${id}/ok`)).status, 403);
-  assert.equal((await raed.get('/api/approvals')).json.pieces.length, 1);
+  assert.ok((await raed.get('/api/approvals')).json.pieces.some((x) => x.id === id));
   const ok = await raed.post(`/api/pieces/${id}/ok`);
   assert.equal((await out.get('/p/' + ok.json.token)).status, 200);
 });
 
-test('the Desk’s new records: the CEO adds, an agent does not', async () => {
+test('new records: the building comes from the engine, and a listing joins the Studio', async () => {
   const d = { building_key: CW2, client_name: 'Test P.', agent_id: 'sara', price_aed: 2600000, stage: 'enquiry' };
-  assert.equal((await sara.post('/api/desk/deals', d)).status, 403);
-  assert.equal((await raed.post('/api/desk/deals', { ...d, building_key: 'nope' })).status, 400);
-  const id = (await raed.post('/api/desk/deals', d)).json.id;
-  assert.equal((await raed.patch('/api/desk/deals/' + id, { stage: 'viewing', note: 'Called.' })).status, 200);
-  assert.equal((await sara.get('/api/desk/deals/' + id)).json.deal.stage, 'viewing');
-  assert.equal((await lina.get('/api/desk/deals/' + id)).status, 404);
-  assert.equal((await raed.post('/api/desk/listings', { building_key: COVE, unit_type: '1 bed', asking_aed: 1700000, agent_id: 'sara' })).status, 200);
+  assert.equal((await lina.post('/api/records/deal', d)).status, 403); // for another agent
+  assert.equal((await raed.post('/api/records/deal', { ...d, building_key: 'nope' })).status, 400);
+  const id = (await raed.post('/api/records/deal', d)).json.id;
+  assert.equal((await raed.patch('/api/records/deal/' + id, { stage: 'viewing' })).status, 200);
+  assert.equal((await sara.get('/api/records')).json.deals.find((x) => x.id === id).stage, 'viewing');
+  assert.equal((await lina.get('/api/records')).json.deals.some((x) => x.id === id), false);
+  assert.equal((await raed.post('/api/records/listing', { building_key: COVE, name: 'The Cove II Building 10', area: 'Creek Island', unit_type: '1 bed', asking_aed: 1700000, agent_id: 'sara' })).status, 200);
   assert.equal((await raed.get('/api/studio')).json.listings.length, 9);
-  assert.equal((await raed.post('/api/desk/tasks', { title: 'Call the bank', owner_id: 'sara', due: '2026-12-20' })).status, 200);
+  assert.equal((await raed.post('/api/records/task', { title: 'Call the bank', owner_id: 'sara', due: '2026-12-20' })).status, 200);
   const b = (await raed.post('/api/studio/buyers', { name: 'Omar T.', max_aed: 2000000, beds: '1 bed', areas: ['JVC'], purpose: 'Invest' })).json.id;
   const fits = (await raed.get('/api/studio/fits/' + b)).json.homes;
-  assert.ok(fits.length > 0 && fits.every((h) => h.area === 'JVC' && h.price <= 2100000));
+  assert.ok(fits.length > 0 && fits.every((h) => h.area === 'JVC' && h.price <= 2100000 && h.asks.length >= 3));
+});
+
+test('a post: facts read again, the CEO’s OK, a change needs a new one', async () => {
+  const src = (await omar.get(`/api/studio/source?home=${COVE}&listing=l08`)).json;
+  assert.equal(src.facts.price, 3280000);
+  assert.equal(src.facts.size, 1312);
+  const data = { v: 1, kind: 'post', subject: { type: 'listing', key: COVE, listing: 'l08' }, facts: { ...src.facts, price: 1 }, brand: { ...src.brand, name: 'Another agency' }, look: 'number', tone: 'Plain', head: 'Two beds.', sub: '', a: '', b: '', caption: 'Two beds on the water.', pics: src.pics.slice(0, 2), show: { rating: true, facts: true, price: true } };
+  const id = (await omar.post('/api/media', { data, title: 'Post' })).json.id;
+  const kept = (await omar.get('/api/media/' + id)).json.piece;
+  assert.equal(kept.data.facts.price, 3280000); // a price typed in from outside is not kept
+  assert.equal(kept.data.brand.name, 'Demo Agency');
+  assert.equal((await omar.post(`/api/media/${id}/posted`)).status, 409); // not before the OK
+  assert.equal((await omar.post(`/api/media/${id}/ask`)).json.status, 'waiting_ok');
+  assert.equal((await omar.patch('/api/media/' + id, { data: kept.data })).status, 409);
+  assert.equal((await omar.post(`/api/pieces/${id}/ok`)).status, 403);
+  assert.equal((await raed.post(`/api/pieces/${id}/ok`)).status, 200);
+  await omar.post(`/api/media/${id}/plan`, { on: '2026-12-23' });
+  assert.equal((await omar.patch('/api/media/' + id, { data: kept.data })).json.status, 'planned'); // the same piece keeps its OK
+  assert.equal((await omar.patch('/api/media/' + id, { data: { ...kept.data, caption: 'Other words.' } })).json.status, 'draft');
+  // A promise is held back.
+  await omar.patch('/api/media/' + id, { data: { ...kept.data, caption: 'Prices will rise, guaranteed.' } });
+  assert.equal((await omar.post(`/api/media/${id}/ask`)).status, 409);
+  assert.equal((await out.get('/api/media/' + id)).status, 401);
+});
+
+test('a market brief goes only to people who said yes to news', async () => {
+  const kit = (await raed.get('/api/studio/kit')).json.kit;
+  const data = { v: 1, kind: 'brief', subject: { type: 'number', number: 'sales' }, facts: null, brand: kit, look: 'brief', tone: 'Plain', head: 'Sales fell by half.', sub: '', a: '', b: '', caption: '', pics: [], show: { rating: false, facts: true, price: true }, brief: { month: '2026-11', scope: 'Dubai', lead: 'sales', blocks: [], note: 'Ask me.', numbers: [{ id: 'sales', name: 'Flat sales', value: '8,073', change: '−48%', tone: 'down', line: 'x', source: 'DLD', heads: ['x'], size: 48 }], months: [{ month: '2026-11', sales: 8073 }], areas: [] } };
+  const id = (await raed.post('/api/media', { data })).json.id;
+  const r = (await raed.post(`/api/media/${id}/send`, { buyers: ['layla', 'chen', 'mei'] })).json.sent;
+  assert.deepEqual(r.map((x) => x.buyer), ['layla']); // the other two have not said yes
+  const page = await out.get('/p/' + r[0].token);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Sales fell by half/);
+  assert.equal((await lina.post(`/api/media/${id}/send`, { buyers: ['layla'] })).status, 400); // not her buyer
+});
+
+test('our own pictures: a real picture is kept, anything else is not', async () => {
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const r = await sara.post('/api/pictures', { building_key: COVE, kind: 'photo', name: 'The terrace', data: png, w: 1, h: 1 });
+  assert.equal(r.status, 200);
+  assert.equal((await out.get(r.json.src)).status, 200); // a buyer's page may show it
+  assert.equal((await sara.get(`/api/studio/source?home=${COVE}`)).json.pics[0].label, 'Our photo');
+  assert.equal((await sara.post('/api/pictures', { data: 'data:image/png;base64,PGh0bWw+' })).status, 400);
+  assert.equal((await sara.post('/api/pictures', { data: 'data:image/svg+xml;base64,PHN2Zy8+' })).status, 400);
+  assert.equal((await sara.post('/api/pictures', { kind: 'logo', data: png })).status, 403);
+  assert.equal((await out.get('/own/not-a-picture')).status, 404);
+});
+
+test('the demo pieces, the Library and the news of the moment keep to who may see them', async () => {
+  const mine = (await sara.get('/api/library')).json.data, all = (await raed.get('/api/library')).json.data;
+  assert.ok(Object.keys(all).length > Object.keys(mine).length);
+  assert.doesNotMatch(JSON.stringify(mine), /Priya N\.|Mei L\.|Khalid A\./);
+  const at = (await sara.get('/api/pulse?after=0')).json.last;
+  const id = (await lina.post('/api/pieces', { kind: 'proposal', buyer: 'khalid', homes: [CW2] })).json.id;
+  const t = (await lina.post(`/api/pieces/${id}/send`, { channel: 'link' })).json.token;
+  await out.post(`/p/${t}/event`, { kind: 'question', text: 'Is it quiet?' });
+  assert.equal((await lina.get('/api/pulse?after=' + at)).json.news[0].text, 'Is it quiet?');
+  assert.equal((await sara.get('/api/pulse?after=' + at)).json.news.length, 0);
 });
 
 test('the Engine page is the CEO’s and is the approved file', async () => {

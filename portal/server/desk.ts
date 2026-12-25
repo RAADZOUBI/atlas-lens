@@ -222,6 +222,10 @@ desk.post(
     if (typeof b.id !== 'string' || b.id.length > 120 || typeof b.to_name !== 'string' || typeof b.title !== 'string' || typeof b.text !== 'string') return no(res, 400, 'That could not be read.');
     const status = ['waiting', 'approved', 'skipped'].includes(String(b.status)) ? String(b.status) : 'waiting';
     const from = isCeo(u) ? ((b.from_id as string) ?? u.id) : u.id;
+    if (!isCeo(u)) {
+      const o = (await db().query('select (select agent_id from buyer where id = $1) as b, (select agent_id from deal where id = $2) as d, (select from_id from reply where id = $3) as r', [b.buyer_id ?? null, b.deal_id ?? null, b.id])).rows[0];
+      if ([o.b, o.d, o.r].some((x) => x && x !== u.id)) return no(res, 403, 'That belongs to another agent.');
+    }
     await tx(async (q) => {
       await q.query(
         `insert into reply (id, buyer_id, deal_id, listing_id, to_name, title, why, source, channel, text, facts, from_id, status, later_until, decided_by, decided_at)
