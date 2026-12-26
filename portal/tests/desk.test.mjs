@@ -7,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-let k;
+let k, pub;
 before(async () => {
   const r = await build({ entryPoints: [path.join(here, '..', 'shared', 'desk.ts')], bundle: true, format: 'esm', write: false });
   k = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].contents).toString('base64'));
+  const m = await build({ entryPoints: [path.join(here, '..', 'shared', 'content.ts')], bundle: true, format: 'esm', write: false });
+  pub = await import('data:text/javascript;base64,' + Buffer.from(m.outputFiles[0].contents).toString('base64'));
 });
 const deal = (id, agent_id, price_aed) => ({ id, agent_id, price_aed, stage: 'reservation', reserved_on: '2026-12-10', lost_on: null, next_due: null });
 const desk = (deals) => ({ today: '2026-12-19', people: ['sara', 'lina', 'omar'].map((id) => ({ id, name: id, role: 'agent', month_target: 3 })), deals, buyers: [], tasks: [], homes: { a: { name: 'Maison Elysee III' } } });
@@ -35,4 +37,14 @@ test('names keep their capitals inside a sentence, and days are written for peop
   assert.equal(k.inLine(d, 'Maison Elysee III brochure'), 'Maison Elysee III brochure');
   assert.equal(k.inLine(d, 'Chase AED 19.6k'), 'chase AED 19.6k');
   assert.equal(k.dated('Filed handover 2026-05-30 passed'), 'Filed handover 30 May 2026 passed');
+});
+test('a public piece never says that prices held: a small change is the number it is', () => {
+  const months = Array.from({ length: 13 }, (_, i) => ({ month: `${i < 2 ? 2025 : 2026}-${String(((i + 10) % 12) + 1).padStart(2, '0')}`, sales: 15000 - i * 500, offplan_share_pct: 70, value_aed_bn: 20 }));
+  for (const price of [0.4, 0, -1.2, 1.4, 5, -5]) {
+    const d = { dubai: { data_as_of: '2026-11-30', months, last_3_months: { sales: 1, sales_vs_last_year_pct: -47 }, areas: [{ name: 'JVC', sales: 2310, sales_vs_last_year_pct: -52, price_vs_last_year_pct: -5 }], phase: { price_change_pct: price } }, deals: [], homes: {} };
+    for (const id of ['sales', 'value', 'price', 'offplan', 'month']) assert.doesNotMatch(JSON.stringify(pub.numberContent(d, id)), /held|about the same|steady|flat price/i, `${id} at ${price}`);
+  }
+  const x = (price) => pub.numberContent({ dubai: { data_as_of: '2026-11-30', months, last_3_months: {}, areas: [], phase: { price_change_pct: price } }, deals: [], homes: {} }, 'price').head;
+  assert.equal(x(0.4), 'Prices in the same buildings: +0.4% this year.');
+  assert.equal(x(-5), 'Prices fell by 5%.');
 });

@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (57 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 51 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (58 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 51 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -147,7 +147,7 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
 
-Last run (26 Dec 2026, with the market meters): 57 of 57 tests, 51 of 51 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
+Last run (26 Dec 2026, with the market meters): 58 of 58 tests, 51 of 51 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
 not run again; its server tests were, with one more for the meters.
 
 The run before (25 Dec 2026, night, after the full audit): 50 of 50 tests, 35 of 35 steps in the Desk, 88 of 88 in the Studio, 38 of 38 with the
@@ -173,6 +173,8 @@ published at noon) was upgraded with the new version and kept what was in it.
   brochure, listing text, brief, proposal, offer or message that carries one is held, and an AI answer leaves it out. `tests/meters.test.mjs` proves both.
 - A new meter, or a new way of writing a line, needs its words in `shared/meters.ts`. The test fails when a line in the file is not recognised.
 - +0.4% is the phase's yearly price: it is said as “this year against last year” everywhere, not “on a year ago”.
+- “Prices held.” is out of public pieces (Raed, 26 Dec): a small yearly change is said as its number (`shared/media.ts`). `007_no_prices_held.sql` took it out of
+  saved pieces that had not gone out; what was sent or posted stays as it went.
 
 ## Working beside the other chats
 
