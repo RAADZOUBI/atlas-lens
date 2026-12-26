@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { copyText, say } from '../lib/store';
 import { cnt, dated, pc, PRICE_NOTE, fairOf, gap, handoverLine, isReady, long, money, month, monYear, n0, openDeals, pct, person, short, stageName, stock, when, type Buyer, type Desk } from './data';
 import { dealForm, listingForm, messageTo, openForm } from './forms';
+import { VisaDemandCard } from './meters';
 import { watch } from './stock';
 import { Bar, Call, Card, Crumb, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Spark, Tabs, Tag } from './ui';
 
@@ -174,7 +175,7 @@ export function ProjectPage() {
               </div>
             </Card>
             <div className="gm">
-              <div className="stk"><Hand b={p} d={d} /><Units p={p} /><WhyCard why={f.why} rating={rating} /><Scores s={f.scores} /></div>
+              <div className="stk"><Hand b={p} d={d} /><Units p={p} />{p.key.startsWith('p:') && <VisaDemandCard no={p.key.slice(2)} />}<WhyCard why={f.why} rating={rating} /><Scores s={f.scores} /></div>
               <div className="stk">
                 {b0 ? <Fits d={d} b={b0} /> : <Card t="Buyers who fit"><p className="mut">Counted for buildings the engine scores one by one. This project is read as a whole.</p></Card>}
                 <OurBusiness d={d} keys={f.buildings.map((b) => b.key)} name={p.name} />
@@ -235,7 +236,7 @@ export function News() {
           <>
             <Head t="Market" s={`What Dubai is doing, and what it means for your buyers. DLD and Ejari through the engine, data to ${long(m.data_as_of)}.`}><Link className="btn pri" to="/studio/brief"><I d="file" s={14} /> Make a market brief</Link></Head>
             <Tabs of="market" d={d} />
-            <div className="g4"><Fig t="Flat sales, three months" v={n0(t.sales)} s={<span className={t.sales_vs_last_year_pct < 0 ? 'dn' : 'up'}>{t.sales_vs_last_year_pct}% on a year ago</span>} /><Fig t="Prices, same buildings" v={pc(m.phase.price_change_pct)} s="on a year ago, all Dubai" /><Fig t="Off-plan share" v={t.offplan_share_pct + '%'} s="of the sales" /><Fig t={`Traded in ${y?.year}`} v={y ? `AED ${Math.round(y.total_aed_bn)}bn` : '—'} s="homes, land and buildings" /></div>
+            <div className="g4"><Fig t="Flat sales, three months" v={n0(t.sales)} s={<span className={t.sales_vs_last_year_pct < 0 ? 'dn' : 'up'}>{t.sales_vs_last_year_pct}% on a year ago</span>} /><Fig t="Prices, same buildings" v={pc(m.phase.price_change_pct)} s="this year against last, all Dubai" /><Fig t="Off-plan share" v={t.offplan_share_pct + '%'} s="of the sales" /><Fig t={`Traded in ${y?.year}`} v={y ? `AED ${Math.round(y.total_aed_bn)}bn` : '—'} s="homes, land and buildings" /></div>
             <p className="foot">The price: {PRICE_NOTE}</p>
             <div className="gm">
               <div className="stk">

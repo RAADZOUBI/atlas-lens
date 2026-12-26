@@ -214,7 +214,7 @@ test('the CEO sees the whole agency', async () => {
   const s = (await b.get('/api/status')).json;
   assert.equal(s.database.ok, true);
   assert.equal(s.engine.ok, true);
-  assert.equal(s.engine.files.length, 13);
+  assert.equal(s.engine.files.length, 14);
   assert.deepEqual(s.secrets, { mapbox_token: true, session_secret_from_host: false });
   assert.ok(!JSON.stringify(s).includes(TOKEN)); // never a value
 });

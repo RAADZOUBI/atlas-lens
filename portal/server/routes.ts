@@ -20,6 +20,7 @@ import { engineStatus } from './engine';
 import { canOpenDesk, isCeo } from './policy';
 import { desk } from './desk';
 import { media } from './media';
+import { meters } from './meters';
 import { makeSamples } from './samples';
 import { seedDemo } from './seed';
 import { work } from './work';
@@ -295,6 +296,7 @@ api.get(
   }),
 );
 
+api.use(meters);
 api.use(desk);
 api.use(media);
 api.use(work);

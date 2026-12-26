@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { answersPct, type Afile } from '../shared/afile';
+import { meterIn, meterStop } from '../shared/meters';
 import type { User } from './auth';
 import { aiOn } from './ai';
 import { areaName, developer, dubaiNow, guess, project, projectList, scoresOf, whyOf } from './book';
@@ -224,6 +225,8 @@ desk.post(
     const b = (req.body ?? {}) as Record<string, unknown>;
     if (typeof b.id !== 'string' || b.id.length > 120 || typeof b.to_name !== 'string' || typeof b.title !== 'string' || typeof b.text !== 'string') return no(res, 400, 'That could not be read.');
     const status = ['waiting', 'approved', 'skipped'].includes(String(b.status)) ? String(b.status) : 'waiting';
+    const meter = status === 'approved' && meterIn(b.text);
+    if (meter) return no(res, 409, meterStop(meter));
     const from = isCeo(u) ? ((b.from_id as string) ?? u.id) : u.id;
     if (!isCeo(u)) {
       const o = (await db().query('select (select agent_id from buyer where id = $1) as b, (select agent_id from deal where id = $2) as d, (select from_id from reply where id = $3) as r', [b.buyer_id ?? null, b.deal_id ?? null, b.id])).rows[0];

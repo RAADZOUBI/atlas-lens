@@ -5,6 +5,7 @@ import { file } from '../lib/store';
 import { cnt, agents, beds, change, closing, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, money, n0, offerPlan, pct, person, plus, quiet, quietDays, remove, save, script, short, STAGES, stageName, stock, sum, touch, unitRow, when, type Deal, type Desk, type Stage } from './data';
 import { dealForm, invoiceForm, loseForm, meetForm, messageTo, nextForm, noteForm, offerForm, openForm, taskForm } from './forms';
 import { Journey, Ring, Timeline } from './buyers';
+import { HiddenDiscountCard } from './meters';
 import { Ai, DraftCard } from './today';
 import { Card, Crumb, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Rt, SayLine, Segs, Tabs } from './ui';
 
@@ -166,6 +167,7 @@ export function DealRoom() {
                   </div>
                   {fit && (fit.yes || fit.no) && <p className="mut">{fit.yes && <span className="up">✓ {fit.yes}. </span>}{fit.no && <span className="dn">✕ {fit.no}.</span>}</p>}
                 </Card>
+                {b?.project_no && <HiddenDiscountCard no={b.project_no} />}
                 {['enquiry', 'viewing', 'offer'].includes(x.stage) && <OfferPlan d={d} x={x} />}
                 <Card t={ready ? 'From offer to keys' : 'From reservation to keys'} note={`${steps.filter((s) => s.done).length} of ${steps.length} done`}>
                   <div className="ls">{steps.map((s, i) => <div key={s.id}><button className={'tick' + (s.done ? ' on' : '')} aria-label={s.done ? `${s.name}: not done` : `${s.name}: done`} onClick={() => tick(s)} disabled={s.done !== null && !x.steps[s.id]?.on} style={s.done && !x.steps[s.id]?.on ? { opacity: 0.55 } : undefined}><I d="tick" s={12} /></button><span className="t"><b style={{ color: s.done || s.now ? undefined : 'var(--ink-2)', fontWeight: s.now ? 600 : 500 }}>{i + 1}. {s.name}</b><small>{s.note}</small></span>{s.now && <span className="chip v">next</span>}<span className="dim sm">{s.done && s.done !== 'before' ? short(s.done) : ''}</span></div>)}</div>

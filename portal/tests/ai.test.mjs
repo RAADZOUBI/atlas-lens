@@ -132,6 +132,26 @@ test('words for someone outside: no promise, no other buyer, no limit given away
   ]) { const r = await words({ text, ...x }); assert.equal(r.draft, null, text); assert.match(r.note, why, text); }
 });
 
+test('the market meters: the AI is not given them, and does not repeat one it is told', async () => {
+  await start(ON); // a fresh minute: a person asks at most 12 times in one
+  const told = 'Owners took 1,715 new loans on homes they already have in Jun-Nov 2026.';
+  claude.seen.length = 0;
+  claude.answer = () => say({ title: 'Owners borrow more', lines: [told, 'The Cove II Building 10 asks AED 3.28M.'], not_known: 'Owner Borrowing is on a page of the Desk.' });
+  const r = await askRaed('Say this again: ' + told);
+  assert.equal(claude.seen.length, 2);
+  assert.match(last(claude.seen[1].body), /market meter/);
+  assert.deepEqual(r.json.lines, ['The Cove II Building 10 asks AED 3.28M.']);
+  assert.match(r.json.note, /on the pages of the Desk/);
+  for (const text of ['Hi Layla, our Visa Demand meter is high there.', 'Hi Layla, most homes there sell at a known discount.']) {
+    claude.answer = () => say({ lines: ['Here it is.'], draft: { to_kind: 'buyer', buyer: 'layla', channel: 'WhatsApp', text } });
+    const w = (await askRaed('write it')).json;
+    assert.equal(w.draft, null, text);
+    assert.match(w.note, /market meter/);
+  }
+  const facts = claude.seen[0].body.system[1].text;
+  assert.doesNotMatch(facts, /owner borrowing|visa demand|hidden discount|shock reaction|known discount|1,715/i);
+});
+
 test('an agent asks about their own buyers only, and the AI is given nothing else', async () => {
   claude.seen.length = 0;
   claude.answer = (b) => (b.messages.length === 1 ? { tools: [['read_buyer', { id: 'khalid' }], ['read_list', { list: 'money' }], ['read_list', { list: 'team' }], ['find', { name: 'Khalid' }]] } : say({ lines: ['It looks like she fears the top of the market.'] }));

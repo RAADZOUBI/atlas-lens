@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { QUESTIONS } from '../../../shared/afile';
+import { meterIn, meterStop } from '../../../shared/meters';
 import { api } from '../lib/api';
 import { copyText, say } from '../lib/store';
 import { Dlg } from '../shell/Dlg';
@@ -241,15 +242,16 @@ export const loseForm = (d: Desk, x: Deal): Spec => ({ title: `Close ${x.name}â€
 
 export function Message({ to, text, phone, email, onSent }: { to: string; text: string; phone?: string | null; email?: string | null; onSent?: () => void }) {
   const [t, setT] = useState(text);
+  const meter = meterIn(t);
   return (
     <>
       <textarea className="f" rows={9} value={t} onChange={(e) => setT(e.target.value)} aria-label={'Message to ' + to} />
-      <p className="foot">It opens in your own app, ready to send. Atlas sends nothing by itself.</p>
+      {meter ? <p className="dn" role="alert">{meterStop(meter)}</p> : <><p className="foot">It opens in your own app, ready to send. Atlas sends nothing by itself.</p>
       <div className="row wrap">
         <a className="btn pri" href={`https://wa.me/${(phone ?? '').replace(/\D/g, '')}?text=${encodeURIComponent(t)}`} target="_blank" rel="noopener noreferrer" onClick={onSent}>Open WhatsApp</a>
         <a className="btn" href={`mailto:${email ?? ''}?body=${encodeURIComponent(t)}`} onClick={onSent}>Open email</a>
         <button className="btn" type="button" onClick={async () => say((await copyText(t)) ? 'Copied.' : 'The browser did not let me copy.')}>Copy</button>
-      </div>
+      </div></>}
     </>
   );
 }

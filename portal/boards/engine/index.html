@@ -475,6 +475,29 @@ button.mdc:hover,button.mdc[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(
 #hist svg{max-width:460px;margin:0 auto}
 #machine svg{max-width:480px;margin:0 auto}
 @media (max-width:700px){.live{grid-template-columns:1fr;gap:8px}.live .badge{justify-self:start}}
+.mkt2.mktb{grid-template-columns:minmax(0,1fr) minmax(0,2.5fr)}
+.dst{display:grid;grid-template-rows:repeat(3,1fr);gap:14px;min-width:0}
+.dst .mdc{padding:14px 14px 14px;align-content:center;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "dl mv" "dl ms";gap:2px 0}.dst .mdc svg{width:132px!important}.dst .mdc .dl{padding:18px 52px 0 40px}
+.sbp{display:flex;flex-direction:column;gap:12px;padding:16px 20px 16px;border-radius:18px;background:radial-gradient(420px 220px at 0 0,rgba(255,176,32,.07),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);min-width:0}
+.sk{display:flex;align-items:center;gap:10px}.sk .k{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#8592A8;flex:1}
+.tst{font:500 10px/13px "JetBrains Mono",monospace;letter-spacing:.06em;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink2);white-space:nowrap}
+.sbg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:26px;align-items:start}
+.sbl{display:flex;flex-direction:column;gap:10px;min-width:0}.sbl svg{display:block;width:100%!important;height:auto!important}
+.shs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shd{display:flex;flex-direction:column;gap:3px}.shd b{font:600 28px/1.1 "JetBrains Mono",monospace;letter-spacing:-.04em}.shd span{display:flex;flex-direction:column}.shd em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink)}.shd small{font-size:11.5px;color:#8592A8}
+.sar{display:flex;flex-direction:column;min-width:0}
+.ar{display:grid;grid-template-columns:152px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;min-height:27px;padding:0 8px;border:0;border-top:1px solid rgba(255,255,255,.05);background:none;color:var(--ink2);font:400 12.5px Inter,sans-serif;text-align:left;cursor:pointer}
+.ar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar u{text-decoration:none;font-size:11px;color:#8592A8;margin-left:3px}
+.ar>i{font-style:normal;display:flex;align-items:center;gap:8px}.ar b{width:40px;text-align:right;font:600 12px "JetBrains Mono",monospace}
+.ar.arh{border-top:0;font-size:11px;color:#8592A8;cursor:default;min-height:24px}.ar.arh i{font-size:11px}
+.ar.on{background:rgba(255,255,255,.07);border-radius:9px;color:var(--ink);border-top-color:transparent}.ar.on>span{font-weight:600}.ar.on+.ar{border-top-color:transparent}
+.stp{position:relative;flex:1;height:14px;min-width:0}.stp i{position:absolute;display:block}.stp .z{top:0;bottom:0;width:1px;background:rgba(255,255,255,.3)}.stp .rg{top:4px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 38%,transparent)}.stp .dt{top:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 8px 0;font-size:11.5px;color:#8592A8}.lg span{display:inline-flex;align-items:center;gap:7px}.lg .rg{width:18px;height:6px;border-radius:3px;background:rgba(255,77,94,.4)}.lg .rg.p{background:rgba(185,194,211,.4)}
+.mln{margin:0;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.5;color:var(--ink)}
+.mnt{margin:0;font-size:12px;line-height:1.5;color:#8592A8}
+.nul{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#8592A8}.nul b{color:var(--ink2);font-weight:600}
+@media (max-width:1100px){.mkt2.mktb{grid-template-columns:1fr}.dst{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.dst{grid-template-columns:1fr}.dst .mdc svg{width:112px!important}.sbg{grid-template-columns:1fr;gap:16px}.sbp{padding:14px}.ar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 18px;padding:7px 8px 8px;font-size:13px}.ar>span{grid-column:1 / -1}.ar.arh>span{display:none}.dst .mdc .dl{padding:12px 34px 0 32px}.dst .mdc .ms{white-space:normal}.sk{flex-wrap:wrap;gap:8px}.sk .k{flex:1 1 100%}.ar b{width:40px}}
 </style>
 <div id="chapters" hidden>
 <header class="ch" id="ch2"><span class="no">02</span><div><b>Where it stands</b><span>This building against its own area: where it is strong, where it is weak, and the next 12 months.</span></div></header>
@@ -489,7 +512,7 @@ button.mdc:hover,button.mdc[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(
 </div>
 <header class="ch" id="ch4"><span class="no">04</span><div><b>The market</b><span>Where Dubai is in its cycle, and how its flat sales are moving.</span></div></header>
 <div class="row">
-  <section class="w" id="w-sales" style="--wc:var(--alpha)" aria-label="Dubai flat market"><div class="wh"><span class="ic" id="salesic"></span><div><b>Dubai flat market</b><small>DLD flat sales and prices, Nov 2025 to Nov 2026</small></div></div><div class="kpi" id="saleskpi"></div><div class="mread" id="mread"></div><div class="rleg"><span><i style="background:#9B7BFF"></i>Off-plan</span><span><i style="background:#3FD8F0"></i>Ready</span><span><i class="ln"></i>Median price per m²</span><span class="dim">Hover or tap a month for its numbers</span></div><div id="ridge" style="position:relative"></div><div class="mkt2"><div class="mdc" id="dphase"></div><button type="button" class="mdc" id="fngw" data-id="fng" aria-pressed="false" aria-label="Dubai Fear and Greed: open its calculation"></button><div class="mdc" id="doff"></div><div class="vsd" id="vsd" aria-live="polite"></div></div></section>
+  <section class="w" id="w-sales" style="--wc:var(--alpha)" aria-label="Dubai flat market"><div class="wh"><span class="ic" id="salesic"></span><div><b>Dubai flat market</b><small>DLD flat sales and prices, Nov 2025 to Nov 2026</small></div></div><div class="kpi" id="saleskpi"></div><div class="mread" id="mread"></div><div class="rleg"><span><i style="background:#9B7BFF"></i>Off-plan</span><span><i style="background:#3FD8F0"></i>Ready</span><span><i class="ln"></i>Median price per m²</span><span class="dim">Hover or tap a month for its numbers</span></div><div id="ridge" style="position:relative"></div><div class="mkt2 mktb"><div class="dst"><div class="mdc" id="dphase"></div><button type="button" class="mdc" id="fngw" data-id="fng" aria-pressed="false" aria-label="Dubai Fear and Greed: open its calculation"></button><div class="mdc" id="doff"></div></div><div class="sbp" id="sbp"></div><div class="vsd" id="vsd" aria-live="polite"></div></div></section>
   
 </div>
 <header class="ch" id="ch5"><span class="no">05</span><div><b>Can you trust it</b><span>The engine’s own tests, and the machine as it draws itself.</span></div></header>
@@ -1368,7 +1391,7 @@ function buildRidge(){
   const F3 = M.flat3, ph = M.phase, F = fngCalc();
   const k = document.getElementById('saleskpi'); k.style.setProperty('--wc', css('down'));
   kpi('saleskpi', `${sgn(F3.sales_vs_last_year_pct)}%`, `flat sales in Sep to Nov 2026, against the same 3 months of 2025 · <em>${F3.sales.toLocaleString()}</em> sales · median <em>AED ${F3.median_aed_sqm.toLocaleString()}</em>/m² (<em>${sgn(F3.price_vs_last_year_pct)}%</em>)`);
-  document.getElementById('mread').innerHTML = `<span class="k">THE READ</span><p>Flat sales fell by almost half on a year, while home prices in the same buildings held flat (<b>${sgn(ph.price_change_pct)}%</b> this year). The engine reads Dubai at <b style="color:#FFB020">${esc(ph.phase)}, ${esc(ph.side)} side</b>; if it turns, next is <b style="color:#FF4D5E">${esc(ph.if_turns)}</b>. The mood reads <b style="color:${col(FNGK(F.v))}">${F.lab} (${F.v})</b>.</p>`;
+  document.getElementById('mread').innerHTML = `<span class="k">THE READ</span><p>Flat sales fell by almost half on a year. Prices in the same buildings are <b>${sgn(ph.price_change_pct)}%</b> this year against last year. The engine reads Dubai at <b style="color:#FFB020">${esc(ph.phase)}, ${esc(ph.side)} side</b>; if it turns, next is <b style="color:#FF4D5E">${esc(ph.if_turns)}</b>. The mood reads <b style="color:${col(FNGK(F.v))}">${F.lab} (${F.v})</b>.</p>`;
   drawSales(); buildDials();
 }
 function drawSales(){
@@ -1435,7 +1458,7 @@ function buildDials(){
   const phSvg = mgauge(S, PH.map(([, c], i) => [i*25 + 1.5, i*25 + 23.5, c, i === pi ? 1 : .22, i === pi]), pt).replace('</svg>', labs + '</svg>');
   const fSvg = mgauge(S, [[1, 23, css('fng0')], [27, 43, css('fng1')], [47, 53, css('fng2')], [57, 73, css('fng3')], [77, 99, css('fng4')]], F.v);
   const oSvg = mgauge(S, [[1, 99, '#fff', .08], [1, last.offplan_share_pct, SALESC.off, 1, true]], last.offplan_share_pct, [first.offplan_share_pct, GOLD]);
-  document.getElementById('dphase').innerHTML = card('MARKET PHASE', pc, phSvg, esc(ph.phase), `${esc(ph.side)} side`, `If it turns: <b style="color:#FF4D5E">${esc(ph.if_turns)}</b>`);
+  document.getElementById('dphase').innerHTML = card('MARKET PHASE', pc, phSvg, esc(ph.phase), `${esc(ph.side)} side`, `If it turns: <b style="color:#FF4D5E">${esc(ph.if_turns)}</b><br>Its price is yearly: <b style="color:var(--ink2)">${sgn(ph.price_change_pct)}%</b>`);
   document.getElementById('dphase').style.setProperty('--c', pc);
   const fw = document.getElementById('fngw'), fc = col(FNGK(F.v)); fw.style.setProperty('--c', fc);
   fw.innerHTML = card('FEAR &amp; GREED · DUBAI', fc, fSvg, String(F.v), F.lab, 'Not tested · <u>open its calculation ›</u>');
@@ -1456,6 +1479,47 @@ function paintRidgeNote(){
     + row('Median price on a year', ctx.price_vs_last_year_pct, D.price_vs_last_year_pct, pct, ...verdict(ctx.price_vs_last_year_pct, D.price_vs_last_year_pct), true)
     + row('Median price per m², AED', ctx.median_aed_sqm, D.median_aed_sqm, aed, `${lv >= 0 ? '+' : '−'}${Math.abs(lv)}% vs Dubai`, css('ink2'), false)
     + `<div class="vn">${ctx.sales.toLocaleString()} sales here, ${D.sales.toLocaleString()} in Dubai · off-plan ${Math.round(ctx.offplan_share_pct)}% here, ${Math.round(D.offplan_share_pct)}% in Dubai · DLD area: ${esc(ctx.dld_area)}. Median prices move with the mix of projects sold.</div>`;
+}
+// ---------- Same-building price, beside the market phase. Reads engine-meters.json; works nothing out ----------
+let SBP = null, sbpPick = 'Dubai';
+const S1 = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+const sbpTone = c => c.change_pct == null ? 'var(--ink3)' : (c.low_pct <= 0 && c.high_pct >= 0) ? '#B9C2D3' : c.change_pct < 0 ? 'var(--down)' : 'var(--up)';
+function sbpChart(cs, W, H, k){
+  const nar = W < 400, order = [...cs].sort((a, b) => b.months_earlier - a.months_earlier), vals = cs.flatMap(c => [c.low_pct, c.high_pct]).filter(v => v != null);
+  const hi = Math.max(3, ...vals) + .8, lo = Math.min(-3, ...vals) - .8, X0 = 44*k, X1 = W - 6, t = 14*k, bt = H - (nar ? 72 : 58)*k, Y = v => t + (hi - v)/(hi - lo)*(bt - t), sl = (X1 - X0)/order.length;
+  const mono = 'JetBrains Mono, monospace', F = n => (n*k).toFixed(1), step = hi - lo > 18 ? 5 : 2; let g = '';
+  for (let v = Math.ceil(lo/step)*step; v <= hi; v += step) if (v) g += `<line x1="${X0}" x2="${X1}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.05)"/><text x="${X0 - 8}" y="${Y(v) + 3.5*k}" text-anchor="end" font-size="${F(11)}" font-family="${mono}" fill="var(--ink3)">${v > 0 ? '+' : '−'}${Math.abs(v)}</text>`;
+  g += `<line x1="${X0}" x2="${X1}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.42)"/><text x="${X0 - 8}" y="${Y(0) + 3.5*k}" text-anchor="end" font-size="${F(11)}" font-family="${mono}" fill="var(--ink)">0%</text>`;
+  order.forEach((c, i) => { const x = X0 + sl*(i + .5) - 14*k, main = c.months_earlier === 3 || c.months_earlier === 12, col = sbpTone(c);
+    g += main ? `<rect x="${X0 + sl*i + 3}" y="${t - 6}" width="${sl - 6}" height="${H - t + 4}" rx="12" fill="rgba(255,255,255,.035)"/>` : '';
+    if (c.change_pct == null){ const w = c.pending_reason.split(', '); g += `<text x="${x + 14*k}" y="${Y(0) + 22*k}" text-anchor="middle" font-size="${F(15)}" font-family="${mono}" fill="var(--ink3)">—</text>`; }
+    else g += `<rect x="${x - 6*k}" y="${Y(c.high_pct)}" width="${12*k}" height="${Math.max(4, Y(c.low_pct) - Y(c.high_pct))}" rx="${6*k}" fill="${col}" opacity="${main ? .34 : .2}"/><circle cx="${x}" cy="${Y(c.change_pct)}" r="${main ? 6*k : 4.5*k}" fill="${col}" ${main ? `style="filter:drop-shadow(0 0 7px ${col})"` : 'opacity=".8"'}/><text x="${x + 13*k}" y="${Y(c.change_pct) + 4.5*k}" font-size="${F(main ? 14 : 12)}" font-weight="${main ? 700 : 500}" font-family="${mono}" fill="${main ? '#fff' : 'var(--ink2)'}">${S1(c.change_pct)}</text>`;
+    const cx = X0 + sl*(i + .5);
+    g += `<text x="${cx}" y="${H - 40*k}" text-anchor="middle" font-size="${F(11)}" font-family="Inter, sans-serif" font-weight="${main ? 600 : 400}" fill="${main ? 'var(--ink)' : 'var(--ink2)'}">${nar ? `<tspan x="${cx}" dy="${-13*k}">${c.against.label.slice(0, -5)}</tspan><tspan x="${cx}" dy="${13*k}">${c.against.label.slice(-4)}</tspan>` : c.against.label}</text><text x="${cx}" y="${H - 24*k}" text-anchor="middle" font-size="${F(11)}" font-family="Inter, sans-serif" fill="#8592A8">${c.groups}${nar ? '' : ' groups'}</text>` + (c.fell_pct == null ? '' : `<text x="${cx}" y="${H - 9*k}" text-anchor="middle" font-size="${F(11)}" font-family="Inter, sans-serif" fill="#8592A8">${c.fell_pct}%${nar ? '' : ' fell'}</text>`); });
+  if (nar) g += `<text x="${X0 - 6}" y="${H - 24*k}" text-anchor="end" font-size="${F(10.5)}" font-family="Inter, sans-serif" fill="#8592A8">groups</text><text x="${X0 - 6}" y="${H - 9*k}" text-anchor="end" font-size="${F(10.5)}" font-family="Inter, sans-serif" fill="#8592A8">fell</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Same-building price against four earlier periods, each with its range">${g}</svg>`;
+}
+const strip = c => { const lo = -16, hi = 14, P = v => ((v - lo)/(hi - lo)*100).toFixed(1); return `<span class="stp"><i class="z" style="left:${P(0)}%"></i><i class="rg" style="left:${P(c.low_pct)}%;width:${(P(c.high_pct) - P(c.low_pct)).toFixed(1)}%;--c:${sbpTone(c)}"></i><i class="dt" style="left:${P(c.change_pct)}%;--c:${sbpTone(c)}"></i></span><b style="color:${sbpTone(c)}">${S1(c.change_pct)}</b>`; };
+function paintSbp(){
+  const el = document.getElementById('sbp'); if (!SBP || !el) return;
+  const all = [{dld_area:'Dubai', ...SBP.city}, ...SBP.areas], me = all.find(a => a.dld_area === sbpPick) || all[0], at = (a, m) => a.compare.find(c => c.months_earlier === m), nar = el.clientWidth < 520;
+  const head = (c, w) => `<div class="shd"><small class="wv">${w}</small><b style="color:${sbpTone(c)}">${S1(c.change_pct)}%</b><span><em>on ${c.against.label}</em><small>range ${S1(c.low_pct)} to ${S1(c.high_pct)}${nar ? '<br>' : ' · '}${c.groups} groups</small></span></div>`;
+  const ours = Object.fromEntries(Object.entries(M.area_ctx).map(([k, v]) => [v.dld_area, k]));
+  const nul = me.compare.filter(c => c.change_pct == null);
+  el.innerHTML = `<div class="sk"><span class="k">SAME-BUILDING PRICE · ${esc(me.dld_area.toUpperCase())}</span><span class="tst">TEST · WEIGHT 0</span></div>
+  <div class="sbg"><div class="sbl"><div class="shs">${head(at(me, 12), 'The long view')}${head(at(me, 3), 'The short view')}</div>${sbpChart(me.compare, nar ? 340 : 440, nar ? 270 : 236, nar ? 1.1 : 1)}${nul.length ? `<div class="nul">${nul.map(c => `<span><b>${c.against.label}</b> ${esc(c.pending_reason)}</span>`).join('')}</div>` : ''}</div>
+  <div class="sar"><div class="ar arh"><span>Areas with enough deals</span><i>on 12 months earlier</i><i>on 3 months earlier</i></div>${all.map(a => `<button type="button" data-area="${esc(a.dld_area)}" class="ar${a === me ? ' on' : ''}" aria-pressed="${a === me}"><span title="${esc(a.dld_area)}">${ours[a.dld_area] === 'Jumeirah Village Circle' ? `JVC <u>${esc(a.dld_area)}</u>` : esc(a.dld_area)}</span><i>${strip(at(a, 12))}</i><i>${strip(at(a, 3))}</i></button>`).join('')}<div class="lg"><span><i class="rg"></i>the 95% range</span><span><i class="rg p"></i>pale: the range crosses 0</span></div></div></div>
+  <p class="mln">${esc(me.meter_en)}</p><p class="mnt">${esc(SBP.note_en)}</p>`;
+}
+
+// Asked for once the page's own data stands, because the areas are named from it. Without it the card says so.
+async function loadSbp(){
+  const el = document.getElementById('sbp');
+  try { const r = await fetch('meters.json'); if (!r.ok) throw 0; SBP = await r.json(); } catch (e) { el.innerHTML = '<div class="sk"><span class="k">SAME-BUILDING PRICE</span></div><p class="mnt">The engine’s file for this did not load, so nothing is shown.</p>'; return; }
+  paintSbp();
+  el.addEventListener('click', e => { const r = e.target.closest('[data-area]'); if (!r) return; sbpPick = r.dataset.area; paintSbp(); [...el.querySelectorAll('[data-area]')].find(x => x.dataset.area === sbpPick)?.focus({preventScroll:true}); });
+  let nar = el.clientWidth < 520;
+  new ResizeObserver(() => { if (nar !== el.clientWidth < 520){ nar = !nar; paintSbp(); } }).observe(el);
 }
 matchMedia('(max-width:700px)').addEventListener('change', () => { drawSales(); drawTiming(); paintTrack(); });
 
@@ -1575,6 +1639,7 @@ async function start(saved){
   selectBuilding(i);
   if (saved && saved.c){ const j = B.findIndex(b => b.k === saved.c); if (j >= 0 && j !== i) setCompare(j); }
   watchIn();
+  loadSbp();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { aed, costs } from '../../../shared/calc';
+import { meterIn, meterStop } from '../../../shared/meters';
 import { BLOCKS, type BlockId, type Piece } from '../../../shared/piece';
 import { api, day } from '../lib/api';
 import { usePortal } from '../lib/portal';
@@ -202,6 +203,8 @@ export function Send() {
   const waiting = d.piece.status === 'waiting_ok', back = d.approval?.status === 'sent_back' && d.piece.status === 'draft', v = d.versions[0], okd = p.kind === 'offer' && !ceo && d.piece.status === 'sent' && !!v, done = !!sent, hold = d.check.hold, h = p.homes[0], url = sent ?? (okd ? pageUrl(v.share_token) : null);
   const out = async (u: string, w: Window | null) => { const all = msg + '\n\n' + u; if (way === 'link') return say((await copyText(u)) ? 'The link is copied.' : 'The link is below.'); if (w) { w.opener = null; w.location.href = way === 'whatsapp' ? `https://wa.me/${tel}?text=${encodeURIComponent(all)}` : `mailto:${b?.email ?? ''}?subject=${encodeURIComponent(d.piece.title)}&body=${encodeURIComponent(all)}`; } };
   const go = async () => {
+    const meter = meterIn(msg);
+    if (meter) return say(meterStop(meter));
     // The window has to open with the click, or the browser stops it.
     const w = !needOk || okd ? (way !== 'link' ? window.open('', '_blank') : null) : null;
     if (okd && url) { setSent(url); return void out(url, w); }
@@ -341,7 +344,7 @@ export function PiecePage() {
                   <>
                     <div className="sl-q"><small>{when(q.at)}</small><b className="disp">“{q.data?.text}”</b></div>
                     <label className="fld">Your answer<textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Hi ${p.buyer.first || 'there'}, `} /></label>
-                    <button type="button" className="cta full" disabled={!text.trim()} onClick={() => { const t = text; window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); void act('answer', { to: q.id, text: t }, 'Written down as answered.').then(() => setText('')); }}>Answer on WhatsApp <Ic d={P.arrow} s={18} /></button>
+                    <button type="button" className="cta full" disabled={!text.trim()} onClick={() => { const t = text, meter = meterIn(t); if (meter) return say(meterStop(meter)); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); void act('answer', { to: q.id, text: t }, 'Written down as answered.').then(() => setText('')); }}>Answer on WhatsApp <Ic d={P.arrow} s={18} /></button>
                     {open.length > 1 && <p className="sl-n">{open.length - 1} more after this one.</p>}
                   </>
                 ) : (

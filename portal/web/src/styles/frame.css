@@ -98,6 +98,10 @@ dialog.dlg::backdrop { background: rgba(4,4,8,.72); }
 .dlg-in { padding: 26px; display: flex; flex-direction: column; gap: 18px; }
 .dlg-in h2 { margin: 0; font-family: var(--disp); font-weight: 800; font-size: 20px; line-height: 28px; letter-spacing: -.02em; }
 .dlg-in p { margin: 0; color: var(--ink-2); }
+.dlg-top { display: flex; align-items: center; gap: 12px; }
+.dlg-top h2 { flex: 1; min-width: 0; }
+.dlg-x { flex: none; width: 34px; height: 34px; margin: -4px -8px -4px 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); font: 400 22px/1 var(--font-sans, sans-serif); cursor: pointer; }
+.dlg-x:hover { background: var(--raised-hover); color: var(--ink); }
 .dlg-in .acts { display: flex; gap: 10px; flex-wrap: wrap; }
 .fld { display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; font-weight: 600; }
 .fld input:not([type="checkbox"]):not([type="range"]), .fld select, .fld textarea { width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--glass-line); background: var(--pn); font-weight: 400; font-size: 16px; outline: 0; }

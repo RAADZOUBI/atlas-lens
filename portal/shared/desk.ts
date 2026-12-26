@@ -100,7 +100,7 @@ export const home = (d: Desk, key: string | null | undefined): Building | null =
 export const buyer = (d: Desk, id: string | null | undefined) => d.buyers.find((b) => b.id === id) ?? null;
 export const pc = (v: number) => `${v > 0 ? '+' : ''}${v}%`;
 // Two price numbers for Dubai stand in Atlas, and they are not the same thing. The Desk says which one is here.
-export const PRICE_NOTE = 'Atlas Engine, from DLD sales: the same buildings, now and a year ago. The Lens opens with the ValuStrat index, a valuer’s estimate, so the two differ.';
+export const PRICE_NOTE = 'Atlas Engine, from DLD sales: the same buildings, this year against last year. The Lens opens with the ValuStrat index, a valuer’s estimate, so the two differ.';
 export const meetName = (d: Desk, m: Meeting) => { const b = buyer(d, m.buyer_id), h = home(d, m.building_key); const t = b && !m.title.includes(first(b.name)) ? `${m.title}: ${b.name}` : m.title; return h && !b ? `${t}: ${h.name}` : t; };
 export const agents = (d: Desk) => d.people.filter((p) => p.role === 'agent');
 export const beds = (unit: string | null | undefined) => (unit ?? '').split(',')[0].trim();

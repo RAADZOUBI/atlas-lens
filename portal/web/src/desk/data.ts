@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buyer, tidy, when, type Desk, type Draft } from '../../../shared/desk';
+import { meterIn, meterStop } from '../../../shared/meters';
 import { api } from '../lib/api';
 import { copyText, refresh, say } from '../lib/store';
 
@@ -53,6 +54,8 @@ const send = (x: Pick<Draft, 'channel' | 'title'>, text: string, phone?: string 
 export async function answer(d: Desk, x: Draft, how: 'approved' | 'skipped' | 'waiting', o: { text?: string; later?: string } = {}): Promise<boolean> {
   const text = o.text ?? x.text;
   const body = { id: x.id, buyer_id: x.buyer_id, deal_id: x.deal_id, to_name: x.to, title: x.title, why: x.why, source: x.source, channel: x.channel, text, facts: x.facts, from_id: x.from?.id, status: how, later_until: o.later ?? null, task_id: x.task_id };
+  const meter = how === 'approved' && meterIn(text);
+  if (meter) { say(meterStop(meter)); return false; }
   const b = buyer(d, x.buyer_id);
   const href = send(x, text, b?.phone, b?.email);
   if (how === 'approved') await copyText(text);

@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { QUESTIONS } from '../shared/afile';
+import { meterIn, meterLine, meterStop } from '../shared/meters';
 import { buyer, first, gap, long, offerPlan, openDeals, person, short, tidy, type Buyer, type Desk } from '../shared/desk';
 import { AiError, aiOn, aiState, talk, type Place, type Tool } from './ai';
 import type { User } from './auth';
@@ -37,6 +38,7 @@ WHERE EVERY ANSWER COMES FROM
 WHAT YOU NEVER DO
 - No forecast and no promise: not of a price, a rent, a return or a date. You may say what happened, and what the engine's track record is, as a record.
 - Nothing about Fear and Greed, the market phase, buy or wait calls, or the Atlas, Asset, Pulse, Alpha and Gravity scores. If someone asks, say in not_known that they are in the Lens and on the Engine page.
+- Nothing about the market meters (Same-building price, Owner Borrowing, Visa Demand, Hidden Discount, Shock Reaction): they are a test and you are not given them. If someone asks, say in not_known that they are on the pages of the Desk.
 - Nothing about the metro: the engine does not publish which stations it counts.
 - What a buyer told us stays with that buyer's agent and the CEO. A buyer's limit is never in words for the owner's side or for anyone else, and one buyer is never named to another.
 - Judge a home by what the buyer asked for, never by who they are: nationality, religion, health and family are no reason for or against a person or a home.
@@ -144,6 +146,8 @@ export function outside(d: Desk, text: string, to: Buyer | null, read: string[])
   if (n.length) return `“${n[0]}” is in none of the records or the engine’s files.`;
   const p = text.match(PROMISE) ?? text.match(INSIDE);
   if (p) return PROMISE.test(p[0]) ? `“${p[0]}” reads like a promise.` : `“${p[0]}” stays inside the agency.`;
+  const meter = meterIn(text);
+  if (meter) return meterStop(meter);
   if (LINK.test(text)) return 'It holds an address or a phone number.';
   const staff = new Set(d.people.map((x) => first(x.name).toLowerCase()));
   const other = d.buyers.find((b) => b.id !== to?.id && !staff.has(first(b.name).toLowerCase()) && first(b.name) !== first(to?.name) && new RegExp(`(?<!\\p{L})${first(b.name).replace(/[^\p{L}-]/gu, '')}(?!\\p{L})`, 'u').test(text));
@@ -236,6 +240,7 @@ async function question(u: User, d: Desk, place: Place, who: Buyer | null, text:
     const n = strangers(d, [s.title, ...s.lines, s.not_known, s.ask].join('\n'), read);
     const out = n.length ? [`These are in nothing you read: ${n.join(', ')}. Read them, work them out with work_out, or leave them out. If you did read one, it belongs to another home or buyer than the sentence says.`] : [];
     if ([s.title, ...s.lines, s.not_known].some((x) => LINK.test(x))) out.push('Take out the web address or phone number.');
+    if ([s.title, ...s.lines, s.ask].some(meterIn) || meterLine(s.not_known)) out.push('Take out the market meter and what it says. In not_known you may say that it is on a page of the Desk.');
     if (s.draft.text && s.draft.to_kind === 'buyer' && !reads(s)) out.push('Set draft.buyer to the id of the buyer who reads it.');
     else if (s.draft.text) { const w = outside(d, s.draft.text, reads(s), read); if (w) out.push(`The message can’t be shown like this: ${w}`); }
     return out;
@@ -246,11 +251,11 @@ async function question(u: User, d: Desk, place: Place, who: Buyer | null, text:
     judge: (x) => { const w = wrong(shape(x)); return w.length ? w.join('\n') + '\nGive the whole answer again.' : null; },
   }));
   // Still wrong after the second try: the line goes, not the truth.
-  const bad = (l: string) => strangers(d, l, read).length > 0 || LINK.test(l);
-  const lines = got.lines.filter((l) => !bad(l)), cut = got.lines.length - lines.length;
+  const bad = (l: string) => strangers(d, l, read).length > 0 || LINK.test(l) || meterLine(l) !== null;
+  const lines = got.lines.filter((l) => !bad(l) && !meterIn(l)), cut = got.lines.length - lines.length;
   const to = reads(got);
   const draftBad = got.draft.text ? outside(d, got.draft.text, to, read) : null;
-  const notes = [got.not_known && !bad(got.not_known) ? got.not_known : '', cut ? `${cut === 1 ? 'One line was' : `${cut} lines were`} left out: a number in it is not in Atlas.` : '', draftBad ? `The message was left out. ${draftBad}` : ''].filter(Boolean);
+  const notes = [got.not_known && !bad(got.not_known) ? got.not_known : '', got.lines.some((l) => meterIn(l)) ? 'What the market meters say is left out here. They are on the pages of the Desk.' : cut ? `${cut === 1 ? 'One line was' : `${cut} lines were`} left out: a number in it is not in Atlas.` : '', draftBad ? `The message was left out. ${draftBad}` : ''].filter(Boolean);
   if (!lines.length && !got.draft.text && !notes.length && !got.ask) throw new AiError('short');
   return {
     title: bad(got.title) || !got.title ? 'What Atlas holds on this' : got.title, lines, note: notes.join(' '), ask: bad(got.ask) ? '' : got.ask, links: links(d, got.open, true),
@@ -380,7 +385,7 @@ ask.post('/ai/studio', wrap(async (req, res) => {
     },
   });
   const by = who(x), letter = S(x.letter, 3000), bad = letter ? outside(d, letter, by, read) : null;
-  const fine = (s: string) => (s && !strangers(d, s, read).length && !LINK.test(s) ? s : '');
+  const fine = (s: string) => (s && !strangers(d, s, read).length && !LINK.test(s) && !meterLine(s) ? s : '');
   const homes = keys(x.homes), what = x.do === 'tool' && TOOL_NAMES.includes(S(x.tool, 30)) && x.tool ? 'tool' : x.do === 'pages' && by && homes.length ? 'pages' : 'answer';
   res.json({
     do: what, buyer: by?.id ?? '', homes, n: homes.length || Number(x.how_many) || 1, stage: ['ready', 'off-plan'].includes(S(x.stage, 10)) ? x.stage : '', area: S(x.area, 20), angle: ['Lifestyle', 'Investment', 'Prestige', 'Safety'].includes(S(x.angle, 20)) ? x.angle : 'Lifestyle',

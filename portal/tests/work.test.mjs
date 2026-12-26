@@ -268,7 +268,7 @@ test('the demo pieces, the Library and the news of the moment keep to who may se
   assert.equal((await sara.get('/api/pulse?after=' + at)).json.news.length, 0);
 });
 
-test('the Engine page is the CEO’s and is the approved file', async () => {
+test('the Engine page is the CEO’s and is its own file', async () => {
   const r = await raed.get('/engine-app/');
   assert.equal(r.status, 200);
   const body = (t) => t.slice(t.indexOf('<body')).replace(/\s+/g, ' ');

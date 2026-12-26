@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import type pg from 'pg';
 import type { BlockId, Home, Piece } from '../shared/piece';
 import { answer } from '../shared/piece';
+import { meterIn, meterStop } from '../shared/meters';
 import { buyersFor, fitsFor, homeOf, LISTING, liveListings, plain, reasons, todayKeys } from './buyers';
 import { requireCeo, type User } from './auth';
 import { building, market, shelf, towersOf } from './buildings';
@@ -393,6 +394,8 @@ export function check(p: Piece): { hold: string[]; note: string[]; ok: string[] 
   const bad = words.match(PROMISE);
   if (bad) hold.push(`“${bad[0]}” reads like a promise. Say what happened instead.`);
   else ok.push('No promised returns in the words');
+  const meter = meterIn(JSON.stringify(p));
+  if (meter) hold.push(meterStop(meter));
   if (p.kind === 'offer') {
     if (!p.until) hold.push('A price offer needs the date it stands until.');
     else ok.push('It has an end date');

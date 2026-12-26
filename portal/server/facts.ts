@@ -128,7 +128,7 @@ export function marketFacts(d: Desk, name?: string): string {
   const near = x.handovers.filter((h) => (!q || h.area.toLowerCase().includes(q)) && gap(h.filed, d.today) >= -60).slice(0, 14);
   return yes([
     `Data from DLD, through the engine, to ${long(x.data_as_of)}.`,
-    `Dubai: ${n0(t.sales)} flat sales in the last three months, ${pc(t.sales_vs_last_year_pct)} on a year ago; ${t.offplan_share_pct}% off-plan. Prices of the same buildings ${pc(x.phase.price_change_pct)} on a year ago: the engine’s own measure, from DLD sales. The Lens opens with the ValuStrat index, a valuer’s estimate, so its number differs.`,
+    `Dubai: ${n0(t.sales)} flat sales in the last three months, ${pc(t.sales_vs_last_year_pct)} on a year ago; ${t.offplan_share_pct}% off-plan. Prices of the same buildings ${pc(x.phase.price_change_pct)} this year against last year: the engine’s own measure, from DLD sales. The Lens opens with the ValuStrat index, a valuer’s estimate, so its number differs.`,
     ...x.months.slice(-6).map((m) => `${m.month}: ${n0(m.sales)} sales, AED ${m.value_aed_bn} bn.`),
     ...areas.map(line),
     ...busy.filter((a) => !areas.some((y) => y.name === a.name)).map(line),

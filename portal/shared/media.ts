@@ -1,6 +1,7 @@
 // The pieces that are not one buyer's page: posts, reels, brochures, listing text, market briefs. What they are made of,
 // the words by rule, and the check that speaks before anything leaves. The server and the Studio both read this.
 import { aed, full } from './calc';
+import { meterIn, meterStop } from './meters';
 
 export type Kind = 'post' | 'reel' | 'brochure' | 'text' | 'brief';
 export const KIND: Record<Kind, string> = { post: 'Post', reel: 'Reel', brochure: 'Brochure', text: 'Listing text', brief: 'Market brief' };
@@ -155,6 +156,8 @@ export function checkMedia(m: Media): Check {
   if (bad) hold.push(`“${bad[0]}” reads like a promise. Say what happened instead.`);
   else ok.push('No promise and no forecast in the words');
   const inside = words.match(INSIDE);
+  const meter = meterIn(words);
+  if (meter) hold.push(meterStop(meter));
   if (inside && m.kind !== 'brief') hold.push(`“${inside[0]}” stays inside the agency. Take it out.`);
   else ok.push('Fair price, yield and scores are left out');
   if (f && ['listing', 'sold'].includes(m.subject.type)) {

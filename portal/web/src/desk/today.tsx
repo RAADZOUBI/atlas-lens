@@ -5,6 +5,7 @@ import { copyText, say } from '../lib/store';
 import { askAi, type AiDraft, type Answer, type Turn } from './ask';
 import { bestOf, pc, PRICE_NOTE, cnt, dated, inLine, names, agents, alerts, answer, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, lateBy, money, month, monthWord, n0, openDeals, person, plus, quiet, quietDays, reload, reserved, save, short, stock, sum, team, touch, when, type Buyer, type Desk, type Draft, lc, meetName } from './data';
 import { dealForm, meetForm, noteForm, openForm, taskForm } from './forms';
+import { HomeSalesCard } from './meters';
 import { Bar, Card, Demo, DeskPage, Face, I, Nothing, Pic, Pills, Rt, Spark, Tag } from './ui';
 
 // Today: what needs a person, first; then what happened; then what the market did.
@@ -223,8 +224,9 @@ export function Today() {
                 <div className="row"><span className="sm mut sp">Dubai flat sales a month</span><Tag>DLD</Tag></div>
                 <Spark v={mo.map((x) => x.sales)} h={64} label="Dubai flat sales a month" />
                 <div className="row sm"><span className="dim">{month(mo[0]?.month)} · {n0(mo[0]?.sales)}</span><span className="sp" /><b>{month(mo[mo.length - 1]?.month)} · {n0(mo[mo.length - 1]?.sales)}</b></div>
-                <p className="mut sm">Prices of the same buildings {pc(d.dubai.phase.price_change_pct)} on a year ago, home sales this year {pc(d.dubai.phase.sales_change_pct)}.</p><p className="foot">{PRICE_NOTE}</p>
+                <p className="mut sm">Prices of the same buildings {pc(d.dubai.phase.price_change_pct)} this year against last year, home sales this year {pc(d.dubai.phase.sales_change_pct)}.</p><p className="foot">{PRICE_NOTE}</p>
               </Card>
+              <HomeSalesCard />
               <Card t="Agents now">{agents(d).slice(0, 6).map((a) => { const m = d.meetings.find((q) => q.agent_id === a.id && !q.done_on && q.day >= d.today); return <Link key={a.id} className="row" to={'/desk/deals?agent=' + a.id} style={{ color: 'var(--ink)' }}><Face name={a.name} photo={a.photo} /><span className="cut sp"><b>{a.name}</b> <span className="dim sm">{m ? `${when(m.day, d.today)} ${m.time ?? ''}: ${meetName(d, m)}` : 'nothing booked'}</span></span></Link>; })}</Card>
             </div>
           </div>

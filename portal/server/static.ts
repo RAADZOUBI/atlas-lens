@@ -6,6 +6,7 @@ import { requireSession } from './auth';
 import { pictureUrl } from './book';
 import { config } from './config';
 import { ownPicture } from './media';
+import { samePrice } from './meters';
 import { mountPage } from './page';
 
 // The Lens stays as it is coded. The server gives out its own index.html, untouched, puts the
@@ -47,6 +48,11 @@ function guardAgencyFiles(req: Request, res: Response, next: NextFunction): void
   try {
     p = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, '/')).toLowerCase();
   } catch {
+    notFound(req, res);
+    return;
+  }
+  // The market meters are for the Desk only: its pages ask for theirs one by one (meters.ts), the file is given to nobody.
+  if (p.includes('engine-meters')) {
     notFound(req, res);
     return;
   }
@@ -132,7 +138,8 @@ export function mountStatic(app: express.Express): void {
     })().catch(next);
   });
 
-  // The Engine page, exactly as it was designed and approved. Only its fonts come from this server
+  // The Engine page, as it was designed and approved, with the Same-building price beside the market phase
+  // (26 Dec 2026). Its fonts come from this server
   // instead of an outside one. It is part of the Desk, so it is the CEO's.
   const engDir = path.join(config.root, 'boards', 'engine');
   let eng: { html: string; csp: string } | null = null;
@@ -156,6 +163,12 @@ export function mountStatic(app: express.Express): void {
     if (req.session?.r !== 'ceo') return notFound(req, res);
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.sendFile(path.join(engDir, 'data.json'));
+  });
+  app.get('/engine-app/meters.json', requireSession, (req, res) => {
+    const m = req.session?.r === 'ceo' ? samePrice() : null;
+    if (!m) return notFound(req, res);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.json(m);
   });
   app.use('/engine-app', notFound);
 
