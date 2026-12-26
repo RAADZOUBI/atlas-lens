@@ -1,0 +1,2837 @@
+{
+ "engine": "2.0.0-beta.2",
+ "data_as_of": "2026-11-30",
+ "written": "2026-12-26 16:02:37",
+ "status": "test",
+ "weight": 0,
+ "rules_en": "Facts only: no part in any score, no forecast, no cause. Inside the Desk only, never in anything sent to a buyer.",
+ "source": "Dubai Land Department transactions",
+ "meters": {
+  "same_building_price": {
+   "name": "Same-building price",
+   "unit": "% change in AED per sq m",
+   "window": {
+    "from": "2026-09-01",
+    "to": "2026-11-30",
+    "label": "Sep-Nov 2026"
+   },
+   "city": {
+    "compare": [
+     {
+      "months_earlier": 3,
+      "against": {
+       "from": "2026-06-01",
+       "to": "2026-08-31",
+       "label": "Jun-Aug 2026"
+      },
+      "groups": 288,
+      "deals_latest": 1774,
+      "deals_earlier": 1856,
+      "change_pct": 1.1,
+      "low_pct": 0.4,
+      "high_pct": 2.0,
+      "fell_pct": 42,
+      "pending_reason": ""
+     },
+     {
+      "months_earlier": 6,
+      "against": {
+       "from": "2026-03-01",
+       "to": "2026-05-31",
+       "label": "Mar-May 2026"
+      },
+      "groups": 218,
+      "deals_latest": 1306,
+      "deals_earlier": 1496,
+      "change_pct": -3.2,
+      "low_pct": -5.0,
+      "high_pct": -2.1,
+      "fell_pct": 65,
+      "pending_reason": ""
+     },
+     {
+      "months_earlier": 8,
+      "against": {
+       "from": "2026-01-01",
+       "to": "2026-03-31",
+       "label": "Jan-Mar 2026"
+      },
+      "groups": 297,
+      "deals_latest": 1537,
+      "deals_earlier": 2224,
+      "change_pct": -5.7,
+      "low_pct": -6.6,
+      "high_pct": -4.6,
+      "fell_pct": 76,
+      "pending_reason": ""
+     },
+     {
+      "months_earlier": 12,
+      "against": {
+       "from": "2025-09-01",
+       "to": "2025-11-30",
+       "label": "Sep-Nov 2025"
+      },
+      "groups": 308,
+      "deals_latest": 1454,
+      "deals_earlier": 2276,
+      "change_pct": -4.3,
+      "low_pct": -5.3,
+      "high_pct": -3.0,
+      "fell_pct": 69,
+      "pending_reason": ""
+     }
+    ],
+    "meter_en": "Dubai: ready flats in the same buildings, Sep-Nov 2026: up 1.1% on Jun-Aug 2026 (288 groups), down 4.3% on Sep-Nov 2025 (308 groups)."
+   },
+   "areas": [
+    {
+     "dld_area": "Al Barsha South Fourth",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 49,
+       "deals_latest": 398,
+       "deals_earlier": 414,
+       "change_pct": 1.8,
+       "low_pct": -3.3,
+       "high_pct": 5.0,
+       "fell_pct": 45,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 36,
+       "deals_latest": 274,
+       "deals_earlier": 214,
+       "change_pct": -5.3,
+       "low_pct": -8.7,
+       "high_pct": -0.6,
+       "fell_pct": 69,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 44,
+       "deals_latest": 244,
+       "deals_earlier": 366,
+       "change_pct": -7.4,
+       "low_pct": -10.9,
+       "high_pct": -4.1,
+       "fell_pct": 75,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 47,
+       "deals_latest": 222,
+       "deals_earlier": 389,
+       "change_pct": -6.8,
+       "low_pct": -10.5,
+       "high_pct": -2.7,
+       "fell_pct": 72,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Al Barsha South Fourth: ready flats in the same buildings, Sep-Nov 2026: up 1.8% on Jun-Aug 2026 (49 groups), down 6.8% on Sep-Nov 2025 (47 groups)."
+    },
+    {
+     "dld_area": "Business Bay",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 35,
+       "deals_latest": 195,
+       "deals_earlier": 205,
+       "change_pct": -0.4,
+       "low_pct": -5.2,
+       "high_pct": 2.0,
+       "fell_pct": 57,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 24,
+       "deals_latest": 147,
+       "deals_earlier": 138,
+       "change_pct": -7.7,
+       "low_pct": -11.5,
+       "high_pct": -3.1,
+       "fell_pct": 75,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 34,
+       "deals_latest": 194,
+       "deals_earlier": 234,
+       "change_pct": -8.6,
+       "low_pct": -10.7,
+       "high_pct": -5.8,
+       "fell_pct": 97,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 32,
+       "deals_latest": 155,
+       "deals_earlier": 256,
+       "change_pct": -8.7,
+       "low_pct": -11.6,
+       "high_pct": -2.6,
+       "fell_pct": 81,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Business Bay: ready flats in the same buildings, Sep-Nov 2026: down 0.4% on Jun-Aug 2026 (35 groups), down 8.7% on Sep-Nov 2025 (32 groups)."
+    },
+    {
+     "dld_area": "Marsa Dubai",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 22,
+       "deals_latest": 120,
+       "deals_earlier": 175,
+       "change_pct": 3.5,
+       "low_pct": -0.8,
+       "high_pct": 8.2,
+       "fell_pct": 36,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 20,
+       "deals_latest": 87,
+       "deals_earlier": 81,
+       "change_pct": -1.9,
+       "low_pct": -9.5,
+       "high_pct": 2.3,
+       "fell_pct": 60,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 19,
+       "deals_latest": 77,
+       "deals_earlier": 84,
+       "change_pct": -6.6,
+       "low_pct": -10.9,
+       "high_pct": -3.2,
+       "fell_pct": 79,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 29,
+       "deals_latest": 122,
+       "deals_earlier": 160,
+       "change_pct": -6.7,
+       "low_pct": -7.7,
+       "high_pct": -2.8,
+       "fell_pct": 79,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Marsa Dubai: ready flats in the same buildings, Sep-Nov 2026: up 3.5% on Jun-Aug 2026 (22 groups), down 6.7% on Sep-Nov 2025 (29 groups)."
+    },
+    {
+     "dld_area": "Burj Khalifa",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 21,
+       "deals_latest": 122,
+       "deals_earlier": 109,
+       "change_pct": 2.6,
+       "low_pct": -0.0,
+       "high_pct": 8.1,
+       "fell_pct": 33,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 15,
+       "deals_latest": 85,
+       "deals_earlier": 66,
+       "change_pct": -2.3,
+       "low_pct": -11.9,
+       "high_pct": 0.7,
+       "fell_pct": 53,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 23,
+       "deals_latest": 119,
+       "deals_earlier": 120,
+       "change_pct": -8.4,
+       "low_pct": -10.6,
+       "high_pct": -6.1,
+       "fell_pct": 83,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 28,
+       "deals_latest": 137,
+       "deals_earlier": 167,
+       "change_pct": -6.3,
+       "low_pct": -15.3,
+       "high_pct": -2.7,
+       "fell_pct": 75,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Burj Khalifa: ready flats in the same buildings, Sep-Nov 2026: up 2.6% on Jun-Aug 2026 (21 groups), down 6.3% on Sep-Nov 2025 (28 groups)."
+    },
+    {
+     "dld_area": "Al Merkadh",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 18,
+       "deals_latest": 101,
+       "deals_earlier": 98,
+       "change_pct": 0.6,
+       "low_pct": -4.0,
+       "high_pct": 3.4,
+       "fell_pct": 44,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 12,
+       "deals_latest": 62,
+       "deals_earlier": 54,
+       "change_pct": -1.1,
+       "low_pct": -7.5,
+       "high_pct": 3.6,
+       "fell_pct": 50,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 18,
+       "deals_latest": 98,
+       "deals_earlier": 143,
+       "change_pct": -6.0,
+       "low_pct": -10.3,
+       "high_pct": -0.4,
+       "fell_pct": 72,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 24,
+       "deals_latest": 121,
+       "deals_earlier": 128,
+       "change_pct": -6.1,
+       "low_pct": -10.1,
+       "high_pct": -4.2,
+       "fell_pct": 88,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Al Merkadh: ready flats in the same buildings, Sep-Nov 2026: up 0.6% on Jun-Aug 2026 (18 groups), down 6.1% on Sep-Nov 2025 (24 groups)."
+    },
+    {
+     "dld_area": "Jabal Ali First",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 13,
+       "deals_latest": 113,
+       "deals_earlier": 93,
+       "change_pct": -2.2,
+       "low_pct": -5.4,
+       "high_pct": 2.8,
+       "fell_pct": 54,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 11,
+       "deals_latest": 98,
+       "deals_earlier": 119,
+       "change_pct": -7.6,
+       "low_pct": -10.2,
+       "high_pct": 1.3,
+       "fell_pct": 73,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 15,
+       "deals_latest": 79,
+       "deals_earlier": 112,
+       "change_pct": -7.3,
+       "low_pct": -9.9,
+       "high_pct": -1.4,
+       "fell_pct": 87,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 12,
+       "deals_latest": 47,
+       "deals_earlier": 64,
+       "change_pct": -4.4,
+       "low_pct": -6.8,
+       "high_pct": 0.2,
+       "fell_pct": 75,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Jabal Ali First: ready flats in the same buildings, Sep-Nov 2026: down 2.2% on Jun-Aug 2026 (13 groups), down 4.4% on Sep-Nov 2025 (12 groups)."
+    },
+    {
+     "dld_area": "Al Barshaa South Third",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 11,
+       "deals_latest": 58,
+       "deals_earlier": 73,
+       "change_pct": -0.8,
+       "low_pct": -2.1,
+       "high_pct": 4.6,
+       "fell_pct": 55,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 7,
+       "deals_latest": 34,
+       "deals_earlier": 34,
+       "change_pct": null,
+       "low_pct": null,
+       "high_pct": null,
+       "fell_pct": null,
+       "pending_reason": "7 building and room-type groups, fewer than 10"
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 11,
+       "deals_latest": 54,
+       "deals_earlier": 66,
+       "change_pct": -5.5,
+       "low_pct": -6.9,
+       "high_pct": -0.9,
+       "fell_pct": 91,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 12,
+       "deals_latest": 51,
+       "deals_earlier": 86,
+       "change_pct": 0.0,
+       "low_pct": -3.2,
+       "high_pct": 2.8,
+       "fell_pct": 50,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Al Barshaa South Third: ready flats in the same buildings, Sep-Nov 2026: down 0.8% on Jun-Aug 2026 (11 groups), unchanged on Sep-Nov 2025 (12 groups)."
+    },
+    {
+     "dld_area": "Al Thanyah Fifth",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 11,
+       "deals_latest": 48,
+       "deals_earlier": 38,
+       "change_pct": -2.5,
+       "low_pct": -11.5,
+       "high_pct": 10.4,
+       "fell_pct": 55,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 6,
+       "deals_latest": 26,
+       "deals_earlier": 28,
+       "change_pct": null,
+       "low_pct": null,
+       "high_pct": null,
+       "fell_pct": null,
+       "pending_reason": "6 building and room-type groups, fewer than 10"
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 11,
+       "deals_latest": 42,
+       "deals_earlier": 53,
+       "change_pct": -2.2,
+       "low_pct": -9.6,
+       "high_pct": 10.4,
+       "fell_pct": 55,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 15,
+       "deals_latest": 64,
+       "deals_earlier": 73,
+       "change_pct": 0.8,
+       "low_pct": -11.9,
+       "high_pct": 4.5,
+       "fell_pct": 47,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Al Thanyah Fifth: ready flats in the same buildings, Sep-Nov 2026: down 2.5% on Jun-Aug 2026 (11 groups), up 0.8% on Sep-Nov 2025 (15 groups)."
+    },
+    {
+     "dld_area": "Al Hebiah Fourth",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 10,
+       "deals_latest": 42,
+       "deals_earlier": 47,
+       "change_pct": 4.0,
+       "low_pct": -0.6,
+       "high_pct": 13.3,
+       "fell_pct": 30,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 12,
+       "deals_latest": 52,
+       "deals_earlier": 55,
+       "change_pct": -3.6,
+       "low_pct": -8.6,
+       "high_pct": -1.8,
+       "fell_pct": 83,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 14,
+       "deals_latest": 60,
+       "deals_earlier": 83,
+       "change_pct": -4.4,
+       "low_pct": -7.5,
+       "high_pct": -1.6,
+       "fell_pct": 86,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 16,
+       "deals_latest": 69,
+       "deals_earlier": 97,
+       "change_pct": -3.6,
+       "low_pct": -5.4,
+       "high_pct": -0.1,
+       "fell_pct": 75,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Al Hebiah Fourth: ready flats in the same buildings, Sep-Nov 2026: up 4.0% on Jun-Aug 2026 (10 groups), down 3.6% on Sep-Nov 2025 (16 groups)."
+    },
+    {
+     "dld_area": "Me'Aisem First",
+     "compare": [
+      {
+       "months_earlier": 3,
+       "against": {
+        "from": "2026-06-01",
+        "to": "2026-08-31",
+        "label": "Jun-Aug 2026"
+       },
+       "groups": 10,
+       "deals_latest": 65,
+       "deals_earlier": 115,
+       "change_pct": 2.6,
+       "low_pct": -3.1,
+       "high_pct": 12.5,
+       "fell_pct": 30,
+       "pending_reason": ""
+      },
+      {
+       "months_earlier": 6,
+       "against": {
+        "from": "2026-03-01",
+        "to": "2026-05-31",
+        "label": "Mar-May 2026"
+       },
+       "groups": 6,
+       "deals_latest": 39,
+       "deals_earlier": 47,
+       "change_pct": null,
+       "low_pct": null,
+       "high_pct": null,
+       "fell_pct": null,
+       "pending_reason": "6 building and room-type groups, fewer than 10"
+      },
+      {
+       "months_earlier": 8,
+       "against": {
+        "from": "2026-01-01",
+        "to": "2026-03-31",
+        "label": "Jan-Mar 2026"
+       },
+       "groups": 9,
+       "deals_latest": 52,
+       "deals_earlier": 60,
+       "change_pct": null,
+       "low_pct": null,
+       "high_pct": null,
+       "fell_pct": null,
+       "pending_reason": "9 building and room-type groups, fewer than 10"
+      },
+      {
+       "months_earlier": 12,
+       "against": {
+        "from": "2025-09-01",
+        "to": "2025-11-30",
+        "label": "Sep-Nov 2025"
+       },
+       "groups": 13,
+       "deals_latest": 75,
+       "deals_earlier": 106,
+       "change_pct": -3.9,
+       "low_pct": -7.3,
+       "high_pct": 0.4,
+       "fell_pct": 69,
+       "pending_reason": ""
+      }
+     ],
+     "meter_en": "Me'Aisem First: ready flats in the same buildings, Sep-Nov 2026: up 2.6% on Jun-Aug 2026 (10 groups), down 3.9% on Sep-Nov 2025 (13 groups)."
+    }
+   ],
+   "note_en": "Beside the market phase, which it does not change. One group = one building and room type with 3 or more sales in both windows."
+  },
+  "owner_borrowing": {
+   "name": "Owner Borrowing",
+   "unit": "new loans",
+   "window": {
+    "from": "2026-06-01",
+    "to": "2026-11-30",
+    "label": "Jun-Nov 2026"
+   },
+   "year_before": {
+    "from": "2025-06-01",
+    "to": "2025-11-30",
+    "label": "Jun-Nov 2025"
+   },
+   "city": {
+    "owners": 1715,
+    "owners_year_before": 1026,
+    "owners_change_pct": 67.2,
+    "owners_change_like_for_like_pct": 65.9,
+    "buyers": 3527,
+    "buyers_year_before": 4669,
+    "buyers_change_pct": -24.5,
+    "meter_en": "Dubai: owners took 1,715 new loans on homes they already have in Jun-Nov 2026, against 1,026 a year before (up 67%); buyers took 3,527, against 4,669 (down 24%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+   },
+   "by_match_days": [
+    {
+     "match_days": 10,
+     "owners": 1874,
+     "owners_year_before": 1203,
+     "owners_change_pct": 55.8,
+     "owners_change_like_for_like_pct": 55.6,
+     "buyers": 3368,
+     "buyers_year_before": 4492,
+     "buyers_change_pct": -25.0
+    },
+    {
+     "match_days": 30,
+     "owners": 1715,
+     "owners_year_before": 1026,
+     "owners_change_pct": 67.2,
+     "owners_change_like_for_like_pct": 65.9,
+     "buyers": 3527,
+     "buyers_year_before": 4669,
+     "buyers_change_pct": -24.5
+    },
+    {
+     "match_days": 90,
+     "owners": 1437,
+     "owners_year_before": 742,
+     "owners_change_pct": 93.7,
+     "owners_change_like_for_like_pct": 84.7,
+     "buyers": 3805,
+     "buyers_year_before": 4953,
+     "buyers_change_pct": -23.2
+    }
+   ],
+   "areas": [
+    {
+     "dld_area": "Marsa Dubai",
+     "owners": 218,
+     "owners_year_before": 159,
+     "owners_change_pct": 37.1,
+     "owners_change_like_for_like_pct": 37.1,
+     "buyers": 501,
+     "buyers_year_before": 585,
+     "buyers_change_pct": -14.4,
+     "meter_en": "Marsa Dubai: owners took 218 new loans on homes they already have in Jun-Nov 2026, against 159 a year before (up 37%); buyers took 501, against 585 (down 14%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Burj Khalifa",
+     "owners": 158,
+     "owners_year_before": 95,
+     "owners_change_pct": 66.3,
+     "owners_change_like_for_like_pct": 61.2,
+     "buyers": 230,
+     "buyers_year_before": 308,
+     "buyers_change_pct": -25.3,
+     "meter_en": "Burj Khalifa: owners took 158 new loans on homes they already have in Jun-Nov 2026, against 95 a year before (up 66%); buyers took 230, against 308 (down 25%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Al Thanyah Fifth",
+     "owners": 125,
+     "owners_year_before": 66,
+     "owners_change_pct": 89.4,
+     "owners_change_like_for_like_pct": 83.8,
+     "buyers": 192,
+     "buyers_year_before": 302,
+     "buyers_change_pct": -36.4,
+     "meter_en": "Al Thanyah Fifth: owners took 125 new loans on homes they already have in Jun-Nov 2026, against 66 a year before (up 89%); buyers took 192, against 302 (down 36%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Palm Jumeirah",
+     "owners": 119,
+     "owners_year_before": 78,
+     "owners_change_pct": 52.6,
+     "owners_change_like_for_like_pct": 50.6,
+     "buyers": 108,
+     "buyers_year_before": 156,
+     "buyers_change_pct": -30.8,
+     "meter_en": "Palm Jumeirah: owners took 119 new loans on homes they already have in Jun-Nov 2026, against 78 a year before (up 53%); buyers took 108, against 156 (down 31%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Al Barsha South Fourth",
+     "owners": 118,
+     "owners_year_before": 64,
+     "owners_change_pct": 84.4,
+     "owners_change_like_for_like_pct": 84.4,
+     "buyers": 295,
+     "buyers_year_before": 466,
+     "buyers_change_pct": -36.7,
+     "meter_en": "Al Barsha South Fourth: owners took 118 new loans on homes they already have in Jun-Nov 2026, against 64 a year before (up 84%); buyers took 295, against 466 (down 37%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Business Bay",
+     "owners": 110,
+     "owners_year_before": 107,
+     "owners_change_pct": 2.8,
+     "owners_change_like_for_like_pct": 2.8,
+     "buyers": 260,
+     "buyers_year_before": 366,
+     "buyers_change_pct": -29.0,
+     "meter_en": "Business Bay: owners took 110 new loans on homes they already have in Jun-Nov 2026, against 107 a year before (up 3%); buyers took 260, against 366 (down 29%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Al Thanyah Third",
+     "owners": 76,
+     "owners_year_before": 50,
+     "owners_change_pct": 52.0,
+     "owners_change_like_for_like_pct": 52.0,
+     "buyers": 140,
+     "buyers_year_before": 176,
+     "buyers_change_pct": -20.5,
+     "meter_en": "Al Thanyah Third: owners took 76 new loans on homes they already have in Jun-Nov 2026, against 50 a year before (up 52%); buyers took 140, against 176 (down 20%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Hadaeq Sheikh Mohammed Bin Rashid",
+     "owners": 57,
+     "owners_year_before": 34,
+     "owners_change_pct": 67.6,
+     "owners_change_like_for_like_pct": 67.6,
+     "buyers": 79,
+     "buyers_year_before": 119,
+     "buyers_change_pct": -33.6,
+     "meter_en": "Hadaeq Sheikh Mohammed Bin Rashid: owners took 57 new loans on homes they already have in Jun-Nov 2026, against 34 a year before (up 68%); buyers took 79, against 119 (down 34%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Al Hebiah Third",
+     "owners": 38,
+     "owners_year_before": 33,
+     "owners_change_pct": 15.2,
+     "owners_change_like_for_like_pct": 15.2,
+     "buyers": 93,
+     "buyers_year_before": 107,
+     "buyers_change_pct": -13.1,
+     "meter_en": "Al Hebiah Third: owners took 38 new loans on homes they already have in Jun-Nov 2026, against 33 a year before (up 15%); buyers took 93, against 107 (down 13%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    },
+    {
+     "dld_area": "Al Yelayiss 2",
+     "owners": 34,
+     "owners_year_before": 34,
+     "owners_change_pct": 0.0,
+     "owners_change_like_for_like_pct": -2.9,
+     "buyers": 101,
+     "buyers_year_before": 136,
+     "buyers_change_pct": -25.7,
+     "meter_en": "Al Yelayiss 2: owners took 34 new loans on homes they already have in Jun-Nov 2026, against 34 a year before (unchanged); buyers took 101, against 136 (down 26%). This may be cash taken out or an old loan moved to another bank; the data cannot tell which."
+    }
+   ],
+   "loans_with_building_name_pct": 63,
+   "note_en": "Homes in named buildings that have traded for 3 years or more. Days with 6 or more loans in one building are left out. Like for like = the year before read with the same cut-off date."
+  },
+  "visa_demand": {
+   "name": "Visa Demand",
+   "unit": "off-plan homes",
+   "window": {
+    "from": "2026-01-01",
+    "to": "2026-11-30",
+    "label": "1 Jan-30 Nov 2026"
+   },
+   "line": {
+    "aed": 2000000,
+    "confirmed": "2026-12-26",
+    "source": "https://icp.gov.ae/en/services/uae-golden-residency/"
+   },
+   "band_aed": 10000,
+   "city": {
+    "just_above": 663,
+    "just_below": 175,
+    "offplan_deals": 91892,
+    "compare_lines": [
+     {
+      "line_aed": 1500000,
+      "just_above": 288,
+      "just_below": 199
+     },
+     {
+      "line_aed": 1750000,
+      "just_above": 249,
+      "just_below": 223
+     },
+     {
+      "line_aed": 2250000,
+      "just_above": 208,
+      "just_below": 145
+     },
+     {
+      "line_aed": 2500000,
+      "just_above": 153,
+      "just_below": 148
+     },
+     {
+      "line_aed": 3000000,
+      "just_above": 125,
+      "just_below": 134
+     }
+    ],
+    "meter_en": "Dubai, 2026 to 30 Nov 2026: 663 off-plan homes sold within AED 10,000 above AED 2M, the Golden Visa line, against 175 within AED 10,000 below. At AED 2.5M it is 153 and 148."
+   },
+   "projects": [
+    {
+     "dld_project_no": 3585,
+     "name": "Binghatti Aquarise - TOWER D",
+     "just_above": 76,
+     "just_below": 4,
+     "offplan_deals_this_year": 252,
+     "meter_en": "Binghatti Aquarise - TOWER D: 76 off-plan homes sold within AED 10,000 above AED 2M in 2026, 4 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4328,
+     "name": "The Pinnacle At Sobha Central",
+     "just_above": 55,
+     "just_below": 13,
+     "offplan_deals_this_year": 631,
+     "meter_en": "The Pinnacle At Sobha Central: 55 off-plan homes sold within AED 10,000 above AED 2M in 2026, 13 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4338,
+     "name": "Serenz By Danube",
+     "just_above": 30,
+     "just_below": 0,
+     "offplan_deals_this_year": 762,
+     "meter_en": "Serenz By Danube: 30 off-plan homes sold within AED 10,000 above AED 2M in 2026, 0 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4200,
+     "name": "Grove Ridge Tower 2",
+     "just_above": 10,
+     "just_below": 10,
+     "offplan_deals_this_year": 160,
+     "meter_en": "Grove Ridge Tower 2: 10 off-plan homes sold within AED 10,000 above AED 2M in 2026, 10 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4201,
+     "name": "Vista Ridge Tower 1",
+     "just_above": 12,
+     "just_below": 8,
+     "offplan_deals_this_year": 161,
+     "meter_en": "Vista Ridge Tower 1: 12 off-plan homes sold within AED 10,000 above AED 2M in 2026, 8 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4193,
+     "name": "Imtiaz Symphony Tower",
+     "just_above": 7,
+     "just_below": 12,
+     "offplan_deals_this_year": 227,
+     "meter_en": "Imtiaz Symphony Tower: 7 off-plan homes sold within AED 10,000 above AED 2M in 2026, 12 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 3226,
+     "name": "Damac Lagoons - Valencia Tower B",
+     "just_above": 18,
+     "just_below": 0,
+     "offplan_deals_this_year": 1432,
+     "meter_en": "Damac Lagoons - Valencia Tower B: 18 off-plan homes sold within AED 10,000 above AED 2M in 2026, 0 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 3835,
+     "name": "Sierra By Iman",
+     "just_above": 18,
+     "just_below": 0,
+     "offplan_deals_this_year": 531,
+     "meter_en": "Sierra By Iman: 18 off-plan homes sold within AED 10,000 above AED 2M in 2026, 0 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 4448,
+     "name": "Valia - Tower",
+     "just_above": 9,
+     "just_below": 9,
+     "offplan_deals_this_year": 458,
+     "meter_en": "Valia - Tower: 9 off-plan homes sold within AED 10,000 above AED 2M in 2026, 9 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 3160,
+     "name": "Skyscape Altius",
+     "just_above": 14,
+     "just_below": 1,
+     "offplan_deals_this_year": 177,
+     "meter_en": "Skyscape Altius: 14 off-plan homes sold within AED 10,000 above AED 2M in 2026, 1 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 3713,
+     "name": "The Horizon At Sobha Central",
+     "just_above": 12,
+     "just_below": 0,
+     "offplan_deals_this_year": 297,
+     "meter_en": "The Horizon At Sobha Central: 12 off-plan homes sold within AED 10,000 above AED 2M in 2026, 0 within AED 10,000 below."
+    },
+    {
+     "dld_project_no": 3594,
+     "name": "The Hillgate - Tower B",
+     "just_above": 8,
+     "just_below": 2,
+     "offplan_deals_this_year": 151,
+     "meter_en": "The Hillgate - Tower B: 8 off-plan homes sold within AED 10,000 above AED 2M in 2026, 2 within AED 10,000 below."
+    }
+   ],
+   "projects_near_line": 260,
+   "note_en": "Projects with 10 or more deals near the line; every other project shows nothing."
+  },
+  "hidden_discount": {
+   "name": "Hidden Discount",
+   "unit": "% of off-plan deals",
+   "window": {
+    "from": "2026-03-01",
+    "to": "2026-11-30",
+    "label": "Mar-Nov 2026"
+   },
+   "all_readable": {
+    "projects": 137,
+    "deals": 4606,
+    "at_list_pct": 78.9,
+    "known_discount_pct": 8.3,
+    "not_known_pct": 12.8,
+    "known_discounts": 381,
+    "most_often_pct": 2.0,
+    "meter_en": "137 projects with list prices we can read, Mar-Nov 2026: of 4,606 off-plan deals, 78.9% are at a list price, 8.3% at a known discount, most often 2%, and 12.8% are not known.",
+    "pending_reason": "",
+    "by_discount": {
+     "2": 215,
+     "4": 56,
+     "3": 36,
+     "1": 35,
+     "5": 31,
+     "1.5": 8
+    }
+   },
+   "projects": [
+    {
+     "dld_project_no": 4367,
+     "name": "Terra Woods - Building 2",
+     "deals": 522,
+     "at_list_pct": 88.7,
+     "known_discount_pct": 11.1,
+     "not_known_pct": 0.2,
+     "known_discounts": 58,
+     "most_often_pct": 2.0,
+     "meter_en": "Terra Woods - Building 2, Mar-Nov 2026: of 522 off-plan deals, 88.7% are at a list price, 11.1% at a known discount, most often 2%, and 0.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4198,
+     "name": "Creek Bay Tower A",
+     "deals": 515,
+     "at_list_pct": 87.6,
+     "known_discount_pct": 11.7,
+     "not_known_pct": 0.8,
+     "known_discounts": 60,
+     "most_often_pct": 2.0,
+     "meter_en": "Creek Bay Tower A, Mar-Nov 2026: of 515 off-plan deals, 87.6% are at a list price, 11.7% at a known discount, most often 2%, and 0.8% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4448,
+     "name": "Valia - Tower",
+     "deals": 458,
+     "at_list_pct": 90.2,
+     "known_discount_pct": 8.3,
+     "not_known_pct": 1.5,
+     "known_discounts": 38,
+     "most_often_pct": 2.0,
+     "meter_en": "Valia - Tower, Mar-Nov 2026: of 458 off-plan deals, 90.2% are at a list price, 8.3% at a known discount, most often 2%, and 1.5% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4225,
+     "name": "Creek Haven Tower A",
+     "deals": 268,
+     "at_list_pct": 92.9,
+     "known_discount_pct": 6.7,
+     "not_known_pct": 0.4,
+     "known_discounts": 18,
+     "most_often_pct": 2.0,
+     "meter_en": "Creek Haven Tower A, Mar-Nov 2026: of 268 off-plan deals, 92.9% are at a list price, 6.7% at a known discount, most often 2%, and 0.4% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4416,
+     "name": "Golf Vale",
+     "deals": 238,
+     "at_list_pct": 92.9,
+     "known_discount_pct": 6.7,
+     "not_known_pct": 0.4,
+     "known_discounts": 16,
+     "most_often_pct": 2.0,
+     "meter_en": "Golf Vale, Mar-Nov 2026: of 238 off-plan deals, 92.9% are at a list price, 6.7% at a known discount, most often 2%, and 0.4% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4150,
+     "name": "Evelyn On The Park",
+     "deals": 133,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Evelyn On The Park, Mar-Nov 2026: of 133 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4200,
+     "name": "Grove Ridge Tower 2",
+     "deals": 116,
+     "at_list_pct": 96.6,
+     "known_discount_pct": 3.4,
+     "not_known_pct": 0.0,
+     "known_discounts": 4,
+     "most_often_pct": 2.0,
+     "meter_en": "Grove Ridge Tower 2, Mar-Nov 2026: of 116 off-plan deals, 96.6% are at a list price, 3.4% at a known discount, most often 2%, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4523,
+     "name": "Golf Trails",
+     "deals": 99,
+     "at_list_pct": 87.9,
+     "known_discount_pct": 11.1,
+     "not_known_pct": 1.0,
+     "known_discounts": 11,
+     "most_often_pct": 2.0,
+     "meter_en": "Golf Trails, Mar-Nov 2026: of 99 off-plan deals, 87.9% are at a list price, 11.1% at a known discount, most often 2%, and 1.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2861,
+     "name": "The Central Downtown-A",
+     "deals": 97,
+     "at_list_pct": 72.2,
+     "known_discount_pct": 5.2,
+     "not_known_pct": 22.7,
+     "known_discounts": 5,
+     "most_often_pct": 5.0,
+     "meter_en": "The Central Downtown-A, Mar-Nov 2026: of 97 off-plan deals, 72.2% are at a list price, 5.2% at a known discount, most often 5%, and 22.7% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4136,
+     "name": "Greencrest Tower",
+     "deals": 79,
+     "at_list_pct": 67.1,
+     "known_discount_pct": 32.9,
+     "not_known_pct": 0.0,
+     "known_discounts": 26,
+     "most_often_pct": 4.0,
+     "meter_en": "Greencrest Tower, Mar-Nov 2026: of 79 off-plan deals, 67.1% are at a list price, 32.9% at a known discount, most often 4%, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2957,
+     "name": "Address Residences Zabeel Tower 3",
+     "deals": 74,
+     "at_list_pct": 73.0,
+     "known_discount_pct": 6.8,
+     "not_known_pct": 20.3,
+     "known_discounts": 5,
+     "most_often_pct": 2.0,
+     "meter_en": "Address Residences Zabeel Tower 3, Mar-Nov 2026: of 74 off-plan deals, 73.0% are at a list price, 6.8% at a known discount, most often 2%, and 20.3% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4287,
+     "name": "Fior 1",
+     "deals": 72,
+     "at_list_pct": 87.5,
+     "known_discount_pct": 11.1,
+     "not_known_pct": 1.4,
+     "known_discounts": 8,
+     "most_often_pct": 2.0,
+     "meter_en": "Fior 1, Mar-Nov 2026: of 72 off-plan deals, 87.5% are at a list price, 11.1% at a known discount, most often 2%, and 1.4% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4201,
+     "name": "Vista Ridge Tower 1",
+     "deals": 69,
+     "at_list_pct": 94.2,
+     "known_discount_pct": 5.8,
+     "not_known_pct": 0.0,
+     "known_discounts": 4,
+     "most_often_pct": 2.0,
+     "meter_en": "Vista Ridge Tower 1, Mar-Nov 2026: of 69 off-plan deals, 94.2% are at a list price, 5.8% at a known discount, most often 2%, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3534,
+     "name": "Vida Residences Hillside Tower B",
+     "deals": 51,
+     "at_list_pct": 51.0,
+     "known_discount_pct": 29.4,
+     "not_known_pct": 19.6,
+     "known_discounts": 15,
+     "most_often_pct": 5.0,
+     "meter_en": "Vida Residences Hillside Tower B, Mar-Nov 2026: of 51 off-plan deals, 51.0% are at a list price, 29.4% at a known discount, most often 5%, and 19.6% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4119,
+     "name": "Golf Hills 2",
+     "deals": 48,
+     "at_list_pct": 91.7,
+     "known_discount_pct": 2.1,
+     "not_known_pct": 6.2,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "Golf Hills 2, Mar-Nov 2026: of 48 off-plan deals, 91.7% are at a list price, 2.1% at a known discount, and 6.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4015,
+     "name": "Palace Residences Hillside A",
+     "deals": 46,
+     "at_list_pct": 71.7,
+     "known_discount_pct": 28.3,
+     "not_known_pct": 0.0,
+     "known_discounts": 13,
+     "most_often_pct": 2.0,
+     "meter_en": "Palace Residences Hillside A, Mar-Nov 2026: of 46 off-plan deals, 71.7% are at a list price, 28.3% at a known discount, most often 2%, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3362,
+     "name": "The Community-Sports Arena",
+     "deals": 44,
+     "at_list_pct": 70.5,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 29.5,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "The Community-Sports Arena, Mar-Nov 2026: of 44 off-plan deals, 70.5% are at a list price, 0.0% at a known discount, and 29.5% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2786,
+     "name": "Symphony On The Park",
+     "deals": 42,
+     "at_list_pct": 23.8,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 76.2,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Symphony On The Park, Mar-Nov 2026: of 42 off-plan deals, 23.8% are at a list price, 0.0% at a known discount, and 76.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4337,
+     "name": "Belmont",
+     "deals": 42,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Belmont, Mar-Nov 2026: of 42 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2850,
+     "name": "Ayala On The Park",
+     "deals": 38,
+     "at_list_pct": 15.8,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 84.2,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Ayala On The Park, Mar-Nov 2026: of 38 off-plan deals, 15.8% are at a list price, 0.0% at a known discount, and 84.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4227,
+     "name": "Avarra by Palace",
+     "deals": 38,
+     "at_list_pct": 57.9,
+     "known_discount_pct": 36.8,
+     "not_known_pct": 5.3,
+     "known_discounts": 14,
+     "most_often_pct": 1.0,
+     "meter_en": "Avarra by Palace, Mar-Nov 2026: of 38 off-plan deals, 57.9% are at a list price, 36.8% at a known discount, most often 1%, and 5.3% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3411,
+     "name": "Hillsedge Tower A",
+     "deals": 37,
+     "at_list_pct": 62.2,
+     "known_discount_pct": 35.1,
+     "not_known_pct": 2.7,
+     "known_discounts": 13,
+     "most_often_pct": 5.0,
+     "meter_en": "Hillsedge Tower A, Mar-Nov 2026: of 37 off-plan deals, 62.2% are at a list price, 35.1% at a known discount, most often 5%, and 2.7% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3710,
+     "name": "Silva",
+     "deals": 36,
+     "at_list_pct": 88.9,
+     "known_discount_pct": 5.6,
+     "not_known_pct": 5.6,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": "Silva, Mar-Nov 2026: of 36 off-plan deals, 88.9% are at a list price, 5.6% at a known discount, and 5.6% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4031,
+     "name": "Sera 1 - Tower A",
+     "deals": 36,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Sera 1 - Tower A, Mar-Nov 2026: of 36 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2425,
+     "name": "Marina Shores",
+     "deals": 35,
+     "at_list_pct": 31.4,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 68.6,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Marina Shores, Mar-Nov 2026: of 35 off-plan deals, 31.4% are at a list price, 0.0% at a known discount, and 68.6% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2634,
+     "name": "Creek Waters 2 Tower",
+     "deals": 34,
+     "at_list_pct": 55.9,
+     "known_discount_pct": 5.9,
+     "not_known_pct": 38.2,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": "Creek Waters 2 Tower, Mar-Nov 2026: of 34 off-plan deals, 55.9% are at a list price, 5.9% at a known discount, and 38.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3839,
+     "name": "Camden",
+     "deals": 34,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Camden, Mar-Nov 2026: of 34 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2534,
+     "name": "المرابع العربية  ااا - انيا",
+     "deals": 33,
+     "at_list_pct": 6.1,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 93.9,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "المرابع العربية  ااا - انيا, Mar-Nov 2026: of 33 off-plan deals, 6.1% are at a list price, 0.0% at a known discount, and 93.9% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2771,
+     "name": "ذا فالي - نيما",
+     "deals": 32,
+     "at_list_pct": 15.6,
+     "known_discount_pct": 3.1,
+     "not_known_pct": 81.2,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "ذا فالي - نيما, Mar-Nov 2026: of 32 off-plan deals, 15.6% are at a list price, 3.1% at a known discount, and 81.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4117,
+     "name": "Golf Hills",
+     "deals": 31,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Golf Hills, Mar-Nov 2026: of 31 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2705,
+     "name": "Greenside Residence - Tower A",
+     "deals": 30,
+     "at_list_pct": 80.0,
+     "known_discount_pct": 6.7,
+     "not_known_pct": 13.3,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": "Greenside Residence - Tower A, Mar-Nov 2026: of 30 off-plan deals, 80.0% are at a list price, 6.7% at a known discount, and 13.3% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3488,
+     "name": "Parkwood Tower B",
+     "deals": 30,
+     "at_list_pct": 83.3,
+     "known_discount_pct": 10.0,
+     "not_known_pct": 6.7,
+     "known_discounts": 3,
+     "most_often_pct": 2.0,
+     "meter_en": "Parkwood Tower B, Mar-Nov 2026: of 30 off-plan deals, 83.3% are at a list price, 10.0% at a known discount, most often 2%, and 6.7% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3608,
+     "name": "Altan",
+     "deals": 30,
+     "at_list_pct": 93.3,
+     "known_discount_pct": 6.7,
+     "not_known_pct": 0.0,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": "Altan, Mar-Nov 2026: of 30 off-plan deals, 93.3% are at a list price, 6.7% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2704,
+     "name": "ذا فالي - ريفانا",
+     "deals": 29,
+     "at_list_pct": 0.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 100.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "ذا فالي - ريفانا, Mar-Nov 2026: of 29 off-plan deals, 0.0% are at a list price, 0.0% at a known discount, and 100.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2614,
+     "name": "Creek Waters Tower",
+     "deals": 28,
+     "at_list_pct": 57.1,
+     "known_discount_pct": 3.6,
+     "not_known_pct": 39.3,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "Creek Waters Tower, Mar-Nov 2026: of 28 off-plan deals, 57.1% are at a list price, 3.6% at a known discount, and 39.3% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3157,
+     "name": "ذا فالي - فينيرا",
+     "deals": 27,
+     "at_list_pct": 66.7,
+     "known_discount_pct": 11.1,
+     "not_known_pct": 22.2,
+     "known_discounts": 3,
+     "most_often_pct": 2.0,
+     "meter_en": "ذا فالي - فينيرا, Mar-Nov 2026: of 27 off-plan deals, 66.7% are at a list price, 11.1% at a known discount, most often 2%, and 22.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4098,
+     "name": "Lyvia By Palace",
+     "deals": 25,
+     "at_list_pct": 84.0,
+     "known_discount_pct": 16.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 4,
+     "most_often_pct": 2.0,
+     "meter_en": "Lyvia By Palace, Mar-Nov 2026: of 25 off-plan deals, 84.0% are at a list price, 16.0% at a known discount, most often 2%, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4149,
+     "name": "Rosewell",
+     "deals": 25,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Rosewell, Mar-Nov 2026: of 25 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 4160,
+     "name": "Terra Gardens - Building 1",
+     "deals": 25,
+     "at_list_pct": 88.0,
+     "known_discount_pct": 8.0,
+     "not_known_pct": 4.0,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": "Terra Gardens - Building 1, Mar-Nov 2026: of 25 off-plan deals, 88.0% are at a list price, 8.0% at a known discount, and 4.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3744,
+     "name": "Montiva",
+     "deals": 24,
+     "at_list_pct": 83.3,
+     "known_discount_pct": 12.5,
+     "not_known_pct": 4.2,
+     "known_discounts": 3,
+     "most_often_pct": 2.0,
+     "meter_en": "Montiva, Mar-Nov 2026: of 24 off-plan deals, 83.3% are at a list price, 12.5% at a known discount, most often 2%, and 4.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2884,
+     "name": "Palace Residences Dubai Hills Estate Building 3",
+     "deals": 23,
+     "at_list_pct": 65.2,
+     "known_discount_pct": 4.3,
+     "not_known_pct": 30.4,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "Palace Residences Dubai Hills Estate Building 3, Mar-Nov 2026: of 23 off-plan deals, 65.2% are at a list price, 4.3% at a known discount, and 30.4% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3609,
+     "name": "Albero",
+     "deals": 23,
+     "at_list_pct": 87.0,
+     "known_discount_pct": 4.3,
+     "not_known_pct": 8.7,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "Albero, Mar-Nov 2026: of 23 off-plan deals, 87.0% are at a list price, 4.3% at a known discount, and 8.7% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2536,
+     "name": "Elvira 1",
+     "deals": 22,
+     "at_list_pct": 13.6,
+     "known_discount_pct": 4.5,
+     "not_known_pct": 81.8,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": "Elvira 1, Mar-Nov 2026: of 22 off-plan deals, 13.6% are at a list price, 4.5% at a known discount, and 81.8% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2646,
+     "name": "Bayview Tower 1",
+     "deals": 22,
+     "at_list_pct": 63.6,
+     "known_discount_pct": 18.2,
+     "not_known_pct": 18.2,
+     "known_discounts": 4,
+     "most_often_pct": null,
+     "meter_en": "Bayview Tower 1, Mar-Nov 2026: of 22 off-plan deals, 63.6% are at a list price, 18.2% at a known discount, and 18.2% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2397,
+     "name": "Address The Bay",
+     "deals": 21,
+     "at_list_pct": 19.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 81.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Address The Bay, Mar-Nov 2026: of 21 off-plan deals, 19.0% are at a list price, 0.0% at a known discount, and 81.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3197,
+     "name": "Club Place Building B",
+     "deals": 21,
+     "at_list_pct": 42.9,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 57.1,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Club Place Building B, Mar-Nov 2026: of 21 off-plan deals, 42.9% are at a list price, 0.0% at a known discount, and 57.1% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2741,
+     "name": "Parkside Hills",
+     "deals": 20,
+     "at_list_pct": 85.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 15.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Parkside Hills, Mar-Nov 2026: of 20 off-plan deals, 85.0% are at a list price, 0.0% at a known discount, and 15.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 2775,
+     "name": "Park Lane ? Building 1A",
+     "deals": 20,
+     "at_list_pct": 75.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 25.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Park Lane ? Building 1A, Mar-Nov 2026: of 20 off-plan deals, 75.0% are at a list price, 0.0% at a known discount, and 25.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3215,
+     "name": "Golf Point Tower 1",
+     "deals": 20,
+     "at_list_pct": 40.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 60.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Golf Point Tower 1, Mar-Nov 2026: of 20 off-plan deals, 40.0% are at a list price, 0.0% at a known discount, and 60.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3685,
+     "name": "Alton",
+     "deals": 20,
+     "at_list_pct": 100.0,
+     "known_discount_pct": 0.0,
+     "not_known_pct": 0.0,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": "Alton, Mar-Nov 2026: of 20 off-plan deals, 100.0% are at a list price, 0.0% at a known discount, and 0.0% are not known.",
+     "pending_reason": ""
+    },
+    {
+     "dld_project_no": 3237,
+     "name": "Golf Hillside",
+     "deals": 19,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 12,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "19 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3309,
+     "name": "Vida Residences Club Point-Building B",
+     "deals": 19,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "19 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3365,
+     "name": "The Baltimore",
+     "deals": 19,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "19 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2532,
+     "name": "The Community Motor City",
+     "deals": 18,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "18 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3184,
+     "name": "Altus Tower 1",
+     "deals": 18,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "18 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3228,
+     "name": "Address Residences L Dubai Hills Estate Tower B",
+     "deals": 18,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "18 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2633,
+     "name": "Seapoint Tower 1",
+     "deals": 17,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "17 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2723,
+     "name": "The Mayfair",
+     "deals": 17,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "17 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2743,
+     "name": "Clearpoint Building -3",
+     "deals": 17,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "17 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3050,
+     "name": "Haya On The Park",
+     "deals": 16,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "16 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2975,
+     "name": "Ocean Point - Building 2",
+     "deals": 15,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "15 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3312,
+     "name": "Berkshire Park",
+     "deals": 15,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "15 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3834,
+     "name": "Rosehill Block B",
+     "deals": 15,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 5,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "15 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4028,
+     "name": "Fiori",
+     "deals": 15,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "15 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3049,
+     "name": "Lana On The Park",
+     "deals": 14,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "14 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3381,
+     "name": "Terra Heights Building 1",
+     "deals": 14,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "14 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3450,
+     "name": "Odessa",
+     "deals": 14,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "14 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4185,
+     "name": "",
+     "deals": 14,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "14 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2513,
+     "name": "Seascape - Building 1",
+     "deals": 13,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "13 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2803,
+     "name": "ذا فالي - ألانا",
+     "deals": 13,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "13 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4032,
+     "name": "Sera 2 - Tower B",
+     "deals": 13,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "13 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3121,
+     "name": "غرين واي 2",
+     "deals": 12,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "12 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3144,
+     "name": "Savannah",
+     "deals": 12,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "12 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3147,
+     "name": "Palace Residences Creek Blue Tower 1",
+     "deals": 12,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "12 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3229,
+     "name": "Address Residences | Dubai Creek Harbour",
+     "deals": 12,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 6,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "12 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3649,
+     "name": "Augusta",
+     "deals": 12,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "12 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2450,
+     "name": "The Cove II Building 10",
+     "deals": 11,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "11 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2469,
+     "name": "Golf Heights",
+     "deals": 11,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "11 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2962,
+     "name": "Kaya",
+     "deals": 11,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "11 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2992,
+     "name": "ذا فالي - ليليا",
+     "deals": 11,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "11 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3000,
+     "name": "Fia",
+     "deals": 11,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "11 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2609,
+     "name": "المرابع العربية 3 - انيا 2",
+     "deals": 10,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "10 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2813,
+     "name": "Bayline",
+     "deals": 10,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "10 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2882,
+     "name": "Aeon Tower 1",
+     "deals": 10,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "10 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3749,
+     "name": "Olbia",
+     "deals": 10,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "10 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4002,
+     "name": "Baystar By Vida Tower 1",
+     "deals": 10,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "10 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2430,
+     "name": "Beachgate By Address",
+     "deals": 9,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "9 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3161,
+     "name": "ذا فالي - فيلورا 2",
+     "deals": 9,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "9 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3462,
+     "name": "ذا فالي - ايلفا",
+     "deals": 9,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "9 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3003,
+     "name": "Ora",
+     "deals": 8,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "8 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3174,
+     "name": "ذا فالي - ريفيرا",
+     "deals": 8,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "8 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3211,
+     "name": "Hillcrest",
+     "deals": 8,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "8 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3364,
+     "name": "Lexington",
+     "deals": 8,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "8 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4115,
+     "name": "Aurea",
+     "deals": 8,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "8 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3033,
+     "name": "Valo",
+     "deals": 7,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "7 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3104,
+     "name": "Arlo",
+     "deals": 7,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "7 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3153,
+     "name": "ذا فالي - فيلورا",
+     "deals": 7,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "7 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2738,
+     "name": "Rove Home Residences By Irth",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2769,
+     "name": "Club Drive-Tower B",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3158,
+     "name": "ذا فالي - آفينا",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3175,
+     "name": "ذا فالي - فينديرا",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3283,
+     "name": "جرين ريدج",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3578,
+     "name": "Golf Verge Building A",
+     "deals": 6,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "6 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2795,
+     "name": "Vida Residences Dubai Hills Estate",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2838,
+     "name": "Avonlea Building 2",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2986,
+     "name": "Elaya",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3010,
+     "name": "Ocean Star - Building 1",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3172,
+     "name": "Marina Views Tower 2",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3173,
+     "name": "Ocean Cove Building 1",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3328,
+     "name": "Marina Cove",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3451,
+     "name": "Ellison",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4162,
+     "name": "",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 4186,
+     "name": "",
+     "deals": 5,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "5 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2631,
+     "name": "المرابع العربية ااا - ماي",
+     "deals": 4,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "4 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2941,
+     "name": "Oria",
+     "deals": 4,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "4 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3139,
+     "name": "Parkland",
+     "deals": 4,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "4 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3159,
+     "name": "ذا فالي - آفينا 2",
+     "deals": 4,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "4 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3430,
+     "name": "ذا فالي - فارم جروف",
+     "deals": 4,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "4 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3032,
+     "name": "جرينواي",
+     "deals": 3,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "3 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3319,
+     "name": "جرينفل 2",
+     "deals": 3,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 2,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "3 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3387,
+     "name": "Marina Place 2",
+     "deals": 3,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "3 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2728,
+     "name": "Parkside Views",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 2963,
+     "name": "فيرواي فيلاز 3",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3202,
+     "name": "Franck Muller Vanguard",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 1,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3306,
+     "name": "Porto View",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3406,
+     "name": "ذا فالي - اليا",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3514,
+     "name": "جرينزبوينت",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3579,
+     "name": "Golf Meadow",
+     "deals": 2,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "2 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3304,
+     "name": "Pier Point 1",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3305,
+     "name": "Pier Point 2",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3386,
+     "name": "Marina Place 1",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3405,
+     "name": "ذا فالي - كايا",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3426,
+     "name": "Golf Acres",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3427,
+     "name": "Golf Dale - Tower 2",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3431,
+     "name": "ذا فالي - فارم جروف 2",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3487,
+     "name": "Address Grand Downtown",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    },
+    {
+     "dld_project_no": 3558,
+     "name": "جرينز بوينت 2",
+     "deals": 1,
+     "at_list_pct": null,
+     "known_discount_pct": null,
+     "not_known_pct": null,
+     "known_discounts": 0,
+     "most_often_pct": null,
+     "meter_en": null,
+     "pending_reason": "1 deals in Mar-Nov 2026, fewer than 20"
+    }
+   ],
+   "chance_fit_pct": 1.1,
+   "chance_fit_all_tried_pct": 9.5,
+   "note_en": "Never proof about one deal: a price can fit a discount by chance. 'Not known' does not mean no discount."
+  },
+  "shock_reaction": {
+   "name": "Shock Reaction",
+   "unit": "home sales",
+   "window": {
+    "from": "2026-11-03",
+    "to": "2026-11-30",
+    "label": "4 weeks to 30 Nov 2026"
+   },
+   "city": {
+    "ready": {
+     "sales": 2448,
+     "four_weeks_before": 2532,
+     "year_before": 3414,
+     "vs_before_pct": -3.3,
+     "vs_year_before_pct": -28.3,
+     "months_3": {
+      "window": {
+       "from": "2026-09-01",
+       "to": "2026-11-30",
+       "label": "Sep-Nov 2026"
+      },
+      "sales": 7787,
+      "year_before": 10776,
+      "change_pct": -27.7
+     },
+     "meter_en": "Ready home sales, 4 weeks to 30 Nov 2026: 2,448, down 3% on the 4 weeks before and down 28% on the same weeks a year before."
+    },
+    "off_plan": {
+     "sales": 5321,
+     "four_weeks_before": 5738,
+     "year_before": 11899,
+     "vs_before_pct": -7.3,
+     "vs_year_before_pct": -55.3,
+     "months_3": {
+      "window": {
+       "from": "2026-09-01",
+       "to": "2026-11-30",
+       "label": "Sep-Nov 2026"
+      },
+      "sales": 19096,
+      "year_before": 38798,
+      "change_pct": -50.8
+     },
+     "meter_en": "Off-plan home sales, 4 weeks to 30 Nov 2026: 5,321, down 7% on the 4 weeks before and down 55% on the same weeks a year before."
+    }
+   },
+   "alert": null,
+   "alert_reason_en": "Alerts are off: the weeks are not yet lined up by Ramadan and Eid, and the rule is not accepted.",
+   "note_en": "As fresh as the DLD file behind it, which runs to 30 Nov 2026."
+  }
+ }
+}

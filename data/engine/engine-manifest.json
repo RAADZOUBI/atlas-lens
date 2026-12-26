@@ -97,6 +97,13 @@
    "rows": 408,
    "bytes": 1483039,
    "sha256": "11a590874af0162102f37eb50277856cd783d0906da37d96c814fe20dfe4a2c6"
+  },
+  {
+   "file": "engine-meters.json",
+   "area": null,
+   "rows": 5,
+   "bytes": 83424,
+   "sha256": "314a560c665962818aec5b4ea58fe9a3197a90ddb026b24b907fbc0c0b70b457"
   }
  ]
 }
