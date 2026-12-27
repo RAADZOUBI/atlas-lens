@@ -601,13 +601,13 @@ function nodes(b){
       text: b.ma == null && b.o == null ? `Not scored yet: ${b.fr && /^pending/.test(b.fr) ? b.fr.replace(/^pending: /, '') : 'not enough sales yet'}. The engine shows only what it can read today${b.as != null ? `: Asset ${f1(b.as)}` : ''}${b.rk ? `, risk ${b.rk}` : ''}.` : `Two engines read this building. Atlas, the Lens score, gives ${f1(b.ma)} (${b.r || '—'}). Outlook, the tested engine, gives ${b.o == null ? 'no reading yet' : Math.round(b.o) + ' (' + b.r3 + ')'}.` + (b.t3 && b.tl && b.t3 !== b.tl ? ` They disagree on timing: Outlook says ${b.t3}, the Lens says ${b.tl}.` : ''),
       rows:[['Atlas', b.ma == null ? '—' : `${f1(b.ma)} · ${b.r || '—'}`], ['Outlook', b.o == null ? '—' : `${Math.round(b.o)} · ${b.r3}`], ['Timing', `${b.t3 || '—'} (Outlook) · ${b.tl || '—'} (Lens)`], ['Risk', b.rk || '—']],
       test:['mixed','Two engines','Until the decision on 10 Jan 2027, the Desk leads with Outlook and the Lens keeps Atlas.'], src:[SRC.dld, SRC.rents, SRC.reg, SRC.osm], qs:['Is it a good buy for a family?','What changed since September?'],
-      leaves:[['Atlas · Lens score', f1(b.ma), 'atlas'], ['Outlook · engine 5', b.o == null ? '—' : `${b.r3} ${Math.round(b.o)}`, 'outlook'], ['Timing, Outlook', b.t3 || '—', 'outlook'], ['Timing, Lens', b.tl || '—', 'atlas'], ['Risk', b.rk || '—', 'pass'], ['Verdict', b.v ? b.v.split(':')[0] : '—', 'outlook']], head:'At a glance'},
+      leaves:[['Atlas · Lens score', f1(b.ma), 'atlas'], ['Outlook · engine 5', b.o == null ? '—' : `${b.r3} ${Math.round(b.o)}`, 'outlook'], ['Timing, Outlook', b.t3 || '—', 'outlook'], ['Timing, Lens', b.tl || '—', 'atlas'], ['Risk', b.rk || '—', 'pass'], ['Verdict', leadOf(b), 'outlook']], head:'At a glance'},
     atlas: {name:'Atlas', sub:`Lens · ${b.mac ?? '—'}% sure`, val:f1(b.ma), frac:(b.ma || 0)/10, conf:b.mac, c:'atlas', st:'fail',
       leaves:[['Asset','45%','asset',null,45], ['Pulse','30%','pulse',null,30], ['Alpha','25%','alpha',null,25], ['+ Life, with a buyer','30%','life',null,30], ['Rated', b.r || '—', 'atlas'], ['Outlook, 6 months', `${b.ol || '—'} ${sgn(b.olc)}`, b.olc > 0 ? 'pass' : b.olc < 0 ? 'fail' : 'outlook']],
       head:'How Atlas is made', title:'Atlas · the Lens score', bigsub:`out of 10 · rated ${b.r || '—'}`,
       text:'The score the Lens shows today. It joins three engines at fixed weights, and Life when there is a buyer.',
       rows:[['How sure', `${b.mac ?? '—'}%`], ['Weights','45 · 30 · 25'], ['Rating', b.r || '—'], ['6-month outlook', b.ol || '—']],
-      test:['fail','Failed a test','As a rating it did not predict the next year inside its area: −0.04 against a bar of 0.10. Read it as quality, not timing.'], src:[SRC.dld, SRC.rents], qs:[`Why is it rated ${b.r || 'this'}?`,'What would lift it?']},
+      test:['fail','Shows today only','As a rating it did not predict the next year inside its area: −0.04 against a bar of 0.10. Read it as quality, not timing.'], src:[SRC.dld, SRC.rents], qs:[`Why is it rated ${b.r || 'this'}?`,'What would lift it?']},
     outlook: {name:'Outlook', sub:'Engine 5', val: b.o == null ? '—' : `${b.r3} ${Math.round(b.o)}`, frac:(b.o || 0)/100, c:'outlook', st:'pass', off: b.o == null,
       leaves: b.o == null ? [['Not in the Outlook trial yet','—','outlook',1]] : [[`${cap(b.ff) || 'Rank'} of ${b.of ?? '—'} projects`, String(Math.round(b.o)), 'outlook'], ['Beat its area in 3 years', `${b.o3}%`, b.o3 >= 50 ? 'pass' : 'fail', null, b.o3], ['Beat its area in 1 year', `${b.o1}%`, b.o1 >= 50 ? 'pass' : 'fail', null, b.o1], ['Beat Dubai in 3 years', `${b.od ?? '—'}%`, 'outlook', null, b.od], [`Rating band ${b.bd.from ?? '—'} to ${b.bd.to ?? '—'}`, b.r3 || '—', 'outlook'], ['Timing', b.t3 || '—', 'outlook']],
       head:'What Outlook says', title:'Atlas Outlook', bigsub: b.o == null ? 'no reading yet' : `rated ${b.r3} · engine 5`,
@@ -894,8 +894,13 @@ function paintOrb(on, anim){
   lab.innerHTML = `<small>ATLAS</small><b>${esc(f1(b.ma))}</b><em>${b.o == null ? 'Outlook —' : esc(`${b.r3} ${Math.round(b.o)}`)}</em>`;
   if (anim){ tween(lab.querySelector('b'), f1(b.ma), 900); const o = document.getElementById('orb'); o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); }
 }
+// The line under the name. Outlook leads until the decision on 10 Jan 2027, so where the Lens's own line opens with another
+// call than Outlook's, Outlook's call stands and the Lens's reason stands beside it as a note. Both are the engine's own words.
+const callOf = v => (/^(Buy|Hold|Wait)\b/.exec(v || '') || [])[1] || null;
+const saidOf = b => { if (!b.v || !b.t3 || callOf(b.v) === b.t3) return b.v; const why = b.v.slice(b.v.indexOf(':') + 1).trim(); return `Outlook says ${b.t3}. The Lens notes: ${why}`; };
+const leadOf = b => b.t3 || callOf(b.v) || (b.v ? b.v.split(':')[0] : '—');
 function paintTitle(anim){
-  const b = B[cur], sub = b.v || (engineReason(b) ? 'Not scored yet: ' + engineReason(b) : b.fr && /^pending/.test(b.fr) ? 'Not scored yet: ' + b.fr.replace(/^pending: /, '') : 'Not scored yet');
+  const b = B[cur], sub = saidOf(b) || (engineReason(b) ? 'Not scored yet: ' + engineReason(b) : b.fr && /^pending/.test(b.fr) ? 'Not scored yet: ' + b.fr.replace(/^pending: /, '') : 'Not scored yet');
   document.getElementById('heroname').textContent = b.n;
   const el = document.getElementById('herosub'); anim ? decode(el, sub, 700) : el.textContent = sub;
   document.getElementById('orbcap').textContent = `${M.areas[b.a]} · DLD project ${b.pn ?? '—'}`;
@@ -969,7 +974,7 @@ function trail(id){
   const atlas = P('Atlas', b.ma == null ? '—' : `${f1(b.ma)} · ${b.r || '—'}`, 'atlas'), out = P('Outlook', N.outlook.val, 'outlook'), tim = P('Timing', b.t3 || '—', 'outlook');
   const dld = P('DLD sales', '1.83M rows', 'ink2');
   const C = {
-    root:   [[dld, P('Project rents', '513K', 'ink2'), P('OSM', '88K places', 'ink2')], [P('Asset · Pulse · Alpha', '', 'atlas'), P('Forward', N.forward.val, 'outlook')], [atlas, out], [P('Verdict', b.v ? b.v.split(':')[0] : '—', 'pass')]],
+    root:   [[dld, P('Project rents', '513K', 'ink2'), P('OSM', '88K places', 'ink2')], [P('Asset · Pulse · Alpha', '', 'atlas'), P('Forward', N.forward.val, 'outlook')], [atlas, out], [P('Verdict', leadOf(b), 'pass')]],
     atlas:  [[dld, P('Project rents', '513K', 'ink2')], [P('Asset', f1(b.as), 'asset'), P('Pulse', f1(b.pu), 'pulse'), P('Alpha', f1(b.al), 'alpha')], [atlas], [P('6-month outlook', b.ol || '—', 'atlas')]],
     asset:  [[dld], [P('Price level', '60%', 'asset'), P('3-year growth', '40%', 'asset')], [P('Asset', f1(b.as), 'asset')], ['×45%'], [atlas]],
     pulse:  [[dld], [P('Sales pace, 90 days', '70%', 'pulse'), P('Price change', '30%', 'pulse')], [P('Pulse', b.pu == null ? '—' : `${f1(b.pu)} ${b.z || ''}`, 'pulse')], ['×30%'], [atlas]],
@@ -1526,18 +1531,18 @@ matchMedia('(max-width:700px)').addEventListener('change', () => { drawSales(); 
 // ---------- 04 · the proof as instruments ----------
 function buildProof(){
   document.getElementById('proofic').innerHTML = emblem('risk', 24, css('pass'));
-  const A = M.acc, F = A.forward, ea = F.engine_areas, tc = TC(), num2 = s => s.split(' of ').map(Number);
+  const A = M.acc, F = A.forward, ea = F.engine_areas, tc = {...TC(), today: css('mixed')}, num2 = s => s.split(' of ').map(Number);
   const [f3a, f3b] = num2(ea.right_3y);
   const G = [
     ['pass', 'Fair price', A.fair_price.half_years_better/A.fair_price.half_years, `${A.fair_price.half_years_better}/${A.fair_price.half_years}`, `error ${A.fair_price.result_pct}% vs ${A.fair_price.bar_pct}% bar`],
     ['pass', 'Forward, our areas', f3a/f3b, `${f3a}/${f3b}`, `+${ea.rank_3y.toFixed(2)} over 3 years`],
     ['pass', 'Forward, all Dubai', F.positive_years/F.years_tested, `${F.positive_years}/${F.years_tested}`, `${F.result} vs ${F.bar} bar`],
     ['pass', 'Timing', A.timing.positive_dates/A.timing.dates, `${A.timing.positive_dates}/${A.timing.dates}`, `Buy beat Wait +${A.timing.result_pts} pts`],
-    ['fail', 'Market Atlas rating', .04, '✕', `${A.rating.result} vs ${A.rating.bar} bar`],
+    ['today', 'Atlas score', .04, '✕', `does not predict next year: ${A.rating.result} vs ${A.rating.bar} bar`],
     ['mixed', 'Gravity', .5, '½', 'areas passed; project −0.027']
   ];
-  document.getElementById('gauges').innerHTML = G.map(([k, n, f, v, d], i) => `<div class="gz">${gauge(f, tc[k], 88, `<b style="color:${tc[k]}">${v}</b>`, true).replace(/animation-delay:(\d+)ms/g, (m, x) => `animation-delay:${+x + i*120}ms`)}<b>${esc(n)}</b><small>${esc(d)}</small><span class="badge" style="align-self:center;color:${tc[k]};background:${tc[k]}1f;height:22px;font-size:10px"><i style="background:${tc[k]}"></i>${k === 'pass' ? 'PASSED' : k === 'fail' ? 'FAILED' : 'PART'}</span></div>`).join('');
-  kpi('proofkpi', `${G.filter(x => x[0] === 'pass').length} of ${G.length}`, `tests passed · <em>1 failed</em> · <em>1 part pass</em>`);
+  document.getElementById('gauges').innerHTML = G.map(([k, n, f, v, d], i) => `<div class="gz">${gauge(f, tc[k], 88, `<b style="color:${tc[k]}">${v}</b>`, true).replace(/animation-delay:(\d+)ms/g, (m, x) => `animation-delay:${+x + i*120}ms`)}<b>${esc(n)}</b><small>${esc(d)}</small><span class="badge" style="align-self:center;color:${tc[k]};background:${tc[k]}1f;height:22px;font-size:10px"><i style="background:${tc[k]}"></i>${k === 'pass' ? 'PASSED' : k === 'today' ? 'SHOWS TODAY' : 'PART'}</span></div>`).join('');
+  kpi('proofkpi', `${G.filter(x => x[0] === 'pass').length} of ${G.length}`, `tests passed · <em>1 shows today only</em> · <em>1 part pass</em>`);
   drawTiming();
   const L = F.live, pct = Math.round(L.months/12*100);
   document.getElementById('live').innerHTML = `<span class="badge" style="color:var(--outlook);background:rgba(63,216,240,.12)"><i style="background:var(--outlook)"></i>LIVE</span><div style="display:flex;flex-direction:column;gap:6px"><span>${L.projects} projects scored on ${esc(L.predicted_on.slice(8))} May 2026, checked ${esc(L.checked_on.slice(8))} Nov: Buy <b style="color:var(--up)">+${L.buy_vs_area_pts}</b> vs Wait <b style="color:var(--down)">${sgn(L.wait_vs_area_pts)}</b> pts so far</span><span class="trk"><u class="lv" style="width:0%"></u></span></div><span class="mono" style="font-size:12px;color:var(--ink2);white-space:nowrap">${L.months} of 12 months</span>`;

@@ -25,6 +25,13 @@ let all: Project[] | null = null;
 let byKey = new Map<string, Project>();
 const nice = (n: string) => cleanName(n).replace(/\s+-\s+/g, ' ');
 
+/** One call on a page. Outlook leads until the decision on 10 Jan 2027: where the Lens's own line opens with another
+ *  call than Outlook's, Outlook's stands and the Lens's reason stands beside it. The Engine page does the same (`saidOf`). */
+export function oneCall(line: string | null, outlook: string | null): string | null {
+  if (!line || !outlook || /^(Buy|Hold|Wait)\b/.exec(line)?.[1] === outlook) return line;
+  return `Outlook says ${outlook}. The Lens notes: ${line.slice(line.indexOf(':') + 1).trim()}`;
+}
+
 export function projects(): Project[] {
   if (all) return all;
   const ok = new Set(engineStatus().files.filter((f) => f.ok).map((f) => f.file));
@@ -100,7 +107,7 @@ export function projects(): Project[] {
       live: b?.rating ?? null,
       outlook: b?.outlook ?? null,
       timing: b?.timing ?? null,
-      verdict: said.get(pn) || null,
+      verdict: oneCall(said.get(pn) || null, b?.timing ?? null),
       sale_ft2: m2(p.sale_aed_m2),
       fair_ft2: m2(p.fair_aed_m2),
       reading: str(p.value_reading),

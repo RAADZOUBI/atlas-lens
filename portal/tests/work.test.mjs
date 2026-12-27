@@ -277,6 +277,28 @@ test('the Engine page is the CEO’s and is its own file', async () => {
   assert.notEqual((await out.get('/engine-app/')).status, 200);
 });
 
+test('a page never says two calls: Outlook leads, on the Engine page and on a project', async () => {
+  const src = fs.readFileSync(path.join(here, '..', 'boards', 'engine', 'index.html'), 'utf8'), part = (n) => src.match(new RegExp(`const ${n} = .*`))[0];
+  const saidOf = new Function(`${part('callOf')}\n${part('saidOf')}\nreturn saidOf`)();
+  const all = JSON.parse(fs.readFileSync(path.join(here, '..', 'boards', 'engine', 'data.json'), 'utf8')).b;
+  const calls = (t) => [...String(t).matchAll(/\b(Buy|Hold|Wait)\b/g)].map((m) => m[1]);
+  for (const b of all.filter((x) => x.v && x.t3)) assert.deepEqual([...new Set(calls(saidOf(b)))], [b.t3], b.n);
+  assert.equal(saidOf(all.find((b) => b.n === 'The Cove II Building 10')), 'Outlook says Hold. The Lens notes: 6% cheaper than its area and behind its usual path.');
+  assert.doesNotMatch(src, /'FAILED'|1 failed/);
+  // the projects of our three areas that carry a live rating, through the portal's own address
+  const rated = [];
+  for (let from = 0; ; from += 120) {
+    const { items } = (await raed.get(`/api/market?ours=1&n=120&from=${from}`)).json;
+    rated.push(...items.filter((p) => p.live));
+    if (items.length < 120) break;
+  }
+  assert.ok(rated.length > 40, String(rated.length));
+  for (const { key } of rated) {
+    const { project: p } = (await raed.get('/api/project/' + key)).json;
+    if (p.verdict && p.timing) assert.deepEqual([...new Set(calls(p.verdict))], [p.timing], p.name + ': ' + p.verdict);
+  }
+});
+
 test('the Lens is given only the small portal fixes and is otherwise its own file', async () => {
   const own = fs.readFileSync(path.join(here, '..', '..', 'index.html'), 'utf8');
   const r = await raed.get('/lens-app/');

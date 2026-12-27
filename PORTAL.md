@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (58 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 51 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (59 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 51 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -175,6 +175,13 @@ published at noon) was upgraded with the new version and kept what was in it.
 - +0.4% is the phase's yearly price: it is said as “this year against last year” everywhere, not “on a year ago”.
 - “Prices held.” is out of public pieces (Raed, 26 Dec): a small yearly change is said as its number (`shared/media.ts`). `007_no_prices_held.sql` took it out of
   saved pieces that had not gone out; what was sent or posted stays as it went.
+
+## One call on a page (27 Dec 2026)
+
+The Engine page and a project's page said "Buy: …" beside "Timing: Hold", because the line is the Lens's and the timing is Outlook's.
+Raed's yes, 27 Dec: Outlook leads (as the page itself says, until the decision on 10 Jan 2027). Where the two differ the line reads
+"Outlook says Hold. The Lens notes: …" (`saidOf` in `boards/engine/index.html`, `oneCall` in `server/book.ts`, one test for both).
+The Atlas score's test says "does not predict next year" and SHOWS TODAY in place of FAILED; its numbers (−0.038 against 0.1) stay beside it.
 
 ## Working beside the other chats
 
