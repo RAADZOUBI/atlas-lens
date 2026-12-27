@@ -129,18 +129,13 @@ if(LQ.has('why'))setTimeout(()=>{const d=document.createElement('pre');d.id='v3w
 // ---------- always on screen (Raed, 14 Dec 2026: "add the engine score on the top! it should be always visible", "and a fear and greed meter") ----------
 // The engine's Atlas score (Market Atlas, 0–10, with its confidence) for 4503, or for the tower picked on the map; beside it Dubai's Fear & Greed.
 const V3FG={st:0,d:null,open:false};
-function v3FgLoad(){if(V3FG.st)return;V3FG.st=1;eng2Get('data/engine/engine-today.json').then(d=>{V3FG.d=d;V3FG.st=2;v3Top()}).catch(()=>{V3FG.st=-1;v3Top()})}
-// Fear & Greed, 0–100. The engine publishes no index yet (its meta-layers have no data), so the Lens works it out from the engine's own
-// market numbers (engine-today.json phase.now), shown in full on tap: sales in the last 3 months against the same months last year 35%,
-// sales this year against last year 25%, the same-building price change 25%, off-plan's share of sales 15%. Each read on 0–100
-// (sales: 50 + the change in %, price: 50 + 5 × the change in %, off-plan: 40% → 0 … 90% → 100). Raed chose this on 14 Dec 2026.
-function v3Fg(){const n=V3FG.d&&V3FG.d.phase&&V3FG.d.phase.now;if(!n)return null;const c=x=>Math.max(0,Math.min(100,x)),L3=n.last_3_months||{};
-  const P=[['Sales, last 3 months vs a year before',L3.vs_last_year_pct,v=>c(50+v),.35],['Sales this year vs last year',n.sales_change_pct,v=>c(50+v),.25],
-    ['Price, same buildings, vs last year',n.price_change_pct,v=>c(50+v*5),.25],['Off-plan share of sales',n.offplan_share_pct,v=>c((v-40)*2),.15]].filter(p=>p[1]!=null);
-  if(!P.length)return null;const W=P.reduce((a,p)=>a+p[3],0),v=Math.round(P.reduce((a,p)=>a+p[2](p[1])*p[3],0)/W);
-  return {v,lab:v<25?'Extreme fear':v<45?'Fear':v<=55?'Neutral':v<=75?'Greed':'Extreme greed',phase:n.phase,to:n.to_date,
-    parts:P.map(p=>({n:p[0],x:p[1],s:Math.round(p[2](p[1])),w:Math.round(p[3]/W*100),pct:p[0].startsWith('Off')}))}}
-const v3D=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]} ${m[1]}`:''};
+function v3FgLoad(){if(V3FG.st)return;V3FG.st=1;eng2Get('data/engine/engine-fng.json').then(d=>{V3FG.d=d;V3FG.st=2;v3Top()}).catch(()=>{V3FG.st=-1;v3Top()})}
+// Fear & Greed, 0–100, as the Atlas Engine publishes it (engine-fng.json, Raed's yes 27 Dec 2026). Nothing is worked out here: the number,
+// its label, its parts and its sentences are the engine's. The number never stands alone: the month before and the plain line are beside it.
+// The bar has no room for them, so it shows the needle and the word; the number is in the panel. Never in anything that is sent.
+const V3FGS='Passed its first test, live record from December 2026';
+function v3Fg(){const d=V3FG.d,n=d&&d.now;if(!n||n.index==null)return null;return {v:n.index,lab:n.label,month:n.month,before:n.month_before||null,plain:n.plain_en||'',rules:d.rules_en||'',parts:n.parts||[]}}
+const v3M=m=>{const x=/^(\d{4})-(\d\d)/.exec(m||'');return x?`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x[2]-1]} ${x[1]}`:''};
 const V3FGC=v=>v<25?'#ef4444':v<45?'#f97316':v<=55?'#eab308':v<=75?'#84cc16':'#10b981';
 function v3Gauge(v){const P=t=>{const a=Math.PI*(1-t/100);return [(22+17*Math.cos(a)).toFixed(2),(22-17*Math.sin(a)).toFixed(2)]},seg=(a,b,col)=>{const [x1,y1]=P(a),[x2,y2]=P(b);return `<path d="M${x1} ${y1}A17 17 0 0 1 ${x2} ${y2}" stroke="${col}"/>`};
   const [nx,ny]=P(v==null?50:v);
@@ -174,12 +169,14 @@ function v3Top(){
   const sc=`<button type="button" class="v3sc" title="${S&&S.kind==='personal'?'Personal Atlas for this buyer: 70% Market Atlas + 30% Life':'Market Atlas from the Atlas Engine: Asset 45 · Pulse 30 · Alpha 25'}, 0–10, with its confidence${p&&p.rating?` · rating ${p.rating}`:''}">`+
     `<span class="v3k">Atlas</span><span class="v3ring" style="--p:${sv!=null?sv*10:0}"><b>${sv!=null?sv.toFixed(1):'—'}</b></span>`+
     `<span class="v3sm">${st?`<em>${st}</em>`:`<em>${S.conf}%<span class="v3su"> sure</span></em>`}<span class="v3sn">${esc(nm)}</span></span>${rings}</button>`;
-  const fg=`<button type="button" class="v3fg" aria-expanded="${V3FG.open}" aria-controls="v3fgp" title="Dubai Fear & Greed, 0–100, from the Atlas Engine's market numbers">`+
-    `<span class="v3k">Fear &amp; Greed</span>${v3Gauge(F?F.v:null)}<span class="v3sm"><b style="color:${F?V3FGC(F.v):'inherit'}">${F?F.v:'—'}</b><em>${F?F.lab:V3FG.st===-1?'could not load':'loading'}</em></span></button>`;
+  const fg=`<button type="button" class="v3fg" aria-label="Dubai Fear and Greed: ${F?esc(F.lab):'loading'}. Open it for the number" aria-expanded="${V3FG.open}" aria-controls="v3fgp" title="Dubai Fear & Greed, from the Atlas Engine. Open it for the number, the month before and what it is made of.">`+
+    `<span class="v3k">Fear &amp; Greed</span>${v3Gauge(F?F.v:null)}<span class="v3sm"><em${F?` style="color:${V3FGC(F.v)}"`:''}>${F?esc(F.lab):V3FG.st===-1?'could not load':'loading'}</em></span></button>`;
   const pct=x=>`${x>0?'+':x<0?'−':''}${Math.abs(x).toFixed(1)}%`;
-  const pop=V3FG.open&&F?`<div id="v3fgp" role="dialog" aria-label="Fear and Greed, how it is worked out"><p class="h"><b style="color:${V3FGC(F.v)}">${F.v}</b> ${F.lab} <span>Dubai · to ${esc(v3D(F.to))} · phase ${esc(F.phase||'')}</span></p>`+
-    `<table>${F.parts.map(q=>`<tr><td>${esc(q.n)}</td><td>${q.pct?q.x.toFixed(0)+'%':pct(q.x)}</td><td><i style="--s:${q.s};--c:${V3FGC(q.s)}"></i>${q.s}</td><td>${q.w}%</td></tr>`).join('')}</table>`+
-    `<p class="n">0 is extreme fear, 100 extreme greed. Worked out in the Lens from the Atlas Engine's market numbers (engine-today.json) until the engine publishes its own index.</p></div>`:'';
+  const ws=F?[...new Set(F.parts.map(q=>q.weight))]:[],pw=w=>Math.round(w*100)+'%';
+  const pop=V3FG.open&&F?`<div id="v3fgp" role="dialog" aria-label="Dubai Fear and Greed, what it is made of"><p class="h"><b style="color:${V3FGC(F.v)}">${F.v}</b> ${esc(F.lab)} <span>Dubai · ${v3M(F.month)}</span>${F.before?`<span class="bf">${v3M(F.before.month)}: ${F.before.index}, ${esc(F.before.label)}</span>`:''}</p>`+
+    `<p class="pl">${esc(F.plain)}</p><p class="ph">${F.parts.length} parts${ws.length===1?`, ${pw(ws[0])} each`:''}<span>change · reads</span></p>`+
+    `<table>${F.parts.map(q=>`<tr title="${esc(q.part_en||'')}"><td>${esc(q.name)}${ws.length===1?'':` · ${pw(q.weight)}`}</td><td>${q.change_pct==null?'—':pct(q.change_pct)}</td><td>${q.reading==null?'—':`<i style="--s:${q.reading};--c:${V3FGC(q.reading)}"></i>${q.reading}`}</td></tr>`).join('')}</table>`+
+    `<p class="n">0 is extreme fear, 100 extreme greed. ${esc(F.rules)}</p><p class="n">${V3FGS}.</p></div>`:'';
   const html=sc+fg+pop;if(e._h!==html){e._h=html;e.innerHTML=html}
   v3TopLay();
 }

@@ -10,10 +10,11 @@ export type HiddenDiscount = { at_list_pct: number; known_discount_pct: number; 
 export type Sales4w = { sales: number; four_weeks_before: number; year_before: number; meter_en: string };
 export type HomeSales = { window: string; ready: Sales4w; off_plan: Sales4w; note: string | null };
 
+// Dubai Fear & Greed (engine-fng.json, 27 Dec 2026) is held back in the same way; the Lens and the Engine page show it.
 // What a meter looks like in words: its name, or a sentence of its own line. Anything that leaves the agency is stopped by
 // either; an AI answer inside the Desk may name the page that shows a meter, but never repeats what it says.
-const NAME = /\b(same[- ]building price|owner borrowing|visa demand|hidden discounts?|shock reaction|market meters?)\b/i;
-const LINE = /\b(flats in the same buildings, |owners took [\d,]+ new loans?|homes? sold within AED 10,000 (?:above|below)|at a known discount|at a list price|home sales, 4 weeks to)/i;
+const NAME = /\b(same[- ]building price|owner borrowing|visa demand|hidden discounts?|shock reaction|market meters?|fear (?:and|&|&amp;) greed|extreme (?:fear|greed))\b/i;
+const LINE = /\b(flats in the same buildings, |owners took [\d,]+ new loans?|homes? sold within AED 10,000 (?:above|below)|at a known discount|at a list price|home sales, 4 weeks to|times their 10-year average|prices in the same buildings[^.]*(?:\.\d[^.]*)?(?:months earlier|groups\)))/i;
 export const meterLine = (words: string): string | null => words.match(LINE)?.[0].trim() ?? null;
 export const meterIn = (words: string): string | null => words.match(NAME)?.[0] ?? meterLine(words);
-export const meterStop = (found: string): string => `“${found}” is from a market meter. Those stay in the Desk: take it out.`;
+export const meterStop = (found: string): string => `“${found}” is from a market meter. Those stay inside the agency: take it out.`;

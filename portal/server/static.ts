@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { requireSession } from './auth';
 import { pictureUrl } from './book';
 import { config } from './config';
+import { engineStatus } from './engine';
 import { ownPicture } from './media';
 import { samePrice } from './meters';
 import { mountPage } from './page';
@@ -169,6 +170,12 @@ export function mountStatic(app: express.Express): void {
     if (!m) return notFound(req, res);
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.json(m);
+  });
+  // Dubai Fear & Greed, the engine's own file as it is. The Lens reads the same one under /lens-app/data.
+  app.get('/engine-app/fng.json', requireSession, (req, res) => {
+    if (req.session?.r !== 'ceo' || !engineStatus().files.some((f) => f.file === 'engine-fng.json' && f.ok)) return notFound(req, res);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.sendFile(path.join(config.engineDir, 'engine-fng.json'));
   });
   app.use('/engine-app', notFound);
 

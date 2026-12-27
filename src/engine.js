@@ -7,8 +7,8 @@
 // The weights of Atlas Engine v2 (agreed 5 Dec 2026, its config engine.yaml; Raed: "align the engine weights"): Market Atlas =
 // Asset 45 · Pulse 30 · Alpha 25 (no buyer needed); Personal Atlas = 70% Market + 30% Life; Pulse = sales activity 70 · price change
 // 30; Alpha = Gravity gap 10 (until Gravity passes a backtest; 30 at most) · fair-value gap 58 · rent yield against peers 32. A
-// composite's confidence is its parts' confidence, weighted the same way. The meta-layers (Fear & Greed, macro, geopolitical,
-// seasonal) have no data yet, so they multiply by 1.
+// composite's confidence is its parts' confidence, weighted the same way. Fear & Greed (engine-fng.json) has no weight in any
+// score. The meta-layers (macro, geopolitical, seasonal) have no data yet, so they multiply by 1.
 // Gravity (Atlas 3.1: the engine reads the present, Gravity predicts): where committed money is going before the price moves.
 const ENGM={asset:.45,pulse:.30,alpha:.25},ENGPA={market:.70,life:.30};   // Market Atlas; Personal Atlas
 const ENGGA=.10,ENGGAX=.30;   // Gravity's share of Alpha: 10% until it passes a backtest, 30% at most

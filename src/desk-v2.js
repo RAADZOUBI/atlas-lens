@@ -4,7 +4,7 @@
 // the rest is behind "Why this score"), the day's cases on a map at their real places, four numbers and the agenda.
 // The engine's market report for the day follows below that screen, as before. Desk branch only.
 // The Desk still computes no score: positions come from the map files' points, counts are counts, Fear & Greed is the
-// Lens's own (v3Fg, from engine-today.json) until the engine publishes its own index.
+// engine's own (engine-fng.json, read once by the Lens's v3Fg), never without the month before and its plain line.
 const DK2KIND={risk:'DEAL',stall:'DEAL',task:'FOLLOW-UP',match:'MATCH',meet:'MEETING',ho:'HANDOVER'};
 const DK2ICO={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',hq:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',
   stockyard:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -33,7 +33,7 @@ function dk2Shell(){const ag=(DK.demo&&DK.demo.agency&&DK.demo.agency.name)||'De
       <button type="button" id="dkEng" data-dkpane="engine" title="The engine files the Desk is reading, from engine-manifest.json">${dkPlate()}</button></nav>
     <main id="dkMain" tabindex="-1"></main></div><aside id="dkSide" hidden aria-label="Details"></aside>`}
 
-// ---- Fear & Greed: the Lens's own reading (v3.js), never the Desk's ----
+// ---- Fear & Greed: the engine's, as the Lens reads it (v3.js) ----
 function dk2Fg(){try{return typeof v3Fg==='function'?v3Fg():null}catch(e){return null}}
 function dk2FgKick(){try{if(typeof V3FG==='object'&&!V3FG.st&&typeof v3FgLoad==='function'){v3FgLoad();let n=0;const t=setInterval(()=>{if(V3FG.st===2||V3FG.st===-1||++n>40){clearInterval(t);if(DK.on&&DK.view==='today')dkPaint()}},300)}}catch(e){}}
 
@@ -134,7 +134,8 @@ function dk2Nums(d){const fg=dk2Fg(),N=(d.phase||{}).now||null,P=dkPace(),A=DK.d
   const open=A?A.deals.filter(x=>['enquiry','viewing','offer','reservation'].includes(x.stage)):[],sum=open.reduce((s,x)=>s+(+x.price_aed||0),0);
   const fgc=fg?(fg.v<45?'dn':fg.v>55?'up':''):'';
   return `<section class="dk2nums" aria-label="Key numbers">
-    <div class="dk2n" title="Dubai Fear &amp; Greed, 0–100: worked out in the Lens from the engine's market numbers (engine-today.json) until the engine publishes its own index"><span class="k">Fear &amp; Greed</span><b>${fg?fg.v:'—'} <em class="${fgc}">${fg?dkE(fg.lab):''}</em></b><span class="u">${fg&&fg.to?'TO '+dkE(dkDate(fg.to)).toUpperCase():'DUBAI'}</span></div>
+    <div class="dk2n dk2fg"><div><span class="k">Fear &amp; Greed · Dubai</span><b>${fg?fg.v:'—'} <em class="${fgc}">${fg?dkE(fg.lab):''}</em></b><span class="u">${fg?`${v3M(fg.month).toUpperCase()}${fg.before?` · ${v3M(fg.before.month).toUpperCase()}: ${fg.before.index}`:''}`:'DUBAI'}</span></div>
+      <p>${fg?dkE(fg.plain):'The engine\'s Fear &amp; Greed did not load.'}${fg?`<small>${V3FGS}. No part in any score, not a forecast.</small>`:''}</p></div>
     <div class="dk2n"><span class="k">Market phase</span><b>${N?dkE(N.phase):'—'}</b><span class="u">${N?`${dkE(N.side||'').toUpperCase()} SIDE${N.if_turns?' · NEXT '+dkE(N.if_turns).toUpperCase():''}`:''}</span></div>
     <div class="dk2n dkpace"><span class="kk"><span class="k">Reserved</span>${dkDemoTag()}</span><b>${P?P.n:'—'}<em> / ${P?dkE(P.of):''}</em></b><span class="u">${P?`${dkE(P.month).toUpperCase()} · ${P.left} DAYS LEFT`:''}</span></div>
     <div class="dk2n"><span class="kk"><span class="k">Pipeline</span>${dkDemoTag()}</span><b>${A?(sum/1e6).toFixed(1):'—'}<em>M</em></b><span class="u">AED · ${open.length} OPEN DEALS</span></div></section>`}
@@ -170,7 +171,7 @@ function dk2Today(main,full){const F=DK.files['engine-today.json']||{st:0},d=DK.
     const ans=DK.day==='tomorrow'?(n?`<em>${dkPl(n,'case','cases')}</em> ${n===1?'is':'are'} lined up for tomorrow.`:'<em>Nothing</em> is lined up for tomorrow.'):
       (n?`<em>${dkPl(first,'case','cases')}</em> need${first===1?'s':''} you first today.`:'<em>Nothing</em> needs you today.');
     const sub=DK.day==='tomorrow'?`From the demo agency's meetings, tasks and filed handovers${snz?` · ${dkPl(snz,'case','cases')} snoozed to tomorrow`:''}.`:
-      `${dkPl(n,'case','cases')} open${done?` · ${done} closed today`:''}.${N?` Dubai is at ${dkE(N.phase)}`:''}${fg?`; Fear &amp; Greed reads ${fg.v}, ${dkE(fg.lab)}`:''}.`;
+      `${dkPl(n,'case','cases')} open${done?` · ${done} closed today`:''}.${N?` Dubai is at ${dkE(N.phase)}`:''}${fg?`; Fear &amp; Greed reads ${dkE(fg.lab)}`:''}.`;
     const tabs=`<div class="dk2tabs" role="group" aria-label="Show one kind of case"><button type="button" data-dk2tk="" aria-pressed="${!DK.tk2}">All ${n}</button>${DKRA.map(([k,nm])=>{const m=all.filter(c=>c.ring===k).length;return m?`<button type="button" data-dk2tk="${k}" aria-pressed="${DK.tk2===k}">${dkE(nm)} ${m}</button>`:''}).join('')}</div>`;
     card=`<p class="dk2ey"><span class="dot"></span>Today.ai · ${DK.day==='tomorrow'?'tomorrow':'your day'}<span class="sp"></span>${dkDemoTag('DEMO CASES')}</p><h1 class="dk2ans">${ans}</h1><p class="dk2sub">${sub}</p>${tabs}
       <div class="dk2list"><ol class="dk2rows">${shown.map((c,i)=>dk2Row(c,i,c.id===oid)).join('')||`<li class="dknt">${DK.q2?'No case matches the search.':'No case of this kind.'}</li>`}</ol>
@@ -324,7 +325,9 @@ const DK2CSS=`
 #desk.v2 .dk2ms2 .dn,#desk.v2 .dk2n em.dn{color:var(--down-ink)}
 #desk.v2 .dkeng2{font:500 11px/14px var(--font-mono);letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--raised-hover);color:var(--ink-2)}
 #desk.v2 .dk2at{position:absolute;right:12px;bottom:58px;font-size:10px;color:var(--ink-3);z-index:4}
-#desk.v2 .dk2nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#desk.v2 .dk2nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#desk.v2 .dk2n.dk2fg{grid-column:1/-1;flex-direction:row;align-items:center;gap:18px}#desk.v2 .dk2fg>div{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+#desk.v2 .dk2fg>p{margin:0;min-width:0;padding-left:18px;border-left:1px solid var(--glass-line);font:400 13px/19px var(--font-sans);color:var(--ink-2)}#desk.v2 .dk2fg small{display:block;margin-top:4px;font:400 11.5px/16px var(--font-sans);color:var(--ink-3)}
 #desk.v2 .dk2n{min-width:0;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:6px}
 #desk.v2 .dk2n .k{font:500 11px/14px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #desk.v2 .dk2n b{font:600 24px/28px var(--font-sans);color:var(--ink);white-space:nowrap}
@@ -368,9 +371,10 @@ const DK2CSS=`
   #desk.v2 #dkNav #dkEng{position:fixed;left:auto;width:auto;top:14px;right:86px;margin:0;height:32px;padding:0 10px;flex-direction:row;align-items:center;border-radius:999px;z-index:8}
   #desk.v2 #dkNav #dkEng span{display:none}#desk.v2 #dkNav #dkEng .v{display:block}
   #desk.v2.side #dkNav #dkEng{display:none}
-  #desk.v2 .dk2nums{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:899px){
+  #desk.v2 .dk2nums{grid-template-columns:repeat(2,minmax(0,1fr))}#desk.v2 .dk2n:last-child{grid-column:1/-1}
+  #desk.v2 .dk2n.dk2fg{flex-direction:column;align-items:flex-start;gap:10px}#desk.v2 .dk2fg>p{padding:0;border:0}
   #desk.v2 #dkTop{height:56px;padding:0 10px;gap:8px;flex-wrap:nowrap}
   #desk.v2 .dk2q,#desk.v2 .dk2clk,#desk.v2 .dk2mood{display:none}
   #desk.v2 #dkBody{flex-direction:column}

@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (59 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 51 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (60 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 57 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -147,7 +147,7 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
 
-Last run (26 Dec 2026, with the market meters): 58 of 58 tests, 51 of 51 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
+Last run (27 Dec 2026, with the engine's Fear & Greed): 60 of 60 tests, 57 of 57 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
 not run again; its server tests were, with one more for the meters.
 
 The run before (25 Dec 2026, night, after the full audit): 50 of 50 tests, 35 of 35 steps in the Desk, 88 of 88 in the Studio, 38 of 38 with the
@@ -183,12 +183,22 @@ Raed's yes, 27 Dec: Outlook leads (as the page itself says, until the decision o
 "Outlook says Hold. The Lens notes: …" (`saidOf` in `boards/engine/index.html`, `oneCall` in `server/book.ts`, one test for both).
 The Atlas score's test says "does not predict next year" and SHOWS TODAY in place of FAILED; its numbers (−0.038 against 0.1) stay beside it.
 
+## Dubai Fear & Greed (engine ask 9, 27 Dec 2026)
+
+`data/engine/engine-fng.json` came from `desk` (730dcb5) unchanged. No weight in any score. The old calculation is gone from every page.
+
+- Read by the Lens (`v3Fg`, `src/v3.js`), the Lens's own Desk (`src/desk-v2.js`) and the Engine page (`fngNow`, from `/engine-app/fng.json`, the CEO's).
+- The number is never alone: `month_before` and `plain_en` stand beside it. Where there is no room (the Lens's bar, the line on Today, the read of the market
+  chapter, the path of the number) the word stands there without the number.
+- Its status everywhere: “Passed its first test, live record from December 2026”. No forecast and never a reason to buy: the engine's own `rules_en` says so.
+- Kept out of what leaves the agency and of the AI's answers by its name and by the words of its line (`shared/meters.ts`), the market brief now included.
+
 ## Working beside the other chats
 
 - The **Lens chat** keeps `main` and `layers`. To take its latest work: `git merge origin/main` into `portal`
   (the portal adds only `portal/` and this file, so there is nothing to clash).
 - The **engine chat** delivers files into `data/engine/` with their manifest entries, as before.
-- `portal` already holds `desk`'s two extra files (`engine-parts.json`, `engine-meters.json`). `main` does not.
+- `portal` already holds `desk`'s three extra files (`engine-parts.json`, `engine-meters.json`, `engine-fng.json`). `main` does not.
 
 ## Going live (only on Raed's go)
 

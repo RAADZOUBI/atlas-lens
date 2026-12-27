@@ -55,7 +55,7 @@ drawn in the Lens design system. `desk` was first merged with `main` (Lens Layou
 - **The map** ("The day on the city"): the cases on screen as numbered pins at their projects' points from the map files (`ll`, kept
   by `dkLoadScope`), every engine project as a faint dot, each area with its Buy count, 4503 with its Atlas score; on the Lens's
   Mapbox token a dark static map underneath (`dk2MapFit`, Mercator by hand so the pins sit right). No token (tests): dots only.
-- **Numbers**: Fear & Greed is the Lens's own `v3Fg()` (the Desk calculates nothing; the tile says where it comes from), the market
+- **Numbers**: Fear & Greed is the engine's (`engine-fng.json`, read once by the Lens's `v3Fg()`), always with the month before and its plain line, the market
   phase from `engine-today.json`, reservations this month (`dkPace`, DEMO), the open pipeline (sum of the demo deals, DEMO).
   **Agenda**: the demo meetings of that day; "Reset the demo" sits there.
 - Below the screen: **the engine's report for the day** as before (`dkY`/`dkT`/`dkM` and the rail), without the agency parts.

@@ -2280,8 +2280,7 @@ body.lk2.v3 #v3top,body.lk2.lq:not(.v3) #v3top{display:flex;position:absolute;z-
 #v3top .v3sm em{font:500 11px/14px var(--font-mono);font-style:normal;letter-spacing:.04em;color:var(--ink-3)}
 #v3top .v3sn{font:600 13px/17px var(--font-sans);color:var(--ink);max-width:200px;overflow:hidden;text-overflow:ellipsis}
 #v3top .v3fg .v3sm{flex-direction:row;align-items:baseline;gap:6px}
-#v3top .v3fg .v3sm b{font:600 20px/1 var(--font-sans);font-variant-numeric:tabular-nums}
-#v3top .v3fg .v3sm em{font:500 13px/1 var(--font-sans);color:var(--ink-2)}
+#v3top .v3fg .v3sm em{font:600 13px/1 var(--font-sans);color:var(--ink-2);white-space:nowrap}
 #v3top .v3gz{width:44px;height:26px;flex:none;color:var(--ink)}
 #v3top.c1 .v3k{display:none}
 #v3top.c2 .v3sn{max-width:90px}
@@ -2295,7 +2294,7 @@ body.lk2.v3 #v3top,body.lk2.lq:not(.v3) #v3top{display:flex;position:absolute;z-
 #v3fgp td:nth-child(2){text-align:right;padding:0 8px;font:500 12px var(--font-mono);color:var(--ink)}
 #v3fgp td:nth-child(3){width:70px;font:500 11px var(--font-mono);color:var(--ink-3);white-space:nowrap}
 #v3fgp td:nth-child(3) i{display:inline-block;vertical-align:middle;width:34px;height:4px;margin-right:6px;border-radius:2px;background:linear-gradient(90deg,var(--c) calc(var(--s)*1%),color-mix(in srgb,var(--ink) 14%,transparent) 0)}
-#v3fgp td:nth-child(4){text-align:right;font:500 11px var(--font-mono);color:var(--ink-3)}
+#v3fgp .pl{margin:0 0 12px;font:400 13px/19px var(--font-sans);color:var(--ink)}#v3fgp .h .bf{color:var(--ink-2)}#v3fgp .ph{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;margin:0 0 6px;font:500 11px/14px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
 #v3fgp .n{margin:10px 0 0;font:400 11px/16px var(--font-sans);color:var(--ink-3)}
 /* the phone: a compact row under the levels */
 body.lk2.lq:not(.v3) #v3top{top:132px;left:8px;height:34px;gap:6px}
@@ -2304,9 +2303,9 @@ body.lk2.lq:not(.v3) #v3top .v3k,body.lk2.lq:not(.v3) #v3top .v3sn{display:none}
 body.lk2.lq:not(.v3) #v3top .v3ring{width:26px;height:26px;background:radial-gradient(circle,var(--glass-strong,#141a24) 9px,transparent 9.5px),conic-gradient(var(--lens-home) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
 body.lk2.lq:not(.v3) #v3top .v3ring b{font-size:11px}
 body.lk2.lq:not(.v3) #v3top .v3gz{width:34px;height:20px}
-body.lk2.lq:not(.v3) #v3top .v3fg .v3sm b{font-size:15px}
 body.lk2.lq:not(.v3) #v3top .v3sm em{font-size:11px}
-body.lk2.lq:not(.v3) #v3fgp{left:0;right:auto;width:min(340px,calc(100vw - 16px))}
+body.lk2.lq:not(.v3) #v3top .v3fg{padding:0 9px 0 5px;gap:4px}body.lk2.lq:not(.v3) #v3top .v3fg .v3sm em{letter-spacing:0}body.lk2.lq:not(.v3) #v3top .v3fg .v3gz{width:28px;height:17px}
+body.lk2.lq:not(.v3) #v3fgp{left:0;right:auto;width:min(340px,calc(100vw - 84px));padding:14px 16px}
 /* the live note moves under the score row; the clock gives way below 1440 px */
 body.lk2.v3 #livenote{top:132px}
 @media (min-width:1000px) and (max-width:1439px) and (min-aspect-ratio:1/1){body.lk2.v3 #live{display:none!important}}
@@ -2320,7 +2319,7 @@ body.lk2.v3 #livenote{top:132px}
 #v3top .v3mr.na i{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent)}
 #v3top .v3mr.na b{color:var(--ink-3)}
 #v3top.c4 .v3mr small{display:none}
-#v3top.c5 .v3fg .v3gz,#v3top.c5 .v3fg .v3sm em{display:none}
+#v3top.c5 .v3fg .v3sm{display:none}
 #v3top.c6 .v3mrs{display:none}
 body.lk2.lq:not(.v3) #v3top .v3mrs{gap:4px;padding-left:6px;margin-left:0}
 body.lk2.lq:not(.v3) #v3top .v3mr{min-width:0}

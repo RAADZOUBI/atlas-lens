@@ -17,6 +17,7 @@ const DB = 'atlas_test_meters', URL_ = ADMIN.replace(/\/[^/]*$/, '/' + DB);
 const PORT = 5700 + Math.floor(Math.random() * 40), BASE = `http://127.0.0.1:${PORT}`;
 const START = JSON.parse(fs.readFileSync(path.join(here, '..', 'server', 'seed', 'story.json'), 'utf8')).start_pin;
 const M = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'data', 'engine', 'engine-meters.json'), 'utf8')).meters;
+const FNG = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'data', 'engine', 'engine-fng.json'), 'utf8'));
 const COVE = 'ATL-B-thrr77fbg';
 let server, raed, sara, out, k;
 
@@ -103,8 +104,9 @@ test('the records, the Studio and a buyer’s page hold none of it', async () =>
 test('every line of the file is known for what it is, and ordinary words are not', () => {
   assert.equal(lines.length, 88);
   for (const l of lines) { assert.ok(k.meterLine(l), l); assert.ok(k.meterIn(l), l); }
-  for (const n of ['Same-building price', 'Owner Borrowing', 'Visa demand', 'a hidden discount', 'Shock Reaction']) assert.ok(k.meterIn(n), n);
-  for (const t of ['Prices of the same buildings are +0.4% this year against last year.', 'A golden visa starts at AED 2M.', 'We can ask for a discount of 3%.', 'Home sales fell by half in four weeks.', 'The bank gives a new loan in two weeks.']) assert.equal(k.meterIn(t), null, t);
+  for (const n of ['Same-building price', 'Owner Borrowing', 'Visa demand', 'a hidden discount', 'Shock Reaction', 'Fear & Greed', 'fear and greed', 'Extreme fear']) assert.ok(k.meterIn(n), n);
+  for (const l of [FNG.now.line_en, FNG.now.plain_en, FNG.now.parts.find((p) => p.part === 'price').part_en]) assert.ok(k.meterIn(l), l);
+  for (const t of ['Prices of the same buildings are +0.4% this year against last year.', 'A golden visa starts at AED 2M.', 'We can ask for a discount of 3%.', 'Home sales fell by half in four weeks.', 'The bank gives a new loan in two weeks.', 'There is no reason to fear a quiet month.']) assert.equal(k.meterIn(t), null, t);
 });
 
 test('a post, a brief, a proposal and a message that carry a meter are held', async () => {
@@ -112,7 +114,7 @@ test('a post, a brief, a proposal and a message that carry a meter are held', as
   const post = { v: 1, kind: 'post', subject: { type: 'listing', key: COVE, listing: 'l08' }, facts: src.facts, brand: src.brand, look: 'number', tone: 'Plain', head: 'Two beds.', sub: '', a: '', b: '', caption: 'Two beds on the water.', pics: src.pics.slice(0, 2), show: { rating: true, facts: true, price: true } };
   const brief = { v: 1, kind: 'brief', subject: { type: 'number', number: 'sales' }, facts: null, brand: src.brand, look: 'brief', tone: 'Plain', head: 'Sales fell by half.', sub: '', a: '', b: '', caption: '', pics: [], show: { rating: false, facts: true, price: true }, brief: { month: '2026-11', scope: 'Dubai', lead: 'sales', blocks: [], note: 'Ask me.', numbers: [{ id: 'sales', name: 'Flat sales', value: '8,073', change: '−48%', tone: 'down', line: 'x', source: 'DLD', heads: ['x'], size: 48 }], months: [{ month: '2026-11', sales: 8073 }], areas: [] } };
   const pid = (await sara.post('/api/pieces', { kind: 'proposal', buyer: 'layla', homes: [COVE], angle: 'Lifestyle' })).json.id;
-  for (const l of [...ONE, 'Ask me about our Visa Demand meter.']) {
+  for (const l of [...ONE, 'Ask me about our Visa Demand meter.', 'Fear & Greed reads 13.', FNG.now.plain_en]) {
     const a = await raed.post('/api/media', { data: { ...post, caption: l } });
     assert.ok(a.json.check.hold.some((h) => /market meter/.test(h)), l);
     assert.equal((await raed.post(`/api/media/${a.json.id}/ask`)).status, 409);
@@ -122,8 +124,24 @@ test('a post, a brief, a proposal and a message that carry a meter are held', as
     assert.equal((await sara.post(`/api/pieces/${pid}/send`, { channel: 'link' })).status, 409, l);
     const m = await raed.post('/api/reply', { id: 'meter-1', buyer_id: 'layla', to_name: 'Layla', title: 'A note', text: 'Hi Layla. ' + l, status: 'approved' });
     assert.equal(m.status, 409, l);
-    assert.match(m.json.message, /stay in the Desk/);
+    assert.match(m.json.message, /stay inside the agency/);
   }
   await sara.patch('/api/pieces/' + pid, { note: { text: 'Shall we see it on Sunday?' } });
   assert.equal((await sara.post(`/api/pieces/${pid}/send`, { channel: 'link' })).status, 200);
+});
+
+test('Fear & Greed is the engine’s own file on the Lens and the Engine page, and no page works it out', async () => {
+  const e = await raed.get('/engine-app/fng.json');
+  assert.deepEqual(e.json, FNG);
+  assert.equal((await sara.get('/engine-app/fng.json')).status, 404);
+  assert.deepEqual((await sara.get('/lens-app/data/engine/engine-fng.json')).json, FNG);
+  const n = FNG.now;
+  assert.deepEqual([n.parts.length, new Set(n.parts.map((p) => p.weight)).size, FNG.weight], [5, 1, 0]);
+  assert.ok(n.month_before?.month && n.plain_en);
+  const page = (await raed.get('/engine-app/')).text, lens = fs.readFileSync(path.join(here, '..', '..', 'index.html'), 'utf8');
+  for (const t of [page, lens]) {
+    assert.match(t, /Passed its first test, live record from December 2026/);
+    assert.doesNotMatch(t, /fngCalc|until the engine publishes its own index|fewer deals than usual/i);
+  }
+  assert.doesNotMatch(page, /not tested/i);
 });

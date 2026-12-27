@@ -146,7 +146,7 @@ export function listingContent(f: Facts, head: string, showPrice = true): Conten
 // --- the check ----------------------------------------------------------------------------------------
 
 const PROMISE = /\b(will (?:rise|go up|grow|double|increase|appreciate|pay for)|guarantee[ds]?|risk[- ]free|can(?:no|’|')?t lose|sure profit|best (?:tower|building|investment)|set to (?:rise|soar)|prices? (?:will|are going to))\b/i;
-const INSIDE = /\b(fair price|net yield|yield of|track record|outperform|fear and greed|market phase|alpha score|pulse score|gravity score)\b/i;
+const INSIDE = /\b(fair price|net yield|yield of|track record|outperform|market phase|alpha score|pulse score|gravity score)\b/i;
 export type Check = { hold: string[]; note: string[]; ok: string[] };
 export function checkMedia(m: Media): Check {
   const hold: string[] = [], note: string[] = [], ok: string[] = [];
