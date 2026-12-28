@@ -121,6 +121,11 @@ test('a number has to stand in a line about the same home or person, not just an
   assert.deepEqual(await facts('buyer:khalid', ['Creek Waters 2 Tower asks AED 2.75M and meets 6 of 6 asks.', 'listing:l01'], ['He signs in 3 days.', 'deal:d01'], ['His broker card ends on 3 Jan 2027.', 'buyer:khalid']), ['Creek Waters 2 Tower asks AED 2.75M and meets 6 of 6 asks.', 'He signs in 3 days.']);
 });
 
+test('who owes us is somebody too, and a question a buyer asked is not a promise of ours', async () => {
+  claude.answer = () => list({ ...HARBOUR, about: 'buyer:fatima', title: 'Ask the developer for the date and for our money', why: [{ fact: 'Dar Al Karama, its developer, owes us AED 19.6k, 30 days late.', open: 'page:finance' }, { fact: 'Dar Al Karama owes us AED 29.6k.', open: 'page:finance' }], so: '', action: does({ title: 'buyer:fatima' }) }, { ...HARBOUR, about: 'buyer:layla', title: 'Look at this one first', why: [{ fact: 'She asked twice on 17 Dec whether prices will fall.', open: 'buyer:layla' }, { fact: 'Prices will fall next year.', open: 'buyer:layla' }], so: '', action: does({ title: 'buyer:layla' }) });
+  assert.deepEqual((await again()).review.items.map((t) => t.why.map((w) => w.text)), [['Dar Al Karama, its developer, owes us AED 19.6k, 30 days late.'], ['She asked twice on 17 Dec whether prices will fall.']]);
+});
+
 test('an action that does not hold becomes a way to the record', async () => {
   await start(ON);
   const one = async (action, about = 'listing:l05') => { claude.answer = () => list({ ...HARBOUR, about, action: does(action) }); return (await again()).review.items[0]?.do; };
@@ -131,6 +136,8 @@ test('an action that does not hold becomes a way to the record', async () => {
   assert.equal((await one({ kind: 'job', home: 'ATL-B-thrr7kzmu', buyers: ['khalid'], agent: 'Omar' })).kind, 'open', 'he is with Lina');
   assert.deepEqual(await one({ kind: 'task', title: 'Ask the owner for a lower price', agent: 'Omar', day: '2026-12-21' }), { kind: 'task', title: 'Ask the owner for a lower price', agent: 'omar', day: '2026-12-21', deal: null });
   assert.equal((await one({ kind: 'task', title: 'Ask the owner', agent: 'Omar', day: '2026-12-01' })).day, '2026-12-19', 'never a day that is over');
+  assert.equal((await one({ kind: 'step', deal: 'd01', title: 'Compare two homes', day: '2026-12-20' })).kind, 'open', 'his signing on 22 Dec still stands');
+  assert.equal((await one({ kind: 'step', deal: 'd17', title: 'Call him about the second viewing', day: '2026-12-20' })).kind, 'step', 'this one is late');
   assert.equal((await one({ kind: 'message', buyer: 'layla', text: 'Hi Layla, prices will go up next year. Shall we sign?' })).kind, 'open', 'no promise');
   assert.equal((await one({ kind: 'message', buyer: 'layla', text: 'Hi Layla, Khalid liked it too. Shall we meet?' })).kind, 'open', 'no other buyer');
 });

@@ -6,7 +6,7 @@ import { AiError, aiState, talk } from './ai';
 import { about, INSIDE, LINK, list, obj, outside, PROMISE, reader, RULES, S, str, strangers, TOOLS, desk as deskFor } from './ask';
 import type { User } from './auth';
 import { building, buildings } from './buildings';
-import { db } from './db';
+import { db, tx } from './db';
 import { buyerFacts, listFacts, marketFacts, overview } from './facts';
 import { canOpenDesk } from './policy';
 
@@ -73,10 +73,10 @@ EACH THING
 THE ACTION: the one next step, ready to use. Fill only the fields its kind needs and leave the others empty ("" or 0 or []).
 - message: words to a buyer, ready to send. Needs buyer, channel (what the buyer prefers) and text. The text greets by first name, is short, leads with what helps the buyer, holds one question at the end, and is signed with nothing. It never tells the buyer our own reading of the buyer, another client's business or what we would offer.
 - price: a new asking price for one of our listings. Needs listing and aed, a price you read (the fair price, as a rule).
-- job: give one home and the buyers it fits to an agent, who sends it to them. Needs home, buyers and agent (first name). Only for buyers who are with nobody yet or with that same agent.
+- job: give one home and the buyers it fits to an agent, who shows it to them. Needs home, buyers and agent (first name). Only for buyers who are with the CEO, so with nobody yet, or with that same agent. When a home fits buyers whom nobody has called, this is the action, not a task: the home and the buyers go to the agent in one step.
 - task: something a person of the team has to do. Needs title (what exactly, at most 14 words), agent (first name) and day.
 - meeting: a time to book with a buyer. Needs buyer, title (one word: Call, Viewing, Meeting or Signing), day, and home if it is about one.
-- step: a new next step for a deal. Needs deal, title and day.
+- step: a new next step for a deal whose own next step is late or missing. It replaces what stands there, so never on a deal that still has a signing, a payment or a viewing ahead. Needs deal, title and day.
 - open: when it needs the CEO's own eyes first. Put the id in title.
 Days are YYYY-MM-DD, today or later.`;
 
@@ -171,6 +171,7 @@ function whoIn(d: Desk, text: string): Who {
   const w: Who = { names: [], ids: [] };
   for (const k of about(d, text)) { const n = k.startsWith('buyer:') ? buyer(d, k.slice(6))?.name : building(k)?.name; if (n) { w.names.push(n); w.ids.push(k); } }
   for (const p of agents(d)) if (new RegExp(`\\b${first(p.name)}\\b`).test(text)) { w.names.push(p.name); w.ids.push('person:' + p.id); }
+  for (const p of new Set(d.invoices.map((i) => i.payer))) if (text.includes(p)) { w.names.push(p); w.ids.push('payer:' + p); }
   return w;
 }
 function whoOf(d: Desk, id: string | null): Who {
@@ -191,9 +192,10 @@ function linesOf(w: Who, read: string[]): string[] {
 // What is wrong with a sentence, or nothing. Its numbers have to stand in a line about the same home or person.
 export function wrongIn(d: Desk, text: string, read: string[], from: string | null = null): string | null {
   const named = whoIn(d, text), w = named.names.length ? named : whoOf(d, from), about = w.names.length ? [linesOf(w, read).join('\n')] : read;
-  const n = [...strangers(d, text, named.names.length && !named.ids.every((i) => i.startsWith('person:')) ? read : about), ...counts(text, about)];
+  const n = [...strangers(d, text, named.ids.some((i) => !/^(person|payer):/.test(i)) ? read : about), ...counts(text, about)];
   if (n.length) return `${[...new Set(n)].map((x) => `“${x}”`).join(', ')} ${n.length > 1 ? 'are' : 'is'} in no line you read about ${w.names[0] ?? 'this'}`;
-  const p = text.match(PROMISE) ?? text.match(INSIDE);
+  // What a buyer asked (“whether prices will fall”) is no promise of ours.
+  const own = /\bask(?:s|ed)?\b/i.test(text) ? text.replace(/\b(?:whether|if)\b[^.;,]*/gi, '') : text, p = own.match(PROMISE) ?? text.match(INSIDE);
   if (p) return PROMISE.test(p[0]) ? `“${p[0]}” reads like a forecast or a promise` : `“${p[0]}” is not for this list`;
   if (meterIn(text)) return 'it holds a market meter';
   return LINK.test(text) ? 'it holds an address or a phone number' : null;
@@ -239,6 +241,7 @@ export function actionOf(d: Desk, r: { about: string | null; act: Record<string,
   }
   if (kind === 'task') return !title ? 'the task needs a title' : !who ? 'the task needs the first name of the agent who does it' : wrongIn(d, title, read, r.about) ?? { kind, title: title.replace(/\.$/, ''), agent: who.id, day: day ?? d.today, deal: deal?.id ?? null };
   if (kind === 'meeting') return !by ? 'the meeting needs the id of the buyer' : { kind, buyer: by.id, home: h?.key ?? null, what: (title.match(/call|viewing|meeting|signing/i)?.[0] ?? 'call').toLowerCase(), day: day ?? d.today };
+  if (kind === 'step' && deal?.next_step && deal.next_due && gap(deal.next_due, d.today) >= 0) return `“${deal.next_step}” on ${short(deal.next_due)} still stands on that deal and the step would wipe it out: use a message, a meeting or a task`;
   if (kind === 'step') return !deal || deal.stage === 'closed' || deal.lost_on ? 'the step needs the id of an open deal' : !title ? 'the step needs a title' : wrongIn(d, title, read, 'deal:' + deal.id) ?? { kind, deal: deal.id, title: title.replace(/\.$/, ''), day: day ?? d.today };
   const to = idOf(d, a.title) ?? r.about;
   return to ? { kind: 'open', to } : 'open needs an id in title';
@@ -359,11 +362,15 @@ review.post('/review', wrap(async (req, res) => {
 // Two pages, or two copies of the server, never read at the same time.
 async function start(d: Desk, why: string): Promise<string | null> {
   const count = { buyers: d.buyers.length, deals: openDeals(d).length, homes: d.listings.length, people: agents(d).length, buildings: buildings().length };
-  const r = await db().query(
-    `insert into review (day, mark, why, read) select $1, $2, $3, $4 where pg_try_advisory_xact_lock(90428) and not exists (select 1 from review where ended is null and at > now() - ($5 || ' seconds')::interval) returning id`,
-    [d.today, markOf(d), why, JSON.stringify(count), String(SECONDS + 20)],
-  );
-  return r.rows[0]?.id ?? null;
+  return tx(async (q) => {
+    // The lock first, the look second: a look made before the lock would not see the other one's row.
+    await q.query('select pg_advisory_xact_lock(90428)');
+    const r = await q.query(
+      `insert into review (day, mark, why, read) select $1, $2, $3, $4 where not exists (select 1 from review where at > now() - ($5 || ' seconds')::interval and (ended is null or ($3 <> 'asked' and ended = 'ok' and mark = $2 and day = $1::date))) returning id`,
+      [d.today, markOf(d), why, JSON.stringify(count), String(SECONDS + 20)],
+    );
+    return r.rows[0]?.id ?? null;
+  });
 }
 
 // What the CEO did with it: done or skipped. It stays away until the record it is about changes. “back” takes it back.
