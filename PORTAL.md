@@ -229,11 +229,14 @@ Raed's yes, 28 Dec, 21:15. Nobody asks it: it reads the whole company and says a
 - **Done and skipped** (`review_act`): it stays away until the record it is about changes (`stampOf`).
 - **The host sleeps** when no request is open, so the page stays on the line while it reads (`/api/review?wait=1`, pieces of forty seconds). The lock is a row in `review`.
 - **The rules stay under it**: without the AI, at the limit or when it fails, the page is the one it was. Only "signs in 3 days, rated B" is not said twice.
-- **Tests**: `tests/review.test.mjs` (server) and `tests/review.cjs` (29 steps on the screen, with the list of `tests/review-list.mjs`, written by hand).
+- **Tests**: `tests/review.test.mjs` (server) and `tests/review.cjs` (51 steps on the screen, with the list of `tests/review-list.mjs`, written by hand).
 - **To try it with the real AI without a page**: `node dist/server/try-review.js 2` on the host's development copy (never the published one). It writes `try-review.txt`: what the AI said,
   what was sent back, what is left, and the cost.
-- **Tried with the real AI** (28 Dec 2026, four readings on the development copy): 43 to 104 seconds, 9 to 26 cents, 16 on average. Every fact it gave was checked against the records and is true.
-- **Not there yet**: one line of it on every page (step 2), following what was approved (step 3), WhatsApp and mail, the Desk for agents.
+- **Tried with the real AI** (28 Dec 2026, on the development copy): with the page lines about a minute and 16 to 22 cents a reading. Every fact it gave was checked against the records and is true.
+- **One line on every main page** (step 2, 28 Dec): HQ, Buyers, Deals, Stockyard, Team, Finance and Licences (`PageLine`), out of the same reading (`review.pages`, migration 010), checked the same way.
+  A line holds only while its record stands as it was read (`stamp`); skipped, done, changed or without the AI, the line by rule stands there again. The buyer's page and the Deal Room show the thing of today
+  that is about them (`Advice`).
+- **Not there yet**: following what was approved (step 3), WhatsApp and mail, the Desk for agents.
 
 ## Working beside the other chats
 

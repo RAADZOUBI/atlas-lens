@@ -80,7 +80,7 @@ THE ACTION: the one next step, ready to use. Fill only the fields its kind needs
 Days are YYYY-MM-DD, today or later.
 
 ONE LINE FOR EACH PAGE: under "pages", one for each of these seven. It is the one thing the CEO should know when that page opens and that the page does not say by itself.
-- hq: the whole company: is the month safe, and where is it stuck. buyers: who needs a person now, or whom we know too little about. deals: which deal is in danger, or which one can close. listings: what to do with our homes, their price, their adverts, their agents. team: who needs help, who has room, what sits with one person. finance: money that is late, not billed, or at risk, and what hangs on it. licences: a card, a permit or a paper that ends, or is missing, and what stops when it does.
+- hq: the whole company: is the month safe, and which one deal, person or home decides it now. Name it: a line that only says how the month stands is of no use. buyers: who needs a person now, or whom we know too little about. deals: which deal is in danger, or which one can close. listings: what to do with our homes, their price, their adverts, their agents. team: who needs help, who has room, what sits with one person. finance: money that is late, not billed, or at risk, and what hangs on it. licences: a card, a permit or a paper that ends, or is missing, and what stops when it does.
 - line: one sentence of at most 26 words. First the fact with its number, then what to do about it. It names the person or the home.
 - Every page stands for itself: seven different matters where you can. Do not say one of the five things again in other words, unless nothing else on that page comes close.
 - open: the id of the record it is mainly about. For a sum of many records: page:finance, page:team or another page.
@@ -202,9 +202,16 @@ function linesOf(w: Who, read: string[]): string[] {
   return read.flatMap((r) => { const l = r.split('\n'), own = w.ids.some((i) => l[0].startsWith(`[${i}]`) || l[0].startsWith(`[home:${i}]`)); return own ? l : l.filter((x) => w.names.some((n) => x.includes(n))); });
 }
 // What is wrong with a sentence, or nothing. Its numbers have to stand in a line about the same home or person.
-export function wrongIn(d: Desk, text: string, read: string[], from: string | null = null): string | null {
-  const named = whoIn(d, text), w = named.names.length ? named : whoOf(d, from), about = w.names.length ? [linesOf(w, read).join('\n')] : read;
-  const n = [...strangers(d, text, named.ids.some((i) => !/^(person|payer):/.test(i)) ? read : about), ...counts(text, about)];
+// `wide`, for the line of a page: it may set one deal beside the month's own totals.
+const TOTALS = /^(?:[A-Z][a-z]+: \d+ reservations of|This year: |Owed to us: )/;
+export function wrongIn(d: Desk, text: string, read: string[], from: string | null = null, wide = false): string | null {
+  const named = whoIn(d, text), w = named.names.length ? named : whoOf(d, from);
+  const totals = wide ? read.flatMap((r) => r.split('\n')).filter((l) => TOTALS.test(l)) : [];
+  const about = w.names.length ? [[...linesOf(w, read), ...totals].join('\n')] : read;
+  // A sentence that names a home is read with that home's lines. One that names only people is read with all that stands in their files.
+  const homes = named.ids.some((i) => !/^(person|payer|buyer):/.test(i));
+  const plain = named.names.reduce((t, n) => t.split(first(n)).join(''), text);
+  const n = [...(homes ? strangers(d, text, read) : strangers(d, plain, about)), ...counts(text, about)];
   if (n.length) return `${[...new Set(n)].map((x) => `“${x}”`).join(', ')} ${n.length > 1 ? 'are' : 'is'} in no line you read about ${w.names[0] ?? 'this'}`;
   // What a buyer asked (“whether prices will fall”) is no promise of ours.
   const own = /\bask(?:s|ed)?\b/i.test(text) ? text.replace(/\b(?:whether|if)\b[^.;,]*/gi, '') : text, p = own.match(PROMISE) ?? text.match(INSIDE);
@@ -286,7 +293,7 @@ export function faultsOfPages(d: Desk, l: RawLine[], read: string[]): string[] {
   for (const p of PAGES) {
     const r = l.find((x) => x.page === p), say = (s: string) => out.push(`Page ${p}: ${s}.`);
     if (!r?.text) { say('its line is missing'); continue; }
-    const w = wrongIn(d, r.text, read, source(r.open, null));
+    const w = wrongIn(d, r.text, read, source(r.open, null), true);
     if (w) say(`${w} (in: “${r.text.slice(0, 110)}”)`);
     const a = actionOf(d, { about: r.open ?? 'page:' + p, act: r.act }, read);
     if (typeof a === 'string') say(a);
@@ -297,7 +304,7 @@ export function keepPages(d: Desk, l: RawLine[], read: string[]): Line[] {
   const out: Line[] = [];
   for (const page of PAGES) {
     const r = l.find((x) => x.page === page && x.text);
-    if (!r || wrongIn(d, r.text, read, source(r.open, null))) continue;
+    if (!r || wrongIn(d, r.text, read, source(r.open, null), true)) continue;
     const a = actionOf(d, { about: r.open ?? 'page:' + page, act: r.act }, read), go: Do | null = typeof a === 'string' ? (r.open ? { kind: 'open', to: r.open } : null) : a;
     const key = `line:${page}|${keyOf(d, r.open) ?? 'page:' + page}`;
     out.push({ key, page, text: r.text, open: r.open, do: go?.kind === 'open' && go.to === 'page:' + page ? null : go, stamp: stampOf(d, key) });

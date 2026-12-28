@@ -127,6 +127,20 @@ test('who owes us is somebody too, and a question a buyer asked is not a promise
   assert.deepEqual((await again()).review.items.map((t) => t.why.map((w) => w.text)), [['Dar Al Karama, its developer, owes us AED 19.6k, 30 days late.'], ['She asked twice on 17 Dec whether prices will fall.']]);
 });
 
+test('sentences the real AI wrote: true ones stay, the same with a wrong number go', async () => {
+  await start(ON);
+  await raed.post('/api/demo/reset', { confirm: 'reset' });
+  const fact = async (about, text, open) => { claude.answer = () => list({ ...HARBOUR, about, title: 'Look at this one first', why: [{ fact: text, open }, { fact: 'It waits for an answer.', open }], so: '', action: does({ title: about }) }); return (await again()).review.items[0].why.length === 2; };
+  assert.ok(await fact('buyer:layla', 'Layla H. views Building 10 at 16:30, asking AED 130k over her limit.', 'buyer:layla'));
+  assert.ok(!(await fact('buyer:layla', 'Layla H. views Building 10 at 16:30, asking AED 230k over her limit.', 'buyer:layla')));
+  assert.ok(await fact('buyer:fatima', 'She bought at AED 980k, and our same-size listing there now asks AED 860k.', 'listing:l02'));
+  await start(ON);
+  const hq = async (line) => { claude.answer = () => ({ json: { things: [HARBOUR], pages: LINES.map((l) => (l.page === 'hq' ? { ...l, line, open: 'deal:d10' } : l)) } }); return (await again()).review.pages.some((p) => p.page === 'hq'); };
+  assert.ok(await hq("December has 10 reservations of 20; protect the signings ahead, starting with Yousef M.'s on Monday for AED 960k."));
+  assert.ok(!(await hq("December has 10 reservations of 20; protect the signings ahead, starting with Yousef M.'s on Monday for AED 860k.")));
+  assert.ok(!(await hq('December has 12 reservations of 20, and Yousef M. signs in 2 days.')));
+});
+
 test('an action that does not hold becomes a way to the record', async () => {
   await start(ON);
   const one = async (action, about = 'listing:l05') => { claude.answer = () => list({ ...HARBOUR, about, action: does(action) }); return (await again()).review.items[0]?.do; };
