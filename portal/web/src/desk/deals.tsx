@@ -7,6 +7,7 @@ import { dealForm, invoiceForm, loseForm, meetForm, messageTo, nextForm, noteFor
 import { Journey, Ring, Timeline } from './buyers';
 import { HiddenDiscountCard } from './meters';
 import { Ai, DraftCard } from './today';
+import { Advice, PageLine } from './review';
 import { Card, Crumb, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Rt, SayLine, Segs, Tabs } from './ui';
 
 // Deals: every deal from the first call to the keys, and what each one waits for.
@@ -44,7 +45,7 @@ export function Deals() {
           <>
             <Head t="HQ" s="Deals: every deal from first call to keys, and what each one waits for."><Segs label="View" v={view} on={(v) => set({ view: v === 'board' ? '' : v })} of={[['board', 'Board'], ['list', 'List'], ['cal', 'Dates']]} /><button className="btn pri" onClick={() => openForm(dealForm(d))}><I d="plus" s={14} /> New deal</button></Head>
             <Tabs of="hq" d={d} />
-            {(qu.length > 0 || la.length > 0) && <SayLine act={show === 'quiet' ? 'Show all' : `Open the ${qu.length || la.length}`} onAct={() => set({ show: show ? '' : qu.length ? 'quiet' : 'late' })}>{qu.length} deal{qu.length === 1 ? ' is' : 's are'} quiet for a week or more, {money(sum(qu))}. {la.length ? `${la.length} next step${la.length > 1 ? 's are' : ' is'} late: ${la.map((x) => `${x.name} (${person(d, x.agent_id)?.name})`).join(', ')}.` : 'No next step is late.'}</SayLine>}
+            <PageLine d={d} page="deals">{(qu.length > 0 || la.length > 0) && <SayLine act={show === 'quiet' ? 'Show all' : `Open the ${qu.length || la.length}`} onAct={() => set({ show: show ? '' : qu.length ? 'quiet' : 'late' })}>{qu.length} deal{qu.length === 1 ? ' is' : 's are'} quiet for a week or more, {money(sum(qu))}. {la.length ? `${la.length} next step${la.length > 1 ? 's are' : ' is'} late: ${la.map((x) => `${x.name} (${person(d, x.agent_id)?.name})`).join(', ')}.` : 'No next step is late.'}</SayLine>}</PageLine>
             <div className="pills">
               <button aria-pressed={!ag && !show} onClick={() => set({ agent: '', show: '', stage: '' })}>All <span className="dim">{base.length}</span></button>
               {agents(d).map((a) => <button key={a.id} aria-pressed={ag === a.id} onClick={() => set({ agent: ag === a.id ? '' : a.id })}><Face name={a.name} photo={a.photo} s={20} />{first(a.name)}</button>)}
@@ -157,6 +158,7 @@ export function DealRoom() {
                 {x.lost_on && <button className="btn" onClick={() => void save(() => change('deal', x.id, { lost_on: null }), 'The deal is open again.')}>Open it again</button>}
               </div>
             </Card>
+            <Advice d={d} buyer={x.buyer_id} deal={x.id} />
             <div className="gm">
               <div className="stk">
                 <Card t="Buyer and home" note="the brief against the building">

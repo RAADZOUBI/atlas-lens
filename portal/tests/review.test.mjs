@@ -8,6 +8,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { KEY, last, standIn } from './claude.mjs';
+import { LINES } from './review-lines.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ADMIN = process.env.TEST_ADMIN_DATABASE_URL || 'postgres://postgres@127.0.0.1:5433/postgres';
@@ -21,7 +22,7 @@ const does = (x) => ({ ...NONE, ...x });
 // A good list, every number of it in the demo's own records.
 export const HARBOUR = { about: 'listing:l05', title: 'Agree the lower price for Harbour Views Tower 1 before you renew its permit', why: [{ fact: 'It asks AED 1.75M, 10% over the fair price of AED 1.59M.', open: 'listing:l05' }, { fact: 'It had 1 lead in 74 days.', open: 'listing:l05' }, { fact: 'Its advert permit ends on 24 Dec.', open: 'page:licences' }], so: 'A new permit at the old price pays for more silence.', by: '2026-12-24', action: does({ kind: 'price', listing: 'l05', aed: 1590000 }) };
 export const MEI = { about: 'deal:d05', title: 'Stop waiting for the seller and show Mei other studios', why: [{ fact: 'Her offer is AED 560k, and that is also her limit.', open: 'buyer:mei' }, { fact: 'The fair price of this home is AED 604k.', open: 'deal:d05' }, { fact: 'The answer was due on 13 Dec.', open: 'buyer:mei' }], so: 'She cannot go higher, so a better answer is not coming.', by: '', action: does({ kind: 'message', buyer: 'mei', channel: 'WhatsApp', text: 'Hi Mei, the seller is still silent, so I looked further. Emirates Garden II - Magnolia 1 in JVC is a ready studio, about AED 460k. Shall I show it to you this week?' }) };
-const list = (...things) => ({ json: { things } });
+const list = (...things) => ({ json: { things, pages: LINES } });
 const age = (min) => db.query(`update review set at = at - interval '${min} minutes'`);
 
 async function start(env) {
@@ -182,8 +183,9 @@ test('it reads again when something important changes, not at every click, and n
   assert.equal(claude.seen.length, n);
   await age(11);
   assert.equal((await look()).due, true);
+  const m = (await look()).review.id;
   assert.equal((await raed.post('/api/review')).json.stale, false);
-  assert.equal(claude.seen.length, n + 1);
+  assert.equal(Number((await look()).review.id), Number(m) + 1);
   // The records of a thing changed under the list: it says so.
   await raed.patch('/api/records/listing/l05', { asking_aed: 1600000 });
   assert.equal((await look()).review.items[0].changed, true);
@@ -191,6 +193,35 @@ test('it reads again when something important changes, not at every click, and n
   await db.query(`insert into review (day, mark, why, ended, at) select '2026-12-19', 'x', 'change', 'ok', now() - interval '3 hours' from generate_series(1, 12)`);
   assert.equal((await look()).due, false, 'twelve times a day is the most');
   await db.query(`delete from review where mark = 'x'`);
+});
+
+test('one line for each page, from the same reading, checked like the rest', async () => {
+  await start(ON);
+  await raed.post('/api/demo/reset', { confirm: 'reset' }); // the lines speak of the demo as it starts
+  claude.seen.length = 0;
+  claude.answer = () => list(HARBOUR);
+  let s = await again();
+  assert.equal(claude.seen.length, 1, 'no second reading for the pages');
+  assert.deepEqual(s.review.pages.map((p) => p.page), ['hq', 'buyers', 'deals', 'listings', 'team', 'finance', 'licences']);
+  assert.equal(s.review.pages[0].do.kind, 'open'); assert.equal(s.review.pages[3].do.kind, 'price'); assert.equal(s.review.pages[5].do.buyer, 'fatima');
+  // A wrong number and a missing line go back once; then the line by rule stands there again.
+  const put = (page, x) => ({ json: { things: [HARBOUR], pages: LINES.filter((l) => l.page !== 'team').map((l) => (l.page === page ? { ...l, ...x } : l)) } });
+  claude.answer = () => put('deals', { line: 'Lucas G. is quiet for 9 days: call him.' });
+  s = await again();
+  const back = last(claude.seen.at(-1).body);
+  assert.match(back, /Page deals: .*9 days/); assert.match(back, /Page team: its line is missing/);
+  assert.deepEqual(s.review.pages.map((p) => p.page), ['hq', 'buyers', 'listings', 'finance', 'licences']);
+  // It holds only while its record stands as it was read.
+  await raed.patch('/api/records/listing/l04', { asking_aed: 2790000 });
+  assert.ok(!(await raed.get('/api/review')).json.review.pages.some((p) => p.page === 'listings'));
+  await raed.post('/api/touch', { buyer_id: 'mei', kind: 'call', title: 'She called us' });
+  assert.ok(!(await raed.get('/api/review')).json.review.pages.some((p) => p.page === 'buyers'));
+  // Skipped, and taken back.
+  const f = s.review.pages.find((p) => p.page === 'finance'), act = async (how) => (await raed.post('/api/review/act', { review: s.review.id, key: f.key, how })).json.review.pages.some((p) => p.page === 'finance');
+  assert.equal(await act('skipped'), false); assert.equal(await act('back'), true);
+  // An action that does not hold is only a way to the record.
+  claude.answer = () => ({ json: { things: [HARBOUR], pages: LINES.map((l) => (l.page === 'licences' ? { ...l, action: { ...l.action, agent: 'Nobody' } } : l)) } });
+  assert.deepEqual((await again()).review.pages.find((p) => p.page === 'licences').do, { kind: 'open', to: 'listing:l05' });
 });
 
 test('when the AI fails, the last list stays and the page is told', async () => {

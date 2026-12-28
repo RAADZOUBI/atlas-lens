@@ -24,9 +24,11 @@ async function main() {
     const d = tidy((await recordsFor(u)) as unknown as Desk), was = await spent(), at = Date.now();
     say(`\n===== READING ${i} of ${n}, ${MODEL_NAME}, ${d.buyers.length} buyers, ${d.deals.length} deals, ${d.listings.length} listings`);
     try {
-      const l = await think(u, d, [], (what, x) => say(`--- ${what}\n${JSON.stringify(x, null, what === 'sent back' ? 1 : undefined)}`));
+      const { things: l, pages } = await think(u, d, [], (what, x) => say(`--- ${what}\n${JSON.stringify(x, null, what === 'sent back' ? 1 : undefined)}`));
       say(`--- kept, ${l.length}`);
       l.forEach((t, k) => say(`${k + 1}. ${t.title}  [${t.key}]${t.by ? ' by ' + t.by : ''}\n${t.why.map((w) => `   - ${w.text}  (${w.open})`).join('\n')}\n   => ${t.so}\n   DO ${JSON.stringify(t.do)}`));
+      say(`--- lines kept, ${pages.length} of 7`);
+      pages.forEach((t) => say(`${t.page.toUpperCase()}: ${t.text}  (${t.open})\n   DO ${JSON.stringify(t.do)}`));
     } catch (e) { say('--- it failed: ' + (e as Error).message); }
     say(`--- ${Math.round((Date.now() - at) / 1000)} seconds, ${((await spent()).month - was.month).toFixed(3)} dollars`);
   }

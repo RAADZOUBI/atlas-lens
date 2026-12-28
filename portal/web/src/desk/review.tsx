@@ -16,7 +16,8 @@ type Do =
   | { kind: 'job'; home: string; listing: string | null; buyers: string[]; agent: string | null } | { kind: 'task'; title: string; agent: string; day: string; deal: string | null }
   | { kind: 'meeting'; buyer: string; home: string | null; what: string; day: string } | { kind: 'step'; deal: string; title: string; day: string } | { kind: 'open'; to: string };
 type Thing = { key: string; about: string; title: string; why: { text: string; open: string | null }[]; so: string; by: string | null; do: Do; handled: 'done' | 'skipped' | null; changed: boolean };
-type State = { on: boolean; say: string | null; reading: boolean; stale: boolean; due: boolean; trouble: string | null; review: { id: string; at: string; read: { buyers: number; deals: number; homes: number; people: number }; items: Thing[] } | null };
+type Line = { key: string; page: string; text: string; open: string | null; do: Do | null };
+type State = { on: boolean; say: string | null; reading: boolean; stale: boolean; due: boolean; trouble: string | null; review: { id: string; at: string; read: { buyers: number; deals: number; homes: number; people: number }; items: Thing[]; pages: Line[] } | null };
 
 let held: State | null = null;
 let busy = false;
@@ -52,7 +53,7 @@ export function useSaid(): Set<string> {
   useEffect(() => { ears.add(set); return () => void ears.delete(set); }, []);
   return new Set((s?.review?.items ?? []).filter((t) => t.handled !== 'skipped').map((t) => t.key));
 }
-const act = (t: Thing, how: 'done' | 'skipped' | 'back') => api<State>('/review/act', { body: { review: held?.review?.id, key: t.key, how } }).then(put, () => say('That was not saved. Try again.'));
+const act = (t: { key: string }, how: 'done' | 'skipped' | 'back') => api<State>('/review/act', { body: { review: held?.review?.id, key: t.key, how } }).then(put, () => say('That was not saved. Try again.'));
 
 // Where an id leads, and what it is called.
 function place(d: Desk, id: string | null): { to: string; name: string; what: string } | null {
@@ -75,8 +76,7 @@ function Mark({ d, t, s = 44 }: { d: Desk; t: Thing; s?: number }) {
 }
 
 const withAfter = (f: Spec, after: () => void): Spec => ({ ...f, run: async (v, d) => { const r = await f.run(v, d); after(); return r; } });
-function button(d: Desk, t: Thing, done: () => void): { label: string; icon: Parameters<typeof I>[0]['d']; run?: () => void; to?: string } | null {
-  const a = t.do;
+function button(d: Desk, a: Do, done: () => void): { label: string; icon: Parameters<typeof I>[0]['d']; run?: () => void; to?: string } | null {
   if (a.kind === 'price') { const l = d.listings.find((x) => x.id === a.listing); return l ? { label: `Change the price to ${money(a.aed)}`, icon: 'edit', run: () => openForm(withAfter(priceForm(d, l, a.aed), done)) } : null; }
   if (a.kind === 'job') return { label: `Give it to ${first(person(d, a.agent)?.name) || 'an agent'}`, icon: 'send', run: () => giveJob(d, a.home, { listing: a.listing, tick: a.buyers, agent: a.agent, after: done }) };
   if (a.kind === 'task') return { label: `Give ${first(person(d, a.agent)?.name)} the task`, icon: 'tick', run: () => openForm(withAfter(taskForm(d, { title: a.title, owner: a.agent, deal: a.deal ?? undefined, due: a.day }), done)) };
@@ -86,38 +86,74 @@ function button(d: Desk, t: Thing, done: () => void): { label: string; icon: Par
   return null;
 }
 
-function One({ d, t, n, open, onOpen }: { d: Desk; t: Thing; n: number; open: boolean; onOpen: () => void }) {
+// What stands behind one thing: the facts, what they mean together, the action.
+function Body({ d, t }: { d: Desk; t: Thing }) {
   const [read, setRead] = useState(false);
   const done = () => void act(t, 'done').then(() => void reload());
-  const b = button(d, t, done), a = t.do, to = a.kind === 'message' ? buyer(d, a.buyer) : null;
+  const b = button(d, t.do, done), a = t.do, to = a.kind === 'message' ? buyer(d, a.buyer) : null;
+  return (
+    <>
+      <div className={'fst-w n' + t.why.length}>
+        {t.why.map((w, i) => { const p = place(d, w.open); const box: ReactNode = <><small>{p?.what ?? 'Your records'}</small><span>{w.text}</span></>; return p ? <Link key={i} className="in" to={p.to}>{box}</Link> : <div key={i} className="in">{box}</div>; })}
+      </div>
+      {t.so && <div className="fst-s"><I d="spark" s={17} /><p>{t.so}</p></div>}
+      {a.kind === 'message' && to && (read ? <Words d={d} x={{ to: { id: to.id, name: to.name }, kind: 'buyer', channel: a.channel, text: a.text }} after={done} /> : null)}
+      <div className="row wrap" style={{ gap: 8 }}>
+        {t.handled === 'done' ? <button type="button" className="btn s" onClick={() => void act(t, 'back')}>Take it back</button> : <>
+          {a.kind === 'message' && to && !read && <button type="button" className="btn pri" onClick={() => setRead(true)}><I d="send" s={14} /> Read the message to {first(to.name)}</button>}
+          {b?.run && <button type="button" className="btn pri" onClick={b.run}><I d={b.icon} s={14} /> {b.label}</button>}
+          {b?.to && <Link className="btn pri" to={b.to}>{b.label}</Link>}
+          <span className="sp" />
+          <button type="button" className="btn s" onClick={done}>Already done</button>
+          <button type="button" className="btn s" onClick={() => void act(t, 'skipped').then(() => say('Skipped. It comes back only when something changes there.', { label: 'Undo', run: () => void act(t, 'back') }))}>Skip</button>
+        </>}
+      </div>
+    </>
+  );
+}
+const dayWord = (d: Desk, t: Thing) => (t.by ? (t.by === d.today ? 'Today' : `By ${short(t.by, true)}, ${when(t.by, d.today)}`) : '');
+
+// The line on top of a page, from the same reading. Without one, or when its record changed since, the line by rule stands there.
+export function PageLine({ d, page, children = null }: { d: Desk; page: 'hq' | 'buyers' | 'deals' | 'listings' | 'team' | 'finance' | 'licences'; children?: ReactNode }) {
+  const s = useReview(d), l = s?.review?.pages.find((x) => x.page === page);
+  if (!l) return <>{children}</>;
+  const done = () => void act(l, 'done').then(() => void reload()), a = l.do, to = a?.kind === 'message' ? buyer(d, a.buyer) : null, b = a && button(d, a, done);
+  const msg = a?.kind === 'message' && to ? () => openForm({ title: 'To ' + to.name, wide: 540, show: <Words d={d} x={{ to: { id: to.id, name: to.name }, kind: 'buyer', channel: a.channel, text: a.text }} after={() => { openForm(null); done(); }} /> }) : null;
+  return (
+    <div className="say sayl">
+      <I d="spark" s={17} />
+      <p><b>Today.ai:</b> {l.text}</p>
+      {msg && <button type="button" className="btn pri s" onClick={msg}>Read the message</button>}
+      {b?.run && <button type="button" className="btn pri s" onClick={b.run}>{b.label}</button>}
+      {b?.to && <Link className="btn pri s" to={b.to}>{b.label}</Link>}
+      <button type="button" className="ib" aria-label="Skip this line" title="Skip" onClick={() => void act(l, 'skipped').then(() => say('Skipped.', { label: 'Undo', run: () => void act(l, 'back') }))}><I d="x" s={14} /></button>
+    </div>
+  );
+}
+// On the page of a buyer or a deal: the thing of today that is about them.
+export function Advice({ d, buyer: who, deal }: { d: Desk; buyer?: string | null; deal?: string | null }) {
+  const s = useReview(d), l = s?.review?.items ?? [], i = l.findIndex((t) => !t.handled && ((who && t.key === 'buyer:' + who) || (deal && t.key === 'deal:' + deal)));
+  if (i < 0) return null;
+  const t = l[i];
+  return (
+    <Card cls="hot fsts">
+      <div className="ch fst-t"><Ai s={36} /><div className="sp"><h2 style={{ fontSize: 17, lineHeight: '23px' }}>{t.title}</h2><small className="mut sm">{['Today.ai', `number ${i + 1} of today`, dayWord(d, t)].filter(Boolean).join(' · ')}</small></div></div>
+      <Body d={d} t={t} />
+    </Card>
+  );
+}
+
+function One({ d, t, n, open, onOpen }: { d: Desk; t: Thing; n: number; open: boolean; onOpen: () => void }) {
   const ok = t.handled === 'done';
   return (
     <div className={'fst' + (open ? ' on' : '') + (ok ? ' ok' : '')}>
       <button type="button" className="fst-h" aria-expanded={open} onClick={onOpen}>
         <i className="fst-n">{ok ? <I d="tick" s={13} /> : n}</i>
         <Mark d={d} t={t} />
-        <span className="sp"><b>{t.title}</b>{(t.by || ok || t.changed) && <small>{ok ? 'Done' : t.changed ? 'Something changed here since I read it' : t.by ? (t.by === d.today ? 'Today' : `By ${short(t.by, true)}, ${when(t.by, d.today)}`) : ''}</small>}</span>
+        <span className="sp"><b>{t.title}</b>{(t.by || ok || t.changed) && <small>{ok ? 'Done' : t.changed ? 'Something changed here since I read it' : dayWord(d, t)}</small>}</span>
         <span className="fst-c"><I d="right" s={15} /></span>
       </button>
-      {open && (
-        <div className="fst-b">
-          <div className={'fst-w n' + t.why.length}>
-            {t.why.map((w, i) => { const p = place(d, w.open); const box: ReactNode = <><small>{p?.what ?? 'Your records'}</small><span>{w.text}</span></>; return p ? <Link key={i} className="in" to={p.to}>{box}</Link> : <div key={i} className="in">{box}</div>; })}
-          </div>
-          {t.so && <div className="fst-s"><I d="spark" s={17} /><p>{t.so}</p></div>}
-          {a.kind === 'message' && to && (read ? <Words d={d} x={{ to: { id: to.id, name: to.name }, kind: 'buyer', channel: a.channel, text: a.text }} after={done} /> : null)}
-          <div className="row wrap" style={{ gap: 8 }}>
-            {ok ? <button type="button" className="btn s" onClick={() => void act(t, 'back')}>Take it back</button> : <>
-              {a.kind === 'message' && to && !read && <button type="button" className="btn pri" onClick={() => setRead(true)}><I d="send" s={14} /> Read the message to {first(to.name)}</button>}
-              {b?.run && <button type="button" className="btn pri" onClick={b.run}><I d={b.icon} s={14} /> {b.label}</button>}
-              {b?.to && <Link className="btn pri" to={b.to}>{b.label}</Link>}
-              <span className="sp" />
-              <button type="button" className="btn s" onClick={done}>Already done</button>
-              <button type="button" className="btn s" onClick={() => void act(t, 'skipped').then(() => say('Skipped. It comes back only when something changes there.', { label: 'Undo', run: () => void act(t, 'back') }))}>Skip</button>
-            </>}
-          </div>
-        </div>
-      )}
+      {open && <div className="fst-b"><Body d={d} t={t} /></div>}
     </div>
   );
 }

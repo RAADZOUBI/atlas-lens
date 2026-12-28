@@ -8,6 +8,7 @@ import { cnt, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isRea
 import { giveJob } from './jobs';
 import { answerForm, blockerForm, buyerForm, dealForm, meetForm, messageTo, momentForm, noteForm, openForm } from './forms';
 import { Ai, DraftCard, Reply, Thinking, useTalk } from './today';
+import { Advice, PageLine } from './review';
 import { Bar, Card, Crumb, Demo, DeskPage, Dial, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Tabs, Tag } from './ui';
 
 // Buyers: who they are, what they need, and what stops them.
@@ -43,7 +44,7 @@ export function Buyers() {
           <>
             <Head t="HQ" s="Buyers: who they are, what they need, and what stops them."><button className="btn pri" onClick={() => openForm(buyerForm(d))}><I d="plus" s={14} /> New buyer</button></Head>
             <Tabs of="hq" d={d} />
-            {guess.length > 0 && <SayLine act="Make a task for each" onAct={() => void save(async () => { for (const b of guess) { const q = nextQuestion(b); await api('/records/task', { body: { title: `Ask ${b.name}: “${q?.ask ?? 'how the search is going'}”`, owner_id: b.agent_id, due: d.today } }); } }, `${guess.length} tasks made, one for each agent.`)}>{guess.map((b) => b.name).join(', ')} {guess.length === 1 ? 'has' : 'have'} a deal open and an A.file under half. The agent is guessing. Five minutes of questions before the next call fixes that.</SayLine>}
+            <PageLine d={d} page="buyers">{guess.length > 0 && <SayLine act="Make a task for each" onAct={() => void save(async () => { for (const b of guess) { const q = nextQuestion(b); await api('/records/task', { body: { title: `Ask ${b.name}: “${q?.ask ?? 'how the search is going'}”`, owner_id: b.agent_id, due: d.today } }); } }, `${guess.length} tasks made, one for each agent.`)}>{guess.map((b) => b.name).join(', ')} {guess.length === 1 ? 'has' : 'have'} a deal open and an A.file under half. The agent is guessing. Five minutes of questions before the next call fixes that.</SayLine>}</PageLine>
             <Pills v={show} on={setShow} of={[['all', 'All', d.buyers.length], ['looking', 'Looking', d.buyers.filter(is.looking).length], ['clients', 'Clients', d.buyers.filter(is.clients).length], ['half', 'A.file under half', d.buyers.filter(is.half).length], ['blocked', 'Blocked', d.buyers.filter(is.blocked).length]]}><input className="f" type="search" placeholder="Name, area, beds" value={t} onChange={(e) => setT(e.target.value)} aria-label="Search the buyers" /><Demo on={d.demo} /></Pills>
             <div className="shelf" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(236px, 1fr))' }}>
               {l.map((b) => {
@@ -245,6 +246,7 @@ export function BuyerPage() {
                 <button className="btn" onClick={async () => { const a = aboutBuyer(d, b); say((await copyText(`${a.title}\n${a.lines.join('\n')}`)) ? 'A short summary is copied, for a colleague.' : 'The browser did not let me copy.'); }}><I d="share" s={14} /> Copy a summary</button>
               </div>
             </Card>
+            <Advice d={d} buyer={b.id} />
             {dr.slice(0, 1).map((r) => <Card key={r.id} cls="post"><DraftCard d={d} x={r} /></Card>)}
             <div className="gm">
               <div className="stk">

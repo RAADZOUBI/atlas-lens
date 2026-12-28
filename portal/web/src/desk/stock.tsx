@@ -6,6 +6,7 @@ import { file } from '../lib/store';
 import { cnt, change, fairOf, first, gap, handoverFacts, handoverLine, home, isReady, long, money, monYear, n0, names, openDeals, pct, person, save, short, sizeOf, stageName, stock, stop, unitRow, when, type Buyer, type Desk, type Shelfed } from './data';
 import { dealForm, HomePick, listingForm, messageTo, openForm, priceForm } from './forms';
 import { OwnerBorrowingCard } from './meters';
+import { PageLine } from './review';
 import { Bar, Call, Card, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Segs, Tabs, Tag } from './ui';
 
 // The Stockyard: what to sell, to whom, and at what price.
@@ -63,7 +64,7 @@ export function Listings() {
           <>
             <Head t="Stockyard" s="What to sell, to whom, and at what price."><button className="btn pri" onClick={() => openForm(listingForm(d))}><I d="plus" s={14} /> Add a listing</button><Link className="btn" to="/desk/import?what=listings">Import a list</Link></Head>
             <Tabs of="stock" d={d} />
-            {all.length > 0 && <SayLine>{push.length} listing{push.length === 1 ? '' : 's'} to push or hold, {need.length} that need your decision.{cut.length ? ` ${cut.map((x) => x.name).join(' and ')} ask${cut.length === 1 ? 's' : ''} too much: ${cut.map((x) => `${Math.round((x.over ?? 0) * 100)}% over fair`).join(' and ')}.` : ''}{best ? ` ${best.name} moves best: show it to ${stop(names(best.fits.slice(0, 2).map((b) => b.name)))}` : ''}</SayLine>}
+            <PageLine d={d} page="listings">{all.length > 0 && <SayLine>{push.length} listing{push.length === 1 ? '' : 's'} to push or hold, {need.length} that need your decision.{cut.length ? ` ${cut.map((x) => x.name).join(' and ')} ask${cut.length === 1 ? 's' : ''} too much: ${cut.map((x) => `${Math.round((x.over ?? 0) * 100)}% over fair`).join(' and ')}.` : ''}{best ? ` ${best.name} moves best: show it to ${stop(names(best.fits.slice(0, 2).map((b) => b.name)))}` : ''}</SayLine>}</PageLine>
             {areas.length > 1 && <Pills v={area} on={setArea} of={[['', 'All areas', all.length], ...areas.map((a): [string, ReactNode, number] => [a, a, all.filter((x) => x.area === a).length])]} />}
             <div className={cur ? 'gm' : ''} style={cur ? { gridTemplateColumns: undefined } : undefined}>
               <div className="stk">

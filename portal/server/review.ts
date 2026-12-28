@@ -34,16 +34,15 @@ export type Do =
   | { kind: 'meeting'; buyer: string; home: string | null; what: string; day: string }
   | { kind: 'step'; deal: string; title: string; day: string }
   | { kind: 'open'; to: string };
+// One line for a page of the Desk. Its key holds the page and the record it speaks of: line:finance|buyer:fatima.
+export const PAGES = ['hq', 'buyers', 'deals', 'listings', 'team', 'finance', 'licences'] as const;
+export type Line = { key: string; page: string; text: string; open: string | null; do: Do | null; stamp: string };
 export type Thing = { key: string; about: string; title: string; why: { text: string; open: string | null }[]; so: string; by: string | null; do: Do; stamp: string };
 
+const ACTION = obj({ kind: { type: 'string', enum: [...KINDS] }, buyer: str, deal: str, listing: str, home: str, buyers: list, agent: str, aed: { type: 'number' }, day: str, title: str, channel: { type: 'string', enum: ['WhatsApp', 'Email'] }, text: str });
 const SHAPE = obj({
-  things: {
-    type: 'array',
-    items: obj({
-      about: str, title: str, why: { type: 'array', items: obj({ fact: str, open: str }) }, so: str, by: str,
-      action: obj({ kind: { type: 'string', enum: [...KINDS] }, buyer: str, deal: str, listing: str, home: str, buyers: list, agent: str, aed: { type: 'number' }, day: str, title: str, channel: { type: 'string', enum: ['WhatsApp', 'Email'] }, text: str }),
-    }),
-  },
+  things: { type: 'array', items: obj({ about: str, title: str, why: { type: 'array', items: obj({ fact: str, open: str }) }, so: str, by: str, action: ACTION }) },
+  pages: { type: 'array', items: obj({ page: { type: 'string', enum: [...PAGES] }, line: str, open: str, action: ACTION }) },
 });
 
 const ROLE = `YOU ARE TODAY.AI, the right hand of the CEO. Nobody asked you a question. You have read the whole company, and you tell the CEO what to do first today, and why. You speak to the CEO as "you".
@@ -78,7 +77,14 @@ THE ACTION: the one next step, ready to use. Fill only the fields its kind needs
 - meeting: a time to book with a buyer. Needs buyer, title (one word: Call, Viewing, Meeting or Signing), day, and home if it is about one.
 - step: a new next step for a deal whose own next step is late or missing. It replaces what stands there, so never on a deal that still has a signing, a payment or a viewing ahead. Needs deal, title and day.
 - open: when it needs the CEO's own eyes first. Put the id in title.
-Days are YYYY-MM-DD, today or later.`;
+Days are YYYY-MM-DD, today or later.
+
+ONE LINE FOR EACH PAGE: under "pages", one for each of these seven. It is the one thing the CEO should know when that page opens and that the page does not say by itself.
+- hq: the whole company: is the month safe, and where is it stuck. buyers: who needs a person now, or whom we know too little about. deals: which deal is in danger, or which one can close. listings: what to do with our homes, their price, their adverts, their agents. team: who needs help, who has room, what sits with one person. finance: money that is late, not billed, or at risk, and what hangs on it. licences: a card, a permit or a paper that ends, or is missing, and what stops when it does.
+- line: one sentence of at most 26 words. First the fact with its number, then what to do about it. It names the person or the home.
+- Every page stands for itself: seven different matters where you can. Do not say one of the five things again in other words, unless nothing else on that page comes close.
+- open: the id of the record it is mainly about. For a sum of many records: page:finance, page:team or another page.
+- action: as above, the one next step for this line. When there is none, kind is open and title is the id of the record.`;
 
 // --- what it reads ------------------------------------------------------------------------------------------
 
@@ -101,12 +107,13 @@ export function company(d: Desk, handled: string[]): string[] {
 
 // --- the fingerprints -----------------------------------------------------------------------------------------
 
+const EDITION = 2; // a new shape of the list: what was read before counts as old
 const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 const LOUD = ['question', 'viewing', 'reply', 'changed'];
 // The important things only: a new buyer, what a buyer says, a deal that moves, a price, a paper, money. Not every click.
 export function markOf(d: Desk): string {
   return hash([
-    d.today, d.engine.data_as_of,
+    EDITION, d.today, d.engine.data_as_of,
     d.buyers.map((b) => [b.id, b.limit_aed, b.brief, b.blockers.map((x) => [x.id, x.status])]),
     d.deals.map((x) => [x.id, x.stage, x.price_aed, x.offers.length, x.lost_on]),
     d.listings.map((l) => [l.id, l.asking_aed, l.permit_ends]),
@@ -117,15 +124,20 @@ export function markOf(d: Desk): string {
 }
 // One record as it stands. A message that went out does not count: it is what the CEO did about it.
 export function stampOf(d: Desk, key: string): string {
+  if (key.startsWith('line:')) return stampOf(d, key.slice(key.indexOf('|') + 1));
   const [k, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
   const deals = (f: (x: Desk['deals'][number]) => boolean) => d.deals.filter(f).map((x) => [x.id, x.stage, x.price_aed, x.agent_id, x.next_step, x.next_due, x.offers.length, x.lost_on]);
   if (k === 'buyer') { const b = buyer(d, id); return hash([b?.agent_id, b?.limit_aed, b?.brief, b?.blockers.map((x) => [x.id, x.status]), deals((x) => x.buyer_id === id), d.opens.filter((o) => o.buyer_id === id && LOUD.includes(o.kind)).map((o) => o.id), d.touches.filter((t) => t.buyer_id === id && ['call', 'meeting', 'viewing', 'note', 'holmes'].includes(t.kind)).map((t) => t.id)]); }
   if (k === 'deal') return hash(deals((x) => x.id === id));
   if (k === 'listing') { const l = d.listings.find((x) => x.id === id); return hash([l?.asking_aed, l?.agent_id, l?.permit_ends, l?.leads, l?.viewings, l?.offers]); }
   if (k === 'person') return hash([deals((x) => x.agent_id === id), d.licences.filter((l) => l.person_id === id).map((l) => l.ends_on)]);
-  return hash([d.invoices.map((i) => [i.id, i.status, i.due_on]), d.licences.map((l) => [l.id, l.ends_on])]);
+  if (id === 'team') return hash([deals(() => true), d.people.map((p) => [p.id, p.month_target])]);
+  if (id === 'licences') return hash([d.licences.map((l) => [l.id, l.ends_on]), d.listings.map((l) => [l.id, l.permit_ends])]);
+  if (id === 'finance') return hash([d.invoices.map((i) => [i.id, i.status, i.due_on, i.amount]), d.deals.map((x) => [x.id, x.stage, x.price_aed])]);
+  return markOf(d);
 }
 const there = (d: Desk, key: string): boolean => {
+  if (key.startsWith('line:')) return there(d, key.slice(key.indexOf('|') + 1));
   const id = key.slice(key.indexOf(':') + 1);
   return key.startsWith('buyer:') ? !!buyer(d, id) : key.startsWith('deal:') ? openDeals(d).some((x) => x.id === id) : key.startsWith('listing:') ? d.listings.some((l) => l.id === id) : key.startsWith('person:') ? !!person(d, id) : key.startsWith('page:');
 };
@@ -156,7 +168,7 @@ function keyOf(d: Desk, id: string | null): string | null {
   return id;
 }
 
-const UNIT = /\b(\d{1,3}) (day|lead|viewing|offer|minute|month|deal|reservation|sale)s?\b/gi;
+const UNIT = /(?<!\bof )\b(\d{1,3}) (day|lead|viewing|offer|minute|month|deal|reservation|sale)s?\b/gi;
 const OF = /\b(\d{1,3}) of (?:the |all |its |our )?(\d{1,3})\b/gi;
 // Small counts slip through the check of the big numbers. Here they have to stand in a line that was read, with the same word.
 export function counts(text: string, read: string[]): string[] {
@@ -209,6 +221,10 @@ function rawOf(d: Desk, x: Record<string, unknown>): Raw[] {
     why: (Array.isArray(t.why) ? (t.why as Record<string, unknown>[]) : []).map((w) => ({ text: words(S(w.fact, 260)), open: idOf(d, w.open) })).filter((w) => w.text).slice(0, 3),
     so: words(S(t.so, 300)), by: dayOf(d, t.by), act: (t.action ?? {}) as Record<string, unknown>,
   }));
+}
+type RawLine = { page: string; text: string; open: string | null; act: Record<string, unknown> };
+function linesIn(d: Desk, x: Record<string, unknown>): RawLine[] {
+  return (Array.isArray(x.pages) ? (x.pages as Record<string, unknown>[]) : []).slice(0, 12).map((t) => ({ page: S(t.page, 20), text: words(S(t.line, 320)), open: idOf(d, t.open), act: (t.action ?? {}) as Record<string, unknown> }));
 }
 // The action, made of records that exist. A string back says what is wrong with it.
 export function actionOf(d: Desk, r: { about: string | null; act: Record<string, unknown> }, read: string[]): Do | string {
@@ -265,6 +281,29 @@ export function faults(d: Desk, l: Raw[], read: string[]): string[] {
   if (l.length > MOST) out.push(`At most ${MOST} things.`);
   return out;
 }
+export function faultsOfPages(d: Desk, l: RawLine[], read: string[]): string[] {
+  const out: string[] = [];
+  for (const p of PAGES) {
+    const r = l.find((x) => x.page === p), say = (s: string) => out.push(`Page ${p}: ${s}.`);
+    if (!r?.text) { say('its line is missing'); continue; }
+    const w = wrongIn(d, r.text, read, source(r.open, null));
+    if (w) say(`${w} (in: “${r.text.slice(0, 110)}”)`);
+    const a = actionOf(d, { about: r.open ?? 'page:' + p, act: r.act }, read);
+    if (typeof a === 'string') say(a);
+  }
+  return out;
+}
+export function keepPages(d: Desk, l: RawLine[], read: string[]): Line[] {
+  const out: Line[] = [];
+  for (const page of PAGES) {
+    const r = l.find((x) => x.page === page && x.text);
+    if (!r || wrongIn(d, r.text, read, source(r.open, null))) continue;
+    const a = actionOf(d, { about: r.open ?? 'page:' + page, act: r.act }, read), go: Do | null = typeof a === 'string' ? (r.open ? { kind: 'open', to: r.open } : null) : a;
+    const key = `line:${page}|${keyOf(d, r.open) ?? 'page:' + page}`;
+    out.push({ key, page, text: r.text, open: r.open, do: go?.kind === 'open' && go.to === 'page:' + page ? null : go, stamp: stampOf(d, key) });
+  }
+  return out;
+}
 // After the second try: what is still wrong goes. A thing without a true title or a true fact goes whole; an action that does
 // not hold becomes a way to the record.
 export function keep(d: Desk, l: Raw[], read: string[]): Thing[] {
@@ -288,33 +327,33 @@ const acts = async (who: string): Promise<Act[]> => (await db().query('select ke
 const standing = (d: Desk, a: Act) => there(d, a.key) && stampOf(d, a.key) === a.stamp;
 
 // One reading: what it is given, what it says, what was sent back, what is left of it.
-export async function think(u: User, d: Desk, past: string[], tell?: (what: string, x: unknown) => void): Promise<Thing[]> {
+export async function think(u: User, d: Desk, past: string[], tell?: (what: string, x: unknown) => void): Promise<{ things: Thing[]; pages: Line[] }> {
   const facts = company(d, past), seen = [...facts];
   const { run } = reader(d, seen);
   const got = await talk({
-    person: u.id, lane: 'review', place: 'review', seconds: SECONDS, effort: 'medium', max: 12_000,
+    person: u.id, lane: 'review', place: 'review', seconds: SECONDS, effort: 'medium', max: 14_000,
     system: [RULES + '\n\n' + ROLE, facts.join('\n\n')], tools: TOOLS, schema: SHAPE,
     run: (name, input) => { tell?.('looked up', { name, input }); return run(name, input); },
     turns: [{ role: 'user', content: `It is ${d.now} on ${short(d.today, true)}. What should I do first today?` }],
-    judge: (x) => { const w = faults(d, rawOf(d, x), seen); tell?.('said', x); if (w.length) tell?.('sent back', w); return w.length ? `${w.join('\n')}\nPut these right and give the whole list again. What you cannot put right, leave out.` : null; },
+    judge: (x) => { const w = [...faults(d, rawOf(d, x), seen), ...faultsOfPages(d, linesIn(d, x), seen)]; tell?.('said', x); if (w.length) tell?.('sent back', w); return w.length ? `${w.join('\n')}\nPut these right and give the whole list again. What you cannot put right, leave out.` : null; },
   });
   tell?.('at the end', got);
-  return keep(d, rawOf(d, got), seen);
+  return { things: keep(d, rawOf(d, got), seen), pages: keepPages(d, linesIn(d, got), seen) };
 }
 async function read(u: User, d: Desk, id: string): Promise<void> {
-  let ended = 'ok', things: Thing[] = [];
+  let ended = 'ok', got: { things: Thing[]; pages: Line[] } = { things: [], pages: [] };
   try {
-    things = await think(u, d, (await acts(u.id)).filter((a) => standing(d, a)).slice(0, 15).map((a) => `${a.how === 'done' ? 'Done' : 'Skipped'}: [${a.key}] ${a.title}.`));
+    got = await think(u, d, (await acts(u.id)).filter((a) => standing(d, a)).slice(0, 15).map((a) => `${a.how === 'done' ? 'Done' : 'Skipped'}: [${a.key}] ${a.title}.`));
   } catch (e) {
     ended = e instanceof AiError ? e.why : 'error';
     if (!(e instanceof AiError)) console.error('[review]', (e as Error).message);
   }
-  await db().query('update review set items = $2, ended = $3 where id = $1', [id, JSON.stringify(things), ended]);
+  await db().query('update review set items = $2, pages = $3, ended = $4 where id = $1', [id, JSON.stringify(got.things), JSON.stringify(got.pages), ended]);
 }
 
 let now: Promise<void> | null = null;
-type Row = { id: string; at: Date; day: string; mark: string; why: string; read: Record<string, number>; items: Thing[]; ended: string | null };
-const rows = async (): Promise<Row[]> => (await db().query(`select id, at, to_char(day, 'YYYY-MM-DD') as day, mark, why, read, items, ended from review order by id desc limit 8`)).rows;
+type Row = { id: string; at: Date; day: string; mark: string; why: string; read: Record<string, number>; items: Thing[]; pages: Line[]; ended: string | null };
+const rows = async (): Promise<Row[]> => (await db().query(`select id, at, to_char(day, 'YYYY-MM-DD') as day, mark, why, read, items, pages, ended from review order by id desc limit 8`)).rows;
 const reading = (l: Row[]) => l.find((r) => r.ended === null && Date.now() - r.at.getTime() < (SECONDS + 20) * 1000) ?? null;
 
 async function state(u: User, d: Desk) {
@@ -326,11 +365,13 @@ async function state(u: User, d: Desk) {
     const a = done.find((x) => x.key === t.key && (String(x.review_id) === String(at?.id) || standing(d, x)));
     return { ...t, handled: a?.how ?? null, changed: !a && there(d, t.key) && stampOf(d, t.key) !== t.stamp, gone: !there(d, t.key) };
   }).filter((t) => !t.gone || t.handled);
+  // A line holds only while its record stands as it was read; then the line by rule comes back.
+  const pages = (at?.pages ?? []).filter((t) => there(d, t.key) && stampOf(d, t.key) === t.stamp && !done.some((x) => x.key === t.key && (String(x.review_id) === String(at?.id) || standing(d, x))));
   const failed = lastTry && lastTry.ended !== 'ok' && (!at || Number(lastTry.id) > Number(at.id)) ? new AiError(lastTry.ended as never).message || 'Today.ai could not read just now.' : null;
   return {
     on: ai.on, say: ai.say, reading: !!busy, stale,
     due: ai.on && !busy && stale && today < DAY_MOST && (!lastTry || Date.now() - lastTry.at.getTime() > GAP_MIN * 60_000 || (!at && !failed)),
-    trouble: failed, review: at && { id: at.id, at: at.at, read: at.read, items },
+    trouble: failed, review: at && { id: at.id, at: at.at, read: at.read, items, pages },
   };
 }
 
@@ -377,9 +418,9 @@ async function start(d: Desk, why: string): Promise<string | null> {
 review.post('/review/act', wrap(async (req, res) => {
   const u = req.user as User;
   if (!may(u, res)) return;
-  const b = (req.body ?? {}) as Record<string, unknown>, key = S(b.key, 90), how = S(b.how, 10);
-  const r = (await db().query('select id, items from review where id = $1', [Number(b.review) || 0])).rows[0] as { id: string; items: Thing[] } | undefined;
-  const t = r?.items.find((x) => x.key === key);
+  const b = (req.body ?? {}) as Record<string, unknown>, key = S(b.key, 140), how = S(b.how, 10);
+  const r = (await db().query('select id, items, pages from review where id = $1', [Number(b.review) || 0])).rows[0] as { id: string; items: Thing[]; pages: Line[] } | undefined;
+  const t = r?.items.find((x) => x.key === key) ?? r?.pages.map((x) => ({ key: x.key, title: x.text })).find((x) => x.key === key);
   if (!r || !t || !['done', 'skipped', 'back'].includes(how)) return no(res, 400, 'That is not on the list any more.');
   await db().query('delete from review_act where person_id = $1 and key = $2 and review_id = $3', [u.id, key, r.id]);
   const d = await deskFor(u);
