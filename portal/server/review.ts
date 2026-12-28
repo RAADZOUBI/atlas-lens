@@ -205,7 +205,7 @@ type Raw = { about: string | null; title: string; why: { text: string; open: str
 const dayOf = (d: Desk, v: unknown) => { const s = S(v, 10); return /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && gap(s, d.today) >= 0 && gap(s, d.today) <= 180 ? s : null; };
 function rawOf(d: Desk, x: Record<string, unknown>): Raw[] {
   return (Array.isArray(x.things) ? (x.things as Record<string, unknown>[]) : []).slice(0, MOST + 2).map((t) => ({
-    about: idOf(d, t.about), title: words(S(t.title, 200)).replace(/\.$/, ''),
+    about: idOf(d, t.about), title: words(S(t.title, 200)).replace(/(?<! [A-Z])\.$/, ''),
     why: (Array.isArray(t.why) ? (t.why as Record<string, unknown>[]) : []).map((w) => ({ text: words(S(w.fact, 260)), open: idOf(d, w.open) })).filter((w) => w.text).slice(0, 3),
     so: words(S(t.so, 300)), by: dayOf(d, t.by), act: (t.action ?? {}) as Record<string, unknown>,
   }));
@@ -239,10 +239,10 @@ export function actionOf(d: Desk, r: { about: string | null; act: Record<string,
     if (held) return `${buyer(d, held)?.name} is with ${person(d, buyer(d, held)?.agent_id)?.name}, so the job can only go there`;
     return { kind, home: h.key, listing: d.listings.find((x) => x.building_key === h.key)?.id ?? null, buyers: ids, agent: who?.id ?? null };
   }
-  if (kind === 'task') return !title ? 'the task needs a title' : !who ? 'the task needs the first name of the agent who does it' : wrongIn(d, title, read, r.about) ?? { kind, title: title.replace(/\.$/, ''), agent: who.id, day: day ?? d.today, deal: deal?.id ?? null };
+  if (kind === 'task') return !title ? 'the task needs a title' : !who ? 'the task needs the first name of the agent who does it' : wrongIn(d, title, read, r.about) ?? { kind, title: title.replace(/(?<! [A-Z])\.$/, ''), agent: who.id, day: day ?? d.today, deal: deal?.id ?? null };
   if (kind === 'meeting') return !by ? 'the meeting needs the id of the buyer' : { kind, buyer: by.id, home: h?.key ?? null, what: (title.match(/call|viewing|meeting|signing/i)?.[0] ?? 'call').toLowerCase(), day: day ?? d.today };
   if (kind === 'step' && deal?.next_step && deal.next_due && gap(deal.next_due, d.today) >= 0) return `“${deal.next_step}” on ${short(deal.next_due)} still stands on that deal and the step would wipe it out: use a message, a meeting or a task`;
-  if (kind === 'step') return !deal || deal.stage === 'closed' || deal.lost_on ? 'the step needs the id of an open deal' : !title ? 'the step needs a title' : wrongIn(d, title, read, 'deal:' + deal.id) ?? { kind, deal: deal.id, title: title.replace(/\.$/, ''), day: day ?? d.today };
+  if (kind === 'step') return !deal || deal.stage === 'closed' || deal.lost_on ? 'the step needs the id of an open deal' : !title ? 'the step needs a title' : wrongIn(d, title, read, 'deal:' + deal.id) ?? { kind, deal: deal.id, title: title.replace(/(?<! [A-Z])\.$/, ''), day: day ?? d.today };
   const to = idOf(d, a.title) ?? r.about;
   return to ? { kind: 'open', to } : 'open needs an id in title';
 }
