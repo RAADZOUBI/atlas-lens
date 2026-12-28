@@ -80,8 +80,8 @@ test('the Desk: one set of records, saved and read back', async () => {
 test('the workbench: 408 buildings, our listings, and only the agent’s own buyers', async () => {
   const r = (await raed.get('/api/studio')).json;
   assert.equal(r.buildings.length, 408);
-  assert.equal(r.listings.length, 8);
-  assert.equal(r.buyers.length, 8);
+  assert.equal(r.listings.length, 9);
+  assert.equal(r.buyers.length, 12);
   assert.equal(r.today.length, 9); // the viewings, briefs and enquiries of these two days
   assert.deepEqual((await sara.get('/api/studio')).json.buyers.map((b) => b.id), ['layla']);
   assert.equal((await sara.get('/api/studio/fits/khalid')).status, 404);
@@ -137,7 +137,7 @@ test('a proposal, from the draft to the buyer’s phone and back', async () => {
 
 test('a page shows the type of home the buyer asked for, as the list of fits does', async () => {
   const HV = 'ATL-B-thrr7kkvy'; // our listing there is a 1 bed; Layla wants two
-  const fit = (await sara.get('/api/records')).json.fits.layla.find((h) => h.key === HV);
+  const fit = (await sara.get('/api/studio/fits/layla?also=' + HV)).json.homes.find((h) => h.key === HV);
   const page = (await sara.post('/api/pieces/preview', { kind: 'comparison', buyer: 'layla', homes: [COVE, HV] })).json.piece.homes;
   assert.deepEqual([page[1].unit, page[1].price, page[1].ours], [fit.unit, fit.price, fit.ours]);
   assert.match(page[1].unit, /^2 bed/);
@@ -167,7 +167,7 @@ test('new records: the building comes from the engine, and a listing joins the S
   assert.equal((await sara.get('/api/records')).json.deals.find((x) => x.id === id).stage, 'viewing');
   assert.equal((await lina.get('/api/records')).json.deals.some((x) => x.id === id), false);
   assert.equal((await raed.post('/api/records/listing', { building_key: COVE, name: 'The Cove II Building 10', area: 'Creek Island', unit_type: '1 bed', asking_aed: 1700000, agent_id: 'sara' })).status, 200);
-  assert.equal((await raed.get('/api/studio')).json.listings.length, 9);
+  assert.equal((await raed.get('/api/studio')).json.listings.length, 10);
   assert.equal((await raed.post('/api/records/task', { title: 'Call the bank', owner_id: 'sara', due: '2026-12-20' })).status, 200);
   const b = (await raed.post('/api/studio/buyers', { name: 'Omar T.', max_aed: 2000000, beds: '1 bed', areas: ['JVC'], purpose: 'Invest' })).json.id;
   const fits = (await raed.get('/api/studio/fits/' + b)).json.homes;
@@ -303,4 +303,39 @@ test('the Lens is given only the small portal fixes and is otherwise its own fil
   const own = fs.readFileSync(path.join(here, '..', '..', 'index.html'), 'utf8');
   const r = await raed.get('/lens-app/');
   assert.equal(r.text.replace('<link rel="stylesheet" href="/skins/lens.css">', ''), own);
+});
+
+test('a job: only the CEO gives it, a new buyer goes with it, another agent’s buyer does not, and it closes when all are sent', async () => {
+  const raed = await who('raed'), lina = await who('lina'), sara = await who('sara');
+  const home = 'ATL-B-thrr77s7u';
+  const d0 = (await raed.get('/api/records')).json;
+  for (const b of ['nora', 'daniel', 'maha']) assert.ok(d0.fits[b].some((f) => f.key === home && f.ours && f.met === f.of), `${b} is fitted by the new home, at our price`);
+  assert.ok(!(await lina.get('/api/records')).json.buyers.some((b) => b.id === 'nora'), 'a buyer who is with nobody yet is seen by the CEO only');
+  const body = { building_key: home, agent: 'lina', buyers: ['nora', 'daniel', 'maha'], due: '2026-12-19' };
+  assert.equal((await lina.post('/api/jobs', body)).status, 403);
+  assert.equal((await raed.post('/api/jobs', { ...body, buyers: [] })).status, 400);
+  assert.equal((await raed.post('/api/jobs', { ...body, agent: 'raed' })).status, 400);
+  const no = await raed.post('/api/jobs', { ...body, buyers: ['nora', 'layla'] });
+  assert.equal(no.status, 409);
+  assert.match(no.json.message, /Layla H\. is with Sara M\./);
+  assert.equal((await raed.get('/api/records')).json.buyers.find((b) => b.id === 'nora').agent_id, 'raed', 'a refused job moves nobody');
+  const id = (await raed.post('/api/jobs', body)).json.id;
+  const l = (await lina.get('/api/records')).json, job = l.tasks.find((t) => t.id === id);
+  assert.deepEqual(job.job.buyers, ['nora', 'daniel', 'maha']);
+  assert.deepEqual(Object.values(job.job.state), ['none', 'none', 'none']);
+  assert.deepEqual(['nora', 'daniel', 'maha'].map((b) => l.buyers.find((x) => x.id === b).agent_id), ['lina', 'lina', 'lina']);
+  assert.ok(!(await sara.get('/api/records')).json.tasks.some((t) => t.id === id), 'the job is seen by its agent and the CEO');
+  for (const b of ['nora', 'daniel', 'maha']) {
+    const p = (await lina.post('/api/pieces', { kind: 'proposal', buyer: b, homes: [home] })).json.id;
+    assert.ok((await lina.post(`/api/pieces/${p}/send`, { channel: 'whatsapp' })).json.token);
+  }
+  const end = (await raed.get('/api/records')).json.tasks.find((t) => t.id === id);
+  assert.deepEqual(Object.values(end.job.state), ['sent', 'sent', 'sent']);
+  assert.equal(end.done_on, '2026-12-19');
+});
+test('homes that fit: the message names only homes that meet every ask', async () => {
+  const d = (await (await who('raed')).get('/api/records')).json;
+  const f = d.fits.victor;
+  assert.ok(f.length > 0);
+  for (const h of f.filter((x) => x.ours)) assert.equal(h.price, d.listings.find((l) => l.building_key === h.key && l.unit_type === h.unit).asking_aed);
 });

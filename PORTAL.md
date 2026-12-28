@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 25 Dec 2026, evening (every Desk page and every Studio tool coded for real; Layla's home settled at 1,312 ft² and AED 3.28M).
+Last updated: 28 Dec 2026 (new since yesterday, Holmes's picks, jobs from the CEO to an agent, and the corrections on Today).
 
 ## What the portal is
 
@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (60 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 57 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (64 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 57 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -192,6 +192,27 @@ The Atlas score's test says "does not predict next year" and SHOWS TODAY in plac
   chapter, the path of the number) the word stands there without the number.
 - Its status everywhere: “Passed its first test, live record from December 2026”. No forecast and never a reason to buy: the engine's own `rules_en` says so.
 - Kept out of what leaves the agency and of the AI's answers by its name and by the words of its line (`shared/meters.ts`), the market brief now included.
+
+## New since yesterday, and a job (28 Dec 2026)
+
+For the journey in the Desk video (project doc `claude/desk-video.md`), and real in the portal:
+
+- **HQ, "New since yesterday"** (`web/src/desk/jobs.tsx`): the buyers who came in (asked today or yesterday, no talk and no deal), the
+  homes listed, and which fits which. "Refresh the matches" reads the records again; the server matches them each time (`fitsFor`).
+  A new buyer who is with nobody yet has the CEO as agent (`agent_id` = the CEO), so only the CEO sees the file.
+- **A home fits** when every ask we know is met (`full` in `shared/desk.ts`). Our own listing is measured at its own asking price, not at a typical
+  sale. The ready message and "Ready for you" name only homes that fit fully.
+- **Holmes, "Matches"**: his three picks, by rule: all asks met, then the Life Match (sample, only with an A.file of half or more), then our own
+  listings, then the Outlook (`picks`). He says what he does not know yet.
+- **A job**: `POST /api/jobs` (CEO only) gives one home and its buyers to an agent. It is a task with `job` (migration 008). New buyers go to that
+  agent with it; a buyer of another agent is refused. How far it is, is counted from the pieces (`server/jobs.ts`), never typed in, and it is
+  done by itself when every buyer has been sent the home.
+- **Studio, `/studio/job/<task>`**: one page for each buyer, side by side, made in one touch and sent one by one from the agent's own WhatsApp.
+- **The demo agency** (seed version 3): four new buyers (Nora B., Daniel S., Maha K., Victor P., asked on 18 Dec) and one new home
+  (The Cove II Building 5, AED 2.85M). An older database gets them at start; nothing else in it changes. Buyers are 12 now, listings 9.
+- **Late handovers**: the engine scores the chance one year after a launch. Within 90 days of the filed date, or past it, the pages say what is built
+  and the days left instead (`lateChance`, `handoverFacts`). A note with an older DLD reading shows the register's newer one (`buildings.ts`).
+- **The price of an area** on Today and in the Market is the engine's same-building price (`/api/meters/areas`), not the median of whatever was sold.
 
 ## Working beside the other chats
 

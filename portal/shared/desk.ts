@@ -17,7 +17,9 @@ export type Deal = { id: string; buyer_id: string | null; name: string | null; a
 export type Stage = 'enquiry' | 'viewing' | 'offer' | 'reservation' | 'spa' | 'closed';
 export type Plan = { stages: [string, number][]; handover: string | null; parts: number };
 export type Listing = { id: string; building_key: string; name: string; area: string; unit_type: string; size_ft2: number | null; floor: string | null; asking_aed: number; listed_on: string | null; agent_id: string | null; advert_permit: string | null; permit_ends: string | null; leads: number | null; viewings: number | null; offers: number | null; leads_pf: number | null; leads_by: number | null; spend_aed: number | null; owner_name: string | null; plan: Plan | null; facts: Record<string, string>; demo: boolean };
-export type Task = { id: string; title: string; owner_id: string; due: string | null; done_on: string | null; deal_id: string | null; kind: string | null; draft: string | null; demo: boolean };
+export type Task = { id: string; title: string; owner_id: string; due: string | null; done_on: string | null; deal_id: string | null; kind: string | null; draft: string | null; job: Job | null; demo: boolean };
+// A job the CEO gives to an agent: one home, and the buyers to show it to. `state` is counted by the server from the pieces.
+export type Job = { building_key: string; listing_id: string | null; buyers: string[]; given_on: string; state?: Record<string, 'none' | 'draft' | 'sent' | 'opened' | 'replied'> };
 export type Meeting = { id: string; day: string; time: string | null; kind: string | null; title: string; agent_id: string | null; buyer_id: string | null; building_key: string | null; minutes: number; done_on: string | null; note: string | null; demo: boolean };
 export type Touch = { id: number; buyer_id: string | null; deal_id: string | null; day: string; kind: string; title: string; note: string | null; by_id: string | null; demo: boolean; created_at: string };
 export type Reply = { id: string; status: 'waiting' | 'approved' | 'skipped'; text: string; later_until: string | null; decided_at: string | null; to_name: string; title: string; buyer_id: string | null; deal_id: string | null };
@@ -120,6 +122,14 @@ export function handoverLine(b: Building | null): string {
   if (isReady(b)) { const s = readySince(b) ?? b.handover; return s ? 'Ready since ' + monYear(s) : 'Ready'; }
   return b.handover ? 'Hands over ' + long(b.handover) : 'Handover not filed';
 }
+// The chance of a late handover is scored one year after a launch. Close to the filed date, or past it, it says nothing any
+// more: what is built, and the days that are left, say it.
+export const NEAR = 90;
+export const lateChance = (filed: string | null | undefined, pct: number | null | undefined, today: string): number | null => (pct == null || (filed && gap(filed, today) <= NEAR) ? null : pct);
+export function handoverFacts(h: { filed: string | null; built: number | null; late: number | null }, today: string): { built: string; left: string; bad: boolean } {
+  const n = h.filed ? gap(h.filed, today) : null, c = lateChance(h.filed, h.late, today);
+  return { built: h.built === null ? 'Built: not filed' : h.built + '% built', left: n === null ? '' : n < 0 ? `${cnt(-n, 'day')} past the date` : c !== null ? `${c}% chance of late` : n === 0 ? 'due today' : `${cnt(n, 'day')} left`, bad: n !== null && (n < 0 || (n <= NEAR ? (h.built ?? 100) < 90 : (c ?? 0) >= 40)) };
+}
 export const live = (d: Desk) => d.deals.filter((x) => !x.lost_on);
 export const openDeals = (d: Desk) => live(d).filter((x) => x.stage !== 'closed');
 export const quietDays = (d: Desk, x: Deal) => (x.last_activity ? gap(d.today, x.last_activity) : 0);
@@ -166,7 +176,7 @@ export function stock(d: Desk): Shelfed[] {
     const fair = fairOf(b, l.unit_type, l.size_ft2);
     const over = fair ? l.asking_aed / fair - 1 : null;
     const days = l.listed_on ? gap(d.today, l.listed_on) : null;
-    const fits = d.buyers.filter((x) => !x.is_client && x.matches.some((m) => m.key === l.building_key) && (!x.brief.beds || beds(l.unit_type).startsWith(x.brief.beds)));
+    const fits = d.buyers.filter((x) => !x.is_client && ((x.matches.some((m) => m.key === l.building_key) && (!x.brief.beds || beds(l.unit_type).startsWith(x.brief.beds))) || meets(d, x.id, l.building_key)));
     const onIt = openDeals(d).find((x) => x.listing_id === l.id && x.buyer_id);
     const late = b && !isReady(b) && b.handover ? gap(d.today, b.handover) : 0;
     const good = ['AAA', 'AA', 'A'].includes(b?.rating ?? '');
@@ -183,6 +193,22 @@ export function stock(d: Desk): Shelfed[] {
     return { ...l, b, fair, over, days, rating: b?.rating ?? null, fits, act };
   });
 }
+
+// --- who is new, and what fits them -----------------------------------------------------------------
+
+// A home meets a brief when every ask we know is met. One ask missed is not “what you asked for”.
+export const full = (f: Fit) => f.of > 0 && f.met === f.of;
+export const meets = (d: Desk, buyerId: string, key: string) => (d.fits[buyerId] ?? []).some((f) => f.key === key && f.ours && full(f));
+// New: asked since yesterday, no deal and no talk yet.
+export const newBuyers = (d: Desk) => d.buyers.filter((b) => !b.is_client && b.enquired_on && gap(d.today, b.enquired_on) >= 0 && gap(d.today, b.enquired_on) <= 1 && !b.last_talk && !live(d).some((x) => x.buyer_id === b.id));
+export const newHomes = (d: Desk) => stock(d).filter((l) => l.days !== null && l.days >= 0 && l.days <= 1);
+// Holmes puts the homes in order: all asks met first, then the Life Match, then our own listings, then the Outlook.
+export function picks(d: Desk, b: Buyer): (Fit & { lm: number | null })[] {
+  const life = (k: string) => (b.afile_pct >= 50 ? b.matches.find((m) => m.key === k)?.score ?? null : null);
+  return (d.fits[b.id] ?? []).map((f) => ({ ...f, lm: life(f.key) })).sort((x, y) => Number(full(y)) - Number(full(x)) || (y.lm ?? 0) - (x.lm ?? 0) || y.met / (y.of || 1) - x.met / (x.of || 1) || Number(y.ours) - Number(x.ours) || (y.outlook ?? 0) - (x.outlook ?? 0));
+}
+export const jobsOf = (d: Desk, key?: string) => d.tasks.filter((t) => t.job && (!key || t.job.building_key === key));
+export const JOB_WORD = { none: 'not made yet', draft: 'a draft is ready', sent: 'sent, not opened yet', opened: 'opened it', replied: 'answered' } as const;
 
 // --- the closing steps of a deal --------------------------------------------------------------------
 
@@ -275,7 +301,7 @@ export function drafts(d: Desk, all = false): Draft[] {
     const next = buyer(d, x.buyer_id)?.care.paid?.find((q) => q[1] === 'due');
     put({ id: `handover:${x.id}`, to: x.name, buyer_id: x.buyer_id, deal_id: x.id, from: person(d, x.agent_id), title: 'Handover update', why: 'The filed handover date has passed', source: 'ENGINE + DLD', channel: 'WhatsApp', urgent: true,
       text: `${hi(x.name)} a quick update on ${b.name}. The handover date the developer filed with DLD was ${long(b.handover)}, and it has now passed.${b.pct_built ? ` The last DLD reading showed the building ${b.pct_built}% built${b.built_on ? ` (${short(b.built_on)})` : ''}.` : ''} We are asking the developer for the new date and will tell you as soon as we have it in writing.${next?.[2] ? ` Your next instalment stays on ${short(next[2])}.` : ''}`,
-      facts: [['Filed handover', long(b.handover), 'DLD'], ...(b.pct_built ? ([['Built at the last reading', `${b.pct_built}%${b.built_on ? ' on ' + short(b.built_on) : ''}`, 'DLD']] as [string, string, string][]) : []), ...(b.late_pct ? ([['Chance of a late handover', b.late_pct + '%', 'ENGINE']] as [string, string, string][]) : [])],
+      facts: [['Filed handover', long(b.handover), 'DLD'], ...(b.pct_built ? ([['Built at the last reading', `${b.pct_built}%${b.built_on ? ' on ' + short(b.built_on) : ''}`, 'DLD']] as [string, string, string][]) : []), ],
       how: 'Leads with what we know, says when they hear next, and makes no guess at the new date.' });
   }
   // Promises: tasks with a message already written.
@@ -294,7 +320,7 @@ export function drafts(d: Desk, all = false): Draft[] {
   }
   // Buyers who are looking, with homes that fit and no answer from us lately.
   for (const b of d.buyers.filter((q) => !q.is_client && !openDeals(d).some((x) => x.buyer_id === q.id))) {
-    const f = (d.fits[b.id] ?? []).filter((h) => h.met >= h.of - 1).slice(0, 3);
+    const f = picks(d, b).filter(full).slice(0, 3);
     if (!f.length) continue;
     put({ id: `fits:${b.id}:${f.map((h) => h.key.slice(-4)).join('')}`, to: b.name, buyer_id: b.id, deal_id: null, from: person(d, b.agent_id), title: `${f.length} homes that fit`, why: `${f.length} homes meet the brief`, source: 'ENGINE', channel: b.prefers === 'Email' ? 'Email' : 'WhatsApp', urgent: false,
       text: `${hi(b.name)} I found ${f.length === 1 ? 'a home' : f.length + ' homes'} that meet${f.length === 1 ? 's' : ''} what you asked for:\n${f.map((h) => `• ${h.name}, ${h.area}: ${h.unit}${h.price ? ', about ' + money(h.price) : ''}${h.rating ? `, rated ${h.rating}` : ''}`).join('\n')}\nWould you like to see them this week?`,

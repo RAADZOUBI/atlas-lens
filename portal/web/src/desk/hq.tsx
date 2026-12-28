@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { file } from '../lib/store';
 import { cnt, isViewing, stop, add, agents, change, daysIn, drafts, FEE, first, gap, home, lateBy, lateDeals, long, money, monthWord, openDeals, person, plus, quiet, quietDays, remove, reserved, save, short, STAGES, stock, sum, team, touch, when, type Deal, type Desk, type Invoice, type Period, meetName } from './data';
 import { agencyForm, invoiceForm, licenceForm, meetForm, mins, noteForm, openForm, targetForm, taskForm } from './forms';
+import { NewSince } from './jobs';
 import { DraftCard } from './today';
 import { Bar, Card, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Rt, SayLine, Segs, Spark, Tabs, Tag } from './ui';
 
@@ -70,6 +71,7 @@ export function HQ() {
             </Head>
             <Tabs of="hq" d={d} />
             {edit && <div className="pills">{WIDGETS.map(([id, t]) => <button key={id} aria-pressed={!off.includes(id)} onClick={() => flip(id)}>{t}</button>)}<button onClick={() => openForm(agencyForm(d))}>The agency’s details</button></div>}
+            <NewSince d={d} />
             <div className="gm">
               <div className="stk">
                 {shown.some(([id]) => id === 'pace') && w.pace}

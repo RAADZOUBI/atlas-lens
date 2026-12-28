@@ -8,6 +8,7 @@ import { Building } from '../studio/Building';
 import { Calculators } from '../studio/Calculators';
 import { Create } from '../studio/Create';
 import { Editor, PiecePage, Print, Send } from '../studio/Editor';
+import { JobPage } from '../studio/Job';
 import { Library, OpenPiece } from '../studio/Library';
 import { Pack } from '../studio/Pack';
 import { Photos } from '../studio/Photos';
@@ -43,6 +44,7 @@ export function Studio() {
       <Route path="library" element={<Library />} />
       <Route path="kit" element={<KitPage />} />
       <Route path="ready" element={<Ready />} />
+      <Route path="job/:id" element={<JobPage />} />
       <Route path="ask" element={<Ask />} />
       <Route path="calculators" element={<Calculators />} />
       <Route path="calculators/plan" element={<PlanSums />} />

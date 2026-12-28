@@ -136,14 +136,23 @@ export function HiddenDiscountCard({ no }: { no: string }) {
 
 // --- Home sales, last 4 weeks (the engine's Shock Reaction), on Today: plain numbers -----------------------
 
+// The price of each area on Today and in the Market: the same buildings, this year against last year. The median of
+// whatever was sold moves with what was sold, so it never stands alone as “the price”.
+type AreaP = { window: string; against: string; areas: { area: string; change_pct: number | null }[] };
+export const useAreaPrices = () => useMeter<AreaP>('areas');
+export const areaPrice = (m: AreaP | null, name: string): number | null => m?.areas.find((a) => a.area === name)?.change_pct ?? null;
+export function AreaPrices({ areas }: { areas: { name: string; sales: number }[] }) {
+  const m = useAreaPrices();
+  return <div className="ls">{areas.map((a) => { const p = areaPrice(m, a.name); return <div key={a.name}><span className="t"><b>{a.name}</b><small>{n0(a.sales)} sales</small></span><span className={p === null ? 'dim sm' : p >= 0 ? 'up' : 'dn'}>{p === null ? 'too few to compare' : `${pct1(p)} price`}</span></div>; })}</div>;
+}
 export function HomeSalesCard() {
   const m = useMeter<HomeSales>('today');
   if (!m) return null;
   const row = (t: ReactNode, x: HomeSales['ready']) => <tr><td><b>{t}</b></td><td className="r num"><b>{n0(x.sales)}</b></td><td className="r num">{n0(x.four_weeks_before)}</td><td className="r num">{n0(x.year_before)}</td></tr>;
   const [head, day] = m.window.split(' to ');
   return (
-    <Card t="Home sales, last 4 weeks" note="Shock Reaction" cls="mt">
-      <div className="tw"><table className="hs"><thead><tr><th><span className="hs-t">{marks}</span></th><th className="r">{day ? <>{head} to<br />{day}</> : m.window}</th><th className="r">4 weeks<br />before</th><th className="r">Same weeks,<br />a year before</th></tr></thead><tbody>{row('Ready', m.ready)}{row('Off-plan', m.off_plan)}</tbody></table></div>
+    <Card t="Home sales, last 4 weeks" right={<Tag>DLD</Tag>} cls="mt">
+      <div className="tw"><table className="hs"><thead><tr><th aria-label="Kind of home" /><th className="r">{day ? <>{head} to<br />{day}</> : m.window}</th><th className="r">4 weeks<br />before</th><th className="r">Same weeks,<br />a year before</th></tr></thead><tbody>{row('Ready', m.ready)}{row('Off-plan', m.off_plan)}</tbody></table></div>
       <p className="sm">{m.ready.meter_en}</p><p className="sm">{m.off_plan.meter_en}</p>
       {m.note && <p className="foot">{m.note}</p>}
     </Card>

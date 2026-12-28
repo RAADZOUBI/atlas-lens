@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { first, names, useDesk, when } from '../desk/data';
 import { usePortal } from '../lib/portal';
 import { useStudio, type PieceRow, type Shelf } from '../lib/store';
 import { day } from '../lib/api';
@@ -72,6 +73,7 @@ export const stateOf = (p: PieceRow) => (p.status === 'draft' && p.asked === 'se
 
 export function Workbench() {
   const { portal } = usePortal();
+  const { d: desk } = useDesk();
   const { data, problem } = useStudio();
   const nav = useNavigate();
   const [q, setQ] = useSearchParams();
@@ -237,6 +239,14 @@ export function Workbench() {
           )}
         </section>
         <aside className="wb-p wb-made" aria-label="Made for this building">
+          {desk?.tasks.filter((t) => t.job && !t.done_on && (t.owner_id === portal.me.id)).slice(0, 2).map((t) => (
+            <Link key={t.id} className="wb-job" to={'/studio/job/' + t.id}>
+              <span className="eyebrow">A job from {desk.people.find((p) => p.role === 'ceo')?.name ?? 'the CEO'}</span>
+              <b>{desk.homes[t.job!.building_key]?.name}</b>
+              <span className="s">for {names(t.job!.buyers.map((b) => first(desk.buyers.find((x) => x.id === b)?.name)))}{t.due ? ` · ${when(t.due, desk.today)}` : ''}</span>
+              <Ic d={P.arrow} s={18} />
+            </Link>
+          ))}
           <div className="wb-h2">
             <span className="eyebrow">Make for</span>
             <div>

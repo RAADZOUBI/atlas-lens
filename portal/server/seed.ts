@@ -75,6 +75,10 @@ type Story = {
     deal?: string;
   }[];
   brand_kit: Record<string, unknown>;
+  fresh: {
+    buyers: { id: string; name: string; kind: string; source: string; days_ago: number; brief: Record<string, unknown> & { max_aed?: number; note?: string }; afile: Record<string, unknown> }[];
+    listings: { id: string; building_key: string; name: string; area: string; unit_type: string; size_ft2: number; floor: string | null; asking_aed: number; days_on_market: number; leads: number; viewings: number; offers: number; leads_pf: number; leads_by: number; spend_aed: number; advert_permit: string; permit_ends: string }[];
+  };
 };
 
 export function readStory(): Story {
@@ -225,6 +229,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
 
   await c.query('insert into brand_kit (version, data, saved_by) values (1, $1, null)', [JSON.stringify(story.brand_kit)]);
   await fillRecords(c, day);
+  await fillFresh(c, story);
 
   await c.query(
     `insert into demo_state (id, demo_day, seed_version, seeded_at, resets) values (true, $1, $2, now(), 0)
@@ -283,6 +288,25 @@ export async function fillRecords(c: pg.PoolClient, day: string): Promise<void> 
   void day;
 }
 
+// What came in yesterday: buyers who are with nobody yet (so they stand with the CEO), and a home no agent has. It adds what
+// is missing and changes nothing that is there.
+async function fillFresh(c: pg.PoolClient, story: Story): Promise<void> {
+  const day = story.demo_day;
+  for (const b of story.fresh.buyers) {
+    const r = await c.query(
+      `insert into buyer (id, name, kind, agent_id, is_client, brief, afile, limit_aed, source, enquired_on, demo) values ($1,$2,$3,$4,false,$5,$6,$7,$8,$9,true) on conflict (id) do nothing returning id`,
+      [b.id, b.name, b.kind, story.ceo.id, JSON.stringify(b.brief), JSON.stringify(b.afile), b.brief.max_aed ?? null, b.source, dayToDate(day, -b.days_ago)],
+    );
+    if (r.rowCount) await c.query(`insert into touch (buyer_id, day, kind, title, note, demo) values ($1,$2,'enquiry',$3,$4,true)`, [b.id, dayToDate(day, -b.days_ago), `Asked us, from ${b.source}`, `“${b.brief.note}”`]);
+  }
+  for (const l of story.fresh.listings)
+    await c.query(
+      `insert into listing (id, building_key, name, area, unit_type, size_ft2, floor, asking_aed, listed_on, leads, viewings, offers, leads_pf, leads_by, spend_aed, advert_permit, permit_ends, demo)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,true) on conflict (id) do nothing`,
+      [l.id, l.building_key, l.name, l.area, l.unit_type, l.size_ft2, l.floor, l.asking_aed, dayToDate(day, -l.days_on_market), l.leads, l.viewings, l.offers, l.leads_pf, l.leads_by, l.spend_aed, l.advert_permit, l.permit_ends],
+    );
+}
+
 // On start: fill an empty database with the demo agency. An older one gets the records it does not have yet;
 // what was made or changed in it stays.
 export async function seedIfEmpty(c: pg.PoolClient): Promise<boolean> {
@@ -290,7 +314,8 @@ export async function seedIfEmpty(c: pg.PoolClient): Promise<boolean> {
   if (has.rowCount) {
     const story = readStory();
     if (has.rows[0].seed_version < story.seed_version) {
-      await fillRecords(c, story.demo_day);
+      if (has.rows[0].seed_version < 2) await fillRecords(c, story.demo_day);
+      if (has.rows[0].seed_version < 3) await fillFresh(c, story);
       await c.query('update demo_state set seed_version = $1', [story.seed_version]);
     }
     return false;

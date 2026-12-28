@@ -8,7 +8,9 @@ import { buyersFor, fitsFor, homeOf, LISTING, liveListings, plain, reasons, toda
 import { requireCeo, type User } from './auth';
 import { building, market, shelf, towersOf } from './buildings';
 import { db, tx } from './db';
+import { clock } from './desk';
 import { engineStatus } from './engine';
+import { closeJobs } from './jobs';
 import { FACE } from './faces';
 import { canSeeBuyer, canSeePiece, isCeo } from './policy';
 
@@ -491,7 +493,11 @@ work.post(
       });
       return res.json({ waiting: true });
     }
-    const f = await tx((t) => freeze(t, { id: row.id, buyer_id: row.buyer_id, data: p }, u.id, channel));
+    const f = await tx(async (t) => {
+      const made = await freeze(t, { id: row.id, buyer_id: row.buyer_id, data: p }, u.id, channel);
+      await closeJobs(t, row.buyer_id, row.building_keys, (await clock(t)).today);
+      return made;
+    });
     res.json({ token: f.token, version: f.version });
   }),
 );

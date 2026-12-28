@@ -169,6 +169,16 @@ export function buildings(): Building[] {
     pho = {};
   }
 
+  // A note can hold an older DLD reading than the register, and a chance scored one year after the launch. The newer reading is
+  // shown, and the chance only while the filed date is still more than 90 days after the engine's data.
+  const until = Date.parse(engineStatus().data_as_of ?? '') + 90 * 864e5;
+  const noteOf = (s: string | null, filed: string | null, built: number | null): string | null => {
+    if (!s || /handed over|first ready/i.test(s)) return s;
+    let x = s;
+    if (built !== null) x = x.replace(/(passed \d+ months? ago) at \d+%/, `$1, ${built}% built at the last DLD reading`);
+    if (filed && Date.parse(filed) <= until) x = x.replace(/;?\s*(?:scored one year after launch|early read[^:;]*): \d+% chance of a late handover/i, '');
+    return x || null;
+  };
   all = parts.map((p): Building => {
     const key = p.engine_building_key as string;
     // Four towers have no name in the engine's files. They are shown as that, and never offered to a buyer.
@@ -212,7 +222,7 @@ export function buildings(): Building[] {
       sales_6m: num(o.n6),
       timing: str(o.timing_v3),
       risk: str(o.risk) ?? str(m.risk),
-      risk_note: str(m.risk_note),
+      risk_note: noteOf(str(m.risk_note), str(pr.handover), whole((pn ? num(late.get(pn)?.progress_pct) : null) ?? num(pr.pct_built))),
       place: place.get(key) ?? null,
       life: { ...life(str(o.life_why)), rank: num(o.life_in_area) },
       sale_ft2: num(pr.sale_aed_m2) === null ? null : (pr.sale_aed_m2 as number) / FT,

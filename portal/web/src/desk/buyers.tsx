@@ -4,7 +4,8 @@ import { QUESTIONS, points, sureness } from '../../../shared/afile';
 import { api } from '../lib/api';
 import { copyText, say } from '../lib/store';
 import { aboutBuyer, nextQuestion } from './ask';
-import { cnt, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, quietDays, save, script, short, sizeOf, stageName, touch, when, type Buyer, type Deal, type Desk, lc, area } from './data';
+import { cnt, change, drafts, fairOf, FEE, first, gap, handoverLine, home, isReady, live, long, missing, money, n0, openDeals, person, picks, full, quietDays, save, script, short, sizeOf, stageName, touch, when, type Buyer, type Deal, type Desk, lc, area } from './data';
+import { giveJob } from './jobs';
 import { answerForm, blockerForm, buyerForm, dealForm, meetForm, messageTo, momentForm, noteForm, openForm } from './forms';
 import { Ai, DraftCard, Reply, Thinking, useTalk } from './today';
 import { Bar, Card, Crumb, Demo, DeskPage, Dial, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Tabs, Tag } from './ui';
@@ -140,9 +141,31 @@ function Debrief({ d, b }: { d: Desk; b: Buyer }) {
   );
 }
 
+// Holmes picks: the three homes he would show first, why, and what he does not know yet.
+function Picks({ d, b, ask }: { d: Desk; b: Buyer; ask: () => void }) {
+  const l = picks(d, b), top = l.slice(0, 3), n = first(b.name), ok = l.filter(full).length, q = nextQuestion(b);
+  const [on, setOn] = useState<string[]>(top.filter(full).map((f) => f.key));
+  if (!top.length) return <p className="mut">Nothing meets {n}’s brief. Loosen one ask, or add an area.</p>;
+  const pick = top.filter((f) => on.includes(f.key)), mine = person(d, b.agent_id)?.role === 'ceo';
+  return (
+    <>
+      <p><b>{ok ? `${ok === 1 ? 'One home meets' : `${ok} homes meet`} everything ${n} asked for.` : `Nothing meets everything ${n} asked for.`}</b> <span className="mut">{ok > 3 ? 'I would show these three first.' : ok ? '' : 'These come closest.'}</span></p>
+      <div className="hp">{top.map((f, i) => { const is = on.includes(f.key); return (
+        <div key={f.key} className={'in' + (is ? ' on' : '')}>
+          <div className="row" style={{ gap: 10 }}><button type="button" className={'tick' + (is ? ' on' : '')} aria-pressed={is} aria-label={(is ? 'Leave out ' : 'Take in ') + f.name} onClick={() => setOn(is ? on.filter((x) => x !== f.key) : [...on, f.key])}><I d="tick" s={12} /></button><Pic at={f.picture?.src} area={f.area} s={52} h={44} /><Link className="t sp" to={'/desk/building/' + f.key}><b>{i + 1}. {f.name}</b><small className="mut">{f.unit}{f.price ? ` · ${money(f.price)}` : ''}{f.ours ? ' · ours' : ''}</small></Link><Rt r={f.rating} /></div>
+          <p className="sm"><b style={{ color: full(f) ? 'var(--up-ink)' : 'var(--ink-2)' }}>{f.met} of {f.of} asks met</b>{f.lm !== null && <span className="mut"> · Life Match {f.lm}, sample</span>}</p>
+          {f.yes && <p className="sm mut">✓ {f.yes}</p>}{f.no && <p className="sm mut">✕ {f.no}</p>}
+        </div>); })}</div>
+      <Link className={'btn pri' + (pick.length ? '' : ' off')} aria-disabled={!pick.length} to={pick.length ? `/studio/create?buyer=${b.id}&${pick.map((f) => 'home=' + f.key).join('&')}` : '#'}><I d="file" s={14} /> {pick.length > 1 ? `Make one proposal with these ${pick.length}` : 'Make a proposal'}</Link>
+      {d.me.ceo && mine && top[0] && <button type="button" className="btn" onClick={() => giveJob(d, (pick[0] ?? top[0]).key, { tick: [b.id] })}>Give {n} to an agent</button>}
+      <p className="sm mut">How I choose: the area, the beds, the budget, ready or off-plan and the rating {n} asked for. Then your own listings, then the best Atlas Outlook.</p>
+      {q && b.afile_pct < 50 && <p className="sm">I know little about {n} yet. <button type="button" className="lk" onClick={ask}>Ask first: “{q.ask}”</button></p>}
+    </>
+  );
+}
 function Holmes({ d, b }: { d: Desk; b: Buyer }) {
   const open = b.blockers.filter((k) => k.status !== 'solved');
-  const [tab, setTab] = useState<'ask' | 'block' | 'debrief' | 'talk'>(open.length ? 'block' : 'ask');
+  const [tab, setTab] = useState<'fit' | 'ask' | 'block' | 'debrief' | 'talk'>(open.length ? 'block' : (d.fits[b.id] ?? []).length ? 'fit' : 'ask');
   const [at, setAt] = useState(0);
   const [mine, setMine] = useState('');
   const todo = [...missing(b), ...QUESTIONS.filter((q) => b.afile[q.id]?.d === 1)];
@@ -150,8 +173,9 @@ function Holmes({ d, b }: { d: Desk; b: Buyer }) {
   const put = (a: string) => void save(() => change('buyer', b.id, { afile: { ...b.afile, [q.id]: { d: 2, a, on: d.today, by: d.me.id } } }), `${q.name}: saved in the A.file.`, { label: 'Undo', run: () => void save(() => change('buyer', b.id, { afile: b.afile })) }).then(() => setMine(''));
   return (
     <Card cls="hot">
-      <div className="row"><Ai s={34} /><span className="sp"><h2>Holmes</h2><span className="mut sm">reads {first(b.name)} for {first(person(d, b.agent_id)?.name)}</span></span></div>
-      <div className="segs tight">{([['block', `Blockers ${open.length || ''}`], ['ask', `Questions ${todo.length || ''}`], ...(d.ai ? ([['talk', 'Ask']] as const) : []), ['debrief', 'Debrief']] as const).map(([id, t]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{t}</button>)}</div>
+      <div className="row"><Ai s={34} /><span className="sp"><h2>Holmes</h2><span className="mut sm">reads {first(b.name)} for {b.agent_id === d.me.id ? 'you' : first(person(d, b.agent_id)?.name)}</span></span></div>
+      <div className="segs tight hs-tabs">{([['fit', 'Matches'], ['block', `Blockers ${(!d.ai && open.length) || ''}`], ['ask', `Questions ${(!d.ai && todo.length) || ''}`], ...(d.ai ? ([['talk', 'Ask']] as const) : []), ['debrief', 'Debrief']] as const).map(([id, t]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{t}</button>)}</div>
+      {tab === 'fit' && <Picks key={b.id} d={d} b={b} ask={() => setTab('ask')} />}
       {tab === 'block' && <>
         {open.map((k) => <div key={k.id} className="in col" style={{ gap: 8 }}><div className="row"><span className="chip b">Blocker</span><span className="sp" /><span className="dim sm">{k.found_on ? 'found ' + short(k.found_on) : ''}</span></div><b style={{ fontSize: 15 }}>{k.title}</b>{k.seen?.map((s) => <span key={s} className="mut sm">{s}</span>)}<p style={{ borderLeft: '2px solid var(--lens-home)', paddingLeft: 12 }}>{script(d, b, k)}</p><div className="row wrap"><button className="btn s" onClick={async () => say((await copyText(script(d, b, k).replace(/[“”]/g, ''))) ? 'Copied.' : 'The browser did not let me copy.')}>Copy</button><button className="btn s" onClick={() => void save(() => change('buyer', b.id, { blockers: b.blockers.map((x) => (x.id === k.id ? { ...x, status: 'solved' } : x)) }), 'Marked as solved.', { label: 'Undo', run: () => void save(() => change('buyer', b.id, { blockers: b.blockers })) })}>It’s solved</button></div></div>)}
         {!open.length && <p className="mut">Nothing found that stops {first(b.name)}.</p>}

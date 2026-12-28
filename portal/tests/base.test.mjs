@@ -110,7 +110,7 @@ test('the database starts with the demo agency in place, on the demo day', async
   const n = (await dbc.query(`select (select count(*) from person)::int people, (select count(*) from buyer)::int buyers,
     (select count(*) from listing)::int listings, (select count(*) from deal)::int deals, (select count(*) from task)::int tasks,
     (select count(*) from meeting)::int meetings, (select count(*) from brand_kit)::int kits`)).rows[0];
-  assert.deepEqual(n, { people: 7, buyers: 8, listings: 8, deals: 20, tasks: 7, meetings: 7, kits: 1 });
+  assert.deepEqual(n, { people: 7, buyers: 12, listings: 9, deals: 20, tasks: 7, meetings: 7, kits: 1 });
   const d = (await dbc.query(`select demo_day, resets from demo_state`)).rows[0];
   assert.equal(new Date(d.demo_day).toISOString(), '2026-12-19T07:43:00.000Z'); // Sat 19 Dec 2026, 11:43 in Dubai
   assert.equal(d.resets, 0);
@@ -195,16 +195,16 @@ test('the CEO sees the whole agency', async () => {
   assert.equal(p.me.desk, true);
   assert.deepEqual(
     { people: p.agency.people, open_deals: p.agency.open_deals, deals: p.agency.deals, listings: p.agency.listings, buyers: p.agency.buyers },
-    { people: 6, open_deals: 19, deals: 20, listings: 8, buyers: 8 },
+    { people: 6, open_deals: 19, deals: 20, listings: 9, buyers: 12 },
   );
   assert.equal(p.agency.name, 'Demo Agency');
   assert.equal(p.engine.ok, true);
   assert.equal(p.engine.engine, '2.0.0-beta.2');
   assert.equal(p.engine.data_as_of, '2026-11-30');
   const rec = (await b.get('/api/records')).json;
-  assert.equal(rec.buyers.length, 8);
+  assert.equal(rec.buyers.length, 12);
   assert.equal(rec.deals.length, 20);
-  assert.equal(rec.listings.length, 8);
+  assert.equal(rec.listings.length, 9);
   assert.equal(rec.buyers.find((x) => x.id === 'khalid').name, 'Khalid A.');
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
@@ -235,7 +235,7 @@ test('an agent sees only their own buyers and deals; the server checks, not the 
   const deals = rec.deals;
   assert.deepEqual(deals.map((d) => d.id).sort(), ['d04', 'd09', 'd15', 'd20']);
   assert.ok(deals.every((d) => d.agent_id === 'sara'));
-  assert.equal(rec.listings.length, 8); // listings are for everyone
+  assert.equal(rec.listings.length, 9); // listings are for everyone
   const people = (await b.get('/api/people')).json.people;
   assert.equal(people.length, 7);
   assert.ok(people.every((x) => !('pin_changed_at' in x)));
@@ -359,7 +359,7 @@ test('“Reset the demo” brings the start back and keeps the logins', async ()
   assert.equal((await dbc.query(`select count(*)::int n from piece where not demo`)).rows[0].n, 0);
   assert.equal((await dbc.query(`select count(*)::int n from piece where demo`)).rows[0].n, 7); // the Studio's first pieces are made again
   const n = (await dbc.query(`select (select count(*) from buyer)::int buyers, (select count(*) from listing)::int listings, (select count(*) from deal)::int deals`)).rows[0];
-  assert.deepEqual(n, { buyers: 8, listings: 8, deals: 20 });
+  assert.deepEqual(n, { buyers: 12, listings: 9, deals: 20 });
   assert.equal((await dbc.query(`select count(*)::int n from event where kind = 'demo_reset' and actor_id = 'raed'`)).rows[0].n, 1);
   // The logins are kept: the same session and the same PINs still work, the changed one too.
   assert.equal((await ceo.get('/api/portal')).status, 200);
@@ -420,7 +420,7 @@ test('the server starts on a database whose tables were made for it, still empty
   await dbc.connect();
   for (const f of MIGRATIONS) await dbc.query(fs.readFileSync(path.join(here, '..', 'server', 'migrations', f), 'utf8'));
   await startServer();
-  assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 8);
+  assert.equal((await dbc.query('select count(*)::int n from buyer')).rows[0].n, 12);
   assert.equal((await dbc.query('select count(*)::int n from schema_migration')).rows[0].n, MIGRATIONS.length);
   assert.equal((await browser().login('raed', START)).status, 200);
 });

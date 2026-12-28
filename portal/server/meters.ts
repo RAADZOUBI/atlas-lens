@@ -64,8 +64,17 @@ function today(): HomeSales | null {
   return m?.city?.ready?.meter_en && m.city.off_plan?.meter_en ? { window: m.window.label, ready: four(m.city.ready), off_plan: four(m.city.off_plan), note: m.note_en ?? null } : null;
 }
 
+// Prices of the same buildings, this year against a year before, for the areas on the Desk's Market page. Where too few
+// buildings sold in both years there is no number, and the page says so.
+function areas(): { window: string; against: string; areas: { area: string; change_pct: number | null }[] } | null {
+  const m = file().same_building_price;
+  const year = (l: Compare[]) => l.find((c) => c.months_earlier === 12);
+  const c = m && year(m.city.compare);
+  return m && c ? { window: m.window.label, against: c.against.label, areas: m.areas.map((a) => ({ area: areaName(a.dld_area), change_pct: year(a.compare)?.change_pct ?? null })) } : null;
+}
+
 export const meters = express.Router();
-const PLACE: Record<string, (no: string) => unknown> = { stock, today, project: visa, deal: discount };
+const PLACE: Record<string, (no: string) => unknown> = { stock, today, areas, project: visa, deal: discount };
 meters.get('/meters/:place', (req: Request, res: Response) => {
   const f = Object.hasOwn(PLACE, req.params.place) ? PLACE[req.params.place] : null;
   if (!f || !canOpenDesk(req.user as User)) return void res.status(404).json({ error: 'not_found', message: 'Not found.' });

@@ -29,7 +29,7 @@ await go('/desk/deals');const from=p.locator('.deal',{hasText:'Zaid O.'}),to=p.l
 await p.locator('.toast button',{hasText:'Undo'}).first().click();await p.waitForTimeout(800);check('undo puts it back',await p.locator('.lane').nth(0).innerText().then(t=>t.includes('Zaid O.')));
 await go('/desk/deals?view=list');const[dl]=await Promise.all([p.waitForEvent('download'),p.click('text=Download the list')]);check('list downloads',dl.suggestedFilename()==='atlas-deals.csv');
 // 4 listing + price
-await go('/desk/listings');await p.click('text=Add a listing');await homePick('sls dubai','SLS');await fill('Size','900');await fill('Asking price','1600000');await send();await go('/desk/listings');check('new listing on the shelf',(await p.locator('.home').count())===9);
+await go('/desk/listings');await p.click('text=Add a listing');await homePick('sls dubai','SLS');await fill('Size','900');await fill('Asking price','1600000');await send();await go('/desk/listings');check('new listing on the shelf',(await p.locator('.home').count())===10);
 await go('/desk/listings?open=l04');const cut=p.locator('.c.hot button.btn.pri:has-text("Cut to AED")').first();if(await cut.count()){await cut.click();await send();check('price cut saved',!(await has('Cut to AED')))}else check('cut offered',false);
 // 5 calendar
 await go('/desk/calendar');await p.click('text=Book a time');await pick('With','layla');await fill('Day','2026-12-20');await fill('Time','15:10');await pick('Agent','noor');await dlg().locator('button[type=submit]').click();await p.waitForTimeout(400);check('clash is caught',await dlg().innerText().then(t=>t.includes('already has')));await fill('Time','09:30');await send();check('time booked',await has('09:30'));

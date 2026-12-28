@@ -48,7 +48,7 @@ export function CheckBox({ c }: { c: Check }) {
     </div>
   );
 }
-const Bar = ({ p }: { p: Piece }) => (
+export const Bar = ({ p }: { p: Piece }) => (
   <>
     <span className="f">WhatsApp {p.agent.first}</span>
     <span>{p.kind === 'offer' ? 'Reply to the price' : p.viewing ? 'Viewing ' + p.viewing : 'Book a viewing'}</span>
@@ -174,9 +174,9 @@ export function Editor() {
   );
 }
 
-const pageUrl = (t: string) => `${window.location.origin}/p/${t}`;
+export const pageUrl = (t: string) => `${window.location.origin}/p/${t}`;
 type Tone = 'Warm' | 'Plain' | 'Formal';
-const letter = (p: Piece, tone: Tone, short = false) => {
+export const letter = (p: Piece, tone: Tone, short = false) => {
   const h = p.homes[0], first = p.buyer.id ? p.buyer.first : '', meet = p.viewing && /^\d/.test(p.viewing) ? p.viewing : null;
   const hi = tone === 'Formal' ? `Dear ${p.buyer.id ? p.buyer.name : 'Sir or Madam'},\n\n` : first ? `Hi ${first}, ` : 'Hi, ';
   const what = p.kind === 'offer' ? `here is the owner’s price for ${h.short}, with what it costs you.` : p.homes.length > 1 ? `here are the ${['two', 'three', 'four'][p.homes.length - 2]} homes, side by side.` : `here is ${h.short}${meet ? ' before we meet at ' + meet : ''}.`;

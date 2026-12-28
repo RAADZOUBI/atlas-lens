@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { Building, Project } from '../../../shared/types';
 import { api } from '../lib/api';
 import { file } from '../lib/store';
-import { cnt, change, fairOf, first, gap, handoverLine, home, isReady, long, money, monYear, n0, names, openDeals, pct, person, save, short, sizeOf, stageName, stock, stop, unitRow, when, type Buyer, type Desk, type Shelfed } from './data';
+import { cnt, change, fairOf, first, gap, handoverFacts, handoverLine, home, isReady, long, money, monYear, n0, names, openDeals, pct, person, save, short, sizeOf, stageName, stock, stop, unitRow, when, type Buyer, type Desk, type Shelfed } from './data';
 import { dealForm, HomePick, listingForm, messageTo, openForm, priceForm } from './forms';
 import { OwnerBorrowingCard } from './meters';
 import { Bar, Call, Card, Demo, DeskPage, Face, Fig, Head, I, Nothing, Pic, Pills, Rt, SayLine, Segs, Tabs, Tag } from './ui';
@@ -17,7 +17,7 @@ function HomeCard({ l, on, go }: { l: Shelfed; on: boolean; go: () => void }) {
   return (
     <button type="button" className={'home' + (on ? ' on' : '')} onClick={go}>
       <span className="im"><Pic at={l.b?.picture?.src} area={l.area} h={128} style={{ borderRadius: 0 }} /><span className="tl"><Rt r={l.rating} /></span><span className="bl"><span className="chip on-im">{money(l.asking_aed)}</span>{l.fair && <span className="chip on-im" style={{ color: (l.over ?? 0) > 0.08 ? '#fda4af' : (l.over ?? 0) > 0.05 ? '#fde68a' : '#a7f3d0' }}>fair {money(l.fair).replace('AED ', '')} {(l.over ?? 0) > 0 ? '+' : ''}{Math.round((l.over ?? 0) * 100)}%</span>}</span></span>
-      <span className="bd"><b>{l.name}</b><small>{l.unit_type}{l.size_ft2 ? ` · ${n0(l.size_ft2)} ft²` : ''} · {l.area}</small><small>{l.days !== null ? `${cnt(l.days, 'day')} · ` : ''}{cnt(l.leads ?? 0, 'lead')} · {l.viewings ?? 0} viewing{l.viewings === 1 ? '' : 's'}</small><span className="row" style={{ marginTop: 6 }}><span className="row sp" style={{ gap: 0 }}>{l.fits.slice(0, 3).map((b) => <span key={b.id} style={{ marginRight: -6 }}><Face name={b.name} photo={b.photo} s={22} /></span>)}<small style={{ marginLeft: l.fits.length ? 12 : 0 }}>{l.fits.length ? `${l.fits.length} fit` : 'no buyer yet'}</small></span><span className={'chip ' + stepTone[l.act.do]}>{l.act.word}</span></span></span>
+      <span className="bd"><b>{l.name}</b><small>{l.unit_type}{l.size_ft2 ? ` · ${n0(l.size_ft2)} ft²` : ''} · {l.area}</small><small>{l.days !== null && l.days <= 1 ? <b style={{ color: 'var(--lens-home-ink)', display: 'inline' }}>New, listed {l.days === 0 ? 'today' : 'yesterday'}</b> : <>{l.days !== null ? `${cnt(l.days, 'day')} · ` : ''}{cnt(l.leads ?? 0, 'lead')} · {l.viewings ?? 0} viewing{l.viewings === 1 ? '' : 's'}</>}</small><span className="row" style={{ marginTop: 6 }}><span className="row sp" style={{ gap: 0 }}>{l.fits.slice(0, 3).map((b) => <span key={b.id} style={{ marginRight: -6 }}><Face name={b.name} photo={b.photo} s={22} /></span>)}<small style={{ marginLeft: l.fits.length ? 12 : 0 }}>{l.fits.length ? `${l.fits.length} fit` : 'no buyer yet'}</small></span><span className={'chip ' + stepTone[l.act.do]}>{l.act.word}</span></span></span>
     </button>
   );
 }
@@ -36,7 +36,7 @@ function Sheet({ d, l, close }: { d: Desk; l: Shelfed; close: () => void }) {
       <div className="g2" style={{ gap: 10 }}>
         <Fig inn t="Fair price" v={money(l.fair)} s={l.over !== null ? `ours ${l.over > 0 ? '+' : ''}${(l.over * 100).toFixed(0)}%` : 'not published'} tone={(l.over ?? 0) > 0.08 ? 'dn' : ''} />
         <Fig inn t="Rent" v={pct(u?.net_yield ?? l.b?.net_yield) + ' net'} s={u?.leases_12m ? `${u.leases_12m} leases in a year` : 'from Ejari'} />
-        <Fig inn t="Late handover" v={l.b?.risk ?? '—'} tone={l.b?.risk === 'High' ? 'dn' : l.b?.risk === 'Medium' ? 'wn' : 'up'} s={l.b?.late_pct != null ? `${l.b.late_pct}% chance` : isReady(l.b) ? 'already handed over' : ''} />
+        <Fig inn t="Late handover" v={l.b?.risk ?? '—'} tone={l.b?.risk === 'High' ? 'dn' : l.b?.risk === 'Medium' ? 'wn' : 'up'} s={isReady(l.b) ? 'already handed over' : l.b?.handover ? handoverFacts({ filed: l.b.handover, built: l.b.pct_built, late: l.b.late_pct }, d.today).left : ''} />
         <Fig inn t="On the market" v={l.days !== null ? `${cnt(l.days, 'day')}` : '—'} s={`${cnt(l.leads ?? 0, 'lead')} · ${cnt(l.viewings ?? 0, 'viewing')} · ${cnt(l.offers ?? 0, 'offer')}`} />
       </div>
       <div className="in"><span className="dim sm">What to do</span><br /><b>{l.act.word}</b><span className="mut">: {l.act.why}.</span></div>

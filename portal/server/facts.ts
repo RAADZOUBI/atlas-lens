@@ -2,12 +2,13 @@ import { QUESTIONS } from '../shared/afile';
 import { costs, RULES, SAMPLE_RATE } from '../shared/calc';
 import {
   agents, alerts, buyer, closing, dated, drafts, FEE, first, gap, handoverLine, home, isReady, lateBy, lateDeals, long, meetName, missing, money, monthWord, n0, offerPlan,
-  openDeals, pc, pct, person, quiet, quietDays, reserved, short, stageName, stock, sum, team, when, type Buyer, type Deal, type Desk, type Fit, type Listing,
+  openDeals, pc, pct, person, quiet, quietDays, reserved, short, stageName, stock, sum, team, when, type Buyer, type Deal, type Desk, type Fit, type Listing, full, lateChance,
 } from '../shared/desk';
 import type { Building, Project, UnitType } from '../shared/types';
 import { developer, guess, project } from './book';
 import { building, buildings, NO_NAME } from './buildings';
 import { homeOf, type ListingRow } from './buyers';
+import { engineStatus } from './engine';
 
 // What the AI may read, written out in words and with the numbers already in the form the pages show. It is made from
 // the records of the person who asks, so it holds nothing they can't open themselves. Left out on purpose: phone
@@ -33,13 +34,13 @@ export function homeFacts(d: Desk, key: string): string | null {
   const b: Building | null = building(key);
   if (!b) return null;
   const l = d.listings.filter((x) => x.building_key === key);
-  const fits = d.buyers.filter((x) => !x.is_client && (x.matches.some((m) => m.key === key) || d.fits[x.id]?.some((f) => f.key === key)));
+  const fits = d.buyers.filter((x) => !x.is_client && (x.matches.some((m) => m.key === key) || d.fits[x.id]?.some((f) => f.key === key && full(f))));
   const none = yes([!b.rating && 'a rating', b.life.schools === null && 'schools', !b.charge_ft2 && 'the service charge', !b.handover && 'a handover date', !b.developer && 'the developer']);
   return yes([
     `[home:${b.key}] ${b.name}, ${b.area}${b.developer ? `, by ${b.developer}` : ''}${b.project && b.project !== b.name ? ` (project: ${b.project}${b.project_no ? `, [project:p:${b.project_no}]` : ''})` : ''}`,
     b.rating ? `Atlas Outlook ${b.outlook} of 100, rated ${b.rating}${b.place ? `: ${b.place.fifth.toLowerCase()} of ${b.place.of} buildings in ${b.area}, place ${b.place.rank}` : ''}. ${b.sales_6m ?? 0} sales in six months.` : 'Not rated yet: fewer than 10 sales in six months.',
     b.odds_3y !== null && `Track record: homes rated like it beat their area ${b.odds_3y}% of the time over three years${b.odds_1y !== null ? `, ${b.odds_1y}% over one year` : ''}. It is a record, not a forecast.`,
-    `${handoverLine(b)}.${!isReady(b) && b.pct_built !== null ? ` ${b.pct_built}% built${b.built_on ? ` on ${long(b.built_on)}` : ''}.` : ''} Risk of a late handover: ${b.risk ?? 'not published'}${b.late_pct !== null && !isReady(b) ? `, ${b.late_pct}% chance of late` : ''}.${b.risk_note ? ` Engine’s note: ${plain(b.risk_note)}.` : ''}`,
+    `${handoverLine(b)}.${!isReady(b) && b.pct_built !== null ? ` ${b.pct_built}% built${b.built_on ? ` on ${long(b.built_on)}` : ''}.` : ''} Risk of a late handover: ${b.risk ?? 'not published'}${!isReady(b) && lateChance(b.handover, b.late_pct, d.today) !== null ? `, ${b.late_pct}% chance of late` : ''}.${b.risk_note ? ` Engine’s note: ${plain(b.risk_note)}.` : ''}`,
     ...b.units.map((u) => 'By type, ' + unitLine(u) + '.'),
     b.usual_error !== null && `The fair price is usually within ${pct(b.usual_error, 0)} of the real one.`,
     `Whole building: ${b.homes ? `${n0(b.homes)} homes, ` : ''}${b.sales_12m ?? 0} sales in 12 months, rent ${pct(b.net_yield)} net a year, service charge ${b.charge_ft2 ? `AED ${b.charge_ft2.toFixed(1)} a ft² a year` : 'not published'}.`,
@@ -53,7 +54,7 @@ function projectFacts(p: Project): string {
   return yes([
     `[project:${p.key}] ${p.name}, ${p.area}${p.developer ? `, by ${p.developer}` : ''}. ${p.off_plan ? 'Off-plan' : 'Ready'}.`,
     p.live ? `Atlas Outlook${p.outlook !== null ? ` ${p.outlook} of 100` : ''}, rated ${p.live} (its best building).` : 'No live Atlas Outlook rating.',
-    `${p.handover ? `Handover filed for ${long(p.handover)}` : 'No handover date filed'}${p.pct_built !== null ? `, ${p.pct_built}% built` : ''}${p.late_pct !== null ? `, ${p.late_pct}% chance of late` : ''}.`,
+    `${p.handover ? `Handover filed for ${long(p.handover)}` : 'No handover date filed'}${p.pct_built !== null ? `, ${p.pct_built}% built` : ''}${lateChance(p.handover, p.late_pct, engineStatus().data_as_of ?? '2026-01-01') !== null ? `, ${p.late_pct}% chance of late` : ''}.`,
     ...p.units.map((u) => 'By type, ' + unitLine(u) + '.'),
     `${p.homes ? `${n0(p.homes)} homes. ` : ''}${p.sales_12m ?? 0} sales in 12 months, rent ${pct(p.net_yield)} net a year.`,
     p.risk_dev.done !== null && `The developer: ${p.risk_dev.done} projects handed over, ${p.risk_dev.building ?? '—'} building now, ${p.risk_dev.late ?? '—'} late now.`,
@@ -132,7 +133,7 @@ export function marketFacts(d: Desk, name?: string): string {
     ...x.months.slice(-6).map((m) => `${m.month}: ${n0(m.sales)} sales, AED ${m.value_aed_bn} bn.`),
     ...areas.map(line),
     ...busy.filter((a) => !areas.some((y) => y.name === a.name)).map(line),
-    ...near.map((h) => `Handover filed ${long(h.filed)}: ${h.name}, ${h.area} [project:p:${h.pn}]${h.pct !== null ? `, ${h.pct}% built` : ''}${h.late_pct !== null ? `, ${h.late_pct}% chance of late` : ''}.`),
+    ...near.map((h) => `Handover filed ${long(h.filed)}: ${h.name}, ${h.area} [project:p:${h.pn}]${h.pct !== null ? `, ${h.pct}% built` : ''}${lateChance(h.filed, h.late_pct, d.today) !== null ? `, ${h.late_pct}% chance of late` : ''}.`),
     !q && `New launches, ${x.launches.window.replace(/(\d{4}-\d\d-\d\d)/g, (s) => long(s))}: ${x.launches.projects} projects, ${n0(x.launches.sales)} sales. ${x.launches.top.slice(0, 6).map((l) => `${l.name}, ${l.area} [project:${l.key}]: ${l.sales} sold, middle price ${money(l.median_price_aed)}`).join('; ')}.`,
     q && !areas.length && !busy.length && `Atlas publishes no market line for “${name}”. It has: ${[...new Set([...x.areas, ...x.busiest].map((a) => a.name))].join(', ')}.`,
   ]).join('\n');

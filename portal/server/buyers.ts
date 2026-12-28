@@ -136,11 +136,11 @@ export function fitsFor(x: StudioBuyer, listings: ListingRow[], n: number, also:
   const br = x.brief;
   const out: ReturnType<typeof fitsFor> = [];
   const seen = new Set<string>();
+  const mine = (key: string) => listings.find((q) => q.building_key === key && (!br.beds || q.unit_type.toLowerCase().startsWith(br.beds.toLowerCase()))) ?? null;
   const add = (b: Building | null, score: number | null) => {
     if (!b || b.name === NO_NAME || seen.has(b.key)) return;
     seen.add(b.key);
-    const l = listings.find((q) => q.building_key === b.key && (!br.beds || q.unit_type.toLowerCase().startsWith(br.beds.toLowerCase())));
-    const h = homeOf(b, l ?? null, br.beds ?? null);
+    const h = homeOf(b, mine(b.key), br.beds ?? null);
     const w = lines(x, h);
     h.match = score !== null ? { score, reasons: reasons(x, h) } : null;
     out.push({ ...h, yes: w.yes[0] ?? null, no: w.no[0] ?? null, met: w.met, of: w.of, asks: w.asks, all: { yes: w.yes, no: w.no } });
@@ -151,16 +151,17 @@ export function fitsFor(x: StudioBuyer, listings: ListingRow[], n: number, also:
   if (out.length < n) {
     const O = ['C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA'];
     const areas = (br.areas ?? []).map(area);
-    const ours = new Set(listings.map((l) => l.building_key));
+    const ours = new Set(listings.filter((l) => mine(l.building_key)).map((l) => l.building_key));
     const c = buildings()
       .filter((b) => (!areas.length || areas.includes(b.area)) && b.outlook !== null)
-      .map((b) => ({ b, h: homeOf(b, null, br.beds ?? null) }))
+      // At our own listing's price where we have one of that type there, and at a typical sale where we don't.
+      .map((b) => ({ b, h: homeOf(b, mine(b.key), br.beds ?? null) }))
       .filter(({ h }) => !br.stage || br.stage === 'any' || h.off_plan === null || (br.stage === 'ready') === !h.off_plan)
       .filter(({ b }) => !br.min_rating || (b.rating && O.indexOf(b.rating) >= O.indexOf(br.min_rating)))
       .filter(({ h }) => h.price !== null && (!br.beds || h.unit.toLowerCase().startsWith(br.beds.toLowerCase())) && (!x.limit_aed || h.price <= x.limit_aed * 1.05) && (!br.max_aed_ft2 || !h.size_ft2 || h.price / h.size_ft2 <= br.max_aed_ft2 * 1.02))
       .sort((p, q) => Number(ours.has(q.b.key)) - Number(ours.has(p.b.key)) || (q.b.outlook as number) - (p.b.outlook as number));
     const names = new Set(out.map((h) => h.short));
-    for (const { b } of c) { if (out.length >= n) break; if (names.has(b.short) || /podium|villas/i.test(b.name)) continue; names.add(b.short); add(b, null); }
+    for (const { b } of c) { if (out.length >= n) break; if ((names.has(b.short) && !ours.has(b.key)) || /podium|villas/i.test(b.name)) continue; names.add(b.short); add(b, null); }
   }
   return out;
 }

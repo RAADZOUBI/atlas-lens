@@ -133,7 +133,7 @@ export const buyerForm = (d: Desk, b?: Buyer): Spec => ({
     { n: 'beds', l: 'Beds', t: 'pick', of: ['Any', ...BEDS], v: b?.brief.beds ?? '2 bed' },
     { n: 'stage', l: 'Ready or off-plan', t: 'pick', of: ['Either', 'ready', 'off-plan'], v: b?.brief.stage ?? 'Either' },
     { n: 'min_rating', l: 'Rated from', t: 'pick', of: ['Any', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B'], v: b?.brief.min_rating ?? 'Any' },
-    { n: 'agent_id', l: 'Agent', t: 'pick', of: who(d), v: b?.agent_id ?? who(d)[0]?.[0] },
+    { n: 'agent_id', l: 'Agent', t: 'pick', of: [...who(d), ...(d.me.ceo ? ([[d.me.id, 'Nobody yet']] as [string, string][]) : [])], v: b?.agent_id ?? who(d)[0]?.[0] },
     { n: 'areas', l: 'Areas', t: 'many', of: ['Creek Island', 'Business Bay', 'JVC'], v: b?.brief.areas ?? [] },
     { n: 'email', l: 'Email', v: b?.email ?? '' },
     { n: 'source', l: 'Where from', t: 'pick', of: ['Property Finder', 'Bayut', 'Walk-in', 'Referral', 'WhatsApp', 'Phone', 'Our website', 'Other'], v: b?.source ?? 'Property Finder' },

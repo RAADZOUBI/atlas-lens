@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { answersPct, type Afile } from '../shared/afile';
+import { first, names, type Job } from '../shared/desk';
 import { meterIn, meterStop } from '../shared/meters';
 import type { User } from './auth';
 import { aiOn } from './ai';
@@ -9,6 +10,7 @@ import { db, tx, type Q } from './db';
 import { engineStatus } from './engine';
 import { canOpenDesk, isCeo } from './policy';
 import { buyersFor, fitsFor, liveListings } from './buyers';
+import { jobStates } from './jobs';
 
 // The agency's records, read and changed. One call brings everything a person may see; every change is saved here,
 // checked here, and written down on the buyer's or the deal's own timeline.
@@ -44,7 +46,7 @@ export async function recordsFor(u: User) {
     q(`select x.id, x.name, x.kind, x.agent_id, x.is_client, x.brief, x.afile, x.phone, x.email, x.photo, x.news_ok, x.taste, x.first_home, x.residency, x.income_aed::float, x.limit_aed::float, x.source, ${D('x.enquired_on')}, ${D('x.last_talk')}, x.prefers, x.angle, x.blockers, x.matches, x.moments, x.care, x.demo from buyer x${mine} order by x.created_at, x.id`, p),
     q(`select x.id, x.buyer_id, coalesce(x.client_name, b.name) as name, x.agent_id, x.building_key, x.listing_id, x.unit, x.price_aed::float, x.stage, ${D('x.reserved_on')}, ${D('x.last_activity')}, x.next_step, ${D('x.next_due')}, ${D('x.opened_on')}, x.source, x.steps, x.offers, ${D('x.lost_on')}, x.demo from deal x left join buyer b on b.id = x.buyer_id${mine} order by x.id`, p),
     q(`select id, building_key, name, area, unit_type, size_ft2::float, floor, asking_aed::float, ${D('listed_on')}, agent_id, advert_permit, ${D('permit_ends')}, leads, viewings, offers, leads_pf, leads_by, spend_aed::float, owner_name, plan, facts, status, demo from listing where status = 'live' order by created_at, id`),
-    q(`select x.id, x.title, x.owner_id, ${D('x.due')}, ${D('x.done_on')}, x.deal_id, x.kind, x.draft, x.demo from task x${ceo ? '' : ' where x.owner_id = $1'} order by x.due nulls last, x.id`, p),
+    q(`select x.id, x.title, x.owner_id, ${D('x.due')}, ${D('x.done_on')}, x.deal_id, x.kind, x.draft, x.job, x.demo from task x${ceo ? '' : ' where x.owner_id = $1'} order by x.due nulls last, x.id`, p),
     q(`select x.id, ${D('x.day')}, x.time, x.kind, x.title, x.agent_id, x.buyer_id, x.building_key, x.minutes, ${D('x.done_on')}, x.note, x.demo from meeting x${mine} order by x.day, x.time`, p),
     q(`select x.id::int, x.buyer_id, x.deal_id, ${D('x.day')}, x.kind, x.title, x.note, x.by_id, x.demo, x.created_at from touch x${ceo ? '' : ' left join buyer b on b.id = x.buyer_id left join deal d on d.id = x.deal_id where coalesce(b.agent_id, d.agent_id) = $1'} order by x.day desc, x.id desc limit 600`, p),
     q(`select id, buyer_id, deal_id, listing_id, to_name, title, why, source, channel, text, facts, from_id, status, ${D('later_until')}, decided_at from reply${ceo ? '' : ' where from_id = $1'} order by created_at desc limit 300`, p),
@@ -71,6 +73,8 @@ export async function recordsFor(u: User) {
     else { const b = building(k); if (b) homes[k] = b; }
   }
   for (const b of buyers) b.afile_pct = answersPct(b.afile as Afile);
+  const given = (tasks as { job: Job | null }[]).filter((x) => x.job), states = await jobStates(db(), given.map((x) => x.job as Job));
+  given.forEach((x, i) => { (x.job as Job).state = states[i]; });
   const stock = await liveListings();
   const fits = Object.fromEntries((await buyersFor(u)).filter((b) => !b.is_client).map((b) => [b.id, fitsFor(b, stock, 6)]));
   return { ...t, ai: aiOn(t.demo), fits, me: { id: u.id, ceo }, agency: agency[0], people, buyers, deals, listings, tasks, meetings, touches, replies, invoices, licences, watches, seen: seen.map((s) => s.key), links, approvals, opens, homes, projects, dubai: dubaiNow(), engine: { name: engineStatus().engine, data_as_of: engineStatus().data_as_of }, counts: { projects: projectList().length, buildings: buildings().length } };
@@ -199,6 +203,42 @@ desk.delete(
     if (!may(u, T[name], was)) return no(res, 403, 'That belongs to another agent.');
     await db().query(`delete from ${name} where id = $1`, [req.params.id]);
     res.json({ ok: true });
+  }),
+);
+
+// A job: the CEO gives one home and the buyers it fits to an agent. A new buyer who is with nobody yet goes to that agent
+// with the job. A buyer who already has an agent stays with him: what they told us is between them and the CEO.
+desk.post(
+  '/jobs',
+  wrap(async (req, res) => {
+    const u = req.user as User;
+    if (!isCeo(u)) return no(res, 403, 'Only the CEO gives a job.');
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const key = String(b.building_key ?? ''), h = building(key), ids = [...new Set((Array.isArray(b.buyers) ? b.buyers : []).filter((x): x is string => typeof x === 'string'))].slice(0, 6);
+    if (!h) return no(res, 400, 'Pick the home first.');
+    if (!ids.length) return no(res, 400, 'Tick at least one buyer.');
+    if (b.due && !/^\d{4}-\d\d-\d\d$/.test(String(b.due))) return no(res, 400, '“due” has to be a date.');
+    const to = (await db().query(`select id, name from person where id = $1 and role = 'agent' and active`, [String(b.agent ?? '')])).rows[0] as { id: string; name: string } | undefined;
+    if (!to) return no(res, 400, 'Pick the agent.');
+    const rows = (await db().query(`select b.id, b.name, b.agent_id, p.name as agent, p.role from buyer b join person p on p.id = b.agent_id where b.id = any($1)`, [ids])).rows as { id: string; name: string; agent_id: string; agent: string; role: string }[];
+    if (rows.length !== ids.length) return no(res, 400, 'One of the buyers is not there any more.');
+    const other = rows.find((x) => x.role !== 'ceo' && x.agent_id !== to.id);
+    if (other) return no(res, 409, `${other.name} is with ${other.agent}. Give that one to ${first(other.agent)}.`);
+    const l = (await db().query(`select id, agent_id from listing where building_key = $1 and status = 'live' order by (id = $2) desc, created_at limit 1`, [key, String(b.listing_id ?? '')])).rows[0] as { id: string; agent_id: string | null } | undefined;
+    const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const inOrder = ids.map((i) => rows.find((x) => x.id === i)!);
+    await tx(async (q) => {
+      const { today } = await clock(q);
+      for (const x of inOrder.filter((y) => y.role === 'ceo')) {
+        await q.query('update buyer set agent_id = $2, updated_at = now() where id = $1', [x.id, to.id]);
+        await note(q, { buyer_id: x.id, kind: 'note', title: `Given to ${to.name}, with ${h.name}`, by: u.id });
+      }
+      if (l && !l.agent_id) await q.query('update listing set agent_id = $2, updated_at = now() where id = $1', [l.id, to.id]);
+      const job: Job = { building_key: key, listing_id: l?.id ?? null, buyers: ids, given_on: today };
+      await q.query(`insert into task (id, title, owner_id, due, kind, job) values ($1,$2,$3,$4,'job',$5)`, [id, `Show ${h.name} to ${names(inOrder.map((x) => x.name))}`, to.id, b.due || today, JSON.stringify(job)]);
+      await q.query(`insert into event (kind, actor_id, data) values ('job_given', $1, $2)`, [u.id, JSON.stringify({ task: id, to: to.id, buyers: ids, home: key })]);
+    });
+    res.json({ ok: true, id });
   }),
 );
 

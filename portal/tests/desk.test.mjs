@@ -48,3 +48,17 @@ test('a public piece never says that prices held: a small change is the number i
   assert.equal(x(0.4), 'Prices in the same buildings: +0.4% this year.');
   assert.equal(x(-5), 'Prices fell by 5%.');
 });
+test('close to the filed date, or past it, the days and what is built speak, not the chance', () => {
+  const t = '2026-12-19';
+  assert.equal(k.lateChance('2026-12-31', 21, t), null);
+  assert.equal(k.lateChance('2026-05-30', 21, t), null);
+  assert.equal(k.lateChance('2027-12-31', 19, t), 19);
+  assert.deepEqual(k.handoverFacts({ filed: '2026-12-31', built: 36, late: 21 }, t), { built: '36% built', left: '12 days left', bad: true });
+  assert.deepEqual(k.handoverFacts({ filed: '2026-12-15', built: 90, late: 23 }, t), { built: '90% built', left: '4 days past the date', bad: true });
+  assert.deepEqual(k.handoverFacts({ filed: '2027-12-31', built: 82, late: 19 }, t), { built: '82% built', left: '19% chance of late', bad: false });
+});
+test('Holmes shows first the homes that meet every ask', () => {
+  const f = (key, met, outlook, ours = false) => ({ key, met, of: 5, outlook, ours });
+  const d = { fits: { a: [f('x', 4, 99), f('y', 5, 58), f('z', 5, 50, true)] } };
+  assert.deepEqual(k.picks(d, { id: 'a', afile_pct: 10, matches: [{ key: 'x', score: 91 }] }).map((h) => h.key), ['z', 'y', 'x']);
+});
