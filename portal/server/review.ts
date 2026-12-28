@@ -284,19 +284,24 @@ type Act = { key: string; title: string; how: string; stamp: string; review_id: 
 const acts = async (who: string): Promise<Act[]> => (await db().query('select key, title, how, stamp, review_id, at from review_act where person_id = $1 order by at desc limit 60', [who])).rows;
 const standing = (d: Desk, a: Act) => there(d, a.key) && stampOf(d, a.key) === a.stamp;
 
+// One reading: what it is given, what it says, what was sent back, what is left of it.
+export async function think(u: User, d: Desk, past: string[], tell?: (what: string, x: unknown) => void): Promise<Thing[]> {
+  const facts = company(d, past), seen = [...facts];
+  const { run } = reader(d, seen);
+  const got = await talk({
+    person: u.id, lane: 'review', place: 'review', seconds: SECONDS, effort: 'medium', max: 12_000,
+    system: [RULES + '\n\n' + ROLE, facts.join('\n\n')], tools: TOOLS, schema: SHAPE,
+    run: (name, input) => { tell?.('looked up', { name, input }); return run(name, input); },
+    turns: [{ role: 'user', content: `It is ${d.now} on ${short(d.today, true)}. What should I do first today?` }],
+    judge: (x) => { const w = faults(d, rawOf(d, x), seen); tell?.('said', x); if (w.length) tell?.('sent back', w); return w.length ? `${w.join('\n')}\nPut these right and give the whole list again. What you cannot put right, leave out.` : null; },
+  });
+  tell?.('at the end', got);
+  return keep(d, rawOf(d, got), seen);
+}
 async function read(u: User, d: Desk, id: string): Promise<void> {
   let ended = 'ok', things: Thing[] = [];
   try {
-    const past = (await acts(u.id)).filter((a) => standing(d, a)).slice(0, 15).map((a) => `${a.how === 'done' ? 'Done' : 'Skipped'}: [${a.key}] ${a.title}.`);
-    const facts = company(d, past), seen = [...facts];
-    const { run } = reader(d, seen);
-    const got = await talk({
-      person: u.id, lane: 'review', place: 'review', seconds: SECONDS, effort: 'medium', max: 12_000,
-      system: [RULES + '\n\n' + ROLE, facts.join('\n\n')], tools: TOOLS, schema: SHAPE, run,
-      turns: [{ role: 'user', content: `It is ${d.now} on ${short(d.today, true)}. What should I do first today?` }],
-      judge: (x) => { const w = faults(d, rawOf(d, x), seen); return w.length ? `${w.join('\n')}\nPut these right and give the whole list again. What you cannot put right, leave out.` : null; },
-    });
-    things = keep(d, rawOf(d, got), seen);
+    things = await think(u, d, (await acts(u.id)).filter((a) => standing(d, a)).slice(0, 15).map((a) => `${a.how === 'done' ? 'Done' : 'Skipped'}: [${a.key}] ${a.title}.`));
   } catch (e) {
     ended = e instanceof AiError ? e.why : 'error';
     if (!(e instanceof AiError)) console.error('[review]', (e as Error).message);
