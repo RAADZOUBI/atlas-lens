@@ -9,7 +9,7 @@ export const MODEL_NAME = 'Claude Sonnet 5.6';
 // US dollars for a million tokens, from Anthropic's price page on 25 Dec 2026: read, kept in the cache, read from it, written.
 const PRICE = { in: 2, keep: 2.5, cached: 0.1, out: 10 };
 
-export type Place = 'today' | 'holmes' | 'debrief' | 'studio';
+export type Place = 'today' | 'holmes' | 'debrief' | 'studio' | 'review';
 export type Why = 'no_key' | 'real_data' | 'limit' | 'busy' | 'fast' | 'key' | 'credit' | 'down' | 'refused' | 'short';
 const SAY: Record<Why, string> = {
   no_key: 'The AI is not switched on yet.',
@@ -96,6 +96,11 @@ export type Job = {
   run?: (name: string, input: Record<string, unknown>) => Promise<string> | string;
   // Reads the answer. What it returns as text is sent back once, for the AI to put right.
   judge?: (answer: Record<string, unknown>) => string | null;
+  // A long read beside the questions of the same person: its own lane, more time, more thought.
+  lane?: string;
+  seconds?: number;
+  effort?: 'low' | 'medium' | 'high';
+  max?: number;
 };
 const running = new Set<string>();
 const lately = new Map<string, number[]>();
@@ -104,12 +109,13 @@ const ROUNDS = 6;
 export async function talk(job: Job): Promise<Record<string, unknown>> {
   if (!config.aiKey) throw new AiError('no_key');
   if (over(await spent())) throw new AiError('limit');
-  const mine = (lately.get(job.person) ?? []).filter((t) => Date.now() - t < 60_000);
-  if (running.has(job.person)) throw new AiError('busy');
+  const lane = job.lane ?? job.person;
+  const mine = (lately.get(lane) ?? []).filter((t) => Date.now() - t < 60_000);
+  if (running.has(lane)) throw new AiError('busy');
   if (mine.length >= 12) throw new AiError('fast');
-  lately.set(job.person, [...mine, Date.now()]);
-  running.add(job.person);
-  const until = Date.now() + 75_000;
+  lately.set(lane, [...mine, Date.now()]);
+  running.add(lane);
+  const until = Date.now() + (job.seconds ?? 75) * 1000;
   const use = { calls: 0, in: 0, out: 0, usd: 0 };
   let id: string | null = null;
   let ended = 'ok';
@@ -122,12 +128,12 @@ export async function talk(job: Job): Promise<Record<string, unknown>> {
       const got = await call(
         {
           model: MODEL,
-          max_tokens: 6000, // its thinking counts too
+          max_tokens: job.max ?? 6000, // its thinking counts too
           cache_control: { type: 'ephemeral' },
           system: job.system.map((text) => ({ type: 'text', text, cache_control: { type: 'ephemeral' } })),
           ...(job.tools?.length ? { tools: job.tools, tool_choice: { type: round >= ROUNDS - 1 ? 'none' : 'auto' } } : {}),
           thinking: { type: 'adaptive' },
-          output_config: { effort: 'low', format: { type: 'json_schema', schema: job.schema } },
+          output_config: { effort: job.effort ?? 'low', format: { type: 'json_schema', schema: job.schema } },
           messages: turns,
         },
         until,
@@ -168,7 +174,7 @@ export async function talk(job: Job): Promise<Record<string, unknown>> {
     if (a && ['key', 'credit', 'down'].includes(a.why)) trouble = { why: a.why, at: new Date().toISOString() };
     throw e;
   } finally {
-    running.delete(job.person);
+    running.delete(lane);
     if (id) await db().query('update ai_use set ended = $2 where id = $1', [id, ended]).catch(() => {});
   }
 }

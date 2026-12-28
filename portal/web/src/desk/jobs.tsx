@@ -11,10 +11,10 @@ import { Card, Face, I, Pic, Rt } from './ui';
 
 const free = (d: Desk, b: Buyer) => person(d, b.agent_id)?.role === 'ceo';
 
-export function GiveJob({ d, at, listing, tick }: { d: Desk; at: string; listing?: string | null; tick?: string[] }) {
+export function GiveJob({ d, at, listing, tick, agent, after }: { d: Desk; at: string; listing?: string | null; tick?: string[]; agent?: string | null; after?: () => void }) {
   const h = home(d, at), l = d.listings.find((x) => x.id === listing) ?? d.listings.find((x) => x.building_key === at);
   const load = (id: string) => openDeals(d).filter((x) => x.agent_id === id).length;
-  const [to, setTo] = useState(l?.agent_id ?? [...agents(d)].sort((a, b) => load(a.id) - load(b.id))[0]?.id ?? '');
+  const [to, setTo] = useState(agent ?? l?.agent_id ?? [...agents(d)].sort((a, b) => load(a.id) - load(b.id))[0]?.id ?? '');
   const can = (b: Buyer) => free(d, b) || b.agent_id === to;
   const list = d.buyers.filter((b) => !b.is_client && (tick?.includes(b.id) || meets(d, b.id, at) || picks(d, b).some((f) => f.key === at && full(f)))).sort((a, b) => Number(free(d, b)) - Number(free(d, a)));
   const [on, setOn] = useState<string[]>(tick ?? list.filter((b) => free(d, b)).map((b) => b.id));
@@ -25,11 +25,11 @@ export function GiveJob({ d, at, listing, tick }: { d: Desk; at: string; listing
       <div><b>Who takes it?</b><div className="jb-who">{agents(d).map((a) => <button key={a.id} type="button" aria-pressed={to === a.id} onClick={() => setTo(a.id)}><Face name={a.name} photo={a.photo} s={34} /><span><b>{a.name}</b><small>{cnt(load(a.id), 'open deal')}</small></span></button>)}</div></div>
       <div><b>For which buyers?</b><div className="ls">{list.map((b) => { const ok = can(b), is = ok && on.includes(b.id); return <div key={b.id} style={{ opacity: ok ? 1 : 0.55 }}><button type="button" className={'tick' + (is ? ' on' : '')} disabled={!ok} aria-pressed={is} aria-label={(is ? 'Leave out ' : 'Take in ') + b.name} onClick={() => setOn(is ? on.filter((x) => x !== b.id) : [...on, b.id])}><I d="tick" s={12} /></button><Face name={b.name} photo={b.photo} s={30} /><span className="t"><b>{b.name}</b><small>{ok ? (free(d, b) ? 'new, with nobody yet' : `with ${first(who?.name)}`) : `with ${person(d, b.agent_id)?.name}: that agent shows it`}</small></span></div>; })}{!list.length && <p className="mut">No buyer’s brief fits this home.</p>}</div></div>
       {move.length > 0 && who && <p className="mut sm">{names(move.map((b) => first(b.name)))} {move.length === 1 ? 'goes' : 'go'} to {first(who.name)} with the job. From then on {move.length === 1 ? 'the file is' : 'their files are'} seen by {first(who.name)} and you only.</p>}
-      <button type="button" className="btn pri" disabled={!go.length || !to} onClick={() => void save(() => api('/jobs', { body: { building_key: at, listing_id: l?.id, agent: to, buyers: go.map((b) => b.id), due: d.today } }), `${first(who?.name)} has it: ${h?.name} for ${names(go.map((b) => first(b.name)))}.`).then((ok) => ok && openForm(null))}><I d="send" s={14} /> Give it to {first(who?.name) || 'the agent'}</button>
+      <button type="button" className="btn pri" disabled={!go.length || !to} onClick={() => void save(() => api('/jobs', { body: { building_key: at, listing_id: l?.id, agent: to, buyers: go.map((b) => b.id), due: d.today } }), `${first(who?.name)} has it: ${h?.name} for ${names(go.map((b) => first(b.name)))}.`).then((ok) => { if (ok) { openForm(null); after?.(); } })}><I d="send" s={14} /> Give it to {first(who?.name) || 'the agent'}</button>
     </div>
   );
 }
-export const giveJob = (d: Desk, at: string, o: { listing?: string | null; tick?: string[] } = {}) => openForm({ title: 'Give it to an agent', wide: 520, show: <GiveJob d={d} at={at} {...o} /> });
+export const giveJob = (d: Desk, at: string, o: { listing?: string | null; tick?: string[]; agent?: string | null; after?: () => void } = {}) => openForm({ title: 'Give it to an agent', wide: 520, show: <GiveJob d={d} at={at} {...o} /> });
 
 // How far a given job is, buyer by buyer.
 export function JobLine({ d, at }: { d: Desk; at: string }) {

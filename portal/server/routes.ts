@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ask } from './ask';
+import { review } from './review';
 import {
   clearFailures,
   clearSessionCookie,
@@ -301,6 +302,7 @@ api.use(desk);
 api.use(media);
 api.use(work);
 api.use(ask);
+api.use(review);
 
 api.use((_req, res) => {
   res.status(404).json({ error: 'not_found', message: 'No such address.' });

@@ -33,7 +33,7 @@ function rules(b, headers, earlier) {
   return null;
 }
 
-export async function standIn(answer) {
+export async function standIn(answer, port = 0) {
   const seen = [], earlier = new Map();
   let n = 0;
   const me = { seen, answer, url: '' };
@@ -54,7 +54,7 @@ export async function standIn(answer) {
       send(200, { id: 'msg_' + n, type: 'message', role: 'assistant', model: b.model, content, stop_reason: a.stop ?? (a.tools ? 'tool_use' : 'end_turn'), usage: { input_tokens: 400, cache_creation_input_tokens: 0, cache_read_input_tokens: 5000, output_tokens: 300 } });
     });
   });
-  await new Promise((ok) => server.listen(me.port ?? 0, '127.0.0.1', ok));
+  await new Promise((ok) => server.listen(me.port ?? port, '127.0.0.1', ok));
   me.url = `http://127.0.0.1:${server.address().port}`;
   me.close = () => server.close();
   return me;

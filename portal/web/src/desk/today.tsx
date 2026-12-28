@@ -6,13 +6,14 @@ import { askAi, type AiDraft, type Answer, type Turn } from './ask';
 import { bestOf, pc, PRICE_NOTE, cnt, dated, inLine, names, agents, alerts, answer, change, drafts, fairOf, FEE, first, gap, handoverFacts, handoverLine, home, isReady, lateBy, money, month, monthWord, n0, openDeals, person, plus, quiet, quietDays, reload, reserved, save, short, stock, sum, team, touch, when, type Buyer, type Desk, type Draft, lateChance, lc, meetName, meets, newBuyers, newHomes } from './data';
 import { dealForm, meetForm, noteForm, openForm, taskForm } from './forms';
 import { AreaPrices, HomeSalesCard } from './meters';
+import { First, useSaid } from './review';
 import { Bar, Card, Demo, DeskPage, Face, I, Nothing, Pic, Pills, Rt, Spark, Tag } from './ui';
 
 // Today: what needs a person, first; then what happened; then what the market did.
 
 export const Ai = ({ s = 38 }: { s?: number }) => <span className="ai" style={{ width: s, height: s }}><I d="spark" s={s * 0.5} /></span>;
 // Words the AI wrote for someone. They are shown, never sent: approving copies them and opens the person's own app.
-function Words({ d, x }: { d: Desk; x: AiDraft }) {
+export function Words({ d, x, after }: { d: Desk; x: AiDraft; after?: () => void }) {
   const [t, setT] = useState(x.text), [edit, setEdit] = useState(false);
   const b = d.buyers.find((q) => q.id === x.to?.id), deal = b && openDeals(d).find((q) => q.buyer_id === b.id);
   const WHO: Record<string, string> = { owner: 'the owner', developer: 'the developer', team: 'the team', other: 'them', buyer: 'the buyer' };
@@ -21,7 +22,7 @@ function Words({ d, x }: { d: Desk; x: AiDraft }) {
     <>
       {edit ? <textarea className="f" rows={8} value={t} autoFocus onChange={(e) => setT(e.target.value)} aria-label="The message" /> : <div className="bub"><div className="row" style={{ marginBottom: 6 }}>{b && <Face name={b.name} photo={b.photo} s={24} />}<b>To {b?.name ?? WHO[x.kind] ?? 'them'}</b><span className="dim sm">{x.channel} · draft, not sent</span></div>{t}</div>}
       <div className="row wrap" style={{ gap: 8 }}>
-        {out && <button className="btn pri s" type="button" onClick={() => void answer(d, out, 'approved', { text: t })}><I d="send" s={14} /> Approve and open {x.channel === 'Email' ? 'email' : 'WhatsApp'}</button>}
+        {out && <button className="btn pri s" type="button" onClick={() => void answer(d, out, 'approved', { text: t }).then((ok) => ok && after?.())}><I d="send" s={14} /> Approve and open {x.channel === 'Email' ? 'email' : 'WhatsApp'}</button>}
         <button className="btn s" type="button" onClick={async () => say((await copyText(t)) ? 'Copied.' : 'The browser did not let me copy.')}>Copy</button>
         <button className="btn s" type="button" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit'}</button>
       </div>
@@ -203,10 +204,11 @@ function YourDay({ d }: { d: Desk }) {
 }
 export function Today() {
   const [show, setShow] = useState<'all' | FeedCard['kind']>('all');
+  const said = useSaid();
   return (
     <DeskPage title="Today">
       {(d) => {
-        const all = feed(d);
+        const all = feed(d).filter((x) => !(x.id.startsWith('sign:') && said.has('buyer:' + d.deals.find((q) => 'sign:' + q.id === x.id)?.buyer_id)));
         const l = show === 'all' ? all : all.filter((x) => x.kind === show);
         const r = reserved(d);
         const mo = d.dubai.months.slice(-13);
@@ -214,6 +216,7 @@ export function Today() {
           <div className="gm">
             <div className="stk">
               <Stories d={d} />
+              <First d={d} />
               <Composer d={d} />
               <Pills v={show} on={setShow} of={[['all', 'For you'], ['needs', 'Needs me', all.filter((x) => x.kind === 'needs').length], ['deals', 'Deals'], ['market', 'Market'], ['team', 'Team']]} />
               {l.map((x) => <Card key={x.id} cls="post">{x.el}</Card>)}

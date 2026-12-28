@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 28 Dec 2026 (new since yesterday, Holmes's picks, jobs from the CEO to an agent, and the corrections on Today).
+Last updated: 28 Dec 2026, night (Today.ai reads the whole company and says what to do first; before that: new since yesterday, Holmes's picks, jobs).
 
 ## What the portal is
 
@@ -213,6 +213,24 @@ For the journey in the Desk video (project doc `claude/desk-video.md`), and real
 - **Late handovers**: the engine scores the chance one year after a launch. Within 90 days of the filed date, or past it, the pages say what is built
   and the days left instead (`lateChance`, `handoverFacts`). A note with an older DLD reading shows the register's newer one (`buildings.ts`).
 - **The price of an area** on Today and in the Market is the engine's same-building price (`/api/meters/areas`), not the median of whatever was sold.
+
+## Today.ai, the right hand (28 Dec 2026, step 1 of the plan in the project doc `claude/today-ai-plan.md`)
+
+Raed's yes, 28 Dec, 21:15. Nobody asks it: it reads the whole company and says at most five things to do first, on top of Today (`web/src/desk/review.tsx`).
+
+- **What it reads** (`company()` in `server/review.ts`): the same facts as the questions, in one piece: buyers' files, deals, listings, team, calendar, money, papers, the market, what the
+  Desk already says by rule, and what the CEO did with its last list. Nothing more than the CEO may open; the same things stay out as for the questions.
+- **What it gives**: for each thing the advice, two or three facts with the record each comes from, what they mean together, the last day it helps, and one action:
+  a message, a price, a job, a task, a meeting, a next step, or a way to the record. The action opens the form that exists, filled in. Nothing is saved or sent before a person says so.
+- **The check** (`faults`, `keep`): every number has to stand in a line about the same home or person, small counts too (the questions let counts up to twelve through). What is wrong is
+  sent back once; what stays wrong is left out. An action that does not hold (a home that does not fit, a buyer of another agent, a promise) becomes a way to the record.
+- **When it reads**: when the Desk opens and there is no list for the agency's day, and when something important changed (`markOf`: a new buyer, what a buyer says, a deal that moves, a price,
+  a permit, money). By itself at most every ten minutes and twelve times a day; "Read again" is free of that. The demo agency's day stands still, so a new morning alone does not make it read.
+- **Done and skipped** (`review_act`): it stays away until the record it is about changes (`stampOf`).
+- **The host sleeps** when no request is open, so the page stays on the line while it reads (`/api/review?wait=1`, pieces of forty seconds). The lock is a row in `review`.
+- **The rules stay under it**: without the AI, at the limit or when it fails, the page is the one it was. Only "signs in 3 days, rated B" is not said twice.
+- **Tests**: `tests/review.test.mjs` (server) and `tests/review.cjs` (29 steps on the screen, with the list of `tests/review-list.mjs`, written by hand).
+- **Not there yet**: one line of it on every page (step 2), following what was approved (step 3), WhatsApp and mail, the Desk for agents.
 
 ## Working beside the other chats
 

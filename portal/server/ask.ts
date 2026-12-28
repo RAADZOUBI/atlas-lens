@@ -22,11 +22,11 @@ const wrap = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Re
   });
 };
 const no = (res: Response, status: number, message: string) => void res.status(status).json({ error: 'refused', message });
-const S = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+export const S = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 // --- the rules --------------------------------------------------------------------------------------------
 
-const RULES = `You answer inside Atlas, the portal of a real estate agency in Dubai. The people who ask are its CEO and its agents. You can only read. You cannot send, save, book or change anything, and you never say that you did.
+export const RULES = `You answer inside Atlas, the portal of a real estate agency in Dubai. The people who ask are its CEO and its agents. You can only read. You cannot send, save, book or change anything, and you never say that you did.
 
 WHERE EVERY ANSWER COMES FROM
 - Only from the records and the engine facts you are given here or read with the tools. Never from what you know about Dubai, a developer, a building or a person.
@@ -57,14 +57,14 @@ const ANSWER = `YOUR ANSWER
 - ask: one question back, only when you cannot answer without it. Otherwise empty.
 - draft: only when a message or words for someone are asked for. to_kind says who reads it; buyer is that buyer's id, or empty. text is the message, ready to send: greets by first name, short, one question at the end, signed with nothing. It leads with Atlas Outlook if it speaks of a rating. It names the asking price of our own listings. When no message is asked for: to_kind "none" and empty text.`;
 
-const str = { type: 'string' }, list = { type: 'array', items: str };
-const obj = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+export const str = { type: 'string' }, list = { type: 'array', items: str };
+export const obj = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const ANSWER_SHAPE = obj({
   title: str, lines: list, open: list, not_known: str, ask: str,
   draft: obj({ to_kind: { type: 'string', enum: ['none', 'buyer', 'owner', 'developer', 'team', 'other'] }, buyer: str, channel: { type: 'string', enum: ['WhatsApp', 'Email'] }, text: str }),
 });
 
-const TOOLS: Tool[] = [
+export const TOOLS: Tool[] = [
   { name: 'find', description: 'Finds a buyer, a deal, an agent, a building, a project or a developer by a name written any way, and gives its id.', input_schema: obj({ name: str }) },
   { name: 'read_buyer', description: 'Everything the agency holds on one buyer: the brief, the A.file, what holds them back, the deal, the timeline, what they did on their page, and the homes that fit.', input_schema: obj({ id: str }) },
   { name: 'read_home', description: 'The engine’s facts on one building or project (id from find or from the overview, with or without home: or project:), and our own listing in it.', input_schema: obj({ id: str }) },
@@ -80,7 +80,7 @@ const TOOLS: Tool[] = [
 type Num = { v: number; step: number; kind: 'aed' | 'pct' | 'n'; raw: string };
 const MON = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
 const NUM = /(AED\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(\s*%|\s?per ?cent\b|\s?M\b|\s?million\b|k\b|\s?bn\b|\s?billion\b)?/gi;
-function pull(text: string): { nums: Num[]; days: Set<string>; times: Set<string> } {
+export function pull(text: string): { nums: Num[]; days: Set<string>; times: Set<string> } {
   const days = new Set<string>(), times = new Set<string>(), nums: Num[] = [];
   let t = text.replace(/(\d+) (?:times )?(?:in|out of) 100\b/g, '$1%').replace(/\d{4}-\d\d-\d\d/g, (d) => { days.add(short(d)); return ` ${d.slice(0, 4)} `; });
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MON})[a-z]*\\b`, 'gi'), (_m, n, m) => { days.add(`${Number(n)} ${m[0].toUpperCase()}${m.slice(1, 3).toLowerCase()}`); return ' '; });
@@ -93,7 +93,7 @@ function pull(text: string): { nums: Num[]; days: Set<string>; times: Set<string
   return { nums, days, times };
 }
 // Which homes and buyers a line speaks of. “The Cove II” alone means every building of that name.
-function about(d: Desk, text: string): Set<string> {
+export function about(d: Desk, text: string): Set<string> {
   const out = new Set<string>();
   const full = buildings().filter((b) => b.name !== NO_NAME && text.includes(b.name) && !new RegExp(b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\d').test(text));
   for (const b of full) out.add(b.key);
@@ -137,9 +137,9 @@ export function strangers(d: Desk, text: string, read: string[]): string[] {
   }
   return [...new Set(out)];
 }
-const LINK = /https?:|www\.|\b[a-z0-9-]+\.(?:com|ae|net|org|io|app|me)\b|\+?\d[\d\s-]{8,}\d/i;
-const PROMISE = /\b(will (?:rise|go up|grow|double|increase|appreciate|pay for)|guarantee[ds]?|risk[- ]free|can(?:no|’|')?t lose|sure profit|best (?:tower|building|investment)|set to (?:rise|soar)|prices? (?:will|are going to))\b/i;
-const INSIDE = /\b(fear (?:and|&) greed|market phase|(?:atlas|asset|pulse|alpha|gravity) score|buy call|wait call|metro)\b/i;
+export const LINK = /https?:|www\.|\b[a-z0-9-]+\.(?:com|ae|net|org|io|app|me)\b|\+?\d[\d\s-]{8,}\d/i;
+export const PROMISE = /\b(will (?:rise|go up|grow|double|increase|appreciate|pay for)|guarantee[ds]?|risk[- ]free|can(?:no|’|')?t lose|sure profit|best (?:tower|building|investment)|set to (?:rise|soar)|prices? (?:will|are going to))\b/i;
+export const INSIDE = /\b(fear (?:and|&) greed|market phase|(?:atlas|asset|pulse|alpha|gravity) score|buy call|wait call|metro)\b/i;
 // Words that leave the agency: what is wrong with them, in a sentence, or nothing.
 export function outside(d: Desk, text: string, to: Buyer | null, read: string[]): string | null {
   const n = strangers(d, text, read);
@@ -180,7 +180,7 @@ function links(d: Desk, ids: unknown, desk: boolean): [string, string][] {
 
 // --- asking ------------------------------------------------------------------------------------------------
 
-async function desk(u: User): Promise<Desk> {
+export async function desk(u: User): Promise<Desk> {
   const d = tidy((await recordsFor(u)) as unknown as Desk);
   if (!d.demo) throw new AiError('real_data');
   return d;
@@ -188,7 +188,7 @@ async function desk(u: User): Promise<Desk> {
 const talkOf = (v: unknown): { q: string; a: string }[] => (Array.isArray(v) ? v.slice(-4).map((x) => ({ q: S(x?.q, 600), a: S(x?.a, 1500) })).filter((x) => x.q && x.a) : []);
 
 // The tools, and a note of everything they gave: the answer is checked against it.
-function reader(d: Desk, read: string[]) {
+export function reader(d: Desk, read: string[]) {
   const looked = new Set<string>();
   const known = (n: number) => n <= 12 || ['', '%'].some((u) => !strangers(d, `${n}${u}`, read).length);
   const run = (name: string, i: Record<string, unknown>): string => {
