@@ -205,7 +205,9 @@ function linesOf(w: Who, read: string[]): string[] {
 // `wide`, for the line of a page: it may set one deal beside the month's own totals.
 const TOTALS = /^(?:[A-Z][a-z]+: \d+ reservations of|This year: |Owed to us: )/;
 export function wrongIn(d: Desk, text: string, read: string[], from: string | null = null, wide = false): string | null {
-  const named = whoIn(d, text), w = named.names.length ? named : whoOf(d, from);
+  const named = whoIn(d, text), its = whoOf(d, from);
+  // Naming the agent who does it says nothing of whose number it is: the record it comes from counts too.
+  const w = !named.names.length ? its : named.ids.every((i) => i.startsWith('person:')) && from && !from.startsWith('person:') ? { names: [...its.names, ...named.names], ids: [...its.ids, ...named.ids] } : named;
   const totals = wide ? read.flatMap((r) => r.split('\n')).filter((l) => TOTALS.test(l)) : [];
   const about = w.names.length ? [[...linesOf(w, read), ...totals].join('\n')] : read;
   // A sentence that names a home is read with that home's lines. One that names only people is read with all that stands in their files.

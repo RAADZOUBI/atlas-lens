@@ -139,6 +139,9 @@ test('sentences the real AI wrote: true ones stay, the same with a wrong number 
   assert.ok(await hq("December has 10 reservations of 20; protect the signings ahead, starting with Yousef M.'s on Monday for AED 960k."));
   assert.ok(!(await hq("December has 10 reservations of 20; protect the signings ahead, starting with Yousef M.'s on Monday for AED 860k.")));
   assert.ok(!(await hq('December has 12 reservations of 20, and Yousef M. signs in 2 days.')));
+  const tom = async (aed) => { claude.answer = () => ({ json: { things: [HARBOUR], pages: LINES.map((l) => (l.page === 'hq' ? { ...l, line: `Tom B.'s transfer is in 9 days with AED ${aed} in fees expected; have Sara M. confirm every paper is ready.`, open: 'deal:d09' } : l)) } }); return (await again()).review.pages.some((p) => p.page === 'hq'); };
+  await start(ON);
+  assert.ok(await tom('78.0k')); assert.ok(!(await tom('87.0k')));
 });
 
 test('an action that does not hold becomes a way to the record', async () => {
