@@ -34,6 +34,7 @@ button { font-family: inherit; cursor: pointer; }
 .pbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 8px; justify-content: center; padding: 12px max(14px, calc(50vw - 226px)) max(14px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #04060C 70%, rgba(4,6,12,0)); }
 .pbar .eg-btn { min-height: 46px; }
 .psay { position: sticky; top: 0; z-index: 15; display: flex; gap: 14px; align-items: center; justify-content: space-between; max-width: 480px; margin: 0 auto; padding: 11px 16px; background: #10192a; font-size: 13.5px; line-height: 19px; }
+.psay[hidden] { display: none; } /* display: flex above would win over hidden, and OK would not close it */
 .psay button { border: 0; border-radius: 999px; background: #fff; color: #04060C; font-weight: 600; min-height: 34px; padding: 0 16px; }
 .pnew { display: block; max-width: 480px; margin: 0 auto; padding: 12px 16px; background: #14b8a6; color: #04130f; font-weight: 600; text-align: center; text-decoration: none; }
 .psheet { width: min(440px, calc(100vw - 24px)); border: 1px solid rgba(255,255,255,.14); border-radius: 24px; background: #0c1220; color: #EEF2F8; padding: 22px; margin: auto auto 16px; }
