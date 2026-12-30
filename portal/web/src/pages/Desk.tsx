@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { BuyerPage, Buyers } from '../desk/buyers';
+import { Overview } from '../desk/company';
 import { DealRoom, Deals } from '../desk/deals';
 import { Calendar, Finance, HQ, Licences, Replies, Team } from '../desk/hq';
 import { Calc, Dashrooms, Import, Integrations } from '../desk/links';
@@ -43,7 +44,8 @@ export function Desk() {
     );
   return (
     <Routes>
-      <Route index element={<Today />} />
+      <Route index element={<Overview />} />
+      <Route path="today" element={<Today />} />
       <Route path="alerts" element={<AlertsPage />} />
       <Route path="hq" element={<HQ />} />
       <Route path="buyers" element={<Buyers />} />
@@ -72,7 +74,7 @@ export function Desk() {
       <Route path="dashrooms" element={<Dashrooms />} />
       <Route path="import" element={<Import />} />
       <Route path="engine" element={<Engine />} />
-      <Route path="*" element={<Frame mood="desk" side={<DeskSide />} tabs title="Not here"><Wait title="Not here">There is no page at this address. <Link to="/desk">Back to Today</Link></Wait></Frame>} />
+      <Route path="*" element={<Frame mood="desk" side={<DeskSide />} tabs title="Not here"><Wait title="Not here">There is no page at this address. <Link to="/desk">Back to the overview</Link></Wait></Frame>} />
     </Routes>
   );
 }

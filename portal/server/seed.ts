@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import type pg from 'pg';
 import { hashPin } from './auth';
 import { watchKey } from './book';
+import { fillCompany } from './company';
 import { config } from './config';
 import { engineKeys } from './engine';
 
@@ -112,7 +113,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   if (opts.reset) {
     // Children first. Logins (person) are kept, with their PINs.
     await c.query(
-      'truncate table review_act, review, act, event, approval, piece_version, piece, touch, reply, invoice, licence, watch, seen, picture, link_state, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity cascade',
+      'truncate table company_act, company_record, review_act, review, act, event, approval, piece_version, piece, touch, reply, invoice, licence, watch, seen, picture, link_state, agency_log, meeting, task, deal, listing, buyer, brand_kit, rule restart identity cascade',
     );
   }
 
@@ -230,6 +231,7 @@ export async function seedDemo(c: pg.PoolClient, opts: { reset: boolean; by?: st
   await c.query('insert into brand_kit (version, data, saved_by) values (1, $1, null)', [JSON.stringify(story.brand_kit)]);
   await fillRecords(c, day);
   await fillFresh(c, story);
+  await fillCompany(c);
 
   await c.query(
     `insert into demo_state (id, demo_day, seed_version, seeded_at, resets) values (true, $1, $2, now(), 0)
@@ -316,6 +318,7 @@ export async function seedIfEmpty(c: pg.PoolClient): Promise<boolean> {
     if (has.rows[0].seed_version < story.seed_version) {
       if (has.rows[0].seed_version < 2) await fillRecords(c, story.demo_day);
       if (has.rows[0].seed_version < 3) await fillFresh(c, story);
+      if (has.rows[0].seed_version < 4) await fillCompany(c);
       await c.query('update demo_state set seed_version = $1', [story.seed_version]);
     }
     return false;

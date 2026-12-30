@@ -18,6 +18,7 @@ export function Diamond({ size = 15, colour = 'var(--brand-lock)', filled = fals
 }
 
 export const I = {
+  overview: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
   today: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
   hq: 'M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01',
   stockyard: 'M3 20h18M5 20V9l5-3v14M10 20V4l9 4v12M13 9h3M13 12h3M13 15h3',

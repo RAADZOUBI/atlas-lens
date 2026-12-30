@@ -4,7 +4,7 @@ Read this first when picking up the portal in a new chat. The plan and every dec
 project docs `claude/portal-brief.md` (the brief) and `claude/studio-brief.md`. The Lens's own notes are
 in `HANDOFF.md`, the old Desk's in `DESK.md`, the Lens's look in `LOOK.md`.
 
-Last updated: 28 Dec 2026, night (Today.ai reads the whole company and says what to do first; before that: new since yesterday, Holmes's picks, jobs).
+Last updated: 30 Dec 2026 (the Desk opens on the Company overview; Today is the page after it; before that: Today.ai reads the whole company and says what to do first).
 
 ## What the portal is
 
@@ -237,6 +237,28 @@ Raed's yes, 28 Dec, 21:15. Nobody asks it: it reads the whole company and says a
   A line holds only while its record stands as it was read (`stamp`); skipped, done, changed or without the AI, the line by rule stands there again. The buyer's page and the Deal Room show the thing of today
   that is about them (`Advice`).
 - **Not there yet**: following what was approved (step 3), WhatsApp and mail, the Desk for agents.
+
+## The Company overview (Raed's yes, 30 Dec 2026, 11:41)
+
+The Desk's first page, `/desk`. Today moved to `/desk/today`. Raed, 30 Dec: the CEO wants conclusions and results of the whole company, not one buyer's story;
+every number has its breakdown, its exception and a recommendation; corporate words (receivables, overdue, payables, pending reply, on duty, on leave, below target).
+
+- **Yesterday: Performance** (leads by source and status, Dubai's apartment sales, teams, deals), **Today: Operations** (daily target, meetings, launch, who is
+  on duty, approvals, communications, contracts, cash today), **Tomorrow: Outlook** (month's target, cash of the month, key dates, projects). One page, no tabs.
+- **Records**: table `company_record` (migration 011), one row for each person, lead, message, deal, payment, request, meeting, target, date, project. The demo
+  company is `portal/server/seed/company.json` (60 people, 548 records, 1 Dec 2026, 11:43), made by `portal/tools/company-seed.mjs`. DEMO: people, clients,
+  developers, amounts. Real: the buildings, with the engine's prices, and Dubai's sales.
+- **Every figure is counted** in `portal/shared/company.ts` (`figures`), for the page and for the tests. Nothing is typed in as a result. Dubai's sales are
+  `portal/server/seed/market-days.json`: 21 working days of November from DLD's transactions; they add up to the engine's own November (8,073; AED 14.0bn).
+- **The three recommendations are rules, not the AI** (open leads go to the team that contacted all of its own and has most people in the office; contracts for want of
+  a document; open offers without a reply for a week). Today.ai's AI review still reads the small agency.
+- **Decisions** (`portal/server/company.ts`, `POST /api/company/act`, CEO only): reassign, result of a call, documents, signed, follow-ups, approve or decline, answered,
+  received or paid. Each is written in `company_act` with the rows as they stood, and can be undone. Nothing is sent: replies and reminders are copied.
+- **The forecast** counts the company's own deals only: signing dates, plus open offers and viewings at November's own rates. Never a market price.
+- **To decide**: the commission is 2% of the price (an assumption, `setup.fee`); Raed was asked for the usual rate.
+- **Not moved yet**: Today, HQ, Deals, Calendar, Team and Finance still show the small agency of 19 December, in the older words.
+- Tests: `portal/tests/company.test.mjs`. Four checks of `tests/ai.cjs` with the stand-in fail since before this change (the width of Holmes's tabs by a pixel or two, and
+  three on "swap the second home").
 
 ## Working beside the other chats
 

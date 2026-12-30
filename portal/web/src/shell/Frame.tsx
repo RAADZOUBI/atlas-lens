@@ -217,7 +217,8 @@ function Search() {
 }
 
 export const DESK_PAGES: { to: string; label: string; icon?: string; under?: string }[] = [
-  { to: '/desk', label: 'Today', icon: I.today },
+  { to: '/desk', label: 'Overview', icon: I.overview },
+  { to: '/desk/today', label: 'Today', icon: I.today },
   { to: '/desk/hq', label: 'HQ', icon: I.hq },
   { to: '/desk/buyers', label: 'Buyers', under: 'hq' },
   { to: '/desk/deals', label: 'Deals', under: 'hq' },
@@ -239,7 +240,8 @@ const PART: [RegExp, string][] = [
   [/^\/desk\/(news|building|project|developer)/, 'news'],
   [/^\/desk\/(integrations|dashrooms|import)/, 'integrations'],
   [/^\/desk\/engine/, 'engine'],
-  [/^\/desk\/?$|^\/desk\/alerts/, 'today'],
+  [/^\/desk\/(today|alerts)/, 'today'],
+  [/^\/desk\/?$/, 'overview'],
 ];
 
 function DeskMenu({ inMore = false }: { inMore?: boolean }) {
@@ -250,7 +252,7 @@ function DeskMenu({ inMore = false }: { inMore?: boolean }) {
   return (
     <>
       {DESK_PAGES.filter((p) => inMore || !p.under || p.under === part).map((p) => {
-        const id = p.to === '/desk' ? 'today' : p.to.slice(6);
+        const id = p.to === '/desk' ? 'overview' : p.to.slice(6);
         const here = p.under ? path.startsWith(p.to) : id === part && !DESK_PAGES.some((x) => x.under === part && path.startsWith(x.to));
         return (
           <Link key={p.to} className={'fr-t' + (p.under ? ' sub' : '')} to={p.to} aria-current={here ? 'page' : undefined} title={p.label} aria-label={p.label}>
@@ -270,7 +272,7 @@ export function DeskSide() {
   const { d } = useDesk();
   const path = useLocation().pathname;
   const part = PART.find(([re]) => re.test(path))?.[1] ?? 'today';
-  const wide = /^\/desk\/?$/.test(path);
+  const wide = /^\/desk\/today\/?$/.test(path);
   const a = portal.agency;
   const top = DESK_PAGES.filter((p) => !p.under);
   // What the person watches stands under the menu, one touch away.
@@ -296,7 +298,7 @@ export function DeskSide() {
       </section>
       <nav aria-label="Desk">
         {top.map((p) => {
-          const id = p.to === '/desk' ? 'today' : p.to.slice(6);
+          const id = p.to === '/desk' ? 'overview' : p.to.slice(6);
           return (
             <Link key={p.to} className="s-menu" to={p.to} aria-current={id === part ? 'page' : undefined}>
               {p.icon === 'engine' ? <EngineIcon size={19} /> : <Icon d={p.icon} size={19} />}
@@ -333,13 +335,13 @@ function PhoneTabs() {
         </div>
       )}
       <nav className="fr-tabs" aria-label="Desk">
-        {DESK_PAGES.filter((p) => ['/desk', '/desk/hq', '/desk/listings', '/desk/news'].includes(p.to)).map((p) => (
-          <NavLink key={p.to} to={p.to} end aria-current={(p.to === '/desk' ? 'today' : p.to.slice(6)) === part ? 'page' : undefined}>
+        {DESK_PAGES.filter((p) => ['/desk', '/desk/today', '/desk/hq', '/desk/listings'].includes(p.to)).map((p) => (
+          <NavLink key={p.to} to={p.to} end aria-current={(p.to === '/desk' ? 'overview' : p.to.slice(6)) === part ? 'page' : undefined}>
             <Icon d={p.icon} size={21} />
             {p.label}
           </NavLink>
         ))}
-        <button type="button" aria-expanded={more} aria-current={['integrations', 'engine'].includes(part) ? 'page' : undefined} onClick={() => setMore((v) => !v)}>
+        <button type="button" aria-expanded={more} aria-current={['news', 'integrations', 'engine'].includes(part) ? 'page' : undefined} onClick={() => setMore((v) => !v)}>
           <Icon d={I.more} size={21} />
           More
         </button>
@@ -417,7 +419,7 @@ export function Frame({ mood, side, flush = false, panel = false, tabs = false, 
         {mood !== 'lens' && <DeskBackdrop />}
         <div className="dk-page">
           <TopBar mood={mood} />
-          <div className={'dk-body' + (side ? (/^\/desk\/?$/.test(loc.pathname) ? ' wide' : '') : ' full')}>
+          <div className={'dk-body' + (side ? (/^\/desk\/today\/?$/.test(loc.pathname) ? ' wide' : '') : ' full')}>
             {side}
             <main className="dk-main">{children}</main>
           </div>

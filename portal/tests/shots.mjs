@@ -65,7 +65,7 @@ async function signIn(page, id) {
   // the fourth digit signs in by itself
   await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.locator('input[name=pin]').pressSequentially(PIN)]);
 }
-const DESK = ['', '/hq', '/buyers', '/buyers/layla', '/buyers/fatima', '/buyers/mei', '/replies', '/deals', '/deals/d04', '/calendar', '/team', '/licences', '/finance', '/listings', '/market', '/buildings', '/compare', '/watchlist', '/news', '/building/ATL-B-thrr77fbg', '/building/ATL-B-thrr7kzmu', '/building/ATL-B-thrr7mn2k', '/developer', '/calc', '/plan', '/integrations', '/dashrooms', '/import', '/engine', '/alerts'];
+const DESK = ['', '/today', '/hq', '/buyers', '/buyers/layla', '/buyers/fatima', '/buyers/mei', '/replies', '/deals', '/deals/d04', '/calendar', '/team', '/licences', '/finance', '/listings', '/market', '/buildings', '/compare', '/watchlist', '/news', '/building/ATL-B-thrr77fbg', '/building/ATL-B-thrr7kzmu', '/building/ATL-B-thrr7mn2k', '/developer', '/calc', '/plan', '/integrations', '/dashrooms', '/import', '/engine', '/alerts'];
 const STUDIO = ['', '/building/ATL-B-thrr7kzmu', '/create', '/create?buyer=layla&home=ATL-B-thrr77fbg', '/library', '/calculators', '/pack', '/posts', '/posts/open', '/reel', '/brochure', '/text', '/brief', '/pix', '/pix/home', '/photos', '/calculators/plan', '/calculators/earn', '/kit', '/ready', '/ask'];
 const file = (u) => u.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home';
 for (const size of Object.keys(SIZES))

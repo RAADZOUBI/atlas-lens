@@ -18,6 +18,7 @@ import {
 import { config } from './config';
 import { db, tx } from './db';
 import { engineStatus } from './engine';
+import { company } from './company';
 import { canOpenDesk, isCeo } from './policy';
 import { desk } from './desk';
 import { media } from './media';
@@ -298,6 +299,7 @@ api.get(
 );
 
 api.use(meters);
+api.use(company);
 api.use(desk);
 api.use(media);
 api.use(work);
