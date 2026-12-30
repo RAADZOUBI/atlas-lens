@@ -295,7 +295,8 @@ Raed's ask: an explanation of each engine, with a description and how it is calc
 - The parts of Asset, Pulse and Alpha come from `engine-parts.json` through `/engine-app/parts.json` (`server/engineParts.ts`), the CEO's only. The same
   numbers now fill the hero's sheet, which showed "—" before.
 - Nothing is worked out. The sums on screen are the engine's own parts, checked against the scores it published for all 408 buildings.
-- Alpha is hidden when the engine is under 20% sure of it, but it can still count inside the Atlas score. The panel says so and shows no sum there.
+- Alpha is hidden when the engine is under 20% sure of it. In 113 buildings it still counts inside the published Atlas score, and the panel says so. In 52 more it has
+  Gravity alone, so it has no value and does not count (`engine.py`, `alpha_val`); there the panel only says how sure the engine is. No sum is shown for either.
 - Forward uses 20 similar projects and lists the closest five. The page said five before.
 - Outlook starts at 5 flat sales in 6 months, Forward and the stage path at 10. The panel gives that reason where there is no number.
 - 105 buildings have an Outlook from only 5 to 9 sales, with no 3-year odds. The page showed "null%" there. It now says "no reading".
