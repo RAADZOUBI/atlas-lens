@@ -6,6 +6,7 @@ import { requireSession } from './auth';
 import { pictureUrl } from './book';
 import { config } from './config';
 import { engineStatus } from './engine';
+import { partsForPage } from './engineParts';
 import { ownPicture } from './media';
 import { samePrice } from './meters';
 import { mountPage } from './page';
@@ -176,6 +177,13 @@ export function mountStatic(app: express.Express): void {
     if (req.session?.r !== 'ceo' || !engineStatus().files.some((f) => f.file === 'engine-fng.json' && f.ok)) return notFound(req, res);
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.sendFile(path.join(config.engineDir, 'engine-fng.json'));
+  });
+  // The parts behind Asset, Pulse and Alpha, for the page's "How it works".
+  app.get('/engine-app/parts.json', requireSession, (req, res) => {
+    const p = req.session?.r === 'ceo' ? partsForPage() : null;
+    if (!p) return notFound(req, res);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.type('application/json').send(p);
   });
   app.use('/engine-app', notFound);
 

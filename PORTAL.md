@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (64 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 57 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (91 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 59 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -146,6 +146,9 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
+
+Last run (31 Dec 2026, with "How it works" on the Engine page): 91 of 91 tests, 59 of 59 steps in the Desk, 88 of 88 in the Studio. The AI's screen steps
+(`ai.cjs`) were not run again: they need a stand-in that is not in the repo. Before it:
 
 Last run (27 Dec 2026, with the engine's Fear & Greed): 60 of 60 tests, 57 of 57 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
 not run again; its server tests were, with one more for the meters.
@@ -282,3 +285,21 @@ secrets above, and once it serves the data itself both repos can go private (Rae
 - **Listings**: days on the market, leads and viewings are empty where the boards give none (One by Binghatti,
   The Cove II). Whether a home is ready or off-plan is not stored: it is read from the engine by the key.
 - **The Studio on a phone** was not designed (Raed: no phone for now). The coded pages stack and work there all the same.
+
+## How it works, on the Engine page (31 Dec 2026)
+
+Raed's ask: an explanation of each engine, with a description and how it is calculated. A panel under the news bar (`#how`, `howOf` and `paintHow` in
+`boards/engine/index.html`) follows the engine picked above it, or on its own row of 11. For each: the question it answers, what it is, its test,
+1 what goes in, 2 what it does, 3 what comes out, with the picked building's own numbers. "How it works" beside the dial goes to it.
+
+- The parts of Asset, Pulse and Alpha come from `engine-parts.json` through `/engine-app/parts.json` (`server/engineParts.ts`), the CEO's only. The same
+  numbers now fill the hero's sheet, which showed "—" before.
+- Nothing is worked out. The sums on screen are the engine's own parts, checked against the scores it published for all 408 buildings.
+- Alpha is hidden when the engine is under 20% sure of it, but it can still count inside the Atlas score. The panel says so and shows no sum there.
+- Forward uses 20 similar projects and lists the closest five. The page said five before.
+- Outlook starts at 5 flat sales in 6 months, Forward and the stage path at 10. The panel gives that reason where there is no number.
+- 105 buildings have an Outlook from only 5 to 9 sales, with no 3-year odds. The page showed "null%" there. It now says "no reading".
+- Risk holds two ratings, each on its own: the Lens's (`cap`) and Outlook's (the band its rank gives against the rating it got). The page showed only the first,
+  so One by Binghatti read "BB capped at B" beside an Outlook rank of 90. It now says "AA, held at B" for Outlook and "BB, held at B" for the Lens.
+- Open: the Forward card reads the area map files (7.1 for The Cove II Building 10), while Outlook's rank rests on the later `engine-why.json` (6.6). The engine
+  should publish one of them.

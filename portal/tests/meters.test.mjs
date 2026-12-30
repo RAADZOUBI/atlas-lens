@@ -145,3 +145,20 @@ test('Fear & Greed is the engine’s own file on the Lens and the Engine page, a
   }
   assert.doesNotMatch(page, /not tested/i);
 });
+
+test('"How it works" on the Engine page shows the engine’s own parts, to the CEO only', async () => {
+  const P = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'data', 'engine', 'engine-parts.json'), 'utf8')).buildings;
+  const r = await raed.get('/engine-app/parts.json');
+  assert.equal(r.status, 200);
+  assert.equal((await sara.get('/engine-app/parts.json')).status, 404);
+  assert.notEqual((await fetch(BASE + '/engine-app/parts.json', { redirect: 'manual' })).status, 200);
+  assert.equal(Object.keys(r.json).length, P.length);
+  for (const b of P) for (const s of ['asset', 'pulse', 'alpha']) {
+    const mine = r.json[b.engine_building_key][s];
+    assert.equal(mine.conf, b[s].conf_pct);
+    assert.deepEqual(mine.parts.map((p) => [p.n, p.s, p.c, p.en]), b[s].parts.map((p) => [p.name, p.score, p.contrib, p.part_en]));
+  }
+  const page = (await raed.get('/engine-app/')).text;
+  assert.match(page, /id="how"/);
+  assert.doesNotMatch(page, /(five|5) (similar|look-alike)/i);
+});

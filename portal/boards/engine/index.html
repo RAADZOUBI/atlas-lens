@@ -154,7 +154,7 @@ button{cursor:pointer}
 .cbl button{flex:none;height:34px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--ink2);font-size:13px;font-weight:600;white-space:nowrap}
 .cbl button span{font-family:"JetBrains Mono",monospace;color:var(--ink3);margin-right:6px}
 .cbl button[aria-current=true]{background:rgba(255,255,255,.1);color:var(--ink)}
-.ch{scroll-margin-top:76px}
+.ch{scroll-margin-top:76px}.how{scroll-margin-top:78px}
 .hkey{position:absolute;left:28px;top:608px;width:214px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.025);font-size:11.5px;color:var(--ink2)}
 .hkey .k{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--ink3);margin-bottom:2px}
 .hkey span{display:flex;align-items:center;gap:9px}
@@ -327,7 +327,7 @@ path.flow{fill:none;stroke-dasharray:3 13;animation:flow 1.6s linear infinite}
     <div class="ribbon"></div>
     <svg class="rings" id="rings" width="340" height="340" viewBox="0 0 340 340" aria-hidden="true"><circle class="r1" cx="170" cy="170" r="150" fill="none" stroke="rgba(201,184,255,.16)" stroke-dasharray="2 7"/><circle class="r2" cx="170" cy="170" r="112" fill="none" stroke="rgba(201,184,255,.22)" stroke-dasharray="30 10 4 10"/><circle cx="170" cy="170" r="168" fill="none" stroke="rgba(201,184,255,.06)"/></svg>
     <svg class="links" id="links" width="1440" height="760" viewBox="0 0 1440 760"><defs id="grads"><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gS"></g><g id="gL"></g><g id="gF"></g><g id="gP"></g></svg>
-    <div class="hkey" aria-label="How to read the lines"><span class="k">HOW TO READ IT</span><span><i style="border-color:var(--pass)"></i>Passed its test</span><span><i style="border-color:var(--mixed);border-top-style:dashed"></i>Mixed results</span><span><i style="border-color:var(--fail);border-top-style:dashed"></i>Failed a test</span><span><i style="border-color:#C9B8FF;border-top-width:4px"></i>Thicker line = more weight</span><span><b class="mono">—</b>&nbsp;not published per building yet</span></div>
+    <div class="hkey" aria-label="How to read the lines"><span class="k">HOW TO READ IT</span><span><i style="border-color:var(--pass)"></i>Passed its test</span><span><i style="border-color:var(--mixed);border-top-style:dashed"></i>Mixed results</span><span><i style="border-color:var(--fail);border-top-style:dashed"></i>Failed a test</span><span><i style="border-color:#C9B8FF;border-top-width:4px"></i>Thicker line = more weight</span><span><b class="mono">—</b>&nbsp;no number for this building</span></div>
     <div id="srcs"></div>
     <button class="orb" id="orb" data-id="root" aria-label="The building"><span class="halo"></span><span class="core"></span><span class="lab" id="orblab"></span></button>
     <div class="orbcap" id="orbcap"></div>
@@ -341,6 +341,44 @@ path.flow{fill:none;stroke-dasharray:3 13;animation:flow 1.6s linear infinite}
   <aside class="drawer" id="drawer" aria-label="Details"><button type="button" class="x" id="dx" aria-label="Close">×</button><div id="dbody" style="display:flex;flex-direction:column;gap:14px"></div></aside>
 </section>
 <div class="ticker" id="ticker" hidden aria-label="Live feed"><div class="lab"><b><i></i>Live</b><small id="feedsub"></small></div><div class="tview"><div class="ttrack" id="feed"></div></div></div>
+<section class="w how" id="how" hidden aria-label="How it works"><div class="wh"><span class="ic" id="howic"></span><div><b>How it works</b><small id="howsub"></small></div></div><nav class="hwn" id="hownav" aria-label="Pick an engine"></nav><div class="hwb" id="howbody" aria-live="polite"></div></section>
+
+<style>
+/* How it works: one panel that follows the selected engine. Left what it is, then what goes in, what it does, what comes out. */
+.how{--c:#9B7BFF;gap:18px;--wc:var(--c)}
+.how .hwn{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}
+.how .hwn button{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 15px 0 9px;border:0;border-radius:999px;background:rgba(255,255,255,.035);color:var(--ink2);font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+.how .hwn button svg{flex:none;width:24px;height:auto;max-width:none;opacity:.85}.how .hwn button:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.how .hwn button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--b) 17%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--b) 55%,transparent)}
+.how .hwn i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#C9B8FF 60%,#6E52E0)}
+.hwb{position:relative;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,276px);gap:28px;align-items:stretch}
+.hwl{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.hwl h3{margin:0;font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.hwl p{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)}.hwl .kick{font:500 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8592A8}.hwl .hwt{margin-top:4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}.hwl .hwt p{font-size:12.5px;line-height:1.5}
+.hwl .badge{white-space:normal;text-align:left}
+.st{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.st i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:600 12px/1 "JetBrains Mono",monospace;font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+.hwm{display:flex;flex-direction:column;min-width:0}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 26px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07);align-items:center}
+.hr.hh{border-top:0;padding:0 0 14px;align-items:start}.hr.hh p{margin:7px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.hr .ha b{display:block;font-size:14px;font-weight:600}.hr .ha p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.hr .hb{display:flex;align-items:center;gap:12px;font:600 13.5px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.hr .hb .tr{position:relative;flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.hr .hb .tr u{position:absolute;top:0;bottom:0;border-radius:5px}.hr .hb .tr.md::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.35)}
+.hr .hv{flex:none;min-width:34px;text-align:right}.hr .hv.t{min-width:0;flex:1;text-align:left;font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--ink)}.hr .hx{flex:none;width:54px;color:var(--ink2);font-weight:500}.hr .hp{flex:none;width:46px;text-align:right;color:var(--ink)}
+.hr.off .hb{color:var(--ink3)}
+.hsub{padding:14px 0 6px;font:500 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.1em;color:#8592A8}
+.hwr{align-self:start;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:18px;background:color-mix(in srgb,var(--c) 7%,rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 26%,transparent)}
+.hwr .big{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.hwr .big b{font:600 46px/1 "JetBrains Mono",monospace;letter-spacing:-.03em;color:var(--c)}.hwr .big b.tx{font-size:30px;letter-spacing:-.01em}.hwr .big span{font-size:13.5px;color:var(--ink2)}
+.hwr p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.hwr p.l{color:var(--ink)}
+.stk{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.08)}.stk u{display:block;height:100%}
+.sum{display:flex;flex-wrap:wrap;gap:3px 7px;font:600 13px/1.5 "JetBrains Mono",monospace;color:var(--ink)}.sum em{font-style:normal;color:var(--ink3)}
+.ldr{display:grid;gap:3px;padding:16px 0 4px}.ldr span{position:relative;display:grid;place-items:center;height:30px;border-radius:7px;background:rgba(255,255,255,.06);font:600 12px/1 "JetBrains Mono",monospace;color:var(--ink2)}.ldr span.on{background:var(--c);color:#04060C}.ldr span.was{box-shadow:inset 0 0 0 1.5px var(--c);color:var(--ink)}
+.ldl{display:grid;gap:3px;font-size:11.5px;color:#8592A8}.ldl span{text-align:center}
+.c5l{margin:4px 0 9px;font-size:12.5px;color:var(--ink2)}.close5{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}.close5 span{display:inline-flex;gap:7px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.05);font-size:12.5px;color:var(--ink2)}.close5 b{font:600 12.5px/1.5 "JetBrains Mono",monospace}
+.ro .more.hwgo{background:none;box-shadow:none;height:auto;padding:2px 0;color:var(--ink2)}.ro .more.hwgo:hover{color:var(--ink);background:none}
+@media (max-width:1240px){.hwb{grid-template-columns:minmax(0,1fr) minmax(0,276px);gap:22px}.hwm{grid-column:1 / -1;grid-row:2}}
+@media (max-width:700px){.how{padding:18px 16px}.hwb{grid-template-columns:minmax(0,1fr);gap:20px}.hwm{grid-row:auto}.hr{grid-template-columns:minmax(0,1fr);gap:9px}.hr.hh{gap:14px}.how .hwn{margin:0 -16px;padding:2px 16px}}
+</style>
 
 <style>
 .ch{display:flex;align-items:flex-end;gap:18px;margin:26px 4px -2px}
@@ -578,9 +616,17 @@ function lifeParts(s){
 function engineReason(b){
   const cl = (b.nt || '').split('; ').map(x => x.trim()).filter(Boolean);
   const r = cl.find(x => /^new project|^no flat/.test(x)); if (r) return r.split(':')[0];
-  if (cl.some(x => /^pending/.test(x))) return 'the engine is less than 20% sure of it yet';
+  if (cl.some(x => /^pending.*market atlas/.test(x))) return 'the engine is less than 20% sure of it yet';
   return null;
 }
+// Outlook starts at 5 flat sales in 6 months, Forward and the stage path at 10 (engine-outlook.json, notes)
+// Risk holds two ratings, each on its own: the Lens one (b.cap, "BB capped at B by Severe Risk") and Outlook's (the band its rank gives, b.bd, against the rating it got)
+const RANKBAND = {0:'C', 15:'B', 30:'BB', 50:'BBB', 70:'A', 85:'AA', 95:'AAA'}, CAPAT = {High:'BBB', Severe:'B'};
+const heldO = b => { const f = RANKBAND[b.bd?.from]; return b.o != null && f && f !== b.r3 ? [f, b.r3] : null; };
+const heldL = b => { const m = /^(\S+) capped at (\S+) /.exec(b.cap || ''); return m ? [m[1], m[2]] : null; };
+const heldAt = b => heldO(b)?.[1] ?? heldL(b)?.[1] ?? null;
+const outlookWhy = b => engineReason(b) ?? (b.s6 != null && b.s6 < 5 ? 'fewer than 5 flat sales in the last 6 months, so no Outlook yet' : 'no Outlook yet');
+const stageWhy = b => engineReason(b) ?? (/^pending/.test(b.fr || '') ? 'the engine reads this together with Forward, which needs 10 flat sales in the last 6 months' : 'no reading yet');
 const projectScores = b => /Alpha, Gravity and Risk are project scores/.test(b.nt || '');
 
 // ---------- layout ----------
@@ -594,12 +640,14 @@ const SMALL = {asset:1, pulse:1, alpha:1, life:1, forward:1, risk:1, stage:1};
 const SRC = {dld:['A','DLD sales','1,827,117 rows'], rents:['B','Project rents','512,965 rows'], reg:['C','DLD project register','3,039 projects'], osm:['—','OpenStreetMap','88,230 places'], packs:['B','Area packs','list prices, 2 Dec 2026'], insp:['C','Inspections','area packs']};
 const RAIL = [['dld','DLD sales','1.83M rows'], ['rents','Project rents','513K rows'], ['reg','Project register','3,039 projects'], ['osm','OpenStreetMap','88K places'], ['packs','Area packs','list prices']];
 
+// The engine's own 0 to 10 for each part of Asset, Pulse and Alpha (engine-parts.json), in the order the sheet names them.
+const leafParts = (b, id, ls) => ls.map((l, i) => { const s = partOf(b, id)?.parts[i]?.s; return s == null ? l : [l[0], f1(s), l[2]]; });
 // ---------- the nodes for one building ----------
 function nodes(b){
   const ctx = M.area_ctx[AREAKEY[b.a]] || {}, area = M.areas[b.a];
   const lifeL = lifeParts(b.lw).map(([l, v]) => [l, v || '·', 'life']);
   const fwd = [['h','Model · 50%'], ...reasons(b.fr).map(([l, v]) => [l, v, v === '★' ? 'pass' : (num(v) >= 0 ? 'pass' : 'fail'), null, v === '★' ? null : num(v)]),
-               ['h','Look-alikes · 50%'], ...looks(b.lk).map(([l, v]) => [l, v, num(v) > 0 ? 'pass' : num(v) < 0 ? 'fail' : 'outlook', null, num(v)])];
+               ['h','Closest 5 of 20 · 50%'], ...looks(b.lk).map(([l, v]) => [l, v, num(v) > 0 ? 'pass' : num(v) < 0 ? 'fail' : 'outlook', null, num(v)])];
   const HO = /^handed over/.test(b.ps || '');
   const zone = {'On Fire':'8 and up', Hot:'6 to 8', Warm:'4 to 6', Cold:'2 to 4', Dead:'under 2'}[b.z] || '—';
   return {
@@ -615,25 +663,25 @@ function nodes(b){
       rows:[['How sure', `${b.mac ?? '—'}%`], ['Weights','45 · 30 · 25'], ['Rating', b.r || '—'], ['6-month outlook', b.ol || '—']],
       test:['fail','Shows today only','As a rating it did not predict the next year inside its area: −0.04 against a bar of 0.10. Read it as quality, not timing.'], src:[SRC.dld, SRC.rents], qs:[`Why is it rated ${b.r || 'this'}?`,'What would lift it?']},
     outlook: {name:'Outlook', sub:'Engine 5', val: b.o == null ? '—' : `${b.r3} ${Math.round(b.o)}`, frac:(b.o || 0)/100, c:'outlook', st:'pass', off: b.o == null,
-      leaves: b.o == null ? [['Not in the Outlook trial yet','—','outlook',1]] : [[`${cap(b.ff) || 'Rank'} of ${b.of ?? '—'} projects`, String(Math.round(b.o)), 'outlook'], ['Beat its area in 3 years', `${b.o3}%`, b.o3 >= 50 ? 'pass' : 'fail', null, b.o3], ['Beat its area in 1 year', `${b.o1}%`, b.o1 >= 50 ? 'pass' : 'fail', null, b.o1], ['Beat Dubai in 3 years', `${b.od ?? '—'}%`, 'outlook', null, b.od], [`Rating band ${b.bd.from ?? '—'} to ${b.bd.to ?? '—'}`, b.r3 || '—', 'outlook'], ['Timing', b.t3 || '—', 'outlook']],
+      leaves: b.o == null ? [[engineReason(b) ? cap(engineReason(b)) : b.s6 != null && b.s6 < 5 ? 'Needs 5 flat sales in 6 months' : 'No Outlook yet','—','outlook',1]] : [[`${cap(b.ff) || 'Rank'} of ${b.of ?? '—'} projects`, String(Math.round(b.o)), 'outlook'], ...[['Beat its area in 3 years', b.o3], ['Beat its area in 1 year', b.o1]].map(([l, v]) => v == null ? [l, 'no reading', 'ink2'] : [l, `${v}%`, v >= 50 ? 'pass' : 'fail', null, v]), ['Beat Dubai in 3 years', `${b.od ?? '—'}%`, 'outlook', null, b.od], [`Rating band ${b.bd.from ?? '—'} to ${b.bd.to ?? '—'}`, heldO(b)?.join(' → ') ?? b.r3 ?? '—', 'outlook'], ['Timing', b.t3 || '—', 'outlook']],
       head:'What Outlook says', title:'Atlas Outlook', bigsub: b.o == null ? 'no reading yet' : `rated ${b.r3} · engine 5`,
       text:'The tested view of the next three years: the chance this building does better than its own area. It runs beside Atlas, not inside it.',
       rows:[['Beat its area, 3 years', b.o3 == null ? '—' : b.o3 + '%'], ['Beat its area, 1 year', b.o1 == null ? '—' : b.o1 + '%'], ['Rating', b.r3 || '—'], ['Timing', b.t3 || '—']],
       test:['pass','Passed','Inside Business Bay, JVC and Creek: +0.25 over 3 years, right 16 of 17; +0.17 over 1 year, right 20 of 23.'], src:[SRC.dld, SRC.rents, SRC.reg], qs:['Why this rating and not higher?','Why do Outlook and the Lens disagree?']},
     asset: {name:'Asset', sub:`${b.asc ?? '—'}% sure`, val:f1(b.as), frac:(b.as || 0)/10, conf:b.asc, c:'asset', st:'fail',
-      leaves:[['Price level · 60%','—','asset',1], ['3-year value growth · 40%','—','asset',1], ['Needs 5 sales in each year','rule','asset'], ['How sure', `${b.asc ?? '—'}%`, 'asset', null, b.asc]],
+      leaves:[...leafParts(b, 'asset', [['Price level · 60%','—','asset',1], ['3-year value growth · 40%','—','asset',1]]), ['Needs 5 sales in each year','rule','asset'], ['How sure', `${b.asc ?? '—'}%`, 'asset', null, b.asc]],
       head:'Asset is made of', title:'Asset · the building itself', bigsub:`out of 10 · ${b.asc ?? '—'}% sure`,
       text:'How the building itself rates: its price level and how its value grew over three years.',
       rows:[['Price level','60% of Asset'], ['3-year value growth','40% of Asset'], ['Carries into Atlas','45%']],
       test:['fail','Failed a test','Against later returns: −0.28 (May 2024) and −0.18 (May 2025). Higher Asset went with lower returns: it reads quality, not upside.'], src:[SRC.dld], qs:['Why does Asset carry 45% if it failed?']},
     pulse: {name:'Pulse', sub:`${b.z || '—'} · ${b.puc ?? '—'}% sure`, val:f1(b.pu), frac:(b.pu || 0)/10, conf:b.puc, c:'pulse', st:'pass',
-      leaves:[['Sales pace, 90 days · 70%','—','pulse',1], ['Price change · 30%','—','pulse',1], [`Zone: ${b.z || '—'}`, zone, 'pulse'], ['Area sales, Sep to Nov', (ctx.sales ?? '—').toLocaleString(), 'pulse'], ['Sales vs a year before', sgn(ctx.sales_vs_last_year_pct) + '%', ctx.sales_vs_last_year_pct < 0 ? 'fail' : 'pass', null, ctx.sales_vs_last_year_pct], ['Area price vs a year before', sgn(ctx.price_vs_last_year_pct) + '%', ctx.price_vs_last_year_pct < 0 ? 'fail' : 'pass', null, ctx.price_vs_last_year_pct]],
+      leaves:[...leafParts(b, 'pulse', [['Sales pace, 90 days · 70%','—','pulse',1], ['Price change · 30%','—','pulse',1]]), [`Zone: ${b.z || '—'}`, zone, 'pulse'], ['Area sales, Sep to Nov', (ctx.sales ?? '—').toLocaleString(), 'pulse'], ['Sales vs a year before', sgn(ctx.sales_vs_last_year_pct) + '%', ctx.sales_vs_last_year_pct < 0 ? 'fail' : 'pass', null, ctx.sales_vs_last_year_pct], ['Area price vs a year before', sgn(ctx.price_vs_last_year_pct) + '%', ctx.price_vs_last_year_pct < 0 ? 'fail' : 'pass', null, ctx.price_vs_last_year_pct]],
       head:'Pulse is made of', title:'Pulse · sales right now', bigsub:`${b.z || '—'} · ${b.puc ?? '—'}% sure`,
       text:'How busy the building’s sales are right now, against its area: 70% the pace of sales in the last 90 days, 30% the change in price.',
       rows:[['Sales pace','70% of Pulse'], ['Price change','30% of Pulse'], ['Zone', b.z || '—'], ['Carries into Atlas','30%']],
       test:['pass','Passed','+0.16 over 88 quarters, positive in 80% of them. Its weights were set by that back-test on 5 Dec 2026.'], src:[SRC.dld], qs:['Why is it busy when the area is slowing?']},
     alpha: {name:'Alpha', sub:`${b.alc ?? '—'}% sure`, val:f1(b.al), frac:(b.al || 0)/10, conf:b.alc, c:'alpha', st:'mixed',
-      leaves:[['List price vs fair · 58%', HO ? 'none' : '—', 'alpha', 1], ['Rent yield vs peers · 32%', '—', 'alpha', 1], [`Gravity gap · Gravity ${f1(b.gr)}`, '10%', 'gravity', null, 10], ['h', 'Beside Alpha: facts, not parts'], ['Recent buyers paid vs fair', b.pvf == null ? '—' : sgn(b.pvf) + '%', 'ink2'], ['Sales in the last 6 months', b.s6 == null ? '—' : String(b.s6), 'ink2'], ['Of them under fair price', b.uf == null ? '—' : b.uf + '%', 'ink2']],
+      leaves:[...leafParts(b, 'alpha', [['List price vs fair · 58%', HO ? 'none' : '—', 'alpha', 1], ['Rent yield vs peers · 32%', '—', 'alpha', 1], [`Gravity gap · 10%`, '—', 'gravity', 1]]), ['h', 'Beside Alpha: facts, not parts'], ['Recent buyers paid vs fair', b.pvf == null ? '—' : sgn(b.pvf) + '%', 'ink2'], ['Sales in the last 6 months', b.s6 == null ? '—' : String(b.s6), 'ink2'], ['Of them under fair price', b.uf == null ? '—' : b.uf + '%', 'ink2']],
       head:'Alpha is made of', title:'Alpha · hidden upside', bigsub:`out of 10 · ${b.alc ?? '—'}% sure`,
       text:'Upside the price has not caught yet: the developer’s list price against the fair price, the rent yield against similar buildings, and Gravity.' + (HO ? ' This building is handed over, so it has no list price: its Alpha rests on the rent yield and Gravity.' : '') + (projectScores(b) ? ' Alpha is a project score, the same on each of the project’s buildings.' : '') + (b.pvf != null ? ` Beside it, as a fact and not a part: recent buyers paid ${Math.abs(b.pvf)}% ${b.pvf > 0 ? 'over' : 'under'} fair.` : ''),
       rows:[['List price vs fair', HO ? 'none: handed over' : '58% of Alpha'], ['Rent yield vs peers','32% of Alpha'], ['Gravity gap','10%, held until it passes'], ['Carries into Atlas','25%']],
@@ -645,13 +693,13 @@ function nodes(b){
       test:['pass','Passed','+0.16 across 53 areas, right 5 of 6 years. Inside one area it shows no edge yet.'], src:[SRC.osm], qs:['Is the metro close enough?']},
     forward: {name:'Forward', sub:`${sgn(b.fv)} pts vs its area`, val:f1(b.fs), frac:(b.fs || 0)/10, conf:b.fc, c:'outlook', st:'pass', off: b.fs == null,
       leaves: fwd.length > 2 ? fwd : [[b.fr && /^pending/.test(b.fr) ? cap(b.fr.replace(/^pending: /, '')) : 'No Forward score yet', '—', 'outlook', 1]], head:'Forward is made of', title:'Forward score', bigsub:'feeds Outlook and Timing',
-      text:'The engine’s view of the next 12 months against the building’s own area. A trained model and five look-alike projects each give half. Each line shows the points it adds.',
-      rows:[['Next 12 months vs its area', `${sgn(b.fv)} pts`], ['Likely range', `${sgn(b.flo)} to ${sgn(b.fhi)}`], ['How sure', `${b.fc ?? '—'}%`], ['Look-alikes that beat their area', `${b.lkb ?? '—'}%`]],
+      text:'The engine’s view of the next 12 months against the building’s own area. Half comes from a trained model and a simple rule, half from the 20 most similar past projects. The five closest are shown.',
+      rows:[['Next 12 months vs its area', `${sgn(b.fv)} pts`], ['Likely range', `${sgn(b.flo)} to ${sgn(b.fhi)}`], ['How sure', `${b.fc ?? '—'}%`], ['Similar projects that beat their area', `${b.lkb ?? '—'}%`]],
       test:['pass','Passed','Inside our three areas: +0.17 over 1 year, +0.25 over 3. Across Dubai only just ahead of the simple rule (0.084 vs 0.078).'], src:[SRC.dld, SRC.rents, SRC.reg], qs:['Which line matters most here?','What if sales slow down?']},
-    risk: {name:'Risk', sub: b.cap ? `Capped at ${b.cap}` : 'Caps the rating', val:b.rk || '—', frac:{Low:.2, Medium:.5, High:.75, Severe:1}[b.rk] ?? .05, c: b.rk === 'Low' ? 'pass' : b.rk === 'Severe' ? 'fail' : 'mixed', st:'pass',
-      leaves:[['Note', b.rkn || '—', 'outlook'], ['Cap on the rating', b.cap || 'none', b.cap ? 'fail' : 'pass'], ['Severe','6+ mo late, <90% built','fail'], ['High','pace 12+ mo late','mixed']],
-      head:'How risk is read', title:'Risk', bigsub: b.cap ? `rating capped at ${b.cap}` : 'no cap on the rating',
-      text:'Late-handover risk. High caps a rating at BBB and Severe at B.' + (b.rkn ? ` Here: ${b.rkn}.` : ''), rows:[['Risk', b.rk || '—'], ['Cap', b.cap || 'none']],
+    risk: {name:'Risk', sub: heldAt(b) ? `Held at ${heldAt(b)}` : 'Caps the rating', val:b.rk || '—', frac:{Low:.2, Medium:.5, High:.75, Severe:1}[b.rk] ?? .05, c: b.rk === 'Low' ? 'pass' : b.rk === 'Severe' ? 'fail' : 'mixed', st:'pass',
+      leaves:[['Outlook rating', heldO(b)?.join(' → ') ?? b.r3 ?? '—', heldO(b) ? 'fail' : 'pass'], ['Lens rating', heldL(b)?.join(' → ') ?? b.r ?? '—', heldL(b) ? 'fail' : 'pass'], ['Severe, held at B','6+ mo late','fail'], ['High, held at BBB','pace 12+ mo','mixed']],
+      head:'How risk is read', title:'Risk', bigsub: heldAt(b) ? `holds the rating at ${heldAt(b)}` : 'does not hold the rating',
+      text:'Late-handover risk. High caps a rating at BBB and Severe at B.' + (b.rkn ? ` Here: ${b.rkn}.` : ''), rows:[['Risk', b.rk || '—'], ['Holds the rating', heldAt(b) ? `at ${heldAt(b)}` : 'no']],
       test:['mixed','Shown as facts','Risk failed as a score in v4, so it is shown as facts and used only as a cap.'], src:[SRC.reg, SRC.insp], qs:['Which of our listings are at risk?']},
     stage: {name:'Stage path', sub:'Usual next year', val: b.pn12 == null ? '—' : sgn(b.pn12), frac:.5, c:'ink2', st:'mixed',
       leaves:[['Stage', b.ps || '—', 'outlook'], ['Usual next 12 months', b.pn12 == null ? '—' : sgn(b.pn12) + ' pts', 'outlook'], ['Against its usual path', b.pvu == null ? '—' : sgn(b.pvu) + ' pts', b.pvu < 0 ? 'fail' : 'pass', null, b.pvu]],
@@ -964,7 +1012,7 @@ function readout(id, anim){
     top = `<div class="dialbox">${dial(n.frac, c, 176, n.conf, sc, anim, G2(id)?.frac)}<div class="dv"><b style="color:${c};text-shadow:0 0 24px ${c}77;font-size:${v.length > 4 ? 24 : 36}px">${esc(v)}</b>${n.conf != null ? `<small class="mono" style="color:var(--ink3)">${n.conf}% sure</small>` : ''}${G2(id) ? `<small class="mono" style="color:${GOLD}">vs ${esc(G2(id).val)}</small>` : ''}</div></div><p style="text-align:center;margin-top:-8px;color:var(--ink)">${esc(n.bigsub)}</p>${n.plain ? `<p class="rob">${esc(n.before)}</p><p class="rop">${esc(n.plain)}</p>` : ''}`;
   }
   const [tk, tw, tt] = n.test;
-  ro.innerHTML = `<span class="kick">${id === 'root' ? 'The building' : 'Selected'}</span><h3>${esc(id === 'root' ? 'Both engines' : n.title)}</h3>${top}<span class="badge" style="color:${tc[tk]};background:${tc[tk]}1f"><i style="background:${tc[tk]}"></i>${esc(tw)}</span><p>${esc(tt)}</p><button type="button" class="more" id="more">Details and Today.ai ›</button>`;
+  ro.innerHTML = `<span class="kick">${id === 'root' ? 'The building' : 'Selected'}</span><h3>${esc(id === 'root' ? 'Both engines' : n.title)}</h3>${top}<span class="badge" style="color:${tc[tk]};background:${tc[tk]}1f"><i style="background:${tc[tk]}"></i>${esc(tw)}</span><p>${esc(tt)}</p><button type="button" class="more" id="more">Details and Today.ai ›</button><button type="button" class="more hwgo" id="hwgo">How it works ↓</button>`;
   if (anim && id !== 'root'){ const vb = ro.querySelector('.dv b'); tween(vb, n.val, 900); }
 }
 
@@ -981,13 +1029,95 @@ function trail(id){
     alpha:  [[dld, P('Rents', '513K', 'ink2'), P('Area packs', '', 'ink2')], [P('List vs fair', /^handed over/.test(b.ps || '') ? 'none' : '58%', 'alpha'), P('Rent yield', '32%', 'alpha'), P('Gravity', '10%', 'gravity')], [P('Alpha', f1(b.al), 'alpha')], ['×25%'], [atlas]],
     life:   [[P('OpenStreetMap', '88K places', 'ink2')], [P('Walk, transit, beach, schools', '', 'life')], [P('Life', N.life.val, 'life')], ['+30% with a buyer'], [atlas]],
     outlook:[[dld, P('Register', '3,039', 'ink2')], [P('Forward', N.forward.val, 'outlook'), P('Risk', b.rk || '—', 'pass')], [out], [tim]],
-    forward:[[dld, P('Register', '3,039', 'ink2')], [P('Model', '50%', 'outlook'), P('5 look-alikes', '50%', 'outlook')], [P('Forward', b.fv == null ? N.forward.val : `${N.forward.val} · ${sgn(b.fv)} pts`, 'outlook')], [out], [tim]],
-    risk:   [[P('Register', '3,039', 'ink2'), P('Inspections', '', 'ink2')], [P('Risk', b.rk || '—', NN.risk.c)], [P('Cap', b.cap || 'none', b.cap ? 'fail' : 'pass')], [out]],
+    forward:[[dld, P('Register', '3,039', 'ink2')], [P('Model', '50%', 'outlook'), P('20 similar projects', '50%', 'outlook')], [P('Forward', b.fv == null ? N.forward.val : `${N.forward.val} · ${sgn(b.fv)} pts`, 'outlook')], [out], [tim]],
+    risk:   [[P('Register', '3,039', 'ink2'), P('Inspections', '', 'ink2')], [P('Risk', b.rk || '—', NN.risk.c)], [P('Holds the rating', heldAt(b) ? `at ${heldAt(b)}` : 'no', heldAt(b) ? 'fail' : 'pass')], [out]],
     stage:  [[dld], [P('Stage path', N.stage.val, 'ink2')], [P('Forward', N.forward.val, 'outlook')], [out], [tim]],
     fng:    [[dld], N.fng.parts.map(p => P(FNGS[p.part] ?? p.name, `${p.reading ?? '—'} × ${pctw(p.weight)}`, FNGK(p.reading))), [P('Fear & Greed', fngNow()?.label ?? '—', N.fng.c)], ['no weight in any score']]
   }[id] || [];
   const pill = ([l, v, c]) => `<span class="p"><i style="background:${col(c)};box-shadow:0 0 6px ${col(c)}"></i>${esc(l)}${v ? ` <b style="color:${col(c)}">${esc(v)}</b>` : ''}</span>`;
   document.getElementById('trail').innerHTML = '<span class="k">THE PATH OF THIS NUMBER</span>' + C.map((grp, i) => (i ? '<span class="a">→</span>' : '') + (typeof grp[0] === 'string' ? `<span class="a"><small style="color:var(--ink2)">${esc(grp[0])}</small></span>` : grp.map(pill).join(grp.length > 1 ? '<span class="a">+</span>' : ''))).join('');
+}
+
+
+// ---------- how it works: what goes in, what it does, what comes out (Raed's yes, 31 Dec 2026) ----------
+// One panel, for whatever is selected in the hero. The words follow the engine's own rules (engine.yaml, and `how` in engine-why.json);
+// every number is one the engine published: Asset, Pulse and Alpha part by part from engine-parts.json. Nothing is worked out here but
+// the width of a bar.
+let PARTS = null;
+const HOWN = [['root','The building','atlas'], ['atlas','Atlas score','atlas'], ['asset','Asset','asset'], ['pulse','Pulse','pulse'], ['alpha','Alpha','alpha'], ['life','Life','life'], ['outlook','Outlook','outlook'], ['forward','Forward','outlook'], ['risk','Risk','pass'], ['stage','Stage path','ink2'], ['fng','Fear & Greed','fng1']];
+const partOf = (b, id) => PARTS?.[b.k]?.[id] ?? null;
+const hrow = (name, fact, right, off) => `<div class="hr${off ? ' off' : ''}"><div class="ha"><b>${esc(name)}</b>${fact ? `<p>${esc(fact)}</p>` : ''}</div><div class="hb">${right}</div></div>`;
+const hbar = (v, max, c) => `<span class="tr"><u style="left:0;width:${v == null ? 0 : Math.max(0, Math.min(100, v/max*100))}%;background:${c}"></u></span>`;
+const hdiv = (v, max) => { const w = Math.min(50, Math.abs(v)/max*50); return `<span class="tr md"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${v >= 0 ? css('up') : css('down')}"></u></span>`; };
+const pw = w => w == null ? '' : `× ${Math.round(w*100)}%`;
+function partRows(b, id, c){
+  const p = partOf(b, id); if (!p) return '';
+  return p.parts.map(x => hrow(x.n, x.en ?? cap(x.why ?? 'no reading'), `${hbar(x.s, 10, c)}<span class="hv" style="color:${x.s == null ? 'inherit' : c}">${f1(x.s)}</span><span class="hx">${pw(x.w)}</span><span class="hp">${x.c == null ? '—' : x.c.toFixed(2)}</span>`, x.s == null)).join('');
+}
+function partSum(b, id, c, score){
+  const p = partOf(b, id), on = p ? p.parts.filter(x => x.c != null) : []; if (!on.length || score == null) return '';
+  return `<div class="stk" aria-hidden="true">${on.map((x, i) => `<u style="width:${x.c*10}%;background:${c};opacity:${[1, .62, .36][i]}"></u>`).join('')}</div><div class="sum">${on.map(x => `<span>${x.c.toFixed(2)}</span>`).join('<em>+</em>')}<em>=</em><span>${f1(score)}</span></div>`;
+}
+const mns = v => String(v).replace(/^-/, '−').replace(/^[+−]0$/, '0');
+function howOf(id, b){
+  const n = NN[id], c = col(n.c), area = M.areas[b.a], late = engineReason(b), none = why => ({big:'—', lines:[why ? `${cap(why)}.` : 'Not scored yet.']});
+  const parted = (score, tail) => { const p = partOf(b, id); return score == null ? none(p?.why ?? late) : {big:f1(score), unit:'out of 10', extra:partSum(b, id, c, score), lines:[tail, p?.conf != null ? `${Math.round(p.conf)}% sure.` : '']}; };
+  const al = partOf(b, 'alpha');
+  return ({
+    root: () => ({q:'What does the engine say about a building?', what:'Two engines read every building. The Atlas score shows what it is today. Outlook shows its chances against its own area. They are kept apart, because they answer two different questions.',
+      goes:'DLD sales, rents, the project register, OpenStreetMap and the area packs.', does:'Atlas adds three scores. Outlook ranks one. Risk can only hold a rating down.',
+      rows: hrow('Atlas score', 'What the building is today', `<span class="hv t">${b.ma == null ? '—' : `${f1(b.ma)} of 10, rated ${esc(b.r || '—')}`}</span>`, b.ma == null) + hrow('Outlook', 'Its chances against its area', `<span class="hv t">${b.o == null ? '—' : `${Math.round(b.o)} of 100, rated ${esc(b.r3)}`}</span>`, b.o == null) + hrow('Risk', 'The chance of a late handover', `<span class="hv t">${esc(b.rk || '—')}</span>`, !b.rk),
+      out: b.ma == null && b.o == null ? none(late) : {big:leadOf(b), tx:1, unit:b.t3 ? 'from Outlook' : 'from the Lens', lines:['Buy: the top 30% of Dubai on Forward, when the usual next year at its stage is not negative.', 'Wait: the bottom 30%, when it is not positive. Hold: the rest.']}}),
+    atlas: () => ({q:'What is the building like today?', what:'The Atlas score joins three engines into one number out of 10. It shows today. It does not say what happens next year.',
+      goes:'The scores of Asset, Pulse and Alpha. Life joins only when there is a buyer.', does:'Multiplies each score by its weight and adds them up. A score that is missing gives its weight to the others.',
+      rows: [['Asset', 'How good the building is', b.as, .45, 'asset'], ['Pulse', 'How busy its sales are', b.pu, .3, 'pulse'], ['Alpha', b.al == null && b.ma != null ? (al?.conf > 0 ? `Not shown, the engine is only ${Math.round(al.conf)}% sure of it. It still counts` : 'No reading, so the other two share its weight') : 'Value the price does not show yet', b.al, .25, 'alpha']].map(([t, f, v, w, k]) => hrow(t, f, `${hbar(v, 10, col(k))}<span class="hv" style="color:${v == null ? 'inherit' : col(k)}">${f1(v)}</span><span class="hx">${pw(w)}</span>`, v == null)).join('') + hrow('Life, with a buyer', 'Joins at 30% once a buyer is picked', `<span class="hv t" style="color:var(--ink3)">not counted here</span>`, true),
+      out: b.ma == null ? none(late) : {big:f1(b.ma), unit:`out of 10, rated ${b.r || '—'}`, extra: b.al == null ? '' : `<div class="sum"><span>${f1(b.as)} × 45%</span><em>+</em><span>${f1(b.pu)} × 30%</span><em>+</em><span>${f1(b.al)} × 25%</span><em>=</em><span>${f1(b.ma)}</span></div>`, lines:[`${b.mac ?? '—'}% sure.`]}}),
+    asset: () => ({q:'How good is the building today?', what:'Asset reads the building itself: what its homes sell for and how their value has grown. It describes quality, not what happens next.',
+      goes:'DLD sales of the building, or of its project when it has too few of its own.', does:`Ranks each part from 0 to 10 against the other projects in ${area}, then weighs it.`, rows:partRows(b, id, c), out:parted(b.as, 'Carries 45% of the Atlas score.')}),
+    pulse: () => ({q:'How busy are its sales right now?', what:'Pulse reads the last 90 days. Is the building selling faster than it usually does, and are its prices moving?',
+      goes:'DLD sales of the last 90 days, and of the months before them.', does:`Ranks each part from 0 to 10 against the other projects in ${area}, then weighs it.`, rows:partRows(b, id, c), out:parted(b.pu, `${b.z ? `Zone: ${b.z}. ` : ''}Carries 30% of the Atlas score.`)}),
+    alpha: () => ({q:'Is there value the price does not show yet?', what:'Alpha looks for a home that is cheap for what it is worth and for the rent it brings in.' + (projectScores(b) ? ' It is a project score, the same on each of the project’s buildings.' : ''),
+      goes:'The developer’s list price, new rent contracts, and Gravity: the pull of money and people to the project.', does:`Ranks each part from 0 to 10 against the other projects in ${area}, then weighs it. A part that is missing gives its weight to the others.`, rows:partRows(b, id, c), out:parted(b.al, 'Carries 25% of the Atlas score.')}),
+    life: () => ({q:'What can you reach from home?', what:'Life reads the places around the building: what is a short walk away and what is a short trip away.',
+      goes:'88,230 places on OpenStreetMap, measured in a straight line from the building.', does:'Ranks six things: daily shops, brands, parks and beach, metro and bus, destinations, schools and clinics. The average of the six is then ranked in its area.',
+      rows: lifeParts(b.lw).map(([l, v]) => hrow(l, '', `<span class="hv t">${esc(v || 'yes')}</span>`)).join(''), out: b.li == null ? none('no reading yet') : {big:String(b.li), unit:`of 100 in ${area}`, extra:`<div class="stk" aria-hidden="true"><u style="width:${b.li}%;background:${c}"></u></div>`, lines:['Counts in the Atlas score only with a buyer, at 30%.']}}),
+    outlook: () => ({q:'Can it do better than its area?', what:'Outlook says how strong the building’s chances are inside its own area. It runs beside the Atlas score, not inside it.',
+      goes:`The Forward score of every building in ${area} that has one.`, does:'Ranks the building among them from 0 to 100 and turns the rank into a rating. Risk can hold the rating down.',
+      rows: b.o == null ? '' : hrow('Its Forward rank', `Among ${b.of ?? '—'} buildings in ${area}`, `${hbar(b.o, 100, c)}<span class="hv" style="color:${c}">${Math.round(b.o)}</span>`) + hrow('Risk', heldO(b) ? `Its rank gives ${heldO(b)[0]}. Risk holds it at ${heldO(b)[1]}` : CAPAT[b.rk] ? `Stops a rating at ${CAPAT[b.rk]}. This one is not above it` : 'Does not hold the rating', `<span class="hv t">${esc(b.rk || '—')}</span>`)
+        + (() => { const bands = [['C',0,15],['B',15,30],['BB',30,50],['BBB',50,70],['A',70,85],['AA',85,95],['AAA',95,100]], g = bands.map(x => `minmax(30px,${x[2] - x[1]}fr)`).join(' '); return `<div class="ldr" style="grid-template-columns:${g}">${bands.map(x => `<span class="${x[0] === b.r3 ? 'on' : heldO(b)?.[0] === x[0] ? 'was' : ''}">${x[0]}</span>`).join('')}</div><div class="ldl" style="grid-template-columns:${g}">${bands.map(x => `<span>${x[1]}+</span>`).join('')}</div>`; })(),
+      out: b.o == null ? none(outlookWhy(b)) : {big:b.r3, unit:`rank ${Math.round(b.o)} of 100`, lines:[b.o3 == null ? (b.o1 == null ? '' : `In past tests, projects with few sales, ranked like it, beat their area ${b.o1} times in 100 over 1 year.`) : `In past tests, projects ranked like it beat their area ${b.o3} times in 100 over 3 years, and ${b.o1} over 1 year.`, b.o3 == null ? 'It had only 5 to 9 flat sales in 6 months, so this is a weaker reading, with none for 3 years.' : '']}}),
+    forward: () => { const rs = reasons(b.fr), mx = Math.max(1, ...rs.filter(r => r[1] !== '★').map(r => Math.abs(num(r[1])))), la = (b.fr || '').split('; ').find(x => /^look-alike projects/.test(x)), lk = looks(b.lk);
+      return {q:'Will it do better than its area in the next 12 months?', what:'Forward compares the building with its own area over the next 12 months. It gives points against the area, not a price.',
+      goes:'Its price, sales pace, stage and developer, and the 20 most similar past projects.', does:'Half comes from a price model trained on Dubai’s past projects, joined with a simple rule: cheaper than its area comes first. Half comes from how the 20 similar projects did.',
+      rows: b.fs == null ? '' : `<div class="hsub">ITS BIGGEST REASONS</div>` + rs.map(([l, v]) => v === '★' ? hrow(l, '', `<span class="hv t" style="color:var(--ink2)">the simple rule</span>`) : hrow(l, '', `${hdiv(num(v), mx)}<span class="hv" style="width:74px">${esc(mns(v))} pts</span>`)).join('')
+        + `<div class="hsub">THE 20 MOST SIMILAR PAST PROJECTS</div>` + hrow(la ? cap(la.replace(/^look-alike projects /, '')) : 'How they did', b.lkb == null ? '' : `${Math.round(b.lkb)}% of them beat their area`, `<span class="hv t" style="color:var(--ink2)">the middle result of the 20</span>`) + `<p class="c5l">The closest five, with the year they were at this point</p><div class="close5">${lk.map(([l, v]) => `<span>${esc(l)} <b style="color:${num(v) > 0 ? css('up') : num(v) < 0 ? css('down') : css('ink2')}">${esc(mns(v))}</b></span>`).join('')}</div>`,
+      out: b.fs == null ? none(n.leaves[0] && n.leaves[0][1] === '—' ? n.leaves[0][0] : late) : {big:f1(b.fs), unit:'out of 10', lines:[`${sgn(b.fv)} points against its area, likely between ${sgn(b.flo)} and ${sgn(b.fhi)}.`, `${b.fc ?? '—'}% sure. Feeds Outlook and Timing.`]}}; },
+    risk: () => ({q:'Could the handover be late?', what:'Risk reads the chance of a late handover. It is shown as a fact, and it works only as a cap on the rating.',
+      goes:'The developer’s record, sales so far, the area’s other projects, the market, and site visits.', does:'Sorts the building into four levels. High stops the rating at BBB, Severe stops it at B.',
+      rows: (b.rkn || 'no note from the engine').split('; ').map(x => hrow(cap(x), '', '')).join('') + (() => { const L = ['Low','Medium','High','Severe']; return `<div class="ldr" style="grid-template-columns:repeat(4,1fr)">${L.map(x => `<span class="${x === b.rk ? 'on' : ''}">${x}</span>`).join('')}</div><div class="ldl" style="grid-template-columns:repeat(4,1fr)"><span>no cap</span><span>no cap</span><span>BBB at most</span><span>B at most</span></div>`; })(),
+      out: !b.rk ? none(late) : {big:b.rk, tx:1, unit:'', lines:[...[[heldO(b), 'Outlook'], [heldL(b), 'The Lens rating']].filter(x => x[0]).map(([h, n]) => `${n}: ${h[0]}, held at ${h[1]}.`), heldAt(b) ? '' : 'It does not hold this building’s rating.']}}),
+    stage: () => ({q:'What usually happens at this stage?', what:'Stage path compares the building with others at the same point since their launch or handover.',
+      goes:'Past prices of Dubai projects, stage by stage.', does:'Takes the usual move against the area over the next 12 months at this stage, and checks if this one is ahead or behind. Forward and Timing use it.',
+      rows: !b.ps ? '' : hrow('Its stage', '', `<span class="hv t">${esc(cap(b.ps))}</span>`) + hrow('Against its usual path', b.pvu == null ? 'No reading' : b.pvu < 0 ? 'Behind where projects like it usually are' : 'Ahead of where projects like it usually are', b.pvu == null ? '<span class="hv">—</span>' : `<span class="hv t">${sgn(b.pvu)} points</span>`, b.pvu == null),
+      out: b.pn12 == null ? none(stageWhy(b)) : {big:sgn(b.pn12), unit:'points against its area', lines:['The usual next 12 months at this stage, not a promise for this building.']}}),
+    fng: () => { const f = fngNow(); return {q:'What is the mood of the market?', what:'Fear & Greed reads how fast Dubai’s market is changing. It is about the city, not this building.',
+      goes:'DLD sales and prices for all of Dubai.', does:'Reads each sign from 0, fear, to 100, greed, against its own last 10 years. Then it averages them by weight.',
+      rows: f ? f.parts.map(p => hrow(p.name, String(p.part_en ?? '').replace(/^.*?, (?=[A-Z][a-z]{2}-[A-Z][a-z]{2} \d{4}: )/, ''), `${hbar(p.reading, 100, col(FNGK(p.reading)))}<span class="hv" style="color:${col(FNGK(p.reading))}">${p.reading ?? '—'}</span><span class="hx">${pw(p.weight)}</span>`, p.reading == null)).join('') : '',
+      out: f ? {big:String(f.index), unit:f.label, lines:[`${fngBefore(f)}.`, f.plain_en, 'No part in any score.']} : none('the engine’s file did not load')}; }
+  }[id] ?? (() => null))();
+}
+document.getElementById('hownav').innerHTML = HOWN.map(([id, l, c]) => `<button type="button" data-id="${id}" aria-pressed="false" style="--b:${css(c)}">${id === 'root' ? '<i></i>' : id === 'fng' ? fngGauge(null, 26) : emblem(id, 24, css(c))}${esc(l)}</button>`).join('');
+document.getElementById('hownav').addEventListener('click', e => { const t = e.target.closest('button'); if (t) selectNode(t.dataset.id); });
+function paintHow(id){
+  const b = B[cur], h = howOf(id, b), el = document.getElementById('how'), n = NN[id], tc = TC(), [tk, tw, tt] = n.test; if (!h) return;
+  el.style.setProperty('--c', col(n.c ?? 'atlas'));
+  document.getElementById('howic').innerHTML = id === 'fng' ? fngGauge(fngNow()?.index ?? null, 26) : emblem(id, 24, col(n.c));
+  document.getElementById('howsub').innerHTML = `Pick an engine. The numbers are ${id === 'fng' ? 'for all of Dubai' : `for <span style="color:var(--ink)">${esc(b.n)}</span>`}.`;
+  const nav = document.getElementById('hownav'); nav.querySelectorAll('button').forEach(t => { const on = t.dataset.id === id; t.setAttribute('aria-pressed', on); if (on) t.style.setProperty('--b', col(n.c ?? 'atlas')); if (on) nav.scrollTo({left:t.offsetLeft - (nav.clientWidth - t.offsetWidth)/2, behavior:'auto'}); });
+  const o = h.out;
+  document.getElementById('howbody').innerHTML = `<div class="hwl"><h3>${esc(h.q)}</h3><p>${esc(h.what)}</p><div class="hwt"><span class="kick">Its test</span><span class="badge" style="color:${tc[tk]};background:${tc[tk]}1f"><i style="background:${tc[tk]}"></i>${esc(tw)}</span><p>${esc(tt)}</p></div></div>`
+    + `<div class="hwm"><div class="hr hh"><div><span class="st"><i>1</i>What goes in</span><p>${esc(h.goes)}</p></div><div><span class="st"><i>2</i>What it does</span><p>${esc(h.does)}</p></div></div>${h.rows || `<div class="hr off"><div class="ha"><p>${id === 'asset' || id === 'pulse' || id === 'alpha' ? 'The engine’s file with the parts did not load.' : 'No numbers for this building yet.'}</p></div></div>`}</div>`
+    + `<div class="hwr"><span class="st"><i>3</i>What comes out</span><div class="big"><b class="${o.tx || String(o.big).length > 4 ? 'tx' : ''}">${esc(o.big)}</b>${o.unit ? `<span>${esc(o.unit)}</span>` : ''}</div>${o.extra || ''}${o.lines.filter(Boolean).map((l, i) => `<p class="${i ? '' : 'l'}">${esc(l)}</p>`).join('')}</div>`;
 }
 
 // ---------- the details drawer ----------
@@ -1007,7 +1137,7 @@ const openDrawer = () => { drawerFill(node); drawer.classList.add('open'); docum
 const closeDrawer = () => drawer.classList.remove('open');
 document.getElementById('dx').addEventListener('click', closeDrawer);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
-document.getElementById('ro').addEventListener('click', e => { if (e.target.closest('#more')) openDrawer(); });
+document.getElementById('ro').addEventListener('click', e => { if (e.target.closest('#more')) openDrawer(); if (e.target.closest('#hwgo')) document.getElementById('how').scrollIntoView({behavior: REDUCE ? 'auto' : 'smooth', block:'start'}); });
 
 // ---------- what changed since 30 Sep (engine-today) ----------
 function moveOf(b){ return (M.items || []).find(it => it.k === b.k) || null; }
@@ -1030,11 +1160,11 @@ function answer(id, q){
   const notScored = 'The engine has not scored this building yet' + (engineReason(b) ? `: ${engineReason(b)}.` : '.');
   const notScoredF = 'The engine has no Forward score for this building yet' + (b.fr && /^pending/.test(b.fr) ? `: ${b.fr.replace(/^pending: /, '')}.` : '.');
   const Q = q.toLowerCase();
-  if (/family/.test(Q)) return b.lw ? `Around it: ${b.lw}. Its Life rank in ${area} is ${b.li}. ${b.o != null ? `Outlook rates it ${b.r3} ${Math.round(b.o)}, with a ${b.o3}% chance of beating its area over 3 years.` : ''} Risk is ${b.rk || 'not read'}${b.rkn ? `: ${b.rkn}` : ''}. For a real family, Today.ai would match this against their A.file.` : notScored;
+  if (/family/.test(Q)) return b.lw ? `Around it: ${b.lw}. Its Life rank in ${area} is ${b.li}. ${b.o != null ? `Outlook rates it ${b.r3} ${Math.round(b.o)}, with a ${b.o3 ?? b.o1}% chance of beating its area over ${b.o3 == null ? '1 year' : '3 years'}.` : ''} Risk is ${b.rk || 'not read'}${b.rkn ? `: ${b.rkn}` : ''}. For a real family, Today.ai would match this against their A.file.` : notScored;
   if (/changed since/.test(Q)) return (it ? `Its Atlas rating moved from ${it.was} to ${it.now} (${f1(it.mw)} → ${f1(it.mn)}) between 30 Sep and 30 Nov.` : `It is not among the ${M.items.length} rating moves listed on this page for 30 Sep to 30 Nov.`) + ` Across Dubai the market is in its ${ph.phase} phase, ${ph.side} side: prices ${sgn(ph.price_change_pct)}%, sales ${sgn(ph.sales_change_pct)}% this year. ${area}'s DLD area had ${(ctx.sales ?? 0).toLocaleString()} sales from Sep to Nov, ${sgn(ctx.sales_vs_last_year_pct)}% on a year.`;
-  if (/why is it rated/.test(Q)) return b.ma == null ? notScored : `Atlas ${f1(b.ma)} joins Asset ${f1(b.as)} at 45%, Pulse ${f1(b.pu)} at 30% and Alpha ${f1(b.al)} at 25%, which gives ${b.r}. ${weakest ? `The weakest part is ${weakest[0]} at ${f1(weakest[1])}.` : ''}${b.cap ? ` Risk caps the rating at ${b.cap}.` : ''}`;
+  if (/why is it rated/.test(Q)) return b.ma == null ? notScored : `Atlas ${f1(b.ma)} joins Asset ${f1(b.as)} at 45%, Pulse ${f1(b.pu)} at 30% and Alpha ${f1(b.al)} at 25%, which gives ${b.r}. ${weakest ? `The weakest part is ${weakest[0]} at ${f1(weakest[1])}.` : ''}${heldL(b) ? ` Risk holds the rating at ${heldL(b)[1]}, down from ${heldL(b)[0]}.` : ''}`;
   if (/lift it/.test(Q)) return b.ma == null ? notScored : `This page never works out a new score, so it cannot say what a change would do. Today the weakest part is ${weakest ? `${weakest[0]} at ${f1(weakest[1])}` : 'not published'}. ${/^handed over/.test(b.ps || '') ? 'This building is handed over, so Alpha has no list-price part: it rests on the rent yield and Gravity.' : ''}`;
-  if (/not higher/.test(Q)) return b.o == null ? 'It is not in the Outlook trial yet.' : `Outlook ${Math.round(b.o)} puts it in the ${b.ff} of ${b.of} projects in ${area}; ${b.r3} covers ${b.bd.from} to ${b.bd.to}. Its Forward reading is ${sgn(b.fv)} pts against its area, with a likely range of ${sgn(b.flo)} to ${sgn(b.fhi)} and ${b.fc}% sure.`;
+  if (/not higher/.test(Q)) return b.o == null ? `${cap(outlookWhy(b))}.` : `Outlook ${Math.round(b.o)} puts it in the ${b.ff} of ${b.of} projects in ${area}. ${heldO(b) ? `That rank gives ${heldO(b)[0]}, and ${b.rk} Risk holds it at ${b.r3}` : `${b.r3} covers ${b.bd.from} to ${b.bd.to}`}. ${b.fv == null ? '' : `Its Forward reading is ${sgn(b.fv)} pts against its area, with a likely range of ${sgn(b.flo)} to ${sgn(b.fhi)} and ${b.fc}% sure.`}`.trim();
   if (/disagree/.test(Q) && !b.t3 && (!b.tl || b.tl === 'pending')) return 'Neither engine has timed this building yet.';
   if (/disagree/.test(Q) && b.t3 && (!b.tl || b.tl === 'pending')) return `Outlook says ${b.t3}; the Lens has not timed it yet.`;
   if (/disagree/.test(Q)) return b.t3 && b.tl && b.t3 !== b.tl ? `Outlook says ${b.t3}, the Lens says ${b.tl}. The Lens times by Atlas, which failed its timing test (−0.04 against a bar of 0.10). Outlook times by Forward, which passed (+0.25 over 3 years, right 16 of 17). Until the decision on 10 Jan 2027, the Desk leads with Outlook.` : `They agree here: both say ${b.t3 || b.tl || 'nothing yet'}.`;
@@ -1045,7 +1175,7 @@ function answer(id, q){
   if (/metro/.test(Q)) return metro ? `The nearest metro or tram stop is ${metro} away. At the 80 metres a minute the Desk uses, that is about ${Math.round(parseFloat(metro)*1000/80)} minutes on foot.` : 'The engine has no metro distance for this building yet.';
   if (/matters most/.test(Q)) return b.fs == null ? notScoredF : `The engine leads with: ${star ? star[0].toLowerCase() : 'no headline'}.${pts.length ? ` The biggest single line is “${pts[0][0].toLowerCase()}” at ${pts[0][1]} pts.` : ''} Its look-alike projects beat their area ${b.lkb}% of the time.`;
   if (/slow down/.test(Q)) return b.fs == null ? notScoredF : `This page cannot re-run the model. Today, ${pts.find(p => /sales/i.test(p[0])) ? `“${pts.find(p => /sales/i.test(p[0]))[0].toLowerCase()}” adds ${pts.find(p => /sales/i.test(p[0]))[1]} pts` : 'no sales line moves it'}, and the engine’s likely range for the next 12 months is ${sgn(b.flo)} to ${sgn(b.fhi)} pts against its area.`;
-  if (/at risk/.test(Q)) return `For this building: risk ${b.rk || 'not read'}${b.rkn ? `, ${b.rkn}` : ''}${b.cap ? `, rating capped at ${b.cap}` : ''}. With your listings connected, Today.ai would check each one the same way.`;
+  if (/at risk/.test(Q)) return `For this building: risk ${b.rk || 'not read'}${b.rkn ? `, ${b.rkn}` : ''}${heldAt(b) ? `, rating held at ${heldAt(b)}` : ''}. With your listings connected, Today.ai would check each one the same way.`;
   if (/path mean/.test(Q)) return b.pn12 == null ? 'The engine has no stage path for this building yet.' : `At its stage (${b.ps}), buildings usually move ${sgn(b.pn12)} pts against their area over the next 12 months. This one sits ${sgn(b.pvu)} pts against that usual path.`;
   if (/does it read/.test(Q)){ const n = fngNow(); return `${n.line_en} ${n.plain_en}${n.month_before ? ` The month before, ${MON(n.month_before.month)}, read ${n.month_before.index}, ${n.month_before.label}.` : ''} ${n.parts.map(p => p.part_en).join(' ')}`; }
   if (/good time to buy/.test(Q)) return `It does not say that. In the engine’s own words: “${FNG.rules_en}” ${FNGT}.`;
@@ -1156,7 +1286,7 @@ function selectNode(id, anim = true){
   Object.entries(cards).forEach(([k2, c]) => { const on = path.has(k2) || id === 'root'; c.link.flow.setAttribute('stroke-opacity', path.has(k2) ? '.95' : '0'); c.link.base.setAttribute('stroke-opacity', on ? '.85' : '.32'); });
   showLeaves(id, anim && !REDUCE); readout(id, anim && !REDUCE); litRail(id);
   if (drawer.classList.contains('open')) drawerFill(id);
-  trail(id);
+  trail(id); paintHow(id);
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
   snap();
 }
@@ -1293,8 +1423,8 @@ function paintDeals(){
 // ---------- sources ----------
 function buildFooter(){
   const A = M.acc;
-  document.getElementById('srcpanel').innerHTML = `<div><h4>Where every number comes from</h4><p>Atlas Engine ${esc(A.engine)}, data to ${D8(A.data_as_of)}, tests run ${D8(A.report)}. The page reads the engine’s published files and works out no score. Counts and ranks are counted from those files. One exception is labelled where it appears: Today.ai’s answers (a demo). Dubai Fear &amp; Greed is the engine’s own: ${FNGT[0].toLowerCase() + FNGT.slice(1)}, with no part in any score. “—” marks parts the engine does not publish per building yet.</p></div>`
-    + `<div class="srcgrid">${[['Area map files', 'Creek Island, Business Bay, JVC: every score, its confidence and track record'], ['engine-outlook', 'Atlas Outlook, the tested view, on trial to 10 Jan 2027'], ['engine-why', 'what drove each Outlook'], ['engine-accuracy', `the engine’s own tests, ${D8(A.report)}`], ['engine-graph', '7 sources, 14 layers, 4 outputs'], ['engine-today', 'Dubai’s phase and the moves since 30 Sep'], ['engine-fng', 'Dubai’s Fear & Greed, its five parts and the month before'], ['DLD sales', '1,827,117 rows, graded A'], ['Project rents', '512,965 Ejari rows, graded B'], ['OpenStreetMap', '88,230 places, for Life']].map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
+  document.getElementById('srcpanel').innerHTML = `<div><h4>Where every number comes from</h4><p>Atlas Engine ${esc(A.engine)}, data to ${D8(A.data_as_of)}, tests run ${D8(A.report)}. The page reads the engine’s published files and works out no score. Counts and ranks are counted from those files. One exception is labelled where it appears: Today.ai’s answers (a demo). Dubai Fear &amp; Greed is the engine’s own: ${FNGT[0].toLowerCase() + FNGT.slice(1)}, with no part in any score. “—” means the engine has no number for this building.</p></div>`
+    + `<div class="srcgrid">${[['Area map files', 'Creek Island, Business Bay, JVC: every score, its confidence and track record'], ['engine-outlook', 'Atlas Outlook, the tested view, on trial to 10 Jan 2027'], ['engine-parts', 'the small numbers behind Asset, Pulse and Alpha'], ['engine-why', 'what drove each Outlook'], ['engine-accuracy', `the engine’s own tests, ${D8(A.report)}`], ['engine-graph', '7 sources, 14 layers, 4 outputs'], ['engine-today', 'Dubai’s phase and the moves since 30 Sep'], ['engine-fng', 'Dubai’s Fear & Greed, its five parts and the month before'], ['DLD sales', '1,827,117 rows, graded A'], ['Project rents', '512,965 Ejari rows, graded B'], ['OpenStreetMap', '88,230 places, for Life']].map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
 }
 
 // ---------- shared bits for the chapters ----------
@@ -1630,10 +1760,11 @@ function snap(){ window.claude?.hot?.snapshot?.(() => ({node, b:B[cur]?.k, c:cmp
 // ---------- start ----------
 async function start(saved){
   const fng = fetch('fng.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  try { D = await load(); FNG = await fng; } catch (e) { document.getElementById('loading').textContent = 'The engine’s data could not load. Reload the page to try again.'; return; }
+  const parts = fetch('parts.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  try { D = await load(); FNG = await fng; PARTS = await parts; } catch (e) { document.getElementById('loading').textContent = 'The engine’s data could not load. Reload the page to try again.'; return; }
   B = D.b; M = D.meta;
   document.getElementById('loading').remove();
-  ['bstrip', 'chbar', 'ch1', 'mainrow', 'ticker', 'chapters', 'srcpanel'].forEach(id => document.getElementById(id).hidden = false);
+  ['bstrip', 'chbar', 'ch1', 'mainrow', 'ticker', 'how', 'chapters', 'srcpanel'].forEach(id => document.getElementById(id).hidden = false);
   buildChbar(); buildFooter();
   q.placeholder = `Find any of ${B.length} buildings`;
   document.getElementById('names').innerHTML = B.map(b => `<option value="${esc(b.n)} · ${esc(M.areas[b.a])}">`).join('');
