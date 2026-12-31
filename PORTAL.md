@@ -52,7 +52,7 @@ portal and every page was coded. All three parts read and write one database and
 | The words and the check | `portal/shared/media.ts` (captions, listing text, headlines, the check), `shared/content.ts` (areas, market numbers, sales), `shared/calc.ts` (fees, loan) |
 | Records, pieces | `server/desk.ts` (records, import, search), `server/media.ts` (posts, reels, brochures, text, briefs, pictures, brand kit), `server/work.ts` (proposals, comparisons, offers, the Library, the pulse), `server/samples.ts` (the demo's first seven pieces, made by the real code) |
 | A buyer's piece | `portal/shared/piece.ts` draws it, in the editor and on the page that is sent; `server/work.ts` makes, checks, freezes and sends; `server/page.ts` is the public page `/p/<token>` |
-| Tests | `portal/tests/*.test.mjs` (91 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 59 and 88 steps), `shots.mjs` (every page on four sizes) |
+| Tests | `portal/tests/*.test.mjs` (91 checks: the base, the working part, the AI, the Desk's sums, the market meters), `desk.cjs` and `studio.cjs` (a person using every page: 62 and 88 steps), `shots.mjs` (every page on four sizes) |
 | The test address | The Replit app **atlas-portal** (replId `0661bf67-1b64-4612-aad5-f918d61ce487`), a copy of the live one with its own database. Publishing it fetches and builds the newest `portal` from GitHub (`scripts/atlas-build.sh` there = `portal/tools/host-build.sh` here) |
 | The live site | atlas-lens.replit.app, untouched: it still serves `main` |
 
@@ -147,7 +147,8 @@ NODE_PATH=<playwright> node tests/shots.mjs http://127.0.0.1:5000 tests/shots   
 The AI's screens: start the server with `ATLAS_AI_URL` at the stand-in and its test key, then `node tests/ai.cjs` (never in production: there
 the address is always Anthropic's own).
 
-Last run (31 Dec 2026, with "How it works" on the Engine page): 91 of 91 tests, 59 of 59 steps in the Desk, 88 of 88 in the Studio. The AI's screen steps
+Last run (31 Dec 2026, with "How it works" and the small "i" on the Engine page): 91 of 91 tests, 62 of 62 steps in the Desk. The Studio's 88 of 88 are
+from the night before; nothing in the Studio changed since. The AI's screen steps
 (`ai.cjs`) were not run again: they need a stand-in that is not in the repo. Before it:
 
 Last run (27 Dec 2026, with the engine's Fear & Greed): 60 of 60 tests, 57 of 57 steps in the Desk, 88 of 88 in the Studio. The AI's 38 screen steps were
@@ -304,3 +305,14 @@ Raed's ask: an explanation of each engine, with a description and how it is calc
   so One by Binghatti read "BB capped at B" beside an Outlook rank of 90. It now says "AA, held at B" for Outlook and "BB, held at B" for the Lens.
 - Open: the Forward card reads the area map files (7.1 for The Cove II Building 10), while Outlook's rank rests on the later `engine-why.json` (6.6). The engine
   should publish one of them.
+
+### The small "i" (31 Dec 2026)
+
+Raed's ask: a small info icon on each one. 23 texts, on every engine card, Fear & Greed, the building, the live line and every card below (`ibtn`, `INFC`, `INFW`,
+`openInf` in `boards/engine/index.html`). It opens beside the icon, and as a sheet from the bottom on a phone: what it is, how it is calculated, the weights, its test,
+and "Full calculation", which goes to "How it works".
+
+- An engine's words are the same as in "How it works" (`howOf`), so there is one text to change. The cards' words follow the engine's own notes and any number in
+  them is read from the file.
+- An engine card is a button, so its "i" is a button beside it in the page, laid over it after the name (`placeIb`). Checked on all 408 buildings at four widths:
+  it never touches a number. The Atlas and Outlook cards are 20 px wider for it.

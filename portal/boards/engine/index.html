@@ -543,6 +543,48 @@ button.mdc:hover,button.mdc[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(
 @media (max-width:1100px){.mkt2.mktb{grid-template-columns:1fr}.dst{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.dst{grid-template-columns:1fr}.dst .mdc svg{width:112px!important}.sbg{grid-template-columns:1fr;gap:16px}.sbp{padding:14px}.ar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 18px;padding:7px 8px 8px;font-size:13px}.ar>span{grid-column:1 / -1}.ar.arh>span{display:none}.dst .mdc .dl{padding:12px 34px 0 32px}.dst .mdc .ms{white-space:normal}.sk{flex-wrap:wrap;gap:8px}.sk .k{flex:1 1 100%}.ar b{width:40px}}
 </style>
+<style>
+/* the small "i": what a thing is and how it is worked out, opened beside it (a sheet from the bottom on a phone) */
+button.ib{--is:17px;position:relative;display:inline-grid;place-items:center;flex:none;width:var(--is);height:var(--is);margin:0 0 0 7px;padding:0;border:0;border-radius:50%;background:none;color:#8592A8;vertical-align:-3px;cursor:pointer;transition:color .2s,transform .25s}
+button.ib::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+button.ib.ib svg{display:block;width:100%!important;height:100%!important;filter:none}
+button.ib:hover,button.ib[aria-expanded=true]{color:#fff}
+.ticker .lab b button.ib{margin:0}.card[data-id=outlook] .v{font-size:20px}
+button.ib.fl{position:absolute;margin:0;z-index:4}
+.card:hover + .ib.fl{transform:translateY(-2px)}
+.card.off + .ib.fl,.mcard.off + .ib.fl{opacity:.7}
+.mpar,.mkids,.dst{position:relative}
+.inf{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;background:#121826;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--c) 38%,transparent),0 24px 70px rgba(0,0,0,.65);outline:none}
+.inf[hidden],.infb[hidden]{display:none}
+.inf .ar1{position:absolute;width:14px;height:14px;background:#121826;transform:rotate(45deg);box-shadow:inset 1px 1px 0 color-mix(in srgb,var(--c) 38%,transparent)}
+.inf[data-at=up] .ar1{transform:rotate(225deg)}.inf[data-at=rt] .ar1{transform:rotate(-45deg)}.inf[data-at=lt] .ar1{transform:rotate(135deg)}
+.inf .ih{display:flex;align-items:center;gap:10px}
+.inf .ih .ii{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
+.inf .ih b{flex:1;font-size:16px;font-weight:600;line-height:1.25}
+.inf .ih button{flex:none;width:32px;height:32px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--ink2);font-size:18px;line-height:1}
+.inf .ih button:hover{background:rgba(255,255,255,.14);color:#fff}
+.inf p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.inf .ik{margin-top:2px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font:500 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8592A8}
+.inf ul{margin:-2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.inf li b{color:var(--ink);font-weight:600}
+.inf .iw{display:flex;flex-direction:column;gap:9px}
+.inf .iw .bar1{display:flex;gap:3px;height:8px}
+.inf .iw .bar1 u{border-radius:4px;background:var(--k)}
+.inf .iw span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.inf .iw .lg1{display:flex;flex-direction:column;gap:4px}
+.inf .iw span i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.inf .iw span em{margin-left:auto;font:600 12.5px "JetBrains Mono",monospace;font-style:normal;color:var(--ink)}
+.inf .if{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+.inf .if .badge{align-self:center;white-space:normal;line-height:1.5}
+.inf .go{height:38px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.inf .go:hover{background:color-mix(in srgb,var(--c) 30%,transparent)}
+.infb{position:fixed;inset:0;z-index:59;background:rgba(2,4,9,.6)}
+@media (min-width:701px){.infb{display:none}}
+@media (max-width:700px){
+.inf{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));gap:14px}
+.inf .ar1{display:none}.inf p{font-size:15px}.inf ul{font-size:14.5px}.inf .iw span{font-size:14px}.inf .ih button{width:40px;height:40px}.inf .go{height:44px;font-size:14px}
+button.ib{--is:18px}button.ib::after{inset:-10px}}
+</style>
 <div id="chapters" hidden>
 <header class="ch" id="ch2"><span class="no">02</span><div><b>Where it stands</b><span>This building against its own area: where it is strong, where it is weak, and the next 12 months.</span></div></header>
 <div class="row r21">
@@ -631,7 +673,7 @@ const projectScores = b => /Alpha, Gravity and Risk are project scores/.test(b.n
 
 // ---------- layout ----------
 const SW = 1440, SH = 760, LEAF_X = 986;
-const POS = {atlas:{x:380,y:154,w:240}, outlook:{x:380,y:506,w:240}, asset:{x:704,y:40,w:246}, pulse:{x:704,y:120,w:246}, alpha:{x:704,y:200,w:246}, life:{x:704,y:280,w:246}, forward:{x:704,y:432,w:246}, risk:{x:704,y:512,w:246}, stage:{x:704,y:592,w:246}};
+const POS = {atlas:{x:372,y:154,w:260}, outlook:{x:372,y:506,w:260}, asset:{x:704,y:40,w:246}, pulse:{x:704,y:120,w:246}, alpha:{x:704,y:200,w:246}, life:{x:704,y:280,w:246}, forward:{x:704,y:432,w:246}, risk:{x:704,y:512,w:246}, stage:{x:704,y:592,w:246}};
 const PARENT = {atlas:'root', outlook:'root', asset:'atlas', pulse:'atlas', alpha:'atlas', life:'atlas', forward:'outlook', risk:'outlook', stage:'outlook'};
 const WT = {atlas:3.4, outlook:3.4, asset:4.5, pulse:3, alpha:2.5, life:2, forward:3, risk:1.4, stage:1.4};
 const KIND = {atlas:'fail', outlook:'pass', asset:'fail', pulse:'pass', alpha:'mixed', life:'pass', forward:'pass', risk:'pass', stage:'mixed'};
@@ -1612,7 +1654,7 @@ function paintRidgeNote(){
     const bar = (who, v, dub) => `<div class="bl${dub ? ' dub' : ''}"><small>${who}</small><span class="tr"><u style="width:${(Math.abs(v)/mx*100).toFixed(1)}%;--bc:${c(v)}"></u></span><b style="color:${dub ? css('ink2') : c(v)}">${fmt(v)}</b></div>`;
     return `<div class="vr"><div class="vl"><span>${name}</span><i style="color:${chipc};background:color-mix(in srgb,${chipc} 14%,transparent)">${chip}</i></div>${bar(esc(A), a)}${bar('Dubai', d, true)}</div>`; };
   const pct = v => `${sgn(v)}%`, aed = v => v.toLocaleString(), lv = Math.round((ctx.median_aed_sqm/D.median_aed_sqm - 1)*100);
-  el.innerHTML = `<div class="vh"><b>${esc(A)} against Dubai</b><small>Flats, Sep to Nov 2026 against Sep to Nov 2025</small></div>`
+  el.innerHTML = `<div class="vh"><b>${esc(A)} against Dubai${ibtn('vsd')}</b><small>Flats, Sep to Nov 2026 against Sep to Nov 2025</small></div>`
     + row('Sales on a year', ctx.sales_vs_last_year_pct, D.sales_vs_last_year_pct, pct, ...verdict(ctx.sales_vs_last_year_pct, D.sales_vs_last_year_pct), true)
     + row('Median price on a year', ctx.price_vs_last_year_pct, D.price_vs_last_year_pct, pct, ...verdict(ctx.price_vs_last_year_pct, D.price_vs_last_year_pct), true)
     + row('Median price per m², AED', ctx.median_aed_sqm, D.median_aed_sqm, aed, `${lv >= 0 ? '+' : '−'}${Math.abs(lv)}% vs Dubai`, css('ink2'), false)
@@ -1644,7 +1686,7 @@ function paintSbp(){
   const head = (c, w) => `<div class="shd"><small class="wv">${w}</small><b style="color:${sbpTone(c)}">${S1(c.change_pct)}%</b><span><em>on ${c.against.label}</em><small>range ${S1(c.low_pct)} to ${S1(c.high_pct)}${nar ? '<br>' : ' · '}${c.groups} groups</small></span></div>`;
   const ours = Object.fromEntries(Object.entries(M.area_ctx).map(([k, v]) => [v.dld_area, k]));
   const nul = me.compare.filter(c => c.change_pct == null);
-  el.innerHTML = `<div class="sk"><span class="k">SAME-BUILDING PRICE · ${esc(me.dld_area.toUpperCase())}</span><span class="tst">TEST · WEIGHT 0</span></div>
+  el.innerHTML = `<div class="sk"><span class="k">SAME-BUILDING PRICE · ${esc(me.dld_area.toUpperCase())}${ibtn('sbp')}</span><span class="tst">TEST · WEIGHT 0</span></div>
   <div class="sbg"><div class="sbl"><div class="shs">${head(at(me, 12), 'The long view')}${head(at(me, 3), 'The short view')}</div>${sbpChart(me.compare, nar ? 340 : 440, nar ? 270 : 236, nar ? 1.1 : 1)}${nul.length ? `<div class="nul">${nul.map(c => `<span><b>${c.against.label}</b> ${esc(c.pending_reason)}</span>`).join('')}</div>` : ''}</div>
   <div class="sar"><div class="ar arh"><span>Areas with enough deals</span><i>on 12 months earlier</i><i>on 3 months earlier</i></div>${all.map(a => `<button type="button" data-area="${esc(a.dld_area)}" class="ar${a === me ? ' on' : ''}" aria-pressed="${a === me}"><span title="${esc(a.dld_area)}">${ours[a.dld_area] === 'Jumeirah Village Circle' ? `JVC <u>${esc(a.dld_area)}</u>` : esc(a.dld_area)}</span><i>${strip(at(a, 12))}</i><i>${strip(at(a, 3))}</i></button>`).join('')}<div class="lg"><span><i class="rg"></i>the 95% range</span><span><i class="rg p"></i>pale: the range crosses 0</span></div></div></div>
   <p class="mln">${esc(me.meter_en)}</p><p class="mnt">${esc(SBP.note_en)}</p>`;
@@ -1747,6 +1789,88 @@ function watchIn(){
   const lv = document.querySelector('.lv'); lv.style.transition = 'width 1.2s cubic-bezier(.2,.8,.2,1)';
 }
 
+// ---------- the small "i" on every engine and card ----------
+// The engines' words are the ones of "How it works" above; the cards' words follow the engine's own notes (phase.py, success.py, engine-meters.json,
+// engine-accuracy.json). Any number in them is read from the same file as the card beside it.
+const IBSVG = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="5.6" r="1.05" fill="currentColor"/><path d="M9 8.3v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const INFW = {
+  atlas:() => [['Asset', .45, 'asset'], ['Pulse', .3, 'pulse'], ['Alpha', .25, 'alpha']],
+  asset:() => [['Price level', .6], ['3-year value growth', .4]],
+  pulse:() => [['Sales pace, 90 days', .7], ['Price change', .3]],
+  alpha:() => [['List price against fair price', .58], ['Rent yield against peers', .32], ['Gravity gap', .1]],
+  forward:() => [['Price model and the simple rule', .5], ['20 similar past projects', .5]],
+  fng:() => (fngNow()?.parts ?? []).map(p => [p.name, p.weight])
+};
+const INFC = {
+  live: {t:'Live: rating moves', k:'How to read it', c:'fail', what:'Buildings and projects whose Atlas rating changed since 30 Sep 2026.', how:() => ['Both dates are scored with the same engine settings. So a move comes from the market, not from a change in the engine.', '<b>Blue</b> went up, <b>red</b> went down. Tap one to open it.']},
+  space: {t:'Against its area', k:'How to read it', c:'atlas', what:'Five scores of this building beside the other buildings in its area. It shows where the building is strong and where it is weak.', how:b => [`<b>Grey bar:</b> from the lowest to the highest score in ${esc(areaOf(b))}. <b>White line:</b> the average.`, '<b>Top or bottom %:</b> its place when the area’s buildings are lined up by that score.', '<b>The big name on top</b> is the score where it stands highest.']},
+  next: {t:'Next 12 months', k:'How to read it', c:'outlook', what:'The Forward reading of every scored building on one chart: points above or below its own area.', how:() => ['<b>Blue</b> is expected to beat its area, <b>red</b> to trail it. The white tag is this building.', '<b>The line under it</b> is its likely range.', '<b>The five columns</b> come from the engine’s test on past years: how often buildings in each fifth did beat their area.', 'It is a reading against the area, not a price.']},
+  track: {t:'Value since launch', c:'outlook', what:'What a square metre cost here at launch, what it is worth now, and how the area moved in the same years.', how:() => ['<b>Launch price:</b> from the first year of off-plan sales.', '<b>Value now:</b> the engine’s fair price, from recent sales of similar homes, the same building first.', '<b>The area:</b> its median price over the same years. New luxury launches can lift it, so read it as a guide.']},
+  deals: {t:'Deals on this building', c:'life', what:'How the people who bought here have done, deal by deal.', how:() => ['<b>Return:</b> the home’s value today against the price paid plus the 4% DLD fee.', '<b>A to E:</b> each deal against all deals in the same area and the same quarter. A is the best fifth, E the lowest.', 'Deals under 6 months old are not rated.', 'DLD gives no unit numbers. So value today comes from similar homes, not from that home’s own resale.']},
+  sales: {t:'Dubai flat market', k:'How to read it', c:'alpha', what:'How many flats were sold in Dubai each month, and the median price per m².', how:() => ['<b>Bars:</b> flat sales registered with DLD. Mortgages and gifts are left out.', '<b>Line:</b> the median price. It moves with the mix of homes sold, so a fall in the line is not always a fall in prices.', 'The newest month may still rise a little, because some sales are registered late.']},
+  phase: {t:'Market phase', c:'pulse', what:'Where Dubai is in its price cycle: Bottom, Rising, Peak or Falling.', how:() => ['It compares two things with last year: prices in the same buildings, and the number of home sales.', '<b>Rising:</b> both up. <b>Peak:</b> prices up, sales down. <b>Falling:</b> both down. <b>Bottom:</b> prices down, sales up.', `<b>Now:</b> prices ${sgn(M.phase.price_change_pct)}%, sales ${sgn(M.phase.sales_change_pct)}%.`]},
+  off: {t:'Off-plan share', c:'alpha', what:'How many of the month’s flat sales were homes not finished yet.', how:() => ['Off-plan flat sales divided by all flat sales registered with DLD that month.', 'The gold mark is the same month a year before.']},
+  sbp: {t:'Same-building price', c:'pulse', what:'How prices moved in the same buildings. The mix of homes sold cannot mislead it.', how:() => ['<b>One group</b> is one building and one room type, ready flats, with 3 or more sales in both periods.', 'Each group’s median price per m² is compared with the earlier period. The number is the middle change of all groups.', '<b>The bar</b> is the 95% range. When it crosses 0, prices may not have moved at all.', 'It is a test reading, with no part in any score.']},
+  vsd: {t:'The area against Dubai', k:'How to read it', c:'atlas', what:'This building’s area beside all of Dubai, for flats.', how:() => ['Sales and median price in Sep to Nov 2026, against the same 3 months of 2025.', '<b>“pts vs Dubai”</b> is the gap between the two changes.', 'Median prices move with the mix of projects sold.']},
+  proof: {t:'The proof', c:'pass', what:'The engine tested on the past. It scores an old date, then the sales that came after show if it was right.', how:() => { const A = M.acc, F = A.forward, r = s => s.split(' of '), [a, z] = r(F.engine_areas.right_3y); return [`<b>Fair price:</b> its error against the next real sale. Better than its bar in ${A.fair_price.half_years_better} of ${A.fair_price.half_years} half-years.`, `<b>Forward:</b> do the projects it ranks high beat their area? Right ${a} times out of ${z} in our three areas over 3 years, and in ${F.positive_years} of ${F.years_tested} years across Dubai.`, `<b>Timing:</b> did Buy do better than Wait? Yes on ${A.timing.positive_dates} of ${A.timing.dates} dates.`, '<b>Atlas score:</b> it shows today. It does not predict next year.', '<b>Gravity:</b> it works for areas, not for single projects.']; }},
+  mach: {t:'The machine', k:'How to read it', c:'atlas', what:'The whole engine in one picture: the data it reads, the layers it builds, and what it gives you.', how:() => ['<b>Left:</b> the sources. <b>Middle:</b> the layers. <b>Right:</b> the outputs. A line means one feeds the other.', '<b>Colour:</b> how that part did in its own test.', '<b>The big number</b> is how many layers and outputs passed theirs.']}
+};
+const infT = k => INFC[k]?.t ?? HOWN.find(h => h[0] === k)[1];
+const ibtn = (k, fl) => `<button type="button" class="ib${fl ? ' fl' : ''}" data-i="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="About ${esc(infT(k))}">${IBSVG}</button>`;
+// an engine card is a button itself, so its "i" stands beside it in the page and is laid over it, right after the name
+const FLO = [];
+function floatIb(host, sel, k){ if (!host) return; host.insertAdjacentHTML('afterend', ibtn(k, true)); FLO.push([host.nextElementSibling, host, sel]); }
+function placeIb(){
+  FLO.forEach(([bt, host, sel]) => {
+    const t = host.querySelector(sel); if (!t || !host.offsetWidth) { bt.style.visibility = 'hidden'; return; }
+    const R = document.createRange(); R.selectNodeContents(t); const tr = R.getBoundingClientRect(), hr = host.getBoundingClientRect(), s = hr.width/host.offsetWidth, sz = Math.round(Math.min(21, Math.max(17, 15/s)));
+    bt.style.cssText = `--is:${sz}px;left:${(host.offsetLeft + (tr.right - hr.left)/s + 6).toFixed(1)}px;top:${(host.offsetTop + (tr.top + tr.height/2 - hr.top)/s - sz/2).toFixed(1)}px`;
+  });
+}
+function buildInfo(){
+  Object.keys(POS).forEach(id => { floatIb(cards[id], '.t b', id); floatIb(mcards[id], '.t b', id); });
+  ['now', 'mfng', 'fngw'].forEach(id => floatIb(document.getElementById(id), '.k', 'fng'));
+  [['w-space', 'space'], ['w-next', 'next'], ['w-track', 'track'], ['w-deals', 'deals'], ['w-sales', 'sales'], ['w-proof', 'proof'], ['w-mach', 'mach']].forEach(([w, k]) => document.querySelector(`#${w} .wh b`).insertAdjacentHTML('beforeend', ibtn(k)));
+  document.querySelector('#bstrip .bs-t small').insertAdjacentHTML('beforeend', ibtn('root'));
+  document.querySelector('#ticker .lab b').insertAdjacentHTML('beforeend', ibtn('live'));
+  [['dphase', 'phase'], ['doff', 'off']].forEach(([d, k]) => document.querySelector(`#${d} .k`).insertAdjacentHTML('beforeend', ibtn(k)));
+  const ro = new ResizeObserver(placeIb); ['box', 'mhero', 'fngw'].forEach(id => ro.observe(document.getElementById(id)));
+  document.fonts?.ready.then(placeIb); placeIb();
+}
+let infBtn = null;
+const inf = document.createElement('div'), infb = document.createElement('div');
+inf.className = 'inf'; inf.id = 'inf'; inf.hidden = true; inf.tabIndex = -1; inf.setAttribute('role', 'dialog'); infb.className = 'infb'; infb.hidden = true; document.body.append(infb, inf);
+function closeInf(back){ if (!infBtn) return; const t = infBtn; infBtn = null; inf.hidden = infb.hidden = true; t.setAttribute('aria-expanded', 'false'); if (back && t.isConnected) t.focus({preventScroll:true}); }
+function openInf(bt){
+  const k = bt.dataset.i, b = B[cur], I = INFC[k], n = NN[k], h = I ? null : howOf(k, b), c = col(I ? I.c : n.c ?? 'atlas'), tc = TC();
+  const W = I ? [] : (INFW[k]?.() ?? []).filter(x => x[1] != null), wc = (x, i) => x[2] ? css(x[2]) : `color-mix(in srgb,${c} ${[100, 64, 42, 78, 30][i % 5]}%,#0c111c)`;
+  const how = I ? I.how(b) : k === 'root' ? ['<b>Atlas · Lens:</b> the score out of 10 and its rating. What the building is today.', '<b>Outlook:</b> its rating, and its rank out of 100 in its area.', '<b>Timing:</b> Buy is the top 30% of Dubai on Forward, when the usual next year at its stage is not negative. Wait is the bottom 30%, when it is not positive. Hold is the rest.', '<b>Risk:</b> the chance of a late handover. High and Severe can hold a rating down.'] : [`<b>It reads:</b> ${esc(h.goes)}`, `<b>Then:</b> ${esc(h.does)}`];
+  inf.style.setProperty('--c', c); inf.setAttribute('aria-label', 'About ' + infT(k));
+  inf.innerHTML = `<i class="ar1"></i><div class="ih"><span class="ii">${k === 'fng' ? fngGauge(null, 24) : I ? `<span style="width:15px;height:15px;color:${c}">${IBSVG}</span>` : emblem(k, 20, c)}</span><b>${esc(infT(k))}</b><button type="button" class="ix" aria-label="Close">×</button></div><p>${esc(I ? I.what : h.what)}</p>`
+    + `<div class="ik">${I ? I.k ?? 'How it is calculated' : k === 'root' ? 'The four numbers' : 'How it is calculated'}</div><ul>${how.map(x => `<li>${x}</li>`).join('')}</ul>`
+    + (W.length ? `<div class="iw"><div class="bar1" aria-hidden="true">${W.map((x, i) => `<u style="flex:${x[1]};--k:${wc(x, i)}"></u>`).join('')}</div><div class="lg1">${W.map((x, i) => `<span style="--k:${wc(x, i)}"><i></i>${esc(x[0])}<em>${Math.round(x[1]*100)}%</em></span>`).join('')}</div></div>` : '')
+    + (I ? '' : `<div class="if">${k === 'root' ? '<span></span>' : `<span class="badge" style="color:${tc[n.test[0]]};background:${tc[n.test[0]]}1f"><i style="background:${tc[n.test[0]]}"></i>${esc(n.test[1])}</span>`}<button type="button" class="go" data-go="${k}">Full calculation ↓</button></div>`);
+  if (infBtn) infBtn.setAttribute('aria-expanded', 'false'); infBtn = bt; bt.setAttribute('aria-expanded', 'true'); inf.hidden = infb.hidden = false; inf.scrollTop = 0;
+  // under the "i"; over it when there is no room below; to its side when there is no room for either
+  const r = bt.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = inf.offsetWidth, ht = inf.offsetHeight, cx = r.left + r.width/2, cy = r.top + r.height/2, ar = inf.querySelector('.ar1');
+  const at = r.bottom + 14 + ht <= innerHeight - 8 ? 'dn' : r.top - 14 - ht >= 8 ? 'up' : r.right + 14 + w <= vw - 8 ? 'rt' : r.left - 14 - w >= 8 ? 'lt' : 'dn', side = at === 'rt' || at === 'lt';
+  const left = at === 'rt' ? r.right + 14 : at === 'lt' ? r.left - 14 - w : Math.max(12, Math.min(vw - w - 12, cx - 46)), top = side ? Math.max(8, Math.min(innerHeight - ht - 8, cy - 46)) : at === 'up' ? r.top - 14 - ht : r.bottom + 14;
+  inf.dataset.at = at; inf.style.left = left + scrollX + 'px'; inf.style.top = top + scrollY + 'px';
+  ar.style.cssText = side ? `top:${Math.max(16, Math.min(ht - 30, cy - top - 7))}px;${at === 'rt' ? 'left' : 'right'}:-7px` : `left:${Math.max(16, Math.min(w - 30, cx - left - 7))}px;${at === 'up' ? 'bottom' : 'top'}:-7px`;
+  inf.focus({preventScroll:true});
+}
+document.addEventListener('click', e => {
+  const bt = e.target.closest('.ib'); if (bt){ e.stopPropagation(); if (computing) finish(); const same = infBtn === bt; closeInf(); if (!same) openInf(bt); return; }
+  const go = e.target.closest('[data-go]'); if (go){ const k = go.dataset.go; closeInf(); if (computing) finish(); selectNode(k); document.getElementById('how').scrollIntoView({behavior: REDUCE ? 'auto' : 'smooth', block:'start'}); return; }
+  if (e.target.closest('.ix')) return closeInf(true);
+  if (infBtn && !e.target.closest('.inf')) closeInf();
+}, true);
+document.addEventListener('keydown', e => {
+  if (!infBtn) return;
+  if (e.key === 'Escape'){ e.stopPropagation(); return closeInf(true); }
+  if (e.key === 'Tab'){ const f = [...inf.querySelectorAll('button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+}, true);
+
 // ---------- search ----------
 const q = document.getElementById('q');
 q.addEventListener('change', () => { const i = B.findIndex(b => `${b.n} · ${M.areas[b.a]}` === q.value || b.n === q.value); if (i >= 0) selectBuilding(i); });
@@ -1776,7 +1900,7 @@ async function start(saved){
   const h = location.hash.slice(1);
   let i = saved && saved.b ? B.findIndex(b => b.k === saved.b) : -1; if (i < 0) i = B.findIndex(b => b.n === 'The Cove II Building 10'); if (i < 0) i = 0;
   node = (POS[h] || h === 'root' || h === 'fng') ? h : (saved && (POS[saved.node] || saved.node === 'root' || saved.node === 'fng') ? saved.node : 'forward');
-  selectBuilding(i);
+  selectBuilding(i); buildInfo();
   if (saved && saved.c){ const j = B.findIndex(b => b.k === saved.c); if (j >= 0 && j !== i) setCompare(j); }
   watchIn();
   loadSbp();
